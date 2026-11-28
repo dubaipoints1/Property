@@ -317,6 +317,22 @@ export function transformManualCardStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "manual-card", "Manual card");
 }
 
+export function transformCardTableStyles(html, readCss, exactFont) {
+  const parts = splitHead(html);
+  const tokens = [...parts.head.matchAll(TOKEN)].map(match => match[0]);
+  const face = tokens.filter(token => /^<style data-dp-card-table-font>/i.test(token));
+  const inlined = tokens.some(token => /^<style data-dp-card-table-css=/.test(token));
+  if (face.length !== Number(inlined) || (inlined && face[0] !== exactFont)) {
+    throw Error("Card table intro font identity mismatch");
+  }
+  const result = transformStylesWithNormalFontHints(html, readCss, "card-table", "Card table");
+  if (inlined) return result;
+  const compiled = splitHead(result.html);
+  result.html = compiled.before + compiled.head + exactFont + compiled.after;
+  result.htmlBytesAfter = byteLength(result.html);
+  return result;
+}
+
 // Only the two exact decision-tool routes use system typography and no
 // font preloads. Retain the whole cascade and preserve executable scripts.
 export function transformCardToolStyles(html, readCss) {
