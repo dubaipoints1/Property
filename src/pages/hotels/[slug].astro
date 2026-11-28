@@ -15,8 +15,6 @@ export async function getStaticPaths() {
 const { program } = Astro.props;
 const { Content, headings } = await render(program);
 const relatedCards = await relatedCardsForProgramme(program.data.name, program.data.currencyName);
-// Exact budget misses, not a default for passing Hilton/Hyatt or airlines.
-const hotelHeroAvif = ["accor-all", "ihg-one-rewards", "marriott-bonvoy"].includes(program.id);
 ---
 
 <AirlineProgramLayout
@@ -33,7 +31,6 @@ const hotelHeroAvif = ["accor-all", "ihg-one-rewards", "marriott-bonvoy"].includ
   relatedCards={relatedCards}
   headings={headings}
   section="hotels"
-  hotelHeroAvif={hotelHeroAvif}
 >
   <Content />
 </AirlineProgramLayout>
