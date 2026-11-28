@@ -1,124 +1,101 @@
-// Deliver the original cascade and a proven same-family normal face on the
-// exact rewards calculator route. No shared stylesheet or tracking changes.
+// Calculator-only delivery: the existing full Latin face covers both
+// previous ranges, so the original two declarations can share one URL.
+// Keep their order, ranges, metrics and all regional fallback rules.
 import { createHash } from "node:crypto";
-import { lstat, readFile, realpath, writeFile } from "node:fs/promises";
+import { lstat,readFile,readdir,realpath } from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath,pathToFileURL } from "node:url";
 import { parse } from "parse5";
 import { transformManualCardStyles } from "./home-style-delivery.mjs";
 import { inlineExactRouteStyles } from "./programme-style-delivery.mjs";
 
-const route = "/calculator/";
-const file = "newsreader-latin-wght-normal-rewards-calculator.woff2";
-const faceMarker = "data-dp-rewards-calculator-normal";
-const sourceSha = "62981321d9a3cc7a61a73792729043703fd6112da86e8ec848bb57f088578757";
-const sha = value => createHash("sha256").update(value).digest("hex");
-const rangeRe = /^U\+[A-F0-9]{4}(?:-[A-F0-9]{4})?(?:,U\+[A-F0-9]{4}(?:-[A-F0-9]{4})?)*$/;
-const siteFontRe = /\/_astro\/newsreader-latin-wght-normal-site\.[A-Za-z0-9_-]+\.woff2/;
-const fullFontRe = /src:url\(\/_astro\/newsreader-latin-wght-normal\.[A-Za-z0-9_-]+\.woff2\)/;
-const normalHintRe = /<link rel="preload" href="(\/_astro\/newsreader-latin-wght-normal-(?:site|rewards-calculator)\.[A-Za-z0-9_-]+\.woff2)" as="font" type="font\/woff2" crossorigin>/g;
-const escape = value => value.replace(/[.*+?^()|[\]\\]/g, "\\$&");
-const hint = href => '<link rel="preload" href="' + href + '" as="font" type="font/woff2" crossorigin>';
-const attr = (node, k) => node.attrs?.find(a => a.name === k)?.value;
+const route="/calculator/";
+const site=/^\/_astro\/newsreader-latin-wght-normal-site\.[A-Za-z0-9_-]+\.woff2$/;
+const full=/^\/_astro\/newsreader-latin-wght-normal\.[A-Za-z0-9_-]+\.woff2$/;
+const siteSha="09fc0ec520116f43150738903f71eca3d31b53da7c7d9010cde8ce99bddcd0c9";
+const fullSha="62981321d9a3cc7a61a73792729043703fd6112da86e8ec848bb57f088578757";
+const sha=value=>createHash("sha256").update(value).digest("hex");
+const attr=(node,k)=>node.attrs?.find(a=>a.name===k)?.value;
+const headOf=html=>{
+  const m=/<head\b[^>]*>([\s\S]*?)<\/head\s*>/i.exec(html);
+  if(!m) throw Error("Rewards calculator head missing");
+  return {inner:m[1],start:m.index+m[0].indexOf(">")+1,end:m.index+m[0].lastIndexOf("<")};
+};
+const hint=href=>'<link rel="preload" href="'+href+'" as="font" type="font/woff2" crossorigin>';
+const marker="<!-- dp-rewards-calculator-original-latin -->";
+const styleRe=/<style data-dp-manual-card-css="(\/_astro\/[^"]+\.css)" data-dp-css-sha256="([a-f0-9]{64})">([\s\S]*?)<\/style>/g;
+const count=(text,token)=>text.split(token).length-1;
 function* nodes(node) {
   yield node;
-  if (["script", "style", "template", "noscript"].includes(node.tagName)) return;
-  for (const child of node.childNodes ?? []) yield* nodes(child);
+  if (["script","style","template","noscript"].includes(node.tagName)) return;
+  for(const child of node.childNodes??[]) yield* nodes(child);
 }
 
-export async function rewardsCalculatorFace() {
-  const assets = new URL("../../src/assets/fonts/", import.meta.url);
-  const binary = await readFile(new URL(file, assets));
-  const proof = JSON.parse(await readFile(new URL("rewards-calculator-normal.manifest.json", assets), "utf8"));
-  const range = proof.invariants?.unicodeRange;
-  if (proof.version !== 1 || proof.route !== route || proof.file !== file || proof.family !== "Newsreader Variable"
-      || proof.style !== "normal" || proof.sourceSha256 !== sourceSha || proof.licence?.spdx !== "OFL-1.1"
-      || proof.invariants?.outlinesAndVariableAdvancesEqual !== true || proof.shaping?.allEqual !== true
-      || !rangeRe.test(range) || proof.widthMetricCodepoint !== 0x0030 || !proof.invariants.codepoints.includes(0x0030)
-      || binary.length !== proof.bytes || binary.length >= 37_000
-      || binary.subarray(0,4).toString() !== "wOF2" || sha(binary) !== proof.sha256) {
-    throw Error("Rewards calculator normal face identity mismatch");
+export function transformRewardsCalculatorStyles(html,readCss,{siteHref,fullHref}) {
+  if(!site.test(siteHref)||!full.test(fullHref)) throw Error("Rewards calculator normal face URL identity");
+  const old=headOf(html), previous=count(old.inner,marker);
+  const oldSrc="src:url("+siteHref+")", newSrc="src:url("+fullHref+")";
+  if(count(old.inner,'<link rel="canonical" href="https://dubaipoints.ae'+route+'">')!==1) {
+    throw Error("Rewards calculator canonical mismatch");
   }
-  const licence = await readFile(new URL("newsreader-OFL.txt", assets));
-  if (sha(licence) !== proof.licence.sha256) throw Error("Rewards calculator normal face licence mismatch");
-  const name = file.replace(/\.woff2$/, "." + proof.sha256.slice(0,16) + ".woff2");
-  const href = "/_astro/" + name;
-  return { name, href, binary,
-    exact: '<style ' + faceMarker + '="@' + proof.sha256 + '">@font-face{font-family:"Newsreader Variable";font-style:normal;font-weight:200 800;font-display:swap;src:url("' + href + '") format("woff2-variations");unicode-range:' + range + '}</style>',
-  };
-}
-
-export function transformRewardsCalculatorStyles(html, readCss, face) {
-  const getHead = document => {
-    const h = /<head\b[^>]*>([\s\S]*?)<\/head\s*>/i.exec(document);
-    if (!h) throw Error("Rewards calculator head missing");
-    return { html: h[1], close: h.index + h[0].lastIndexOf("<") };
-  };
-  const head = getHead(html);
-  const existing = [...head.html.matchAll(new RegExp('<style\\b[^>]*\\b' + faceMarker + '\\b[^>]*>[\\s\\S]*?<\\/style>', 'gi'))];
-  const earlier = [...head.html.matchAll(normalHintRe)];
-  if (earlier.length !== 1) throw Error("Rewards calculator requires exactly one known normal preload");
-  if (existing.length > 1 || existing.length === 1 && (existing[0][0] !== face.exact || !head.html.endsWith(face.exact) || earlier[0][1] !== face.href)) {
-    throw Error("Rewards calculator rewritten font is not the pinned face");
+  if(previous){
+    const styles=[...old.inner.matchAll(styleRe)];
+    if(previous!==1||!old.inner.endsWith(marker)||!styles.length||styles.some(m=>sha(m[3])!==m[2])||
+       count(old.inner,hint(fullHref))!==1||count(old.inner,hint(siteHref))||count(old.inner,oldSrc)||
+       count(old.inner,newSrc)!==2) throw Error("Rewards calculator repeat delivery drift");
+    return {html,htmlBytesAfter:Buffer.byteLength(html),inlinedCount:0,cssBytes:0,fingerprint:sha(old.inner)};
   }
-  let input = html;
-  if (existing.length === 1) {
-    const original = siteFontRe.exec(head.html)?.[0];
-    if (!original) throw Error("Rewards calculator normal fallback missing");
-    input = input.slice(0, head.close - face.exact.length) + input.slice(head.close);
-    input = input.replace(hint(face.href), hint(original));
-  } else if (!siteFontRe.test(earlier[0][1])) {
-    throw Error("Rewards calculator original font preload identity mismatch");
+  if(count(old.inner,hint(siteHref))!==1||count(old.inner,hint(fullHref))||
+     old.inner.includes("data-dp-rewards-calculator-normal")) throw Error("Rewards calculator normal preload identity");
+  const inlined=transformManualCardStyles(html,readCss);
+  const next=headOf(inlined.html);
+  const styles=[...next.inner.matchAll(styleRe)];
+  const matched=styles.filter(m=>count(m[3],oldSrc)>0);
+  if(matched.length!==1||count(matched[0][3],oldSrc)!==1||
+     count(next.inner,newSrc)!==1||sha(matched[0][3])!==matched[0][2]) {
+    throw Error("Rewards calculator original Latin CSS identity");
   }
-  const result = transformManualCardStyles(input, readCss);
-  const compiled = getHead(result.html);
-  const matches = [...compiled.html.matchAll(normalHintRe)];
-  const originalHref = matches[0]?.[1];
-  if (matches.length !== 1 || !siteFontRe.test(originalHref ?? "")
-      || !new RegExp("src:url\\(" + escape(originalHref) + "\\)").test(compiled.html)
-      || !fullFontRe.test(compiled.html)) {
-    throw Error("Rewards calculator original normal fallback faces must remain");
+  const [tag,href,,css]=matched[0];
+  const scope=css.replace(oldSrc,newSrc);
+  const newTag='<style data-dp-manual-card-css="'+href+'" data-dp-css-sha256="'+sha(scope)+'">'+scope+"</style>";
+  const converted=next.inner.replace(tag,newTag).replace(hint(siteHref),hint(fullHref))+marker;
+  if(count(converted,newSrc)!==2||count(converted,hint(fullHref))!==1||count(converted,oldSrc)) {
+    throw Error("Rewards calculator normal face coalescing mismatch");
   }
-  const candidate = result.html.slice(0, compiled.close).replace(hint(originalHref), hint(face.href))
-    + face.exact + result.html.slice(compiled.close);
-  if (existing.length === 1 && candidate !== html) throw Error("Rewards calculator style delivery no longer idempotent");
-  return { ...result, html: candidate, inlinedCount: result.inlinedCount + Number(existing.length === 0),
-    cssBytes: result.cssBytes + Buffer.byteLength(face.exact), fingerprint: sha(result.fingerprint + "\0" + face.exact) };
+  const output=inlined.html.slice(0,next.start)+converted+inlined.html.slice(next.end);
+  return {...inlined,html:output,htmlBytesAfter:Buffer.byteLength(output),fingerprint:sha(converted)};
 }
 
 export async function inlineRewardsCalculatorStyles(dist) {
-  const face = await rewardsCalculatorFace();
-  const target = path.join(await realpath(dist), "_astro");
-  if (!(await lstat(target)).isDirectory() || await realpath(target) !== target) throw Error("Rewards calculator asset folder identity");
-  const destination = path.join(target,face.name);
-  const verify = async () => {
-    if (!(await lstat(destination)).isFile() || await realpath(destination) !== destination
-        || !(await readFile(destination)).equals(face.binary)) throw Error("Rewards calculator font asset drift");
+  const target=path.join(await realpath(dist),"_astro");
+  if(!(await lstat(target)).isDirectory()||await realpath(target)!==target) throw Error("Rewards calculator asset folder identity");
+  const files=await readdir(target);
+  const verify=async(pattern,digest)=>{
+    const names=files.filter(file=>pattern.test("/_astro/"+file));
+    if(names.length!==1) throw Error("Rewards calculator font asset identity");
+    const location=path.join(target,names[0]);
+    if(!(await lstat(location)).isFile()||await realpath(location)!==location||sha(await readFile(location))!==digest) {
+      throw Error("Rewards calculator original Latin asset drift");
+    }
+    return "/_astro/"+names[0];
   };
-  await verify().catch(error => { if (error.code !== "ENOENT") throw error; });
-  const rows = await inlineExactRouteStyles(dist, {
-    routes: [route],
-    label: "Rewards calculator",
-    transform: (html, readCss) => transformRewardsCalculatorStyles(html, readCss, face),
-    isExpectedBody(body) {
-      const doc = [...nodes(parse(body))];
-      const island = doc.filter(n => n.tagName === "astro-island"
-        && /^\/_astro\/RewardsCalculator\.[\w-]+\.js$/.test(attr(n,"component-url") ?? ""));
-      const form = doc.filter(n => n.tagName === "form" && attr(n,"class") === "dp-calc-form");
-      const methodology = doc.filter(n => n.tagName === "section" && attr(n,"id") === "methodology");
-      return island.length === 1 && form.length === 1 && methodology.length === 1;
+  const [siteHref,fullHref]=await Promise.all([verify(site,siteSha),verify(full,fullSha)]);
+  return inlineExactRouteStyles(dist,{
+    routes:[route],label:"Rewards calculator",
+    transform:(html,readCss)=>transformRewardsCalculatorStyles(html,readCss,{siteHref,fullHref}),
+    isExpectedBody(body){
+      const doc=[...nodes(parse(body))];
+      const island=doc.filter(n=>n.tagName==="astro-island"&&/^\/_astro\/RewardsCalculator\.[\w-]+\.js$/.test(attr(n,"component-url")??""));
+      const form=doc.filter(n=>n.tagName==="form"&&attr(n,"class")==="dp-calc-form");
+      const methodology=doc.filter(n=>n.tagName==="section"&&attr(n,"id")==="methodology");
+      return island.length===1&&form.length===1&&methodology.length===1;
     },
   });
-  await writeFile(destination,face.binary,{flag:"wx"}).catch(async error => {
-    if (error.code !== "EEXIST") throw error;
-    await verify();
-  });
-  return rows;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-  inlineRewardsCalculatorStyles(process.argv[2] ?? path.join(root,"dist"))
-    .then(([row]) => console.log("[rewards-calculator-style-delivery] " + row.route + " " + row.inlinedCount + " exact deliveries"))
-    .catch(error => { console.error(error.message); process.exitCode = 1; });
+if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
+  const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"../..");
+  inlineRewardsCalculatorStyles(process.argv[2]??path.join(root,"dist"))
+    .then(([row])=>console.log("[rewards-calculator-style-delivery] "+row.route+" "+row.inlinedCount+" exact deliveries"))
+    .catch(error=>{console.error(error.message);process.exitCode=1;});
 }
