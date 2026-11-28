@@ -15,9 +15,16 @@ interface Props {
 }
 
 const { title, description, liveCount, bandLabel } = Astro.props;
+// These bands repeatedly miss the production paint budget. Route their
+// footer contact through the same inbox on About without requiring the
+// domain's email decoder on these two pages. Do not change Cloudflare.
+const footerContactViaAbout = [
+  "/salary-transfer/aed-30000-to-50000/",
+  "/salary-transfer/aed-50000-plus/",
+].includes(Astro.url.pathname);
 ---
 
-<BaseLayout title={title} description={description} fullWidth>
+<BaseLayout title={title} description={description} fullWidth footerContactViaAbout={footerContactViaAbout}>
   <header class="dp-pagehead is-narrow">
     <div class="crumb">Tools / <a href="/salary-transfer/" class="crumb-link">Salary transfer</a></div>
     <h1>Salary transfer offers: <em>{bandLabel}</em></h1>
