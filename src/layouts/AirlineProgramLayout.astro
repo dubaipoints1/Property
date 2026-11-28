@@ -10,6 +10,7 @@ import BaseLayout from "./BaseLayout.astro";
 import UtilityPageHead from "~/components/UtilityPageHead.astro";
 import ImageCredit from "~/components/ImageCredit.astro";
 import StockImage from "~/components/StockImage.astro";
+import HotelPhotoVariant from "~/components/HotelPhotoVariant.astro";
 import ProgrammeContents from "~/components/ProgrammeContents.astro";
 import ProgrammeHub from "~/components/ProgrammeHub.astro";
 import { getStockEntry } from "~/lib/stockManifest";
@@ -33,6 +34,7 @@ interface Props {
   headings: { depth: number; slug: string; text: string }[];
   /** Which programme directory this hub sits under (11 Oct 2026 hotels split). */
   section?: "airlines" | "hotels";
+  hotelHeroAvif?: boolean;
 }
 
 const {
@@ -48,6 +50,7 @@ const {
   relatedCards = [],
   headings,
   section = "airlines",
+  hotelHeroAvif = false,
 } = Astro.props;
 
 const sectionPath = `/${section}/`;
@@ -55,6 +58,7 @@ const sectionName = section === "hotels" ? "Hotels" : "Airlines";
 const hero = slug ? programmeImage(slug) : undefined;
 const heroEntry = hero ? getStockEntry(hero.slug) : undefined;
 const hasPhotoCredit = heroEntry?.source === "pexels" || heroEntry?.source === "unsplash";
+const heroSizes = "(max-width: 719px) calc(100vw - 32px), 336px";
 const transferTo = slug && Object.hasOwn(transferDestinations, slug);
 const transferFrom = slug && Object.hasOwn(transferOrigins, slug);
 const transferHref = transferTo ? `/transfer-finder/?to=${slug}` : transferFrom ? `/transfer-finder/?from=${slug}` : null;
@@ -138,13 +142,17 @@ const schema = {
 
     {hero && heroEntry && (
       <figure slot="media" class="dp-prog-figure">
-        <StockImage
+        {section === "hotels" && hotelHeroAvif ? (
+          <HotelPhotoVariant slug={hero.slug} sizes={heroSizes}>
+            <StockImage slug={hero.slug} class="dp-prog-image" sizes={heroSizes} delivery="feature" loading="eager" />
+          </HotelPhotoVariant>
+        ) : <StockImage
           slug={hero.slug}
           class="dp-prog-image"
-          sizes="(max-width: 719px) calc(100vw - 32px), 336px"
+          sizes={heroSizes}
           delivery="feature"
           loading="eager"
-        />
+        />}
         {(hero.caption || hasPhotoCredit) && (
           <figcaption class="dp-prog-photo-credit">
             {hero.caption && <span>{hero.caption}{hasPhotoCredit ? " ·" : ""}</span>}{" "}

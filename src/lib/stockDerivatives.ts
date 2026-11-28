@@ -98,6 +98,11 @@ export const LISTING_SIZES = {
   featured: "(max-width: 640px) calc(100vw - 42px), (max-width: 1023px) calc(100vw - 66px), 720px",
 } as const;
 
+// The Hotels directory repeats its lead image in the first grid tile.
+// Use this exact same selection for both mobile AVIF sources so the browser
+// reuses the response; the tile's ordinary srcset and sizes stay intact.
+export const HUB_HERO_PRIMARY_SIZES = "(max-width: 799px) calc(100vw - 32px), (max-width: 1199px) 42vw, 520px";
+
 // Issuer card art (data/card-art/manifest.json) gets one 360w derivative
 // for the ~120px rows on /cards/. Keep in step with CARD_ART_DERIVATIVES
 // in scripts/images/make-thumbs.mjs.
