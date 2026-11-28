@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Proof for the exact Yas Island Deal upright display font delivery."""
+"""Proof for exact, measured Deal upright display font delivery."""
 import argparse
 import importlib.util
 import json
@@ -18,11 +18,12 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 SPEC = importlib.util.spec_from_file_location("font_proof", pathlib.Path(__file__).with_name("subset-variable-fonts.py"))
 PROOF = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PROOF)
-ROUTE = "/deals/enbd-yas-island-parks-30pct/"
+POLICIES = {
+    "yas": ("/deals/enbd-yas-island-parks-30pct/", "newsreader-latin-wght-normal-yas-deal.woff2", "yas-deal-normal.manifest.json"),
+    "mann": ("/deals/dib-mann-marzi-15pct/", "newsreader-latin-wght-normal-mann-deal.woff2", "mann-deal-normal.manifest.json"),
+}
 PACKAGE = ROOT / "node_modules/@fontsource-variable/newsreader"
 SOURCE = PACKAGE / "files/newsreader-latin-wght-normal.woff2"
-FILE = "newsreader-latin-wght-normal-yas-deal.woff2"
-MANIFEST = "yas-deal-normal.manifest.json"
 WEIGHTS = [200, 300, 400, 450, 500, 600, 700, 800]
 VOID = set("area base br col embed hr img input link meta param source track wbr".split())
 TAGS = set("h1 h2 h3 h4 h5 h6 blockquote".split())
@@ -70,8 +71,10 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--dist", type=pathlib.Path, default=ROOT / "dist")
     ap.add_argument("--hb-shape", required=True)
+    ap.add_argument("--deal", choices=POLICIES, default="yas")
     ap.add_argument("--check", action="store_true")
     args = ap.parse_args()
+    route, filename, manifest_name = POLICIES[args.deal]
     hb = subprocess.run([args.hb_shape, "--version"], check=True, capture_output=True, text=True).stdout.splitlines()[0]
     if (fontTools.version, brotli.__version__, hb) != ("4.68.0", "1.2.1", "hb-shape (HarfBuzz) 14.2.1"):
         raise ValueError("Reviewed font toolchain required")
@@ -83,36 +86,37 @@ def main():
     package = json.loads((PACKAGE / "package.json").read_bytes())
     if (package["version"], package["license"], sha) != ("5.3.0", "OFL-1.1", owner["sourceSha256"]) or licence != (assets / "newsreader-OFL.txt").read_bytes():
         raise ValueError("Approved source or licence changed")
-    html = (args.dist / ROUTE.strip("/") / "index.html").read_bytes()
+    html = (args.dist / route.strip("/") / "index.html").read_bytes()
     parser = DisplayText()
     parser.feed(html.decode("utf8"))
     display = sorted(set(parser.display))
-    if parser.routes != [f"https://dubaipoints.ae{ROUTE}"] or len(display) < 4 or "DubaiPoints" not in display:
-        raise ValueError("Expected Yas Deal canonical and complete normal display corpus")
+    if parser.routes != [f"https://dubaipoints.ae{route}"] or len(display) < 4 or "DubaiPoints" not in display:
+        raise ValueError("Expected Deal canonical and complete normal display corpus")
     texts = sorted(set(display + ["000", "0123456789", "—"]))
     observed = {ord(ch) for text in texts for ch in text}
     cmap = TTFont(SOURCE).getBestCmap()
     supported = sorted(observed & set(cmap))
-    with tempfile.TemporaryDirectory(prefix="dp-yas-normal-") as scratch:
+    with tempfile.TemporaryDirectory(prefix="dp-deal-normal-") as scratch:
         folder = pathlib.Path(scratch)
         recipe = folder / "unicodes.txt"
         recipe.write_text(",".join(f"{cp:X}" for cp in PROOF.canonical_closure(supported, cmap)) + "\n")
-        output = folder / FILE
+        output = folder / filename
         subprocess.run([sys.executable, "-m", "fontTools.subset", str(SOURCE), f"--unicodes-file={recipe}",
                         f"--output-file={output}", *PROOF.FLAGS], check=True, capture_output=True, text=True)
         before, after, invariants = PROOF.inspect_tables(SOURCE, output, supported, WEIGHTS)
         shaping = PROOF.prove_shaping(args.hb_shape, before, after, folder, texts, texts, WEIGHTS)
-        shaping["limits"] = "Actual Yas Deal normal display strings and metric fixtures; shared/original fonts remain for unobserved glyphs."
+        shape_label = {"yas": "Yas", "mann": "Mann Marzi"}[args.deal]
+        shaping["limits"] = f"Actual {shape_label} Deal normal display strings and metric fixtures; shared/original fonts remain for unobserved glyphs."
         binary = output.read_bytes()
     if len(binary) >= 32_000:
-        raise ValueError("Exact Yas font would not offer the required saving")
-    manifest = dict(version=1, route=ROUTE, file=FILE, bytes=len(binary), sha256=PROOF.sha(binary),
+        raise ValueError("Exact Deal font would not offer the required saving")
+    manifest = dict(version=1, route=route, file=filename, bytes=len(binary), sha256=PROOF.sha(binary),
                     family="Newsreader Variable", style="normal", sourceSha256=sha, htmlSha256=PROOF.sha(html),
                     licence=dict(spdx="OFL-1.1", file="newsreader-OFL.txt", sha256=PROOF.sha(licence)),
                     tools=dict(fontTools=fontTools.version, brotli=brotli.__version__, harfBuzz=hb),
                     displayTexts=display, proofTexts=texts, widthMetricCodepoint=0x0030,
                     fallbackCodepoints=sorted(observed - set(cmap)), invariants=invariants, shaping=shaping)
-    for file, data in [(assets / FILE, binary), (assets / MANIFEST, PROOF.serialise(manifest))]:
+    for file, data in [(assets / filename, binary), (assets / manifest_name, PROOF.serialise(manifest))]:
         if args.check:
             if file.read_bytes() != data:
                 raise ValueError(f"Regeneration mismatch: {file.name}")

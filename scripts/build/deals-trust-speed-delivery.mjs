@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseFragment } from "parse5";
 import { inlineExactRouteStyles, STYLE_IDENTITY_TOKEN } from "./programme-style-delivery.mjs";
 import { transformDealsTrustStyles } from "./home-style-delivery.mjs";
-import { withYasDealNormalFace, YAS_DEAL_ROUTE, yasDealNormalFace } from "./yas-deal-normal-delivery.mjs";
+import { MANN_DEAL_ROUTE, withYasDealNormalFace, YAS_DEAL_ROUTE, yasDealNormalFace } from "./yas-deal-normal-delivery.mjs";
 import routes from "./deals-trust-speed-routes.json" with { type: "json" };
 
 const sourceSha = "48bc8861b9b2ca9300747cad4fd6a3b4ac3028d364df00bd1b72097baa75e509";
@@ -43,8 +43,9 @@ export async function dealsTrustFace(plan = routes) {
   return { asset, binary, declaration };
 }
 
-export function transformDealTrust(html, readCss, exactFace, yasNormal) {
-  const result = transformDealsTrustStyles(yasNormal ? withYasDealNormalFace(html,yasNormal) : html, readCss, !!yasNormal);
+export function transformDealTrust(html, readCss, exactFace, normal) {
+  const identified = normal ? (normal.route === MANN_DEAL_ROUTE ? "mann-deal" : "yas-deal") : null;
+  const result = transformDealsTrustStyles(normal ? withYasDealNormalFace(html,normal) : html, readCss, identified);
   const head = /<head\b[^>]*>([\s\S]*?)<\/head\s*>/i.exec(result.html);
   if (!head) throw Error("Deal/Trust head missing");
   const existing = [...head[1].matchAll(STYLE_IDENTITY_TOKEN)].map(([t]) => t)
@@ -82,10 +83,11 @@ export function expectedDealTrustBody(body, route) {
 
 export async function inlineDealsTrust(dist, plan = routes) {
   const { asset, binary, declaration } = await dealsTrustFace(plan);
-  const yas = plan.includes(YAS_DEAL_ROUTE) ? await yasDealNormalFace() : undefined;
+  const compactNormals = await Promise.all([YAS_DEAL_ROUTE,MANN_DEAL_ROUTE]
+    .filter(route => plan.includes(route)).map(route => yasDealNormalFace(route)));
   const dir = path.join(await realpath(dist), "_astro");
   if (!(await lstat(dir)).isDirectory() || await realpath(dir) !== dir) throw Error("Deal/Trust exact asset directory mismatch");
-  const fontFiles = await Promise.all([{asset,binary},...(yas ? [yas] : [])].map(async item => {
+  const fontFiles = await Promise.all([{asset,binary},...compactNormals].map(async item => {
     const file = path.join(dir,item.asset);
     const verify = async () => {
       if (!(await lstat(file)).isFile() || await realpath(file) !== file || !(await readFile(file)).equals(item.binary)) {
@@ -100,9 +102,10 @@ export async function inlineDealsTrust(dist, plan = routes) {
     label: "Deal/Trust",
     transform(html, css) {
       const head = /<head\b[^>]*>([\s\S]*?)<\/head\s*>/i.exec(html)?.[1] ?? "";
-      const useYas = yas && [...head.matchAll(STYLE_IDENTITY_TOKEN)].some(([tag]) =>
-        tag === `<link rel="canonical" href="https://dubaipoints.ae${YAS_DEAL_ROUTE}">`);
-      return transformDealTrust(html, css, declaration, useYas ? yas : undefined);
+      const tags = [...head.matchAll(STYLE_IDENTITY_TOKEN)].map(([tag]) => tag);
+      const standard = compactNormals.find(face => tags.includes(
+        `<link rel="canonical" href="https://dubaipoints.ae${face.route}">`));
+      return transformDealTrust(html, css, declaration, standard);
     },
     isExpectedBody: expectedDealTrustBody,
   });
