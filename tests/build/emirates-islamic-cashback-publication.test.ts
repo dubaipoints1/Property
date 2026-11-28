@@ -45,6 +45,7 @@ test("built listing, Finder, Compare and calculator preserve the text-only publi
   assert.match(base, /Listed standard annual fee before any waiver/);
   assert.doesNotMatch(base, /<dt>Standard renewal fee<\/dt>|Check issuer terms|emiratesislamic\.ae/);
   assert.match(sibling, /Check issuer terms/);
+  assert.match(sibling, /href="https:\/\/(?:www\.)?emiratesislamic\.ae\//);
 
   const hydration = read("/calculator/").match(/<astro-island\b[^>]*\bprops="([^"]+)"/g);
   assert.ok(hydration);
@@ -52,10 +53,16 @@ test("built listing, Finder, Compare and calculator preserve the text-only publi
   assert.ok(attrs);
   const props = JSON.parse(attrs.replaceAll("&quot;", '"').replaceAll("&amp;", "&"));
   const cards = props.cards?.[1] as Array<[number, { slug: [number, string] }]>;
+  assert.ok(Array.isArray(cards) && cards.length > 100);
   const calcRecord = cards.find(([, row]) => row.slug[1] === slug)?.[1];
   assert.ok(calcRecord);
   const calcSibling = cards.find(([, row]) => row.slug[1] === "emirates-islamic-cashback-plus")?.[1];
   assert.ok(calcSibling);
-  assert.doesNotMatch(JSON.stringify(calcRecord), privateIssuerFields);
-  assert.match(JSON.stringify(calcSibling), /emiratesislamic\.ae/);
+  // Calculator is a ranking-only consumer. Neither the held profile nor
+  // the ordinary sibling needs to serialise issuer URLs or evidence. The
+  // positive control above confirms the public sibling link still exists.
+  for (const item of [calcRecord, calcSibling]) {
+    assert.deepEqual(Object.keys(item).sort(), ["bank", "model", "name", "slug"]);
+    assert.doesNotMatch(JSON.stringify(item), privateIssuerFields);
+  }
 });
