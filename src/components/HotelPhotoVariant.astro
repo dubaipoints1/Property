@@ -1,0 +1,21 @@
+---
+// An opt-in delivery alternative for existing hotel photographs only. The
+// caller's unchanged image (including attribution, art and priority) is
+// always the fallback; the picture wrapper adds no layout box.
+import { getStockEntry } from "../lib/stockManifest";
+import { stockAvifSrcset } from "../lib/stockDerivatives";
+
+interface Props { slug: string; sizes: string; }
+const { slug, sizes } = Astro.props;
+const entry = getStockEntry(slug);
+const avif = import.meta.env.PROD && entry && (entry.source === "pexels" || entry.source === "unsplash")
+  ? stockAvifSrcset(entry, "feature")
+  : undefined;
+---
+
+{avif ? (
+  <picture style="display:contents">
+    <source type="image/avif" media="(max-width: 600px) and (max-resolution: 2dppx)" srcset={avif} sizes={sizes} />
+    <slot />
+  </picture>
+) : <slot />}

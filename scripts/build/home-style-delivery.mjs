@@ -317,12 +317,20 @@ export function transformManualCardStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "manual-card", "Manual card");
 }
 
+export function transformGuideMediaStyles(html, readCss) {
+  return transformStylesWithNormalFontHints(html, readCss, "guide-media", "Guide supporting media");
+}
+
 export function transformTrustPageStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "trust-page", "Trust page");
 }
 
 export function transformDealsDirectoryStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "deals-directory", "Deals directory");
+}
+
+export function transformNewsArchiveStyles(html, readCss) {
+  return transformStylesWithNormalFontHints(html, readCss, "news-archive", "News archive");
 }
 
 export function transformDealsTrustStyles(html, readCss, compactNormal = null) {

@@ -11,10 +11,12 @@
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import StockImage from "~/components/StockImage.astro";
 import EditorialHubHero from "~/components/EditorialHubHero.astro";
+import HotelPhotoVariant from "~/components/HotelPhotoVariant.astro";
 import { collectionPageGraph, siteUrlFrom } from "~/lib/schema";
 import { getCollection } from "astro:content";
 import { isHotelProgramme, programmeHref, programmeImage } from "~/lib/programmes";
 import { getStockEntry } from "~/lib/stockManifest";
+import { HUB_HERO_PRIMARY_SIZES } from "~/lib/stockDerivatives";
 import { dpValueSub } from "~/lib/valuations";
 
 const programmes = (await getCollection("programs", (p) => isHotelProgramme(p.id))).sort((a, b) =>
@@ -25,6 +27,9 @@ const visualProgrammes = programmes.filter((p) => {
   return entry?.source === "pexels" || entry?.source === "unsplash";
 });
 const heroFeature = (p: typeof programmes[number] | undefined) => p ? { ...programmeImage(p.id), title: p.data.name, href: programmeHref(p.id), eyebrow: p.data.currencyName } : undefined;
+const primary = heroFeature(visualProgrammes[0]);
+// The partly visible first tile repeats the lead photograph. Its mobile AVIF
+// source uses exactly the lead's candidate sizes to reuse the request.
 
 const siteUrl = siteUrlFrom(Astro.site);
 const schema = collectionPageGraph({
@@ -44,7 +49,7 @@ const schema = collectionPageGraph({
 >
   <article class="dp-article is-wide">
     <header class="dp-article-head">
-      <EditorialHubHero primary={heroFeature(visualProgrammes[0])} secondary={heroFeature(visualProgrammes[1])}>
+      <EditorialHubHero primary={primary} secondary={heroFeature(visualProgrammes[1])} hotelPrimaryAvif>
       <p class="dp-article-eyebrow">Hotels</p>
       <h1 class="dp-article-title">Hotel programmes.</h1>
       <p class="dp-article-lede">
@@ -57,22 +62,30 @@ const schema = collectionPageGraph({
       </EditorialHubHero>
     </header>
 
-    <div class="dp-dir-grid">
+    <div class="dp-dir-grid" data-hotel-directory-art>
       {programmes.map((p) => {
         const value = dpValueSub(p.id);
         const image = programmeImage(p.id);
         const entry = getStockEntry(image.slug);
         const stockPhoto = entry?.source === "pexels" || entry?.source === "unsplash" ? entry : undefined;
+        const photo = {
+          slug: image.slug,
+          class: "dp-hotel-tile-img",
+          sizes: "(max-width: 639px) calc(100vw - 74px), (max-width: 1023px) calc(50vw - 65px), 310px",
+        };
         const titleId = `hotel-${p.id}`;
         return (
           <a class="dp-dir-tile dp-hotel-tile" href={programmeHref(p.id)} aria-labelledby={titleId}>
             {entry && (
               <span class="dp-hotel-tile-media">
-                <StockImage
-                  slug={image.slug}
-                  class="dp-hotel-tile-img"
-                  sizes="(max-width: 639px) calc(100vw - 74px), (max-width: 1023px) calc(50vw - 65px), 310px"
-                />
+                {stockPhoto && primary?.slug === image.slug ? (
+                  <HotelPhotoVariant slug={image.slug} sizes={HUB_HERO_PRIMARY_SIZES}><StockImage {...photo} /></HotelPhotoVariant>
+                ) : stockPhoto ? (
+                  <span class="dp-hotel-tile-photo" data-hotel-tile-art>
+                    <template data-hotel-tile-photo><StockImage {...photo} /></template>
+                    <noscript><StockImage {...photo} /></noscript>
+                  </span>
+                ) : <StockImage {...photo} />}
                 {(image.caption || stockPhoto) && (
                   <span class="dp-hotel-tile-credit">
                     {image.caption}{image.caption && stockPhoto ? " · " : ""}
@@ -92,6 +105,7 @@ const schema = collectionPageGraph({
         );
       })}
     </div>
+    <script is:inline type="module" src="/scripts/hotel-directory-art.mjs"></script>
 
     <section class="dp-prose">
       <p>
@@ -114,6 +128,12 @@ const schema = collectionPageGraph({
     gap: 6px;
     margin-block-end: 6px;
   }
+  .dp-hotel-tile-photo {
+    display: block;
+    min-inline-size: 0;
+    aspect-ratio: 16 / 9;
+  }
+  .dp-hotel-tile-photo noscript { display: contents; }
   .dp-hotel-tile-media :global(.dp-hotel-tile-img) {
     display: block;
     inline-size: 100%;
