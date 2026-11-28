@@ -12,15 +12,20 @@ interface Props {
   class?: string;
   coverSize?: "hero" | "med";
   loading?: "eager" | "lazy";
+  viewportDeferred?: boolean;
 }
 
-const { slug, name, class: className, coverSize = "med", loading = "lazy" } = Astro.props;
+const { slug, name, class: className, coverSize = "med", loading = "lazy", viewportDeferred = false } = Astro.props;
 const mark = bankHasTextOnlyMark(slug) ? null : bankMark(slug);
+const logo = mark ? { src: mark.src, alt: `${name} logo`, loading, decoding: "async" as const } : null;
 ---
 
-<span class:list={["dp-bank-visual", className, `is-${coverSize}`, { "is-plated": mark?.plated, "is-text-only": !mark }]}>
+<span class:list={["dp-bank-visual", className, `is-${coverSize}`, { "is-plated": mark?.plated, "is-text-only": !mark }]} data-dp-bank-art-slot={logo && viewportDeferred ? true : undefined}>
   <span class="dp-bank-visual-inner">
-    {mark ? <img src={mark.src} alt={`${name} logo`} loading={loading} decoding="async" />
+    {logo ? viewportDeferred ? <>
+      <template data-cards-art-template><img {...logo} /></template>
+      <noscript><img {...logo} /></noscript>
+    </> : <img {...logo} />
       : <span class="dp-bank-visual-name" aria-hidden="true">{name}</span>}
   </span>
 </span>
