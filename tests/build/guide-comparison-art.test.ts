@@ -35,7 +35,8 @@ test("only the seven measured guides opt in, retaining original art and photo co
   for (const url of GUIDE_COMPARISON_ART_ROUTES) {
     assert.ok(Array.isArray(scope[url]?.compare));
     assert.equal(new Set(scope[url].compare).size,4, url+" retains the original four images via the separately tested post-Pagefind gate");
-    assert.equal(scope[url].supporting, undefined);
+    assert.equal(scope[url].supporting,url==="/guides/best-no-annual-fee-cards-uae-2026/"?
+      "guide-best-no-annual-fee-cards-uae-2026":undefined);
   }
 });
 

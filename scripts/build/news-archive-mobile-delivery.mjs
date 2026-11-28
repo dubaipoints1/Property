@@ -1,20 +1,29 @@
 // Only routes with a saved public mobile miss are eligible.
+import { createHash } from "node:crypto";
 import { lstat, readFile, realpath, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parse, parseFragment } from "parse5";
-import { inlineExactRouteStyles } from "./programme-style-delivery.mjs";
+import { inlineExactRouteStyles, STYLE_IDENTITY_TOKEN } from "./programme-style-delivery.mjs";
 import { transformNewsArchiveStyles } from "./home-style-delivery.mjs";
+import { polandGuideFaceBundle } from "./poland-guide-style-delivery.mjs";
 import scope from "./news-archive-mobile-routes.json" with { type: "json" };
+import skopjeProof from "./news-skopje-italic-proof.json" with { type: "json" };
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const scriptPath = "/scripts/news-supporting-photo.mjs";
 const moduleTag = `<script type="module" src="${scriptPath}"></script>`;
 const slotKey = "data-dp-news-supporting-photo";
 const template = "data-dp-news-photo-template";
+export const SKOPJE_ARTICLE = "/news/flydubai-dubai-skopje-three-weekly-from-1-april-2027/";
+const skopjeCanon = `<link rel="canonical" href="https://dubaipoints.ae${SKOPJE_ARTICLE}">`;
+const skopjeMarker = "data-dp-news-skopje-italic";
 const attr = (n, k) => n?.attrs?.find(x=>x.name===k)?.value;
 const cls = (n, k) => (attr(n,"class")??"").split(/\s+/).includes(k);
 function* nodes(n) { yield n; for(const c of n.childNodes??[]) yield* nodes(c); }
+const text = n=>n.nodeName==="#text"?n.value:(n.childNodes??[]).map(text).join("");
+const clean = s=>s.replace(/\s+/g," ").trim();
+const sha = s=>createHash("sha256").update(s).digest("hex");
 const single = (list,label) => {
   if (list.length!==1) throw Error("News archive identity mismatch: "+label);
   return list[0];
@@ -26,13 +35,79 @@ const getEntry = (route) => {
   if (!slug||!config||config.styles!==true||typeof config.photo!=="boolean") throw Error("News archive scope mismatch");
   return {slug,config};
 };
-const expectedBody = (body) => [...nodes(parseFragment(body))]
-  .filter(n=>n.tagName==="article"&&cls(n,"dp-reading-shell")).length===1;
+function hasSkopjeCorpus(article) {
+  const children = [...nodes(article)];
+  const [lead,...extraLead] = children.filter(n=>attr(n,"data-reading-photo-lead")!==undefined);
+  const photo = lead && [...nodes(lead)].filter(n=>n.tagName==="img"&&cls(n,"article-hero-image"));
+  const img = photo?.length===1?photo[0]:null;
+  const exactLead = !extraLead.length && attr(img,"loading")==="eager" && attr(img,"fetchpriority")==="high"
+    && attr(img,"data-stock-slug")==="news-"+getEntry(SKOPJE_ARTICLE).slug;
+  const decks = children.filter(n=>n.tagName==="p"&&cls(n,"deck")&&cls(n.parentNode?.parentNode,"dp-reading-head")).map(n=>clean(text(n)));
+  const emphasis = children.filter(n=>["em","i","blockquote","figcaption"].includes(n.tagName))
+    .map(n=>clean(text(n))).filter(Boolean);
+  return exactLead && decks.length===1 && decks[0]===skopjeProof.deck &&
+    JSON.stringify(emphasis)===JSON.stringify(skopjeProof.emphasis);
+}
+const expectedBody = (body,route) => {
+  const articles=[...nodes(parseFragment(body))].filter(n=>n.tagName==="article"&&cls(n,"dp-reading-shell"));
+  return articles.length===1 && (route!==SKOPJE_ARTICLE || hasSkopjeCorpus(articles[0]));
+};
+export const isSkopjeNewsBody=body=>expectedBody(body,SKOPJE_ARTICLE);
+const isSkopjeHead = head => [...head.matchAll(STYLE_IDENTITY_TOKEN)].some(([token])=>token===skopjeCanon);
 
-export function deliverNewsStyles(dist) {
+export async function skopjeItalicFace() {
+  const {config}=getEntry(SKOPJE_ARTICLE);
+  const {bundle}=await polandGuideFaceBundle();
+  const face=single(bundle.filter(f=>f.sourcePrefix==="newsreader-latin-wght-italic-site"),"shared exact Latin italic");
+  const region=face.unicodeRange.split(",").map(s=>s.slice(2).split("-").map(n=>Number.parseInt(n,16)));
+  const corpus=[...skopjeProof.deck,...skopjeProof.emphasis.flatMap(s=>[...s]),...skopjeProof.widthMetricProbe];
+  const cmap=new Set(face.invariants.codepoints);
+  if(config.photo || skopjeProof.route!==SKOPJE_ARTICLE || skopjeProof.proof?.allEqual!==true || skopjeProof.proof?.shapingCases!==165
+     || skopjeProof.proof?.licence!=="OFL-1.1" || face.sourceSha256!==skopjeProof.sourceSha256
+     || face.sha256!==skopjeProof.replacementSha256 || face.sourceBytes!==skopjeProof.originalBytes
+     || face.binary.length!==skopjeProof.replacementBytes || corpus.some(c=>{
+       const p=c.codePointAt(0);
+       return !cmap.has(p)||!region.some(([lo,hi=lo])=>p>=lo&&p<=hi);
+     })) throw Error("News Skopje italic coverage or source drift");
+  return {...face,css:`<style ${skopjeMarker}="${face.sha256}">${face.rule}</style>`};
+}
+
+export function transformSkopjeNewsStyles(html,readCss,face) {
+  const h = /<head\b[^>]*>([\s\S]*?)<\/head>/i.exec(html);
+  if(!h || !isSkopjeHead(h[1])) throw Error("News Skopje canonical mismatch");
+  const prior = [...h[1].matchAll(new RegExp(`<style\\b[^>]*\\b${skopjeMarker}\\b[^>]*>[\\s\\S]*?<\\/style>`,"g"))];
+  if(prior.length && (prior.length!==1 || prior[0][0]!==face.css || !h[1].endsWith(face.css))) throw Error("News Skopje prior rule drift");
+  const result=transformNewsArchiveStyles(html,readCss);
+  const next=/<head\b[^>]*>([\s\S]*?)<\/head>/i.exec(result.html);
+  const styleCSS=[...next[1].matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(m=>m[1]).join("\n");
+  const original=[...styleCSS.matchAll(/@font-face\{([^{}]+)\}/g)].filter(m=>m[1].includes(`src:url(${face.sourceHref})`));
+  if(!original.length || !original.every(m=>m[1].includes("font-family:Newsreader Variable;")
+      && m[1].includes("font-style:italic;") && m[1].includes("font-weight:200 800;")
+      && m[1].includes(`unicode-range:${face.sourceRange}`))) throw Error("News Skopje original italic fallback drift");
+  if (prior.length) {
+    if (result.html!==html) throw Error("News Skopje exact stylesheet order drift");
+    return result;
+  }
+  const at=next.index+next[0].lastIndexOf("</head>"), updated=result.html.slice(0,at)+face.css+result.html.slice(at);
+  return {...result,html:updated,htmlBytesAfter:Buffer.byteLength(updated),inlinedCount:result.inlinedCount+1,
+    cssBytes:result.cssBytes+Buffer.byteLength(face.css),fingerprint:sha(result.fingerprint+"\0"+face.css)};
+}
+
+export async function deliverNewsStyles(dist) {
   const routes=Object.keys(scope);
   routes.forEach(getEntry);
-  return inlineExactRouteStyles(dist,{routes,label:"News archive",transform:transformNewsArchiveStyles,isExpectedBody:expectedBody});
+  const face=await skopjeItalicFace(), build=await realpath(dist);
+  // The Poland build step already emitted the content-addressed same-source
+  // asset. Confirm both compiled resources rather than creating a second copy.
+  for(const [rel,expected] of [[face.sourceHref.slice(1),face.sourceSha256],[`_astro/${face.asset}`,face.sha256]]) {
+    const file=path.join(build,rel);
+    if(!(await lstat(file)).isFile()||await realpath(file)!==file||sha(await readFile(file))!==expected) {
+      throw Error("News Skopje compiled font identity drift");
+    }
+  }
+  const transform=(html,readCss)=>isSkopjeHead(html.slice(0,html.indexOf("</head>")))
+    ? transformSkopjeNewsStyles(html,readCss,face):transformNewsArchiveStyles(html,readCss);
+  return inlineExactRouteStyles(dist,{routes,label:"News archive",transform,isExpectedBody:expectedBody});
 }
 
 export function planNewsSupportingPhoto(html,route,stock) {

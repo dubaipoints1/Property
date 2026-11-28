@@ -38,7 +38,7 @@ test("the exact supporting images alone gain a native narrow AVIF and retain the
     assert.throws(()=>transformGuideSupportingPhoto(html,"/guides/",entry),/route drift/);
   }
   const config=read("astro.config.mjs").toString();
-  assert.match(config,/integrations: \[\s*guideSupportingPhotoDelivery\(\),\s*compactAssets\(\)/);
+  assert.match(config,/integrations: \[\s*guideSupportingPhotoDelivery\(\),(?:\s*\/\/[^\n]*\n)*\s*hotelDetailPhotoDelivery\(\),\s*compactAssets\(\)/);
 });
 
 test("the approved same-source 800w codec meets byte, no-crop geometry and pixel-quality bounds at LH device size", async ()=>{

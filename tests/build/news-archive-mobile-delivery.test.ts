@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { planNewsSupportingPhoto } from "../../scripts/build/news-archive-mobile-delivery.mjs";
+import { isSkopjeNewsBody, planNewsSupportingPhoto, SKOPJE_ARTICLE, skopjeItalicFace, transformSkopjeNewsStyles } from "../../scripts/build/news-archive-mobile-delivery.mjs";
 import { transformNewsArchiveStyles } from "../../scripts/build/home-style-delivery.mjs";
+import skopjeProof from "../../scripts/build/news-skopje-italic-proof.json" with { type: "json" };
 import scope from "../../scripts/build/news-archive-mobile-routes.json" with { type: "json" };
 
 const route="/news/adcb-365-cashback-earn-table-rebalance-2026/";
@@ -38,4 +39,24 @@ test("News stylesheet delivery preserves the original cascade, body and analytic
   assert.match(result.html,/<script>function tracker\(\)\{return true\};<\/script>/);
   assert.ok(result.html.includes(css));
   assert.equal(transformNewsArchiveStyles(result.html,()=>{throw Error("CSS reopened")}).html,result.html);
+});
+
+test("Skopje only: reuse the verified same-source italic without changing eager lead, scripts, or fallback",async()=>{
+  const face=await skopjeItalicFace();
+  assert.equal(face.binary.length,34_324);
+  const source=css+`@font-face{font-family:Newsreader Variable;font-style:italic;font-display:swap;font-weight:200 800;src:url(${face.sourceHref})format("woff2-variations");unicode-range:${face.sourceRange}}`;
+  const lead=img.replace(id,"news-"+SKOPJE_ARTICLE.split("/")[2]).replace('loading="lazy"','loading="eager"').replace('fetchpriority="low"','fetchpriority="high"');
+  const body=`<article class="dp-reading-shell"><header class="dp-reading-head"><div><p class="deck">${skopjeProof.deck}</p></div></header>`
+     +`<div data-reading-photo-lead>${lead}</div><figcaption>${skopjeProof.emphasis[0]}</figcaption><em>${skopjeProof.emphasis[1]}</em></article>`;
+  const old=doc(body).replace(`https://dubaipoints.ae${route}`,`https://dubaipoints.ae${SKOPJE_ARTICLE}`);
+  assert.ok(isSkopjeNewsBody(body));
+  assert.equal(isSkopjeNewsBody(body.replace("North Macedonia","North Macédonia")),false);
+  assert.equal(isSkopjeNewsBody(body.replace('loading="eager"','loading="lazy"')),false);
+  const result=transformSkopjeNewsStyles(old,()=>source,face);
+  const standard=transformNewsArchiveStyles(old,()=>source);
+  assert.equal(result.html.replace(face.css,""),standard.html);
+  assert.ok(result.html.includes(lead)&&result.html.includes(source));
+  assert.equal(transformSkopjeNewsStyles(result.html,()=>{throw Error("CSS reopened")},face).html,result.html);
+  assert.throws(()=>transformSkopjeNewsStyles(old,()=>css,face),/original italic fallback drift/);
+  assert.throws(()=>transformSkopjeNewsStyles(doc(body),()=>source,face),/canonical mismatch/);
 });
