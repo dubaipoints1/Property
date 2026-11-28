@@ -25,7 +25,7 @@ SOURCE_SHA = {
 }
 WEIGHTS = [200, 300, 400, 450, 500, 600, 700, 800]
 ITALIC = "newsreader-latin-wght-italic-salary-bands.woff2"
-NORMAL = "newsreader-latin-wght-normal-salary-calculator.woff2"
+NORMAL = "newsreader-latin-wght-normal-salary-bands.woff2"
 VOID = set("area base br col embed hr img input link meta param source track wbr".split())
 
 
@@ -129,21 +129,12 @@ def main():
     deck, routes, normal_texts = band_sources(args.dist)
     italic_texts = [deck, *routes.values(), "000"]
     italic_points = sorted({ord(ch) for text in italic_texts for ch in text})
-    normal_texts = sorted(set([*normal_texts, "0", "AED 1,234.50", "October–March", "Reference — conditions"]))
+    normal_texts = sorted(set([*normal_texts, "0", "0123456789", "AED 1,234.50", "October–March",
+                              "Reference — conditions", "No current offers in the latest sweep.",
+                              "No offers match — yet."]))
     normal_points = sorted({ord(ch) for text in normal_texts for ch in text})
     italic_leaf, italic_source = font_source("italic")
     normal_leaf, normal_source = font_source("normal")
-    italic_cmap = TTFont(italic_source).getBestCmap()
-    if not set(italic_points) <= set(italic_cmap):
-        raise ValueError("Salary-band italic text requires a glyph outside the source cmap")
-
-    normal = assets / NORMAL
-    normal_manifest = json.loads((assets / "salary-calculator-normal.manifest.json").read_bytes())
-    normal_cmap = set(TTFont(normal).getBestCmap())
-    if normal_manifest["file"] != NORMAL or normal_manifest["sha256"] != PROOF.sha(normal.read_bytes()) or \
-       normal_manifest["sourceSha256"] != SOURCE_SHA["normal"] or not set(normal_points) <= normal_cmap:
-        raise ValueError("Default band display text or pinned compact normal changed; recheck repertoire")
-
     def manifest(style, filename, source, alias, binary, texts, invariants, shaping):
         for case in shaping["cases"]:
             case["corpus"] = "salary-band-italic-heading-deck-and-width" if style == "italic" else "salary-band-default-display-headings-and-figures"
@@ -155,33 +146,38 @@ def main():
                     tools=dict(fontTools=fontTools.version, brotli=brotli.__version__, harfBuzz=hb),
                     invariants=invariants, shaping=shaping)
 
-    with tempfile.TemporaryDirectory(prefix="dp-salary-bands-font-") as scratch:
-        scratch = pathlib.Path(scratch)
-        italic_dir, normal_dir = scratch / "italic", scratch / "normal"
-        italic_dir.mkdir()
-        normal_dir.mkdir()
-        unicodes = italic_dir / "unicodes.txt"
-        unicodes.write_text(",".join(f"{cp:X}" for cp in PROOF.canonical_closure(italic_points, italic_cmap)) + "\n")
-        subset = italic_dir / ITALIC
-        subprocess.run([sys.executable, "-m", "fontTools.subset", str(italic_source),
+    def prove(style, name, leaf, source, alias, texts, points, scratch):
+        scratch.mkdir()
+        source_cmap = TTFont(source).getBestCmap()
+        if not set(points) <= set(source_cmap):
+            raise ValueError(f"Salary-band {style} text requires a glyph outside the source cmap")
+        unicodes = scratch / "unicodes.txt"
+        unicodes.write_text(",".join(f"{cp:X}" for cp in PROOF.canonical_closure(points, source_cmap)) + "\n")
+        subset = scratch / name
+        subprocess.run([sys.executable, "-m", "fontTools.subset", str(source),
                         f"--unicodes-file={unicodes}", f"--output-file={subset}", *PROOF.FLAGS],
                        check=True, capture_output=True, text=True)
-        before, after, invariants = PROOF.inspect_tables(italic_source, subset, italic_points, WEIGHTS)
-        italic_shape = PROOF.prove_shaping(args.hb_shape, before, after, italic_dir, italic_texts, italic_texts, WEIGHTS)
-        italic = subset.read_bytes()
-        i = manifest("italic", ITALIC, italic_leaf, "Newsreader Salary Band", italic, italic_texts, invariants, italic_shape)
+        before, after, invariants = PROOF.inspect_tables(source, subset, points, WEIGHTS)
+        shaping = PROOF.prove_shaping(args.hb_shape, before, after, scratch, texts, texts, WEIGHTS)
+        binary = subset.read_bytes()
+        return binary, manifest(style, name, leaf, alias, binary, texts, invariants, shaping)
+
+    with tempfile.TemporaryDirectory(prefix="dp-salary-bands-font-") as scratch:
+        scratch = pathlib.Path(scratch)
+        italic, i = prove("italic", ITALIC, italic_leaf, italic_source, "Newsreader Salary Band",
+                          italic_texts, italic_points, scratch / "italic")
         i["deck"] = deck
-        before, after, invariants = PROOF.inspect_tables(normal_source, normal, normal_points, WEIGHTS)
-        normal_shape = PROOF.prove_shaping(args.hb_shape, before, after, normal_dir, normal_texts, normal_texts, WEIGHTS)
-        n = manifest("normal", NORMAL, normal_leaf, "Newsreader Variable", normal.read_bytes(), normal_texts, invariants, normal_shape)
-        n["reusesCalculatorNormal"] = True
+        normal, n = prove("normal", NORMAL, normal_leaf, normal_source, "Newsreader Variable",
+                          normal_texts, normal_points, scratch / "normal")
+    if len(normal) >= 29_000:
+        raise ValueError("Salary-band normal subset did not meet the 29,000-byte asset budget")
     artifacts = [(ITALIC, italic), ("salary-bands-italic.manifest.json", PROOF.serialise(i)),
-                 ("salary-bands-normal-proof.manifest.json", PROOF.serialise(n))]
+                 (NORMAL, normal), ("salary-bands-normal.manifest.json", PROOF.serialise(n))]
     for name, data in artifacts:
         if args.check:
             if (assets / name).read_bytes() != data:
                 raise ValueError(f"Regeneration mismatch: {name}")
-        else:
+        elif not (assets / name).is_file() or (assets / name).read_bytes() != data:
             (assets / name).write_bytes(data)
     print(json.dumps([{key: value for key, value in item.items() if key in {"style", "file", "bytes", "sha256"}} |
                       dict(unicodeRange=item["invariants"]["unicodeRange"], compared=item["shaping"]["stringsCompared"],

@@ -31,19 +31,22 @@ test("salary bands bind the same compact italic face to the exact five headings,
   assert.equal(hash(await read(prefix + proof.licence.file)), proof.licence.sha256);
 });
 
-test("every proved initial salary-band display string reuses the pinned calculator normal binary", async () => {
-  const proof = await manifest("normal-proof");
+test("the smaller salary-band normal face covers the initial display strings and numeric states without changing the face", async () => {
+  const proof = await manifest("normal");
   const italic = await manifest("italic");
   const calculator = JSON.parse((await read(prefix + "salary-calculator-normal.manifest.json")).toString());
   assert.deepEqual(proof.routes, italic.routes);
-  assert.ok(proof.reusesCalculatorNormal);
-  for (const key of ["file", "sha256", "bytes", "source", "sourceSha256"]) assert.equal(proof[key], calculator[key], key);
-  assert.deepEqual(proof.invariants.codepoints, calculator.invariants.codepoints);
+  assert.equal(proof.file, "newsreader-latin-wght-normal-salary-bands.woff2");
+  for (const key of ["family", "cssAlias", "source", "sourceSha256"]) assert.equal(proof[key], calculator[key], key);
+  for (const key of ["horizontalMetricsEqual", "lineMetricsEqual", "axesEqual", "outlinesAndVariableAdvancesEqual"])
+    assert.equal(proof.invariants[key], true, key);
   assert.ok(proof.shaping.allEqual && proof.shaping.stringsCompared >= 1_000);
   assert.ok(proof.proofTexts.includes("Salary transfer offers:") && proof.proofTexts.includes("Browse by salary band"));
   const cmap = new Set(proof.invariants.codepoints);
-  for (const ch of proof.proofTexts.join("") + "0–—") assert.ok(cmap.has(ch.codePointAt(0)), ch);
-  assert.equal(hash(await read(prefix + proof.file)), proof.sha256);
+  for (const ch of proof.proofTexts.join("") + "0123456789–—") assert.ok(cmap.has(ch.codePointAt(0)), ch);
+  const binary = await read(prefix + proof.file);
+  assert.ok(binary.length === proof.bytes && proof.bytes < 29_000 && proof.bytes < calculator.bytes);
+  assert.equal(hash(binary), proof.sha256);
   assert.equal(hash(await read(proof.source)), proof.sourceSha256);
   assert.equal(hash(await read(prefix + proof.licence.file)), proof.licence.sha256);
 });

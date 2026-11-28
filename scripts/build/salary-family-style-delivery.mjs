@@ -1,7 +1,7 @@
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
-import { lstat, realpath, readdir, readFile, writeFile } from "node:fs/promises";
+import { lstat, realpath, readFile, writeFile } from "node:fs/promises";
 import { transformSalaryBandStyles } from "./home-style-delivery.mjs";
 import { inlineExactRouteStyles, STYLE_IDENTITY_TOKEN } from "./programme-style-delivery.mjs";
 
@@ -36,26 +36,26 @@ export async function prepareSalaryBandFonts(distDir) {
   const astro = path.join(root,"_astro");
   if (!(await lstat(astro)).isDirectory() || await realpath(astro) !== astro) throw Error("Invalid salary band asset directory");
   const [normal,italic] = await Promise.all([
-    checkedFont("salary-calculator-normal.manifest.json","newsreader-latin-wght-normal-salary-calculator.woff2"),
+    checkedFont("salary-bands-normal.manifest.json","newsreader-latin-wght-normal-salary-bands.woff2"),
     checkedFont("salary-bands-italic.manifest.json","newsreader-latin-wght-italic-salary-bands.woff2"),
   ]);
-  const normalFiles = (await readdir(astro)).filter(name => /^newsreader-latin-wght-normal-salary-calculator\.[\w-]+\.woff2$/.test(name));
-  const checkedFile = async (file, bytes) => {
-    if (!(await lstat(file)).isFile() || await realpath(file) !== file || !(await readFile(file)).equals(bytes)) {
-      throw Error("Existing salary band asset identity mismatch");
-    }
+  const emit = async (font) => {
+    const name = font.name.replace(/\.woff2$/,`.${font.checksum.slice(0,16)}.woff2`);
+    const file = path.join(astro,name);
+    await writeFile(file,font.bytes,{flag:"wx"}).catch(async error => {
+      if (error.code !== "EEXIST") throw error;
+      if (!(await lstat(file)).isFile() || await realpath(file) !== file || !(await readFile(file)).equals(font.bytes)) {
+        throw Error("Existing salary band asset identity mismatch");
+      }
+    });
+    return name;
   };
-  if (normalFiles.length !== 1) throw Error("Expected one compiled calculator normal asset");
-  await checkedFile(path.join(astro,normalFiles[0]),normal.bytes);
-  const italicName = italic.name.replace(/\.woff2$/,`.${italic.checksum.slice(0,16)}.woff2`);
-  const target = path.join(astro,italicName);
-  await writeFile(target,italic.bytes,{flag:"wx"}).catch(error => {
-    if (error.code !== "EEXIST") throw error;
-    return checkedFile(target,italic.bytes);
-  });
+  const normalName = await emit(normal);
   return '<style data-dp-salary-band-fonts>' +
-    `@font-face{font-family:"Newsreader Variable";font-style:normal;font-weight:200 800;font-display:swap;src:url("/_astro/${normalFiles[0]}") format("woff2-variations");unicode-range:${normal.range}}` +
-    `@font-face{font-family:"Newsreader Salary Band";font-style:italic;font-weight:200 800;font-display:swap;src:url("/_astro/${italicName}") format("woff2-variations");unicode-range:${italic.range}}` +
+    `@font-face{font-family:"Newsreader Variable";font-style:normal;font-weight:200 800;font-display:swap;src:url("/_astro/${normalName}") format("woff2-variations");unicode-range:${normal.range}}` +
+    // Deliver the fully proved heading face with its HTML, avoiding a
+    // late font swap that moves a headline word across lines at 412px.
+    `@font-face{font-family:"Newsreader Salary Band";font-style:italic;font-weight:200 800;font-display:swap;src:url("data:font/woff2;base64,${italic.bytes.toString("base64")}") format("woff2-variations");unicode-range:${italic.range}}` +
     '.dp-pagehead.is-narrow :is(h1 em,.deck){font-family:"Newsreader Salary Band",Georgia,"Times New Roman",serif}</style>';
 }
 

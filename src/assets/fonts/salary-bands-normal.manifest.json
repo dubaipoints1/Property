@@ -12,11 +12,12 @@
   "cssAlias": "Newsreader Variable",
   "source": "node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2",
   "sourceSha256": "62981321d9a3cc7a61a73792729043703fd6112da86e8ec848bb57f088578757",
-  "file": "newsreader-latin-wght-normal-salary-calculator.woff2",
-  "bytes": 35584,
-  "sha256": "79d20717c7b6be9299170aa9bad6f306753ebc0c2f70c791c860387a52cd0473",
+  "file": "newsreader-latin-wght-normal-salary-bands.woff2",
+  "bytes": 15448,
+  "sha256": "056c7c70eb4a9d140d1066c9881f4991b9c2b936e73f123aee471dd20ad0cf31",
   "proofTexts": [
     "0",
+    "0123456789",
     "1,000",
     "1,500",
     "1,800",
@@ -45,6 +46,8 @@
     "AED 50,000+",
     "AED 8,000 to under 15,000",
     "Browse by salary band",
+    "No current offers in the latest sweep.",
+    "No offers match — yet.",
     "October–March",
     "Reference — conditions",
     "Salary transfer offers:",
@@ -91,24 +94,12 @@
       ]
     ],
     "sourceGlyphs": 262,
-    "outputGlyphs": 127,
+    "outputGlyphs": 63,
     "codepoints": [
       32,
-      33,
-      34,
-      35,
-      36,
-      37,
-      38,
-      39,
-      40,
-      41,
-      42,
       43,
       44,
-      45,
       46,
-      47,
       48,
       49,
       50,
@@ -120,141 +111,39 @@
       56,
       57,
       58,
-      59,
-      60,
-      61,
-      62,
-      63,
-      64,
       65,
       66,
-      67,
       68,
       69,
-      70,
-      71,
-      72,
-      73,
-      74,
-      75,
-      76,
       77,
       78,
       79,
-      80,
-      81,
       82,
       83,
-      84,
-      85,
-      86,
-      87,
-      88,
-      89,
-      90,
-      91,
-      92,
-      93,
-      94,
-      95,
-      96,
       97,
       98,
       99,
       100,
       101,
       102,
-      103,
       104,
       105,
-      106,
-      107,
       108,
       109,
       110,
       111,
       112,
-      113,
       114,
       115,
       116,
       117,
-      118,
       119,
-      120,
       121,
-      122,
-      123,
-      124,
-      125,
-      126,
-      160,
-      169,
-      183,
       8211,
-      8212,
-      8230
+      8212
     ],
-    "unicodeRange": "U+0020-007E,U+00A0,U+00A9,U+00B7,U+2013-2014,U+2026",
-    "closureAddedCodepoints": [
-      33,
-      34,
-      35,
-      36,
-      37,
-      38,
-      39,
-      40,
-      41,
-      42,
-      45,
-      47,
-      59,
-      60,
-      61,
-      62,
-      63,
-      64,
-      67,
-      70,
-      71,
-      72,
-      73,
-      74,
-      75,
-      76,
-      78,
-      80,
-      81,
-      84,
-      85,
-      86,
-      87,
-      88,
-      89,
-      90,
-      91,
-      92,
-      93,
-      94,
-      95,
-      96,
-      103,
-      106,
-      107,
-      113,
-      118,
-      120,
-      122,
-      123,
-      124,
-      125,
-      126,
-      160,
-      169,
-      183,
-      8230
-    ],
+    "unicodeRange": "U+0020,U+002B-002C,U+002E,U+0030-003A,U+0041-0042,U+0044-0045,U+004D-004F,U+0052-0053,U+0061-0066,U+0068-0069,U+006C-0070,U+0072-0075,U+0077,U+0079,U+2013-2014",
+    "closureAddedCodepoints": [],
     "outlineWeights": [
       200,
       300,
@@ -265,7 +154,7 @@
       700,
       800
     ],
-    "outlineGlyphWeightPairs": 1016,
+    "outlineGlyphWeightPairs": 504,
     "outlinesAndVariableAdvancesEqual": true,
     "layoutTablesRetained": {
       "GSUB": true,
@@ -281,238 +170,237 @@
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 400,
         "features": "default",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 200,
         "features": "default",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 200,
         "features": "kern-ligatures-off",
-        "strings": 34,
-        "glyphs": 550
+        "strings": 37,
+        "glyphs": 508
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 200,
         "features": "layout-on-tabular",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 200,
         "features": "proportional-oldstyle",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 300,
         "features": "default",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 300,
         "features": "kern-ligatures-off",
-        "strings": 34,
-        "glyphs": 550
+        "strings": 37,
+        "glyphs": 508
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 300,
         "features": "layout-on-tabular",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 300,
         "features": "proportional-oldstyle",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 400,
         "features": "default",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 400,
         "features": "kern-ligatures-off",
-        "strings": 34,
-        "glyphs": 550
+        "strings": 37,
+        "glyphs": 508
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 400,
         "features": "layout-on-tabular",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 400,
         "features": "proportional-oldstyle",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 450,
         "features": "default",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 450,
         "features": "kern-ligatures-off",
-        "strings": 34,
-        "glyphs": 550
+        "strings": 37,
+        "glyphs": 508
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 450,
         "features": "layout-on-tabular",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 450,
         "features": "proportional-oldstyle",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 500,
         "features": "default",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 500,
         "features": "kern-ligatures-off",
-        "strings": 34,
-        "glyphs": 550
+        "strings": 37,
+        "glyphs": 508
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 500,
         "features": "layout-on-tabular",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 500,
         "features": "proportional-oldstyle",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 600,
         "features": "default",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 600,
         "features": "kern-ligatures-off",
-        "strings": 34,
-        "glyphs": 550
+        "strings": 37,
+        "glyphs": 508
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 600,
         "features": "layout-on-tabular",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 600,
         "features": "proportional-oldstyle",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 700,
         "features": "default",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 700,
         "features": "kern-ligatures-off",
-        "strings": 34,
-        "glyphs": 550
+        "strings": 37,
+        "glyphs": 508
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 700,
         "features": "layout-on-tabular",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 700,
         "features": "proportional-oldstyle",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 800,
         "features": "default",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 800,
         "features": "kern-ligatures-off",
-        "strings": 34,
-        "glyphs": 550
+        "strings": 37,
+        "glyphs": 508
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 800,
         "features": "layout-on-tabular",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       },
       {
         "corpus": "salary-band-default-display-headings-and-figures",
         "weight": 800,
         "features": "proportional-oldstyle",
-        "strings": 34,
-        "glyphs": 548
+        "strings": 37,
+        "glyphs": 504
       }
     ],
     "allEqual": true,
-    "stringsCompared": 1122,
-    "glyphsCompared": 18100,
+    "stringsCompared": 1221,
+    "glyphsCompared": 16664,
     "limits": "Current built band headings/figures or pinned italic intro/labels, recorded glyphs, weights and features only."
-  },
-  "reusesCalculatorNormal": true
+  }
 }

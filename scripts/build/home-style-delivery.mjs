@@ -223,7 +223,7 @@ export function transformMyFamilyStyles(html, readCss) {
 
 // Keep the exact stylesheet order and two existing normal font hints.
 // Move the hints before the CSS bytes so the preload scanner sees them early.
-function transformStylesWithNormalFontHints(html, readCss, scope, label, compactNewsreader = false) {
+function transformStylesWithNormalFontHints(html, readCss, scope, label, compactNewsreader = null) {
   if (/<(?:template|noscript)\b/i.test(splitHead(html).head)) {
     throw Error(`${label} head contains unsupported inert markup`);
   }
@@ -231,7 +231,7 @@ function transformStylesWithNormalFontHints(html, readCss, scope, label, compact
   const parts = splitHead(result.html);
   const tokens = [...parts.head.matchAll(TOKEN)].map(match => match[0]);
   const styles = tokens.filter(token => token.startsWith(`<style data-dp-${scope}-css=`));
-  const fontLink = /^<link rel="preload" href="(\/_astro\/(?:newsreader-latin-wght-normal-(?:site|salary-calculator)|geist-latin-wght-normal-site)\.[A-Za-z0-9_-]+\.woff2)" as="font" type="font\/woff2" crossorigin>$/;
+  const fontLink = /^<link rel="preload" href="(\/_astro\/(?:newsreader-latin-wght-normal-(?:site|salary-calculator|salary-bands)|geist-latin-wght-normal-site)\.[A-Za-z0-9_-]+\.woff2)" as="font" type="font\/woff2" crossorigin>$/;
   const hints = tokens.filter(token => {
     if (!/^<link\b/i.test(token)) return false;
     const attrs = attributes(token, "link");
@@ -248,8 +248,8 @@ function transformStylesWithNormalFontHints(html, readCss, scope, label, compact
   let emittedHints = hints;
   if (compactNewsreader) {
     const faces = tokens.filter(token => /^<style(?:\s|>)/i.test(token)).flatMap(token =>
-      [...token.matchAll(/\burl\(["']?(\/_astro\/newsreader-latin-wght-normal-salary-calculator\.[A-Za-z0-9_-]+\.woff2)["']?\)/g)]
-        .map(match => match[1]));
+      [...token.matchAll(/\burl\(["']?(\/_astro\/newsreader-latin-wght-normal-salary-(?:calculator|bands)\.[A-Za-z0-9_-]+\.woff2)["']?\)/g)]
+        .map(match => match[1])).filter(href => href.includes(`-normal-${compactNewsreader}.`));
     const lastSharedFace = tokens.findLastIndex(token => /^<style(?:\s|>)/i.test(token) && token.includes("/_astro/newsreader-latin-wght-normal-site."));
     const compactFace = tokens.findIndex(token => /^<style(?:\s|>)/i.test(token) && token.includes(faces[0] ?? "\0"));
     if (faces.length !== 1 || lastSharedFace < 0 || compactFace <= lastSharedFace ||
@@ -284,7 +284,7 @@ export function transformSalaryHistoryStyles(html, readCss) {
 }
 
 export function transformSalaryCalculatorStyles(html, readCss) {
-  return transformStylesWithNormalFontHints(html, readCss, "salary-calculator", "Salary Calculator", true);
+  return transformStylesWithNormalFontHints(html, readCss, "salary-calculator", "Salary Calculator", "salary-calculator");
 }
 
 export function transformSalaryBandStyles(html, readCss, exactFonts) {
@@ -298,26 +298,14 @@ export function transformSalaryBandStyles(html, readCss, exactFonts) {
   }
   const contents = exactFonts.slice(exactFonts.indexOf(">") + 1, exactFonts.lastIndexOf("</"));
   checkCss(contents);
-  const italic = [...contents.matchAll(/url\("(\/_astro\/newsreader-latin-wght-italic-salary-bands\.[A-Za-z0-9_-]+\.woff2)"\)/g)];
+  const italic = [...contents.matchAll(/url\("data:font\/woff2;base64,([A-Za-z0-9+/]+={0,2})"\)/g)];
   if (italic.length !== 1) throw Error(`${label} italic face identity mismatch`);
-  const hint = `<link rel="preload" href="${italic[0][1]}" as="font" type="font/woff2" crossorigin>`;
-  const existing = tokens.filter(token => token === hint);
-  if (existing.length !== Number(alreadyInlined)) throw Error(`${label} italic preload drift`);
   // The same-family normal face must follow the shared definitions to
   // win for its own cmap; original shared faces still cover other glyphs.
-  const head = parts.head.replace(TOKEN, token => token === faces[0] || token === hint ? "" : token);
+  const head = parts.head.replace(TOKEN, token => token === faces[0] ? "" : token);
   const result = transformStylesWithNormalFontHints(parts.before + head + exactFonts + parts.after,
-    readCss, "salary-band", label, true);
-  const final = splitHead(result.html);
-  let inserted = false;
-  result.html = final.before + final.head.replace(TOKEN, token => {
-    if (inserted || !token.startsWith("<style data-dp-salary-band-css=")) return token;
-    inserted = true;
-    return hint + token;
-  }) + final.after;
-  if (!inserted) throw Error(`${label} inline styles missing`);
+    readCss, "salary-band", label, "salary-bands");
   result.htmlBytesBefore = byteLength(html);
-  result.htmlBytesAfter = byteLength(result.html);
   return result;
 }
 

@@ -7,9 +7,9 @@ import { inlineSalaryFamilyStyles, SALARY_BAND_STYLE_ROUTES } from "../../script
 import { extractInlineScripts } from "../../scripts/build/csp-hashes.mjs";
 
 const shared = "/_astro/newsreader-latin-wght-normal-site.a.woff2";
-const compact = "/_astro/newsreader-latin-wght-normal-salary-calculator.b.woff2";
+const compact = "/_astro/newsreader-latin-wght-normal-salary-bands.b.woff2";
 const geist = "/_astro/geist-latin-wght-normal-site.c.woff2";
-const italic = "/_astro/newsreader-latin-wght-italic-salary-bands.d.woff2";
+const italic = "data:font/woff2;base64,d09GMg==";
 const font = (href: string) => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`;
 const face = (url: string) => `@font-face{font-family:Test;src:url("${url}")}`;
 const css = face(shared) + face(geist) + ".dp-st-tracker{color:var(--ink)}";
@@ -51,7 +51,8 @@ test("band delivery preserves original body, scripts and exact cascade; compacts
     for(const {route,inlinedCount} of results) {
       assert.equal(inlinedCount,1);
       const final=await readFile(file(route),"utf8");
-      assert.ok(final.includes(font(compact)+font(geist)+font(italic)));
+      assert.ok(final.includes(font(compact)+font(geist)));
+      assert.ok(!final.includes(font(italic)));
       assert.ok(!final.includes(font(shared)));
       assert.equal(final.match(marker)?.[1],css);
       assert.ok(final.indexOf(bandFonts) > final.indexOf("data-dp-salary-band-css="));

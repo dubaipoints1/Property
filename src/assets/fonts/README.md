@@ -4,9 +4,10 @@
 
 The exact band labels and intro use the 14,232 B Newsreader italic subset
 under the CSS alias `Newsreader Salary Band`. The zero glyph preserves
-width measurements. The five pages reuse the already-proved calculator
-normal subset, verified against all recorded band display strings. Only
-the five compiled band routes receive these font declarations/preloads;
+width measurements. That verified face is embedded in the exact band
+HTML to avoid a network-dependent heading shift. A distinct 15,448 B
+normal subset covers the recorded band display strings. Only the five
+compiled band routes receive these font declarations and normal preload;
 the stylesheet shared by Astro's issuer/band route is unchanged. The
 original font licence and shared normal fallback are retained.
 Regenerate/check with the reviewed local FontTools and HarfBuzz toolchain
