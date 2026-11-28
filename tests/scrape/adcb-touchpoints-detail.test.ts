@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parseAdcbTouchPointsDetail } from '../../scripts/scrape/_adcb-touchpoints-detail.ts';
+import { currentVerifiedAdcbProductLink, publicCardArtworkCreditUrl } from '../../src/lib/cardIssuerReferences.ts';
 
 const src = 'https://www.adcb.com/en/personal/cards/credit-cards/';
 const sha = (text: string) => createHash('sha256').update(text).digest('hex');
@@ -49,13 +50,50 @@ for (const p of products) {
     assert.match(review, /qualifying retail spend in a calendar month/);
     assert.match(review, /exclude charitable donations and specified insurance payments/);
     assert.match(review, /up to your assigned credit limit/);
-    assert.match(review, /cb-tnc-touchpoints-credit-card\.pdf/);
+    if (p[2] !== 'Gold or Titanium') {
+      assert.match(review, /product-linked card terms, section 6 \(PDF\)\]\(https:\/\/www\.adcb\.com\/en\/multimedia\/pdfs\/2022\/december\/adcb-supplemental-tp-tnc-en\.pdf#page=5\)/);
+    } else {
+      assert.match(review, /cb-tnc-touchpoints-credit-card\.pdf/);
+    }
     assert.match(review, /cb-tnc-touchpoints-reward-program\.pdf/);
     assert.match(review, /Don’t assume every UK or European purchase qualifies/);
     assert.match(review, /id: "earn-rates"/);
     assert.doesNotMatch(review, /<EarnRateTable\b/);
   });
 }
+
+test('three ADCB product links agree across the live card record, review and scrape registry', () => {
+  const loadJson = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+  const cards = loadJson('../../src/data/cards.json');
+  const registry = loadJson('../../scripts/scrape/banks/adcb.urls.json');
+  const art = loadJson('../../data/card-art/manifest.json');
+  const feeSheet = 'https://www.adcb.com/en/multimedia/sof/cb-sof-current-charges-fees.pdf';
+  for (const [slug, path] of [
+    ['adcb-lulu-titanium-gold', 'adcb-lulu-titanium-gold-credit-card'],
+    ...products.slice(0, 2).map(([slug, path]) => [slug, path]),
+  ]) {
+    const target = src + path;
+    const review = readFileSync(new URL(`../../src/content/cards/${slug}.mdx`, import.meta.url), 'utf8');
+    assert.equal(cards[slug].applyUrl, target);
+    assert.equal(cards[slug].sources[0], target);
+    assert.equal(cards[slug].kfsUrl, feeSheet);
+    assert.equal(registry.find((entry: { slug: string }) => entry.slug === slug).urls.product, target);
+    assert.equal(currentVerifiedAdcbProductLink(target + '.aspx'), target);
+    assert.equal(currentVerifiedAdcbProductLink(target), target);
+    assert.equal(art[slug].page, target + '.aspx');
+    assert.equal(publicCardArtworkCreditUrl(art[slug]), art[slug].url);
+    assert.ok(review.includes(`[Current issuer product](${target})`));
+    assert.ok(review.includes('https://www.adcb.com/en/terms-conditions/'));
+    assert.equal(cards[slug]._provenance.eligibility, 'needs-review');
+    if (slug.includes('touchpoints')) assert.equal(cards[slug]._provenance.earnRates, 'needs-review');
+  }
+  assert.equal(currentVerifiedAdcbProductLink(feeSheet), feeSheet);
+  const other = src + 'touchpoint-tg-cc.aspx';
+  assert.equal(currentVerifiedAdcbProductLink(other), other);
+  assert.equal(publicCardArtworkCreditUrl(art['adcb-touchpoints-titanium-gold']), other);
+  const offIssuer = 'https://example.com/touchpoint-ic.aspx';
+  assert.equal(currentVerifiedAdcbProductLink(offIssuer), offIssuer);
+});
 
 test('deterministic TouchPoints review fails closed on different region, card, scope, receipt or duplicated clauses', () => {
   const p = products[0];
