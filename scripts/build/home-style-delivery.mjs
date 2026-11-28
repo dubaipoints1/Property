@@ -321,6 +321,10 @@ export function transformDealsDirectoryStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "deals-directory", "Deals directory");
 }
 
+export function transformDealsTrustStyles(html, readCss) {
+  return transformStylesWithNormalFontHints(html, readCss, "deals-trust", "Deal/Trust");
+}
+
 export function transformCardTableStyles(html, readCss, exactFont) {
   const parts = splitHead(html);
   const tokens = [...parts.head.matchAll(TOKEN)].map(match => match[0]);
