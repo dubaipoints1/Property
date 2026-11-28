@@ -329,6 +329,10 @@ export function transformDealsDirectoryStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "deals-directory", "Deals directory");
 }
 
+export function transformNewsArchiveStyles(html, readCss) {
+  return transformStylesWithNormalFontHints(html, readCss, "news-archive", "News archive");
+}
+
 export function transformDealsTrustStyles(html, readCss, compactNormal = null) {
   if (![null,"yas-deal","mann-deal"].includes(compactNormal)) throw Error("Unrecognised compact Deal normal");
   return transformStylesWithNormalFontHints(html, readCss, "deals-trust", "Deal/Trust", compactNormal);
