@@ -31,9 +31,20 @@ test("the calculator intro keeps the approved font, exact deck glyph coverage, s
   assert.ok(text.includes(manifest.file));
   const ranges = manifest.invariants.unicodeRange.split(",").map((range: string) =>
     range.replace("U+", "").split("-").map(x => parseInt(x,16)));
-  for (const cp of [...manifest.deck].map(c=> c.codePointAt(0))) {
+  assert.equal(manifest.widthMetricCodepoint,0x0030);
+  for (const cp of [...manifest.deck+"0"].map(c=> c.codePointAt(0))) {
     assert.ok(ranges.some(([min,max]: number[])=>cp>=min && cp<=(max??min)), String(cp));
   }
+  const normal = JSON.parse(await fromRoot(assets + "salary-calculator-normal.manifest.json").then(x => x.toString()));
+  const normalBinary = await fromRoot(assets + normal.file);
+  assert.equal(normal.style,"normal");
+  assert.equal(normal.cssAlias,"Newsreader Variable");
+  assert.equal(sha(normalBinary),normal.sha256);
+  assert.equal(sha(await fromRoot(normal.source)),normal.sourceSha256);
+  assert.ok(normal.shaping.allEqual);
+  assert.ok(normalBinary.length < 37 * 1024 && normalBinary.length === normal.bytes);
+  assert.ok(text.includes(normal.file) && text.includes(`unicode-range: ${normal.invariants.unicodeRange};`));
+  assert.match(normal.invariants.unicodeRange,/U\+2013-2014/);
 });
 
 test("the original ADIB mark is intact and its compact copy is a scoped full-resolution lossless PNG", async () => {
@@ -52,7 +63,7 @@ const shell = '<section class="dp-calc-shell"><astro-island component-url="/_ast
 const sheetLink = '<link rel="stylesheet" href="/_astro/fixture.css">';
 const fonts = ["/_astro/newsreader-latin-wght-normal-site.a.woff2", "/_astro/geist-latin-wght-normal-site.b.woff2"];
 const fontLinks = fonts.map(href => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`).join("");
-const compact = "/_astro/newsreader-latin-wght-normal-home.c.woff2";
+const compact = "/_astro/newsreader-latin-wght-normal-salary-calculator.c.woff2";
 const compactFace = `<style>@font-face{font-family:Newsreader;src:url(${compact})}</style>`;
 const compactHints = fontLinks.replace(fonts[0],compact);
 const css = fonts.map((href,i)=> `@font-face{font-family:f${i};src:url(${href})}`).join("")+".deck{color:var(--ink)}";
