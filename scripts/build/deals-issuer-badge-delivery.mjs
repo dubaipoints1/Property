@@ -11,6 +11,7 @@ export const BADGES = new Map([
   ["/deals/adib-careem-food-30pct/", ["/logos/banks/adib.svg",270,54]],
   ["/deals/adib-lulu-thursdays-20pct/", ["/logos/banks/adib.svg",270,54]],
   ["/deals/dib-mann-marzi-15pct/", ["/logos/banks/dib-white.png",243,87]],
+  ["/deals/enbd-yas-island-parks-30pct/", ["/logos/banks/emirates-nbd.png",1802,497]],
   ["/deals/fab-binsina-3pct-cashback/", ["/logos/banks/fab.svg",533.66,312.77]],
 ]);
 

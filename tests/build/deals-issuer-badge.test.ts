@@ -16,13 +16,13 @@ const after='<footer><a href="/source/">Source</a></footer></article></main></bo
 test("only the exact below-fold issuer mark changes delivery, with unchanged immediate art, terms, footer and no-JS bytes", () => {
   const html=before+mark+tail+after;
   const newHTML=planDealIssuerBadge(html,route);
-  assert.deepEqual([...BADGES.keys()].sort(),[route,"/deals/adib-lulu-thursdays-20pct/","/deals/dib-mann-marzi-15pct/","/deals/fab-binsina-3pct-cashback/"]);
+  assert.deepEqual([...BADGES.keys()].sort(),[route,"/deals/adib-lulu-thursdays-20pct/","/deals/dib-mann-marzi-15pct/","/deals/enbd-yas-island-parks-30pct/","/deals/fab-binsina-3pct-cashback/"]);
   assert.equal(newHTML.html,before+'<span data-deal-issuer-art style="display:inline-grid;inline-size:80px;block-size:16px">' +
     `<template data-deal-issuer-template>${mark}</template><noscript style="display:contents">${mark}</noscript></span>` +
     tail+'<script type="module" src="/scripts/deal-issuer-art.mjs"></script>'+after);
   assert.equal(newHTML.changed,true);
   assert.deepEqual(planDealIssuerBadge(newHTML.html,route),{html:newHTML.html,changed:false});
-  assert.throws(()=>planDealIssuerBadge(html,"/deals/enbd-yas-island-parks-30pct/"),/outside explicit scope/);
+  assert.throws(()=>planDealIssuerBadge(html,"/deals/citi-makemytrip-10pct-plus-10pct-wallet/"),/outside explicit scope/);
   assert.throws(()=>planDealIssuerBadge(html.replace("adib.svg","other.svg"),route),/source or semantics drift/);
   assert.throws(()=>planDealIssuerBadge(newHTML.html.replace('style="display:contents"><img','style="display:contents"><img hidden'),route),/existing delivery drift/);
   const postbuild=JSON.parse(readFileSync("package.json","utf8")).scripts.postbuild;

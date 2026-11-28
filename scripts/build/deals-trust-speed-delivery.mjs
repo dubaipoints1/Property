@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseFragment } from "parse5";
 import { inlineExactRouteStyles, STYLE_IDENTITY_TOKEN } from "./programme-style-delivery.mjs";
 import { transformDealsTrustStyles } from "./home-style-delivery.mjs";
+import { withYasDealNormalFace, YAS_DEAL_ROUTE, yasDealNormalFace } from "./yas-deal-normal-delivery.mjs";
 import routes from "./deals-trust-speed-routes.json" with { type: "json" };
 
 const sourceSha = "48bc8861b9b2ca9300747cad4fd6a3b4ac3028d364df00bd1b72097baa75e509";
@@ -42,8 +43,8 @@ export async function dealsTrustFace(plan = routes) {
   return { asset, binary, declaration };
 }
 
-export function transformDealTrust(html, readCss, exactFace) {
-  const result = transformDealsTrustStyles(html, readCss);
+export function transformDealTrust(html, readCss, exactFace, yasNormal) {
+  const result = transformDealsTrustStyles(yasNormal ? withYasDealNormalFace(html,yasNormal) : html, readCss, !!yasNormal);
   const head = /<head\b[^>]*>([\s\S]*?)<\/head\s*>/i.exec(result.html);
   if (!head) throw Error("Deal/Trust head missing");
   const existing = [...head[1].matchAll(STYLE_IDENTITY_TOKEN)].map(([t]) => t)
@@ -81,25 +82,36 @@ export function expectedDealTrustBody(body, route) {
 
 export async function inlineDealsTrust(dist, plan = routes) {
   const { asset, binary, declaration } = await dealsTrustFace(plan);
+  const yas = plan.includes(YAS_DEAL_ROUTE) ? await yasDealNormalFace() : undefined;
   const dir = path.join(await realpath(dist), "_astro");
   if (!(await lstat(dir)).isDirectory() || await realpath(dir) !== dir) throw Error("Deal/Trust exact asset directory mismatch");
-  const file = path.join(dir, asset);
-  const verify = async () => {
-    if (!(await lstat(file)).isFile() || await realpath(file) !== file || !(await readFile(file)).equals(binary)) {
-      throw Error("Deal/Trust versioned font collision");
-    }
-  };
-  await verify().catch(error => { if (error.code !== "ENOENT") throw error; });
+  const fontFiles = await Promise.all([{asset,binary},...(yas ? [yas] : [])].map(async item => {
+    const file = path.join(dir,item.asset);
+    const verify = async () => {
+      if (!(await lstat(file)).isFile() || await realpath(file) !== file || !(await readFile(file)).equals(item.binary)) {
+        throw Error("Deal/Trust versioned font collision");
+      }
+    };
+    await verify().catch(error => { if (error.code !== "ENOENT") throw error; });
+    return { file, binary:item.binary, verify };
+  }));
   const result = await inlineExactRouteStyles(dist, {
     routes: plan,
     label: "Deal/Trust",
-    transform: (html, css) => transformDealTrust(html, css, declaration),
+    transform(html, css) {
+      const head = /<head\b[^>]*>([\s\S]*?)<\/head\s*>/i.exec(html)?.[1] ?? "";
+      const useYas = yas && [...head.matchAll(STYLE_IDENTITY_TOKEN)].some(([tag]) =>
+        tag === `<link rel="canonical" href="https://dubaipoints.ae${YAS_DEAL_ROUTE}">`);
+      return transformDealTrust(html, css, declaration, useYas ? yas : undefined);
+    },
     isExpectedBody: expectedDealTrustBody,
   });
-  await writeFile(file, binary, { flag: "wx" }).catch(async error => {
-    if (error.code !== "EEXIST") throw error;
-    await verify();
-  });
+  for (const {file,binary:bytes,verify} of fontFiles) {
+    await writeFile(file, bytes, { flag: "wx" }).catch(async error => {
+      if (error.code !== "EEXIST") throw error;
+      await verify();
+    });
+  }
   return result;
 }
 

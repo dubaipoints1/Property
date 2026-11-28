@@ -231,7 +231,7 @@ function transformStylesWithNormalFontHints(html, readCss, scope, label, compact
   const parts = splitHead(result.html);
   const tokens = [...parts.head.matchAll(TOKEN)].map(match => match[0]);
   const styles = tokens.filter(token => token.startsWith(`<style data-dp-${scope}-css=`));
-  const fontLink = /^<link rel="preload" href="(\/_astro\/(?:newsreader-latin-wght-normal-(?:site|salary-calculator|salary-bands)|geist-latin-wght-normal-site)\.[A-Za-z0-9_-]+\.woff2)" as="font" type="font\/woff2" crossorigin>$/;
+  const fontLink = /^<link rel="preload" href="(\/_astro\/(?:newsreader-latin-wght-normal-(?:site|salary-calculator|salary-bands|yas-deal)|geist-latin-wght-normal-site)\.[A-Za-z0-9_-]+\.woff2)" as="font" type="font\/woff2" crossorigin>$/;
   const hints = tokens.filter(token => {
     if (!/^<link\b/i.test(token)) return false;
     const attrs = attributes(token, "link");
@@ -248,7 +248,7 @@ function transformStylesWithNormalFontHints(html, readCss, scope, label, compact
   let emittedHints = hints;
   if (compactNewsreader) {
     const faces = tokens.filter(token => /^<style(?:\s|>)/i.test(token)).flatMap(token =>
-      [...token.matchAll(/\burl\(["']?(\/_astro\/newsreader-latin-wght-normal-salary-(?:calculator|bands)\.[A-Za-z0-9_-]+\.woff2)["']?\)/g)]
+      [...token.matchAll(/\burl\(["']?(\/_astro\/newsreader-latin-wght-normal-(?:salary-(?:calculator|bands)|yas-deal)\.[A-Za-z0-9_-]+\.woff2)["']?\)/g)]
         .map(match => match[1])).filter(href => href.includes(`-normal-${compactNewsreader}.`));
     const lastSharedFace = tokens.findLastIndex(token => /^<style(?:\s|>)/i.test(token) && token.includes("/_astro/newsreader-latin-wght-normal-site."));
     const compactFace = tokens.findIndex(token => /^<style(?:\s|>)/i.test(token) && token.includes(faces[0] ?? "\0"));
@@ -321,8 +321,8 @@ export function transformDealsDirectoryStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "deals-directory", "Deals directory");
 }
 
-export function transformDealsTrustStyles(html, readCss) {
-  return transformStylesWithNormalFontHints(html, readCss, "deals-trust", "Deal/Trust");
+export function transformDealsTrustStyles(html, readCss, yas = false) {
+  return transformStylesWithNormalFontHints(html, readCss, "deals-trust", "Deal/Trust", yas ? "yas-deal" : null);
 }
 
 export function transformCardTableStyles(html, readCss, exactFont) {
