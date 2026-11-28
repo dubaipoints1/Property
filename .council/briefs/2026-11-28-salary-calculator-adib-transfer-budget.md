@@ -1,0 +1,7 @@
+# Salary Calculator and ADIB offer page transfer budget
+
+**Chairman direction, 28 November 2026:** “do the same for the Salary Calculator and ADIB offer page. Get both under 200 KiB and keep mobile at 95+, without changing the terms or calculations. Test them and get Council sign-off before going live.”
+
+**Scope (T3, existing template delivery):** calculator `/salary-transfer/calculator/` and exact issuer route `/salary-transfer/adib/` including its existing Arrive anchor. The calculator keeps Newsreader italic outlines and shared fonts: use a small fixed-intro subset with unchanged shared fallback, and consolidate its exact compiled CSS. ADIB keeps the genuine approved issuer mark (360×72 pixel-identical lossless raster rendition; original untouched). No offers, calculator or eligibility logic, terms, rates, ranking, links, tracking, other templates or controls are intentionally changed.
+
+**Acceptance:** Three cold Lighthouse mobile runs per route on both the immutable hosted candidate and production, each below 204,800 bytes for the full measured navigation and initial proxy, and 95+ performance. Compare canonical/metadata, caller scope and full unchanged public terms and results with current main. Verify light/dark geometry, keyboard, deep links, original document access and no-JS; keep the new PNG/font reproducible and evidenced. Run genuine independent T3 Council and executed protected gates before merge. Record public evidence separately.

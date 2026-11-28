@@ -66,6 +66,17 @@ const skywardsBaseline = publishedAEDPerUnit("Emirates Skywards");
 </BaseLayout>
 
 <style>
+  /* Same variable Newsreader italic outlines for the fixed intro only;
+     unseen glyphs still use the normal shared font stack. */
+  @font-face {
+    font-family: "Newsreader Salary Deck";
+    font-style: italic;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("../assets/fonts/newsreader-latin-wght-italic-salary-calculator.woff2") format("woff2-variations");
+    unicode-range: U+0020,U+002E,U+0043,U+0061-0069,U+006B-0070,U+0072-0075,U+0077,U+0079;
+  }
+  .dp-salary-calc-head .deck { font-family: "Newsreader Salary Deck", var(--font-display); }
   .dp-calc-shell {
     max-width: var(--container-listing);
     margin: 0 auto;

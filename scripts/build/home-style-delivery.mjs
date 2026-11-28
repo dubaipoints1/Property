@@ -265,6 +265,10 @@ export function transformSalaryTrackerStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "salary-tracker", "Salary Tracker");
 }
 
+export function transformSalaryCalculatorStyles(html, readCss) {
+  return transformStylesWithNormalFontHints(html, readCss, "salary-calculator", "Salary Calculator");
+}
+
 export function transformDibPrimeStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "dib-prime", "DIB Prime");
 }
