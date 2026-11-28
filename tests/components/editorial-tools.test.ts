@@ -141,7 +141,7 @@ test("larger card art stays real, contained, lazy and deferred for unchosen comp
   assert.match(art, /loading: "lazy"/);
   assert.match(art, /object-fit: contain/);
   assert.match(art, /max-inline-size: 100%/);
-  assert.match(art, /const creditUrl = art \? art.page \?\? art.url : undefined/);
+  assert.match(art, /const creditUrl = art \? publicCardArtworkCreditUrl\(art\) : undefined/);
   assert.match(art, /new URL\(creditUrl\).hostname/);
   assert.match(art, /size === "identity" && creditUrl/);
   assert.match(art, /Card image: <a href=\{creditUrl\}>\{creditLabel\}/);
