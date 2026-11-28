@@ -120,10 +120,13 @@ test("text-only publication is applied before rendering and serialisation, not t
   assert.equal(publicCardIssuerTermUrl(rawWithAudit), undefined);
   assert.deepEqual(rawWithAudit, privateBefore);
   assert.doesNotMatch(JSON.stringify(publicCardIssuerSourceFields(rawWithAudit)), /emiratesislamic\.ae|apply-now|sourceUrl/i);
-  const [serialised, ordinary] = calculatorCardPayload([rawWithAudit, sibling]);
+  const [serialised, ordinary] = calculatorCardPayload([
+    { ...rawWithAudit, slug }, { ...sibling, slug: "emirates-islamic-cashback-plus" },
+  ]);
   assert.doesNotMatch(JSON.stringify(serialised), /emiratesislamic\.ae|apply-now|sourceUrl/i);
-  const { _fieldEvidence: _evidence, _scraped_freetext: _draft, ...unchanged } = sibling;
-  assert.deepEqual(ordinary, unchanged);
+  assert.deepEqual(Object.keys(ordinary).sort(), ["bank", "model", "name", "slug"]);
+  assert.equal(ordinary.name, sibling.name);
+  assert.doesNotMatch(JSON.stringify(ordinary), /emiratesislamic\.ae|apply-now|sourceUrl/i);
   assert.match(publicCardIssuerTermUrl(sibling) ?? "", /emiratesislamic\.ae/);
   assert.equal(cardsSourced(), `${getActiveCards().length} of ${getActiveCards().length}`);
 });

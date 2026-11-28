@@ -321,6 +321,10 @@ export function transformGuideMediaStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "guide-media", "Guide supporting media");
 }
 
+export function transformTrustPageStyles(html, readCss) {
+  return transformStylesWithNormalFontHints(html, readCss, "trust-page", "Trust page");
+}
+
 export function transformDealsDirectoryStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "deals-directory", "Deals directory");
 }
