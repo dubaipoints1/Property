@@ -51,3 +51,27 @@ exact combined preview and live release against <200 KiB and 95+
 mobile, JS-off art and attribution, portrait/landscape geometry, no
 horizontal overflow, swipe and keyboard table/related controls, no
 above-the-fold art delay, local parity and independent Council gates.
+
+## Independent typography margin follow-up
+
+The 13 linked-CSS Guide leaves preserve the complete verified stylesheet
+bodies in order and keep both original normal font hints. Expat Starter
+already uses exact inline CSS, so this pass only appends the same-source
+italic declaration and does not reread or rewrite any prior CSS.
+The single external italic subset is 26,744 B with the original
+Newsreader variable axis and ordered fallback faces retained. The
+current 14-guide deck/emphasis proof covers 24 source strings, the
+zero-width fixture and 825 equal HarfBuzz cases; no source-unsupported
+glyph was observed in this corpus. Live traces did not request a
+Latin-extended italic or UI supplement for these routes. The separate
+Polish-glyph guide is not in this scope. Same font-source/OFL notices
+remain, and the output reproduces byte-for-byte using
+`scripts/fonts/subset-guide-media-italic.py --check`.
+
+In-memory exact HTML comparison preserves every body byte during
+the typography pass and is idempotent on all 14. Media and CSS/font
+timing are modelled jointly at 166.4–174.6 KiB (Brotli q5 and gzip,
+including a 2,200-byte allowance for the new module and 1,760-byte
+allowance for font transport). This is not a hosted transfer or
+Lighthouse result. The earlier 94 scores still need an exact hosted
+recheck and a production read-back.
