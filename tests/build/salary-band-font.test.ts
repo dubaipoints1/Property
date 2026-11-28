@@ -43,6 +43,7 @@ test("the smaller salary-band normal face covers the initial display strings and
   assert.ok(proof.shaping.allEqual && proof.shaping.stringsCompared >= 1_000);
   assert.ok(proof.proofTexts.includes("Salary transfer offers:") && proof.proofTexts.includes("Browse by salary band"));
   const cmap = new Set(proof.invariants.codepoints);
+  assert.ok(cmap.has(0x0050), "the footer wordmark must not trigger the full normal face");
   for (const ch of proof.proofTexts.join("") + "0123456789–—") assert.ok(cmap.has(ch.codePointAt(0)), ch);
   const binary = await read(prefix + proof.file);
   assert.ok(binary.length === proof.bytes && proof.bytes < 29_000 && proof.bytes < calculator.bytes);

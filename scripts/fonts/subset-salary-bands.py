@@ -53,7 +53,7 @@ class BandText(HTMLParser):
             role = "label"
         elif tag == "p" and "deck" in classes:
             role = "deck"
-        elif tag in {"h1", "h2", "h3", "h4"} or classes & {"dpst-value", "title"}:
+        elif tag in {"h1", "h2", "h3", "h4"} or classes & {"dpst-value", "title", "dp-footer-wordmark"}:
             role = "normal"
         if classes & {"cur", "sr-only"}:
             role = None
