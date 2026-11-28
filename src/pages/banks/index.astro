@@ -100,7 +100,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/banks/", name: "UAE banks 
       )}
 
       {others.length > 0 && (
-        <ul class="intel-card-grid">
+        <ul class="intel-card-grid" data-dp-bank-artwork>
           {others.map((b) => {
             const count = cardCountByBank.get(b.id) ?? 0;
             return (
@@ -110,6 +110,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/banks/", name: "UAE banks 
                     slug={b.id}
                     name={b.data.name}
                     class="intel-card-image"
+                    viewportDeferred
                   />
                   <div class="intel-card-body">
                     <span class="intel-card-cat">UAE bank</span>
@@ -153,6 +154,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/banks/", name: "UAE banks 
       </nav>
     </aside>
   </div>
+  {others.length > 0 && <script is:inline type="module" src="/scripts/bank-viewport-art.mjs"></script>}
 </BaseLayout>
 
 <style>

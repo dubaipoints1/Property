@@ -386,17 +386,31 @@ const DIRECTORY = [
           <li style={`--i:${i}`}>
             <a href={`/cards/${c.slug}/`} class="hp-card" data-tilt={c.art ? true : undefined}>
               {c.art ? (
-                <span class="hp-tile is-art">
-                  <img
-                    src={`/${c.art.file}`}
-                    srcset={cardArtSrcset(c.slug, c.art, import.meta.env.PROD ? "feature" : undefined)}
-                    sizes="(max-width: 459px) calc(100vw - 40px), (max-width: 899px) 420px, (max-width: 1211px) calc((100vw - 176px) / 3), (max-width: 1599px) 345.333px, (max-width: 2159px) calc(132px + 13.333vw), 420px"
-                    width={c.art.width}
-                    height={c.art.height}
-                    alt={`${c.name} card, as shown by ${c.bankName}`}
-                    loading="lazy"
-                    decoding="async"
-                  />
+                <span class="hp-tile is-art" data-home-pick-art>
+                  <template data-home-pick-photo>
+                    <img
+                      src={`/${c.art.file}`}
+                      srcset={cardArtSrcset(c.slug, c.art, import.meta.env.PROD ? "feature" : undefined)}
+                      sizes="(max-width: 459px) calc(100vw - 40px), (max-width: 899px) 420px, (max-width: 1211px) calc((100vw - 176px) / 3), (max-width: 1599px) 345.333px, (max-width: 2159px) calc(132px + 13.333vw), 420px"
+                      width={c.art.width}
+                      height={c.art.height}
+                      alt={`${c.name} card, as shown by ${c.bankName}`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </template>
+                  <noscript>
+                    <img
+                      src={`/${c.art.file}`}
+                      srcset={cardArtSrcset(c.slug, c.art, import.meta.env.PROD ? "feature" : undefined)}
+                      sizes="(max-width: 459px) calc(100vw - 40px), (max-width: 899px) 420px, (max-width: 1211px) calc((100vw - 176px) / 3), (max-width: 1599px) 345.333px, (max-width: 2159px) calc(132px + 13.333vw), 420px"
+                      width={c.art.width}
+                      height={c.art.height}
+                      alt={`${c.name} card, as shown by ${c.bankName}`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </noscript>
                 </span>
               ) : (
                 <span class="hp-tile is-missing" data-home-card-image="unavailable">
@@ -419,6 +433,7 @@ const DIRECTORY = [
           </li>
         ))}
       </ul>
+      {rated.some(c => c.art) && <script is:inline type="module" src="/scripts/home-pick-art.mjs"></script>}
     </section>
   )}
 
@@ -1026,6 +1041,7 @@ const DIRECTORY = [
     display: block; width: 100%; height: 100%; min-width: 0; min-height: 0;
     max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 0;
   }
+  .hp-tile.is-art noscript { display: contents; }
   .hp-card:hover .hp-tile.is-art { box-shadow: none; }
   .hp-card:hover .hp-tile.is-missing { transform: none; box-shadow: none; }
   .hp-tile.is-missing::after { display: none; }

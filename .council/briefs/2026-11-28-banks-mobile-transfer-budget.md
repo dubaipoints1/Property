@@ -1,0 +1,5 @@
+# Banks directory and eight over-budget hubs
+
+- **Tier:** T3; measured initial transfers: Banks 263.9 KiB; ADCB 289.3, ADIB 416.1, Citi 247.0, DIB 233.7, FAB 300.6, HSBC 235.5, Mashreq 260.4, NBF 217.5 KiB. All nine public mobile scores originally 96–97. Known missing distinction: passing bank hubs, including Emirates NBD, keep their exact delivery.
+- **Change:** keep the original featured mark; materialise only in-view real directory logos and bank hub card art, keeping the existing authored dimensions, copy, credits, source links, states and equivalent no-JavaScript content. Use a pinned original-source lossless 600×120 rendering of the existing ADIB issuer mark (22,388 B, exact visible RGBA and alpha), original retained and licence logged.
+- **Gates:** exact output scope with no other layout/data/search/tracking changes; light/dark card/browser and keyboard/JS-off verification; exact hosted cold tests under 204,800 B and score ≥95, independent Council, then normal protected merge and production verification.
