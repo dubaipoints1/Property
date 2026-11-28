@@ -27,6 +27,14 @@ interface Props {
 }
 
 const { title, heading, description, columns, rows } = Astro.props;
+// These three measured category pages spend their initial transfer on
+// off-screen native lazy images. Salary bands and perk tables retain
+// their existing delivery; the table, source links and no-JS art stay.
+const viewportArtwork = [
+  "/cards/cashback/",
+  "/cards/islamic/",
+  "/cards/miles/",
+].includes(Astro.url.pathname);
 const displayRows = rows.map((row) => ({
   ...row,
   cardSlug: row.href.match(/^\/cards\/([^/]+)\/$/)?.[1],
@@ -42,7 +50,7 @@ const displayRows = rows.map((row) => ({
 
   <article class="dp-cmp-body">
     <p class="dp-compare-scroll-hint">Scroll across the table to compare every column.</p>
-    <div class="dp-compare-wrap" tabindex="0" role="region" aria-label={`${heading ?? title} comparison table`}>
+    <div class="dp-compare-wrap" tabindex="0" role="region" aria-label={`${heading ?? title} comparison table`} data-dp-comparison-artwork={viewportArtwork || undefined}>
       <table class="dp-compare-table" role="table">
         <caption class="sr-only">{heading ?? title}</caption>
         <thead role="rowgroup">
@@ -56,7 +64,7 @@ const displayRows = rows.map((row) => ({
             <tr role="row">
               <th scope="row" role="rowheader" class="dp-compare-card">
                 <div class="dp-compare-card-identity">
-                  {r.cardSlug && <CompareCardArt slug={r.cardSlug} />}
+                  {r.cardSlug && <CompareCardArt slug={r.cardSlug} finderViewportDeferred={viewportArtwork} showNoscriptArt={viewportArtwork} />}
                   <div><a href={r.href}>{r.cardName}</a><span class="dp-compare-bank">{r.bankName}</span></div>
                 </div>
               </th>
@@ -81,6 +89,7 @@ const displayRows = rows.map((row) => ({
       <slot />
     </section>
   </article>
+  {viewportArtwork && <script is:inline type="module" src="/scripts/card-category-art.mjs"></script>}
 </BaseLayout>
 
 <style>
