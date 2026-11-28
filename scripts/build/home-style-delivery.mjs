@@ -223,7 +223,7 @@ export function transformMyFamilyStyles(html, readCss) {
 
 // Keep the exact stylesheet order and two existing normal font hints.
 // Move the hints before the CSS bytes so the preload scanner sees them early.
-function transformStylesWithNormalFontHints(html, readCss, scope, label) {
+function transformStylesWithNormalFontHints(html, readCss, scope, label, compactNewsreader = false) {
   if (/<(?:template|noscript)\b/i.test(splitHead(html).head)) {
     throw Error(`${label} head contains unsupported inert markup`);
   }
@@ -231,7 +231,7 @@ function transformStylesWithNormalFontHints(html, readCss, scope, label) {
   const parts = splitHead(result.html);
   const tokens = [...parts.head.matchAll(TOKEN)].map(match => match[0]);
   const styles = tokens.filter(token => token.startsWith(`<style data-dp-${scope}-css=`));
-  const fontLink = /^<link rel="preload" href="(\/_astro\/(?:newsreader|geist)-latin-wght-normal-site\.[A-Za-z0-9_-]+\.woff2)" as="font" type="font\/woff2" crossorigin>$/;
+  const fontLink = /^<link rel="preload" href="(\/_astro\/(?:newsreader-latin-wght-normal-(?:site|salary-calculator)|geist-latin-wght-normal-site)\.[A-Za-z0-9_-]+\.woff2)" as="font" type="font\/woff2" crossorigin>$/;
   const hints = tokens.filter(token => {
     if (!/^<link\b/i.test(token)) return false;
     const attrs = attributes(token, "link");
@@ -239,15 +239,29 @@ function transformStylesWithNormalFontHints(html, readCss, scope, label) {
   });
   const fonts = hints.map(token => fontLink.exec(token)?.[1]);
   if (fonts.length !== 2 || !fonts[0]?.includes("/newsreader-") || !fonts[1]?.includes("/geist-") ||
-      !fonts.every(href => styles.some(style => style.includes(href)))) {
+      ((!compactNewsreader || result.inlinedCount > 0) && !fonts[0].includes("normal-site.")) ||
+      !fonts.every(href => compactNewsreader
+        ? tokens.some(token => /^<style(?:\s|>)/i.test(token) && token.includes(href))
+        : styles.some(style => style.includes(href)))) {
     throw Error(`${label} font preload identity mismatch`);
+  }
+  let emittedHints = hints;
+  if (compactNewsreader) {
+    const faces = tokens.filter(token => /^<style(?:\s|>)/i.test(token)).flatMap(token =>
+      [...token.matchAll(/\burl\(["']?(\/_astro\/newsreader-latin-wght-normal-salary-calculator\.[A-Za-z0-9_-]+\.woff2)["']?\)/g)]
+        .map(match => match[1]));
+    const lastSharedFace = tokens.findLastIndex(token => /^<style(?:\s|>)/i.test(token) && token.includes("/_astro/newsreader-latin-wght-normal-site."));
+    const compactFace = tokens.findIndex(token => /^<style(?:\s|>)/i.test(token) && token.includes(faces[0] ?? "\0"));
+    if (faces.length !== 1 || lastSharedFace < 0 || compactFace <= lastSharedFace ||
+        (result.inlinedCount === 0 && fonts[0] !== faces[0])) throw Error(`${label} compact font identity/order mismatch`);
+    emittedHints = [hints[0].replace(fonts[0],faces[0]),hints[1]];
   }
   let inserted = false;
   const head = parts.head.replace(TOKEN, token => {
     if (hints.includes(token)) return "";
     if (!inserted && token === styles[0]) {
       inserted = true;
-      return hints.join("") + token;
+      return emittedHints.join("") + token;
     }
     return token;
   });
@@ -263,6 +277,10 @@ export function transformCardsStyles(html, readCss) {
 
 export function transformSalaryTrackerStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "salary-tracker", "Salary Tracker");
+}
+
+export function transformSalaryCalculatorStyles(html, readCss) {
+  return transformStylesWithNormalFontHints(html, readCss, "salary-calculator", "Salary Calculator", true);
 }
 
 export function transformDibPrimeStyles(html, readCss) {

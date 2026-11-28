@@ -33,6 +33,10 @@ const dim = { sm: 18, md: 28, lg: 44 }[size];
 // marks are listed there). Sources for each are in public/logos/LICENSES.md.
 const mark = bankHasTextOnlyMark(slug) ? null : bankMark(slug);
 const srcset = mark && import.meta.env.PROD && size === "sm" ? compactLogoSrcset(mark.src) : undefined;
+// Same approved mark, losslessly encoded at 360px for this 96px header
+// only. Every other BankLogo caller continues using the original.
+const isAdibSalaryHeader = Astro.url.pathname === "/salary-transfer/adib/" &&
+  slug === "adib" && decorative && size === "md" && mark?.src === "/logos/banks/adib.svg";
 
 // Initial fallback: first capital letter of each word, max 2.
 const initials = name
@@ -49,7 +53,7 @@ const initials = name
   aria-hidden={decorative ? "true" : undefined}
 >
   {mark ? <><img
-    src={mark.src}
+    src={isAdibSalaryHeader ? "/logos/banks/compact/adib-salary.png" : mark.src}
     srcset={srcset}
     sizes={srcset ? "60px" : undefined}
     alt=""

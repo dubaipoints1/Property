@@ -1,5 +1,24 @@
 # Shared variable-font delivery subsets
 
+## Salary calculator intro — 28 November 2026
+
+Only the calculator's fixed intro uses its small Newsreader italic subset
+under the CSS alias `Newsreader Salary Deck`. The complete weight axis, font
+metrics, retained outlines, layout and supplied OFL notice are unchanged.
+The declared Unicode range is the exact emitted cmap; only the system serif
+is used while this fixed-copy font loads so the original italic webfont is
+not fetched in parallel. A copy change requires renewing the pinned subset.
+The italic set includes zero so the intro's `ch` width has the original metrics.
+Normal text preloads a small same-face subset with the dash found in issuer
+offer names; shared normal faces still cover any other character. No global
+font or body copy changed. The two calculator manifests record the binary
+hashes, text/probes and shaping proof. Verify with the existing reviewed
+FontTools/Brotli/HarfBuzz toolchain:
+
+```sh
+/path/to/private/venv/bin/python scripts/fonts/subset-salary-calculator.py --hb-shape /path/to/hb-shape --check
+```
+
 ## Current candidate proof — 8 November 2026
 
 Renewed against the complete 339-page production-like build, including the
