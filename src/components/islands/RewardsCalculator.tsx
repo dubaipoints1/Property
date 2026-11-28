@@ -28,7 +28,6 @@
  */
 
 import { useEffect, useMemo, useState } from "preact/hooks";
-import type { CardData } from "../../lib/cardsData";
 import { formatEarnRate } from "../../lib/cardsDataFormat";
 import { NINETY_DAYS_MS } from "../../lib/verification";
 import { Tween, useFlip } from "./motion";
@@ -40,9 +39,14 @@ import {
 } from "../../lib/earnBasis";
 import { publishedAEDPerUnit } from "../../lib/valuations";
 import { SPEND_PRESETS } from "../../data/spendProfiles";
-import { hasUsableGenericEarnRate } from "../../lib/cardEarnModel";
-import { cardFeeNeedsReview } from "../../lib/cardFeeProvenance";
-import { cardHasUnresolvedTerms } from "../../lib/cardEligibility";
+import {
+  type CalculatorCardInput,
+  type CalculatorRankingModel,
+  type FullCalculatorCard,
+  calculatorRankingModel,
+  SPEND_CATEGORIES,
+} from "../../lib/calculatorCardPayload";
+export { SPEND_CATEGORIES };
 
 // ── Public types ─────────────────────────────────────────────────────────
 
@@ -56,11 +60,10 @@ export type SpendProfile = {
   entertainment: number;
 };
 
-export type CardForCalc = CardData & { slug: string };
-type ReadyCardForCalc = CardForCalc & { earnRates: CardData["earnRates"] & { everythingElse: number } };
+export type CardForCalc = FullCalculatorCard;
 
-export type RankResult = {
-  card: ReadyCardForCalc;
+export type RankResult<T extends CalculatorCardInput = CardForCalc> = {
+  card: T;
   /** Monthly reward in the card's native earnUnit (points/miles/AED). */
   monthlyRewardNative: number;
   /**
@@ -126,7 +129,7 @@ export type CardConversion = PricedConversion | {
  * Resolve how to price one card. No denominator or no published conversion
  * means no AED amount, including in wallet and net-of-fee comparisons.
  */
-export function conversionForCard(card: CardForCalc): CardConversion {
+export function conversionForCard(card: Pick<CalculatorRankingModel, "earnUnit" | "loyaltyProgram">): CardConversion {
   const earnBasis = parseEarnBasis(card.earnUnit);
   if (!earnBasis) {
     return { basis: "unrankable", reason: "unknown-earn-unit", earnBasis: null, aedPerUnit: null };
@@ -146,34 +149,25 @@ export function conversionForCard(card: CardForCalc): CardConversion {
   };
 }
 
-function comparableCards(cards: readonly CardForCalc[]): { card: ReadyCardForCalc; conv: PricedConversion }[] {
-  return cards.filter(hasUsableGenericEarnRate).flatMap((card) => {
-    const conv = conversionForCard(card);
-    return conv.basis === "unrankable" ? [] : [{ card, conv }];
+function comparableCards<T extends CalculatorCardInput>(cards: readonly T[]): { card: T; model: CalculatorRankingModel; conv: PricedConversion }[] {
+  return cards.flatMap((card) => {
+    const model = calculatorRankingModel(card);
+    if (!model) return [];
+    const conv = conversionForCard(model);
+    return conv.basis === "unrankable" ? [] : [{ card, model, conv }];
   });
 }
 
 /** Uses the same coverage rules as the ranking and wallet. */
-export function comparableCardCount(cards: readonly CardForCalc[]): number {
+export function comparableCardCount(cards: readonly CalculatorCardInput[]): number {
   return comparableCards(cards).length;
 }
 
 // ── Ranking — exported as a pure function for testability ────────────────
 
-/** The category keys the calculator models, in display order. */
-export const SPEND_CATEGORIES: readonly (keyof SpendProfile)[] = [
-  "dining",
-  "groceries",
-  "fuel",
-  "travel",
-  "online",
-  "utilities",
-  "entertainment",
-] as const;
-
 /** Native reward one category earns on one card, through the card's own denominator. */
 function categoryNative(
-  card: ReadyCardForCalc,
+  card: CalculatorRankingModel,
   category: keyof SpendProfile,
   spendAED: number,
   earnBasis: EarnBasis,
@@ -199,7 +193,7 @@ function categoryNative(
  * uncapped and the tile says nothing about a cap.
  */
 function applyCashbackCaps(
-  card: CardForCalc,
+  card: CalculatorRankingModel,
   contributionsAED: Record<keyof SpendProfile, number>,
 ): { totalAED: number; cappedAtAED: number | null; capHit: boolean } {
   const caps = card.earnRates._caps;
@@ -239,7 +233,7 @@ function applyCashbackCaps(
 
 /** Compute per-category AED reward and pick the top contributing category. */
 function perCategoryBreakdown(
-  card: ReadyCardForCalc,
+  card: CalculatorRankingModel,
   spend: SpendProfile,
   aedPerUnit: number,
   earnBasis: EarnBasis,
@@ -344,34 +338,33 @@ export function breakEven(
  * Pure function — no DOM, no localStorage, no Astro globals. Tests import
  * this directly.
  */
-export function rankCards(
-  cards: CardForCalc[],
+export function rankCards<T extends CalculatorCardInput>(
+  cards: readonly T[],
   spend: SpendProfile,
   opts: RankOptions,
-): RankResult[] {
+): RankResult<T>[] {
   const refTime = (opts.now ?? new Date()).getTime();
   const totalSpend = SPEND_CATEGORIES.reduce((sum, k) => sum + spend[k], 0);
 
-  const results: RankResult[] = comparableCards(cards).map(({ card, conv }) => {
+  const results: RankResult<T>[] = comparableCards(cards).map(({ card, model, conv }) => {
     const { aedPerUnit, basis, earnBasis } = conv;
-    const breakdown = perCategoryBreakdown(card, spend, aedPerUnit, earnBasis, basis === "cashback");
+    const breakdown = perCategoryBreakdown(model, spend, aedPerUnit, earnBasis, basis === "cashback");
     const { totalNative, totalAED, topCategory } = breakdown;
-    const annualFeeAED = cardFeeNeedsReview(card, "annualFee") || card.standardFeeConditions === "standard-only" || card.standardFeeConditions === "kfs-renewal-cohort" ? null
-      : card.vatPolicy === "exclusive" ? Math.round(card.annualFee.amount * 105) / 100 : card.annualFee.amount;
+    const annualFeeAED = model.annualFeeAED;
     const monthlyFeeAED = annualFeeAED === null ? null : annualFeeAED / 12;
     const verifiedAt =
-      card.lastVerified instanceof Date
-        ? card.lastVerified
-        : new Date(card.lastVerified);
+      model.lastVerified instanceof Date
+        ? model.lastVerified
+        : new Date(model.lastVerified);
     const staleData = refTime - verifiedAt.getTime() > NINETY_DAYS_MS;
 
-    const qualifying = card.earnRates._caps?.min_monthly_spend_to_qualify_aed ?? null;
+    const qualifying = model.earnRates._caps?.min_monthly_spend_to_qualify_aed ?? null;
     const be = annualFeeAED === null ? { breakEvenMonthlySpendAED: null, feeNeverCovered: false } : breakEven(
       annualFeeAED,
       breakdown.uncappedAED,
       totalSpend,
       breakdown.cappedAtAED,
-      basis === "cashback" ? card.earnRates._caps?.monthly_max_aed : null,
+      basis === "cashback" ? model.earnRates._caps?.monthly_max_aed : null,
     );
 
     return {
@@ -395,8 +388,8 @@ export function rankCards(
   });
 
   const keyFn = opts.netOfFee
-    ? (r: RankResult) => r.netMonthlyAED ?? Number.NEGATIVE_INFINITY
-    : (r: RankResult) => r.monthlyRewardAED;
+    ? (r: RankResult<T>) => r.netMonthlyAED ?? Number.NEGATIVE_INFINITY
+    : (r: RankResult<T>) => r.monthlyRewardAED;
 
   return results
     .filter((r) => !opts.netOfFee || r.netMonthlyAED !== null)
@@ -405,10 +398,10 @@ export function rankCards(
 
 // ── Wallet mode: which of the cards you already hold to use where ────────
 
-export type CategoryWinner = {
+export type CategoryWinner<T extends CalculatorCardInput = CardForCalc> = {
   category: keyof SpendProfile;
   spendAED: number;
-  card: ReadyCardForCalc;
+  card: T;
   /** AED-equivalent reward this category alone earns on the winning card. */
   monthlyAED: number;
   rateBasis: RateBasis;
@@ -429,23 +422,23 @@ export type CategoryWinner = {
  * Categories with zero spend and cards without a comparable rate are
  * skipped. Returns an empty list if no held cards are comparable.
  */
-export function bestCardPerCategory(
-  held: CardForCalc[],
+export function bestCardPerCategory<T extends CalculatorCardInput>(
+  held: readonly T[],
   spend: SpendProfile,
-): CategoryWinner[] {
+): CategoryWinner<T>[] {
   const rankable = comparableCards(held);
   if (rankable.length === 0) return [];
 
-  const winners: CategoryWinner[] = [];
+  const winners: CategoryWinner<T>[] = [];
   for (const category of SPEND_CATEGORIES) {
     const spendAED = spend[category];
     if (spendAED <= 0) continue;
     const scored = rankable
-      .map(({ card, conv }) => ({
+      .map(({ card, model, conv }) => ({
         card,
         rateBasis: conv.basis,
         monthlyAED:
-          categoryNative(card, category, spendAED, conv.earnBasis) * conv.aedPerUnit,
+          categoryNative(model, category, spendAED, conv.earnBasis) * conv.aedPerUnit,
       }))
       .sort((a, b) => b.monthlyAED - a.monthlyAED);
     const top = scored[0]!;
@@ -590,7 +583,7 @@ const fmtVerified = (d: Date | string): string => {
 };
 
 interface Props {
-  cards: CardForCalc[];
+  cards: readonly CalculatorCardInput[];
 }
 
 export default function RewardsCalculator({ cards }: Props) {
@@ -888,7 +881,10 @@ export default function RewardsCalculator({ cards }: Props) {
         )}
 
         <ul class="dp-calc-tile-list" ref={tileList}>
-          {visible.map((r, idx) => (
+          {visible.map((r, idx) => {
+            // Ranked cards already passed the same model gate in rankCards.
+            const model = calculatorRankingModel(r.card)!;
+            return (
             <li key={r.card.slug} class="dp-calc-tile" data-flip={r.card.slug}>
               <div class="dp-calc-tile-head">
                 <span class="rank">#{idx + 1}</span>
@@ -904,7 +900,7 @@ export default function RewardsCalculator({ cards }: Props) {
                   <strong class="num-value">
                     <Tween
                       value={r.monthlyRewardNative}
-                      format={(n) => fmtNative(n, r.card.earnUnit, r.rateBasis)}
+                      format={(n) => fmtNative(n, model.earnUnit, r.rateBasis)}
                     />
                   </strong>
                   <span class="num-sub">
@@ -966,11 +962,9 @@ export default function RewardsCalculator({ cards }: Props) {
                   <strong>{CATEGORY_LABELS[r.topCategory].toLowerCase()}</strong>{" "}
                   is your single biggest contributor — this card pays{" "}
                   {formatEarnRate(
-                    (r.card.earnRates as unknown as Record<string, number | undefined>)[
-                      r.topCategory
-                    ] ?? r.card.earnRates.everythingElse,
-                    r.card.earnUnit,
-                    r.card.categories,
+                    model.earnRates[r.topCategory] ?? model.earnRates.everythingElse,
+                    model.earnUnit,
+                    model.categories,
                   )}{" "}
                   on it.
                 </p>
@@ -978,7 +972,7 @@ export default function RewardsCalculator({ cards }: Props) {
 
               <div class="dp-calc-tile-meta">
                 <span class="verified">
-                  {cardHasUnresolvedTerms(r.card) ? "Source checked" : "Last verified"}: {fmtVerified(r.card.lastVerified)}
+                  {model.unresolvedTerms ? "Source checked" : "Last verified"}: {fmtVerified(model.lastVerified)}
                 </span>
                 {r.staleData && (
                   <span class="chip is-stale" title="Verified more than 90 days ago">
@@ -987,7 +981,8 @@ export default function RewardsCalculator({ cards }: Props) {
                 )}
               </div>
             </li>
-          ))}
+            );
+          })}
         </ul>
 
         {ranked.length > 3 && (

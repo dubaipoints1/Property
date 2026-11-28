@@ -1,0 +1,79 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import test from "node:test";
+import {
+  inlineRewardsCalculatorStyles,
+  rewardsCalculatorFace,
+  transformRewardsCalculatorStyles,
+} from "../../scripts/build/rewards-calculator-style-delivery.mjs";
+const cssPath = "/_astro/calculator.exact.css";
+const originalNormal = "/_astro/newsreader-latin-wght-normal-site.EXAMPLE.woff2";
+const originalFull = "/_astro/newsreader-latin-wght-normal.ORIGINAL.woff2";
+const geist = "/_astro/geist-latin-wght-normal-site.GEIST.woff2";
+const hint = (href: string) => '<link rel="preload" href="' + href + '" as="font" type="font/woff2" crossorigin>';
+const css = ".dp-calc{display:grid}@font-face{font-family:Newsreader Variable;font-style:normal;src:url(" + originalFull + ")}"
+  + "@font-face{font-family:Newsreader Variable;font-style:normal;src:url(" + originalNormal + ");unicode-range:U+0020-007E}"
+  + "@font-face{font-family:Geist Variable;font-style:normal;src:url(" + geist + ")}";
+const body = '<body><h1>UAE card rewards calculator</h1><astro-island component-url="/_astro/RewardsCalculator.Exact.js">'
+  + '<form class="dp-calc-form" aria-label="Monthly spend by category"></form></astro-island>'
+  + '<section id="methodology"><h2>Methodology</h2></section></body>';
+const html = '<!doctype html><html><head><link rel="canonical" href="https://dubaipoints.ae/calculator/">'
+  + '<meta name="description" content="Exact copy"><script type="application/ld+json">{}</script>'
+  + '<link rel="stylesheet" href="' + cssPath + '">' + hint(originalNormal) + hint(geist)
+  + '</head>' + body + '</html>';
+const source = (href: string) => {
+  assert.equal(href, cssPath);
+  return css;
+};
+
+test("rewards calculator preserves the exact CSS cascade plus original fallback and one matching normal preload", async () => {
+  const face = await rewardsCalculatorFace();
+  const result = transformRewardsCalculatorStyles(html,source,face);
+  assert.equal(result.inlinedCount,2);
+  assert.equal(result.html.split("<body>")[1],html.split("<body>")[1]);
+  const marker = '<style data-dp-manual-card-css="' + cssPath + '" data-dp-css-sha256="'
+    + createHash("sha256").update(css).digest("hex") + '">' + css + '</style>';
+  assert.equal(result.html.split(marker).length,2);
+  assert.ok(result.html.includes(hint(face.href) + hint(geist) + marker));
+  assert.ok(result.html.includes(css));
+  assert.ok(result.html.endsWith(face.exact + "</head>" + body + "</html>"));
+  assert.doesNotMatch(result.html,/rel="stylesheet"/);
+  assert.equal(result.html.includes(hint(originalNormal)),false);
+  const replay = transformRewardsCalculatorStyles(result.html,source,face);
+  assert.equal(replay.inlinedCount,0);
+  assert.equal(replay.html,result.html);
+});
+
+test("font, stylesheet and route identity drift fail closed", async () => {
+  const face = await rewardsCalculatorFace();
+  assert.throws(() => transformRewardsCalculatorStyles(html.replace(hint(originalNormal),""),source,face),/exactly one/);
+  assert.throws(() => transformRewardsCalculatorStyles(html,() => css.replace(originalFull,originalNormal),face),/remain/);
+  assert.throws(() => transformRewardsCalculatorStyles(html,() => css + "@import url(/);",face),/@import/);
+  assert.throws(() => transformRewardsCalculatorStyles(html.replace(hint(originalNormal),hint(face.href)),source,face),/original font/);
+});
+
+test("only the rewards calculator page and its exact versioned font are written", async (t) => {
+  const dir = await mkdtemp(path.join(tmpdir(),"dp-rewards-css-test-"));
+  t.after(async () => {
+    // The fixture contains only the files created by this test.
+    const {rm} = await import("node:fs/promises");
+    await rm(dir,{recursive:true,force:true});
+  });
+  for(const part of ["_astro","calculator","salary-transfer/calculator","cards"]) {
+    await mkdir(path.join(dir,part),{recursive:true});
+  }
+  await writeFile(path.join(dir,"_astro/calculator.exact.css"),css);
+  await writeFile(path.join(dir,"calculator/index.html"),html);
+  await writeFile(path.join(dir,"salary-transfer/calculator/index.html"),"unchanged salary calculator");
+  await writeFile(path.join(dir,"cards/index.html"),"unchanged directory");
+  const face = await rewardsCalculatorFace();
+  assert.equal((await inlineRewardsCalculatorStyles(dir))[0].inlinedCount,2);
+  assert.equal((await inlineRewardsCalculatorStyles(dir))[0].inlinedCount,0);
+  assert.deepEqual(await readFile(path.join(dir,"_astro",face.name)),face.binary);
+  assert.equal(await readFile(path.join(dir,"salary-transfer/calculator/index.html"),"utf8"),"unchanged salary calculator");
+  assert.equal(await readFile(path.join(dir,"cards/index.html"),"utf8"),"unchanged directory");
+  assert.equal(await readFile(path.join(dir,"_astro/calculator.exact.css"),"utf8"),css);
+});
