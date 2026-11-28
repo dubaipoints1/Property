@@ -35,14 +35,22 @@ test("comparison only touches the exact measured existing card image boxes under
   const path="/guides/best-cashback-cards-uae-2026/";
   const ids=scope.routes[path].compare;
   const cards=Object.fromEntries(ids.map(id=>[id,{file:`images/cards/${id}.webp`,width:320,height:200}]));
-  const markup=ids.map(id=>`<div class="dp-comparison-heading"><a href="/cards/${id}/">Original label</a><span class="dp-compare-card-art"><span class="dp-compare-card-imagebox"> <img src="/images/cards/${id}.webp" width="320" height="200" alt="" loading="lazy" decoding="async" data-compare-card-art="${id}"> </span></span></div>`).join("");
+  const markup=ids.map(id=>`<div class="dp-comparison-heading"><a href="/cards/${id}/">Original label</a><span class="dp-compare-card-art" data-size="identity"><span class="dp-compare-card-imagebox"> <img src="/images/cards/${id}.webp" width="320" height="200" alt="" loading="lazy" decoding="async" data-compare-card-art="${id}"> </span><small class="dp-compare-card-credit">Original credit</small></span></div>`).join("");
   const content=doc(path,`<div class="dp-article-body"><div class="dp-prose">${markup}<img src="/unmeasured-photo.jpg" alt="Leave this alone" loading="lazy"></div></div>`);
   const result=planGuideViewportMedia(content,path,new Map(),cards);
   assert.equal(result.wrapped,4);
   assert.equal((result.html.match(/data-dp-guide-media-slot=/g)??[]).length,4);
+  assert.equal((result.html.match(/data-card-art-reserved>/g)??[]).length,4);
+  for(const id of ids)assert.ok(result.html.includes(`<span class="dp-compare-card-art" data-size="identity" data-card-art-reserved><span class="dp-compare-card-imagebox" data-dp-guide-media-slot="compare:${id}"> <template`));
+  assert.equal(result.html.replaceAll(' data-card-art-reserved','').replace(/ data-dp-guide-media-slot="compare:[a-z0-9-]+"/g,"")
+    .replace(/<template data-dp-guide-media-template>([\s\S]+?)<\/template><noscript style="display:contents">\1<\/noscript>/g,"$1")
+    .replace('<script type="module" src="/scripts/guide-viewport-media.mjs"></script>',""),content);
   assert.equal((result.html.match(/unmeasured-photo.jpg/g)??[]).length,1);
   assert.deepEqual(planGuideViewportMedia(result.html,path,new Map(),cards),{html:result.html,wrapped:0});
   assert.throws(()=>planGuideViewportMedia(content.replace("dp-prose","unrecognised-holder"),path,new Map(),cards),/comparison artwork identity/);
+  assert.throws(()=>planGuideViewportMedia(content.replace('data-size="identity"','data-size="small"'),path,new Map(),cards),/comparison artwork identity/);
+  assert.throws(()=>planGuideViewportMedia(content.replace('data-size="identity"','data-size="identity" data-card-art-reserved'),path,new Map(),cards),/artwork reservation drift/);
+  assert.throws(()=>planGuideViewportMedia(result.html.replace(' data-card-art-reserved',''),path,new Map(),cards),/artwork reservation drift/);
 });
 
 test("filter-independent viewport reveal is once-only and keeps keyboard card activation and old browser fallback",()=>{
@@ -82,6 +90,7 @@ test("filter-independent viewport reveal is once-only and keeps keyboard card ac
 test("scope is 23 measured guide leaves and is applied strictly after Pagefind and link audit",()=>{
   assert.equal(GUIDE_MEDIA_ROUTES.length,23);
   assert.equal(Object.values(scope.routes).filter(r=>"supporting" in r).length,17);
+  assert.equal(Object.values(scope.routes).filter(r=>"compare" in r).length,8);
   assert.equal(scope.routes["/guides/uae-credit-card-eligibility-2026/"].supporting,"guide-uae-credit-card-eligibility-2026");
   assert.equal(scope.routes["/guides/best-no-annual-fee-cards-uae-2026/"].supporting,"guide-best-no-annual-fee-cards-uae-2026");
   assert.equal(scope.routes["/guides/dubai-brunch-on-credit-card-discounts/"].supporting,"guide-dubai-brunch-on-credit-card-discounts");

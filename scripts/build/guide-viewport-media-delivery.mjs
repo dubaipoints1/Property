@@ -25,6 +25,7 @@ const one=(values,identity)=>{
 };
 const sourceNode=(n)=>n.sourceCodeLocation;
 const NODE_ID="data-dp-guide-media-slot";
+const COMPARE_RESERVED="data-card-art-reserved";
 const token=(kind,id)=>`${kind}:${id}`;
 const wrapped=raw=>`<template data-dp-guide-media-template>${raw}</template><noscript style="display:contents">${raw}</noscript>`;
 const previous=/^<template data-dp-guide-media-template>([\s\S]+?)<\/template><noscript style="display:contents">([\s\S]+?)<\/noscript>$/;
@@ -69,9 +70,15 @@ function inspectPlacement(node,kind,id) {
       !ancestor(node,x=>cls(x,"dp-guide-cards"))||!ancestor(node,x=>cls(x,"dp-reading-shell"))){
       throw Error("Guide related card artwork identity drift");
     }
-  } else if(!cls(node,"dp-compare-card-imagebox")||!cls(host,"dp-compare-card-art")||
-      !ancestor(node,x=>cls(x,"dp-comparison-heading"))||!ancestor(node,x=>cls(x,"dp-prose"))){
-    throw Error("Guide comparison artwork identity drift");
+  } else {
+    const heading=host.parentNode;
+    if(node.tagName!=="span"||host.tagName!=="span"||!cls(node,"dp-compare-card-imagebox")||
+        !cls(host,"dp-compare-card-art")||attr(host,"data-size")!=="identity"||attr(host,"data-finder-art-viewport")!==undefined||
+        !cls(heading,"dp-comparison-heading")||!ancestor(node,x=>cls(x,"dp-prose"))||
+        (host.childNodes??[]).filter(n=>cls(n,"dp-compare-card-imagebox")).length!==1) {
+      throw Error("Guide comparison artwork identity drift");
+    }
+    return host;
   }
 }
 
@@ -100,7 +107,11 @@ export function planGuideViewportMedia(html,route,stocks,cards) {
       if(!match||match[1]!==match[2]) throw Error("Guide media no-JS source drift");
       const original=one(parseFragment(match[1]).childNodes??[],id+" original");
       const asset=inspectImage(original,kind,id,stocks,cards);
-      inspectPlacement(n,kind,id);
+      const compareHost=inspectPlacement(n,kind,id);
+      if(kind==="compare"&&(attr(compareHost,COMPARE_RESERVED)!==""||
+        !html.slice(sourceNode(compareHost)?.startOffset,sourceNode(compareHost)?.startTag?.endOffset).endsWith(` ${COMPARE_RESERVED}>`))) {
+        throw Error("Guide comparison artwork reservation drift");
+      }
       if(kind==="supporting"&&html.slice(loc.startOffset,loc.startTag.endOffset)!==photoSlot(id,asset)) {
         throw Error("Guide media supporting dimensions drift");
       }
@@ -120,12 +131,22 @@ export function planGuideViewportMedia(html,route,stocks,cards) {
       changes.push([loc.startOffset,loc.endOffset,photoSlot(id,art)+wrapped(raw)+"</span>"]);
     }else{
       const host=n.parentNode;
-      inspectPlacement(host,kind,id);
+      const compareHost=inspectPlacement(host,kind,id);
       const children=(host.childNodes??[]).filter(x=>x.tagName);
       if(children.length!==1||children[0]!==n) throw Error("Guide card artwork no longer a single image inside its box");
       const start=sourceNode(host)?.startTag?.endOffset-1;
       if(!Number.isInteger(start)||html[start]!==">") throw Error("Guide media card box offsets missing");
       changes.push([start,start,` ${NODE_ID}="${token(kind,id)}"`]);
+      if(kind==="compare") {
+        // The established component hides empty frames without this marker.
+        // Its authored dimensions must exist before IntersectionObserver can
+        // see the inner slot; source/credit/fallback markup stay byte-identical.
+        const outer=sourceNode(compareHost)?.startTag?.endOffset-1;
+        if(attr(compareHost,COMPARE_RESERVED)!==undefined||!Number.isInteger(outer)||html[outer]!==">") {
+          throw Error("Guide comparison artwork reservation drift");
+        }
+        changes.push([outer,outer,` ${COMPARE_RESERVED}`]);
+      }
       changes.push([loc.startOffset,loc.endOffset,wrapped(raw)]);
     }
   }
