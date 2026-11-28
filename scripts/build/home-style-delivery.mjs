@@ -279,8 +279,46 @@ export function transformSalaryTrackerStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "salary-tracker", "Salary Tracker");
 }
 
+export function transformSalaryHistoryStyles(html, readCss) {
+  return transformStylesWithNormalFontHints(html, readCss, "salary-history", "Salary history");
+}
+
 export function transformSalaryCalculatorStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "salary-calculator", "Salary Calculator", true);
+}
+
+export function transformSalaryBandStyles(html, readCss, exactFonts) {
+  const label = "Salary band";
+  const parts = splitHead(html);
+  const tokens = [...parts.head.matchAll(TOKEN)].map(([token]) => token);
+  const faces = tokens.filter(token => /^<style\b/i.test(token) && attributes(token, "style").has("data-dp-salary-band-fonts"));
+  const alreadyInlined = tokens.some(token => /^<style data-dp-salary-band-css=/.test(token));
+  if (faces.length !== Number(alreadyInlined) || (alreadyInlined && faces[0] !== exactFonts)) {
+    throw Error(`${label} font declaration identity mismatch`);
+  }
+  const contents = exactFonts.slice(exactFonts.indexOf(">") + 1, exactFonts.lastIndexOf("</"));
+  checkCss(contents);
+  const italic = [...contents.matchAll(/url\("(\/_astro\/newsreader-latin-wght-italic-salary-bands\.[A-Za-z0-9_-]+\.woff2)"\)/g)];
+  if (italic.length !== 1) throw Error(`${label} italic face identity mismatch`);
+  const hint = `<link rel="preload" href="${italic[0][1]}" as="font" type="font/woff2" crossorigin>`;
+  const existing = tokens.filter(token => token === hint);
+  if (existing.length !== Number(alreadyInlined)) throw Error(`${label} italic preload drift`);
+  // The same-family normal face must follow the shared definitions to
+  // win for its own cmap; original shared faces still cover other glyphs.
+  const head = parts.head.replace(TOKEN, token => token === faces[0] || token === hint ? "" : token);
+  const result = transformStylesWithNormalFontHints(parts.before + head + exactFonts + parts.after,
+    readCss, "salary-band", label, true);
+  const final = splitHead(result.html);
+  let inserted = false;
+  result.html = final.before + final.head.replace(TOKEN, token => {
+    if (inserted || !token.startsWith("<style data-dp-salary-band-css=")) return token;
+    inserted = true;
+    return hint + token;
+  }) + final.after;
+  if (!inserted) throw Error(`${label} inline styles missing`);
+  result.htmlBytesBefore = byteLength(html);
+  result.htmlBytesAfter = byteLength(result.html);
+  return result;
 }
 
 export function transformDibPrimeStyles(html, readCss) {

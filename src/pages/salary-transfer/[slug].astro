@@ -82,7 +82,7 @@ const siteUrl = siteUrlFrom(Astro.site);
       liveCount={bandOffers.length}
     >
       <div slot="tracker">
-        <SalaryTransferTracker offers={bandOffers} scope={props.band} cardPaths={getTrackerCardPaths(bandOffers)} timelines={getSalaryTransferTimelines(bandOffers)} client:load />
+        <SalaryTransferTracker offers={bandOffers} scope={props.band} cardPaths={getTrackerCardPaths(bandOffers)} timelines={getSalaryTransferTimelines(bandOffers)} deferIssuerMarks client:load />
       </div>
       <div slot="bands" class="dp-dir-grid">
         {TRACKER_SALARY_BANDS.map((b) => (
