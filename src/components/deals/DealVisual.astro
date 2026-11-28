@@ -46,7 +46,7 @@ const avif = stock?.source === "pexels" ? stockAvifSrcset(stock, "feature") : un
     <span class="dp-deal-logo-inner">
     {heroLogo?.lossless ? (
       <picture style="display:contents">
-        <source type="image/webp" media="(max-resolution: 3dppx)" srcset={heroLogo.lossless} sizes={logoSizes} />
+        <source type="image/webp" media={heroLogo.losslessMedia} srcset={heroLogo.lossless} sizes={logoSizes} />
         <img class="dp-deal-logo-mark" src={`/logos/partners/${logo}`} srcset={logoSrcset}
           sizes={logoSizes} alt={`${merchant ?? "Merchant"} logo`} loading={loading} decoding="async" />
       </picture>

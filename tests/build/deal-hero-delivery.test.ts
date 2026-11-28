@@ -9,7 +9,6 @@ test("the measured hero art whitelist excludes listing, non-target, and unverifi
   assert.equal(dealHeroArtPolicy("adib-careem-food-30pct"),undefined);
   assert.equal(dealHeroArtPolicy("adib-lulu-thursdays-20pct"),undefined);
   assert.equal(dealHeroArtPolicy("enbd-yas-island-parks-30pct"),undefined);
-  assert.equal(dealHeroArtPolicy("fab-binsina-3pct-cashback"),undefined);
   assert.equal(dealHeroArtPolicy("hasOwnProperty"),undefined);
   assert.equal(dealHeroArtPolicy("citi-dubai-parks-15pct"),undefined);
   const dib = dealHeroArtPolicy("dib-mann-marzi-15pct");
@@ -21,7 +20,7 @@ test("the measured hero art whitelist excludes listing, non-target, and unverifi
   assert.match(visual,/import\.meta\.env\.PROD && coverSize === "hero" && Astro\.url\.pathname ===/);
   assert.match(visual,/stock\?\.source === "pexels"/);
   assert.match(visual,/picture style="display:contents"/);
-  assert.match(visual,/image\/webp.*max-resolution: 3dppx/);
+  assert.match(visual,/image\/webp.*media=\{heroLogo\.losslessMedia\}/);
   assert.doesNotMatch(visual,/IntersectionObserver|data-src|fetchpriority/);
 });
 
@@ -34,6 +33,7 @@ test("hero srcset truthful sizes use mark/panel geometry with DIB bank separatel
   assert.ok(logo.srcset.endsWith("/logos/partners/mann-marzi.png 1094w"));
   assert.match(logo.lossless!,/mann-marzi-400\.webp 400w/);
   assert.match(logo.lossless!,/mann-marzi-760\.webp 760w$/);
+  assert.equal(logo.losslessMedia,"(max-resolution: 3dppx)");
   const dnata = dealHeroLogo("/logos/partners/dnata.png","merchant","dnata")!;
   assert.match(dnata.srcset,/dnata-400\.png 400w/);
   assert.ok(dnata.srcset.endsWith("/logos/partners/dnata.png 800w"));
@@ -49,6 +49,10 @@ test("hero srcset truthful sizes use mark/panel geometry with DIB bank separatel
   assert.equal(zed.sizes,guru.sizes);
   assert.match(zed.srcset,/zed-192\.png 192w.*zed\.png 512w$/);
   assert.equal(zed.lossless,undefined);
+  const binsina=dealHeroLogo("/logos/partners/binsina.png","merchant","binsina")!;
+  assert.match(binsina.lossless!,/binsina-374\.webp 374w/);
+  assert.equal(binsina.losslessMedia,"(max-resolution: 1.948dppx)");
+  assert.match(binsina.srcset,/binsina\.png 517w$/);
   assert.deepEqual(dealHeroArtPolicy("sc-journey-duty-free-10pct-cashback"),{avif:true});
 });
 
@@ -65,7 +69,7 @@ test("new referenced derivatives name exactly the permitted approved PNG origina
     "logos/partners/compact/800carguru-160.webp"]) {
     assert.throws(()=>assetJob(bad,empty),/Unexpected compact asset/);
   }
-  for (const [name,width] of [["mann-marzi",400],["800carguru",168]] as const) {
+  for (const [name,width] of [["mann-marzi",400],["800carguru",168],["binsina",374]] as const) {
     const src=`public/logos/partners/${name}.png`;
     const dimensions=()=>sharp(src).resize({width,withoutEnlargement:true}).ensureAlpha();
     const base = await dimensions().raw().toBuffer();

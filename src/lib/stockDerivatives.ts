@@ -123,14 +123,17 @@ export function dealHeroLogo(src: string, role: "merchant" | "bank", expectedNam
   const sizes = role === "bank"
     ? `${up(Math.min(90, 16 * width / height))}px`
     : `(max-width: 472px) calc(${up(fraction * 100)}vw - ${down(fraction * 32)}px), ${up(fraction * 440)}px`;
-  // The optional lossless set covers up to 3× at the 440px panel limit.
+  // The optional lossless set covers its largest density up to 3× at the
+  // 440px panel limit; narrower originals must not imply a dense fallback.
   // The original-PNG responsive img remains the fallback for formats and
   // denser screens. No artificial loading delay for in-view artwork.
-  const lossless = role === "merchant" && Object.hasOwn(dealHeroLossless, name)
+  const losslessWidths = role === "merchant" && Object.hasOwn(dealHeroLossless, name)
     ? dealHeroLossless[name].filter(w => w < width)
-      .map(w => `/logos/partners/compact/${name}-${w}.webp ${w}w`).join(", ")
-    : undefined;
-  return { srcset, sizes, lossless };
+    : [];
+  const last = losslessWidths.at(-1);
+  const lossless = last ? losslessWidths.map(w => `/logos/partners/compact/${name}-${w}.webp ${w}w`).join(", ") : undefined;
+  const losslessMedia = last ? `(max-resolution: ${down(Math.min(3, last / (fraction * 440)))}dppx)` : undefined;
+  return { srcset, sizes, lossless, losslessMedia };
 }
 
 /**
