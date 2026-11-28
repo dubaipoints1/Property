@@ -1,0 +1,5 @@
+# Homepage: avoid the duplicate display font
+
+- **Tier:** T3 directed performance-only release; current production homepage cold mobile 247,621 B at Lighthouse 96. Trace shows both the compact home normal Newsreader and the separate full site normal, the latter 49,004 B. Current headlines use U+00E9, U+2013 and U+2019 that the narrow home declaration no longer covers.
+- **Scope:** reproduce the existing same-source OFL normal WOFF2 with the actual current approved homepage corpus. Keep glyph outlines, shaping and variable weights; preserve shared fallback, cream/cool presentation, content, images, scroll-activated reel, links, existing Fontsource faces and tracking. No motion/visual design changes.
+- **Release:** compare all other generated routes and scripts unchanged. Verify font asset, source/manifest, initial and complete transfers under 204,800 B and 95+ in exact hosted repeated tests. Run scrolling/reduced-motion/menu and light/dark checks, share previews, obtain Council before protected merge, and verify on the public host.
