@@ -82,6 +82,7 @@ def main():
     if (pkg["version"], pkg["license"], PROOF.sha(SOURCE.read_bytes())) != ("5.3.0", "OFL-1.1", SOURCE_SHA) or licence != (assets / "newsreader-OFL.txt").read_bytes():
         raise ValueError("Reviewed Newsreader source or OFL notice drift")
     routes = json.loads((ROOT / "scripts/build/guide-viewport-media-routes.json").read_bytes())["routes"]
+    routes = {route: spec for route, spec in routes.items() if not spec.get("comparisonCohort", False)}
     if len(routes) != 14 or not all(re.fullmatch(r"/guides/[a-z0-9-]+/", r) for r in routes):
         raise ValueError("Reviewed fourteen-route media scope drift")
     guides = {}

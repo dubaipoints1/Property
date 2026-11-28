@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {guideMediaItalicFace,guideMediaTypography} from "../../scripts/build/guide-media-style-delivery.mjs";
 import {GUIDE_MEDIA_ROUTES} from "../../scripts/build/guide-viewport-media-delivery.mjs";
+import {GUIDE_COMPARISON_ART_ROUTES} from "../../src/lib/guideComparisonArtwork.mjs";
 import proof from "../../src/assets/fonts/guide-media-italic.manifest.json" with {type:"json"};
 
 const normal="/_astro/newsreader-latin-wght-normal-site.route.woff2";
@@ -26,7 +27,7 @@ test("measured CSS and original fallback are kept in order, with only the valida
   assert.throws(()=>guideMediaTypography(after.html.replace("</head>","<!-- css moved --></head>"),()=>compiled,font,route),/declaration order/);
   assert.throws(()=>guideMediaTypography(original,()=>compiled,font,"/guides/expat-starter-first-credit-card/"),/route identity/);
   assert.ok(proof.shaping.allEqual&&proof.shaping.stringsCompared>=600&&proof.invariants.codepoints.includes(0x30));
-  assert.deepEqual(Object.keys(proof.guides),GUIDE_MEDIA_ROUTES);
+  assert.deepEqual(Object.keys(proof.guides),GUIDE_MEDIA_ROUTES.filter(route=>!GUIDE_COMPARISON_ART_ROUTES.includes(route)));
   assert.deepEqual(proof.fallbackCodepoints,[]);
 });
 

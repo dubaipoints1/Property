@@ -79,15 +79,13 @@ export async function inlineGuideComparisonStyles(dist) {
     label: "Guide comparisons",
     transform: (html,readCss) => transformGuideComparisonStyles(html,readCss,font),
     isExpectedBody(body,route) {
-      const doc = [...nodes(parse(body))];
+      const doc = [...nodes(parse(body,{scriptingEnabled:false}))];
       const shells = doc.filter(n => n.tagName === "article" && hasClass(n,"dp-reading-shell"));
       const decks = doc.filter(n => n.tagName === "p" && hasClass(n,"deck") && hasClass(n.parentNode?.parentNode,"dp-reading-head"));
-      const tables = doc.filter(n => n.tagName === "table" && hasClass(n,"dp-card-comparison")
-        && attr(n,"data-dp-guide-comparison-art") === "true");
-      const script = doc.filter(n => n.tagName === "script" && attr(n,"type") === "module"
-        && attr(n,"src") === "/scripts/guide-comparison-art.mjs");
+      const tables = doc.filter(n => n.tagName === "table" && hasClass(n,"dp-card-comparison"));
+      const original = tables.flatMap(n=>[...nodes(n)].filter(x=>x.tagName==="img"&&attr(x,"data-compare-card-art")));
       return shells.length === 1 && decks.length === 1 && contents(decks[0]).trim().replace(/\s+/g," ") === font.decks[route]?.deck
-        && tables.length === 2 && script.length === 1;
+        && tables.length === 2 && original.length === 4;
     },
   });
   await writeFile(output,font.binary,{flag:"wx"}).catch(async error => {

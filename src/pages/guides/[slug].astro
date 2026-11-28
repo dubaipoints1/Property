@@ -3,7 +3,6 @@ import ArticleLayout from "~/layouts/ArticleLayout.astro";
 import { getCollection, render } from "astro:content";
 import { getActiveCards } from "~/lib/cardsData";
 import { annualFeeLabel } from "~/lib/cardsDataFormat";
-import { guideComparisonArtworkEnabled } from "~/lib/guideComparisonArtwork.mjs";
 
 export async function getStaticPaths() {
   const guides = await getCollection("guides");
@@ -12,7 +11,6 @@ export async function getStaticPaths() {
 
 const { guide } = Astro.props;
 const { Content, headings } = await render(guide);
-const deferGuideComparisonArt = guideComparisonArtworkEnabled(Astro.url.pathname);
 
 // Cards the guide discusses, in the author's order. Figures are L2 reads at build.
 const active = getActiveCards();
@@ -51,5 +49,5 @@ const toc = headings
   showHero
   heroSlug={`guide-${guide.id}`}
 >
-  <Content />{deferGuideComparisonArt && <script is:inline type="module" src="/scripts/guide-comparison-art.mjs"></script>}
+  <Content />
 </ArticleLayout>

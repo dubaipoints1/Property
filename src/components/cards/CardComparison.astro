@@ -23,7 +23,6 @@ import {
 } from "~/lib/cardsData";
 import CompareCardArt from "./CompareCardArt.astro";
 import { cardFeeNeedsReview } from "~/lib/cardFeeProvenance";
-import { guideComparisonArtworkEnabled } from "~/lib/guideComparisonArtwork.mjs";
 
 interface Props {
   /** Exactly two card slugs. Left-to-right on desktop, both columns
@@ -35,7 +34,6 @@ interface Props {
 }
 
 const { cards, showArt = false } = Astro.props;
-const deferGuideArt = showArt && guideComparisonArtworkEnabled(Astro.url.pathname);
 
 if (!Array.isArray(cards) || cards.length !== 2) {
   throw new Error(
@@ -96,7 +94,7 @@ function vatTagFor(
 }
 ---
 
-<table class="dp-card-comparison" data-dp-guide-comparison-art={deferGuideArt || undefined}>
+<table class="dp-card-comparison">
   <caption class="sr-only">{left.name} and {right.name}: fees, eligibility, earn rates and benefits</caption>
   <thead>
     <tr>
@@ -108,7 +106,7 @@ function vatTagFor(
               {label.acronym && <span class="bank-eyebrow">{label.acronym}</span>}
               <a class="card-name" href={`/cards/${slug}/`}>{label.shortName}</a>
             </div>
-            {showArt && <CompareCardArt slug={slug} size="identity" finderViewportDeferred={deferGuideArt} showNoscriptArt={deferGuideArt} />}
+            {showArt && <CompareCardArt slug={slug} size="identity" />}
           </div>
         </th>
       ))}

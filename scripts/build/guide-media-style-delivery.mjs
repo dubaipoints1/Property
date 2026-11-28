@@ -4,11 +4,13 @@ import { lstat,readFile,realpath,writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath,pathToFileURL } from "node:url";
 import { parseFragment } from "parse5";
-import { GUIDE_MEDIA_ROUTES } from "./guide-viewport-media-delivery.mjs";
+import { GUIDE_MEDIA_ROUTES as VIEWPORT_ROUTES } from "./guide-viewport-media-delivery.mjs";
+import { GUIDE_COMPARISON_ART_ROUTES } from "../../src/lib/guideComparisonArtwork.mjs";
 import { inlineExactRouteStyles,STYLE_IDENTITY_TOKEN } from "./programme-style-delivery.mjs";
 import { transformGuideMediaStyles } from "./home-style-delivery.mjs";
 
 const INLINE_EXPAT="/guides/expat-starter/";
+const GUIDE_MEDIA_ROUTES=VIEWPORT_ROUTES.filter(route=>!GUIDE_COMPARISON_ART_ROUTES.includes(route));
 const file="newsreader-latin-wght-italic-guide-media.woff2";
 const sourceSha="48bc8861b9b2ca9300747cad4fd6a3b4ac3028d364df00bd1b72097baa75e509";
 const assetDir=new URL("../../src/assets/fonts/",import.meta.url);

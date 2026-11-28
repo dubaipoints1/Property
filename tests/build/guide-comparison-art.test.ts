@@ -5,12 +5,10 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { runInNewContext } from "node:vm";
 import { GUIDE_COMPARISON_ART_ROUTES, guideComparisonArtworkEnabled } from "../../src/lib/guideComparisonArtwork.mjs";
 import { guideComparisonItalicFace, inlineGuideComparisonStyles, transformGuideComparisonStyles } from "../../scripts/build/guide-comparison-style-delivery.mjs";
 
 const read = (name: string) => readFileSync(new URL("../../" + name,import.meta.url),"utf8");
-const programme = read("public/scripts/guide-comparison-art.mjs");
 const art = read("src/components/cards/CompareCardArt.astro");
 
 test("only the seven measured guides opt in, retaining original art and photo components", () => {
@@ -26,72 +24,19 @@ test("only the seven measured guides opt in, retaining original art and photo co
     assert.equal(guideComparisonArtworkEnabled(route),false);
   }
   const comparison=read("src/components/cards/CardComparison.astro");
-  assert.match(comparison,/const deferGuideArt = showArt && guideComparisonArtworkEnabled\(Astro\.url\.pathname\)/);
-  assert.match(comparison,/data-dp-guide-comparison-art=\{deferGuideArt \|\| undefined\}/);
-  assert.match(comparison,/<CompareCardArt slug=\{slug\} size="identity" finderViewportDeferred=\{deferGuideArt\} showNoscriptArt=\{deferGuideArt\} \/>/);
-  assert.match(art,/<template[^>]+><img \{\.\.\.image\} \/><\/template>/);
-  assert.match(art,/<noscript><img \{\.\.\.image\} \/><\/noscript>/);
+  assert.doesNotMatch(comparison,/guideComparisonArtworkEnabled|data-dp-guide-comparison-art/);
+  assert.match(comparison,/<CompareCardArt slug=\{slug\} size="identity" \/>/);
   assert.match(art,/sizes: srcset \? \(size === "identity" \? "\(max-width: 640px\) 128px, 144px"/);
   assert.match(art,/object-fit: contain/);
   const route=read("src/pages/guides/[slug].astro");
-  assert.match(route,/<Content \/>\{deferGuideComparisonArt && <script is:inline type="module" src="\/scripts\/guide-comparison-art\.mjs"><\/script>\}/);
+  assert.doesNotMatch(route,/guide-comparison-art\.mjs/);
   assert.match(route,/showHero\s+heroSlug=/);
-});
-
-function harness(hasObserver: boolean) {
-  const observed: number[]=[];
-  const unobserved: number[]=[];
-  const revealed: number[]=[];
-  const scope: string[]=[];
-  let listener: ((entries: unknown[]) => void) | undefined;
-  let opts: unknown;
-  const slots = Array.from({length:4},(_,i)=>{
-    const template={content:{cloneNode: (deep: boolean) => {
-      assert.equal(deep,true);
-      return i;
-    }},replaceWith: (id: number) => revealed.push(id)};
-    return {i,querySelector: (selector: string) => {
-      assert.equal(selector,"template[data-finder-art-template]");
-      return revealed.includes(i) ? null : template;
-    }};
-  });
-  class Observer {
-    constructor(callback: (entries: unknown[])=>void, settings: unknown) {listener=callback;opts=settings;}
-    observe(slot: {i: number}) {observed.push(slot.i);}
-    unobserve(slot: {i: number}) {unobserved.push(slot.i);}
+  const scope=JSON.parse(read("scripts/build/guide-viewport-media-routes.json")).routes;
+  for (const url of GUIDE_COMPARISON_ART_ROUTES) {
+    assert.ok(Array.isArray(scope[url]?.compare));
+    assert.equal(new Set(scope[url].compare).size,4, url+" retains the original four images via the separately tested post-Pagefind gate");
+    assert.equal(scope[url].supporting, undefined);
   }
-  runInNewContext(programme,{
-    document:{querySelectorAll: (selector: string)=>{scope.push(selector); return slots;}},
-    window:hasObserver?{IntersectionObserver:Observer}:{},
-    IntersectionObserver:Observer,
-  });
-  return {observed,unobserved,revealed,scope,opts,
-    appear(slot: number,visible: boolean,ratio: number) {
-      listener?.([{target:slots[slot],isIntersecting:visible,intersectionRatio:ratio}]);
-    },
-  };
-}
-
-test("multiple tables reveal only sufficiently visible images, and do not duplicate artwork", ()=>{
-  const h=harness(true);
-  assert.deepEqual(h.scope,["table[data-dp-guide-comparison-art] [data-finder-art-viewport]"]);
-  assert.deepEqual(h.observed,[0,1,2,3]);
-  assert.equal(JSON.stringify(h.opts),'{"threshold":0.1}');
-  assert.deepEqual(h.revealed,[]);
-  h.appear(0,false,1);
-  h.appear(1,true,.09);
-  assert.deepEqual(h.revealed,[]);
-  h.appear(2,true,.1);
-  h.appear(2,true,1);
-  h.appear(3,true,.9);
-  assert.deepEqual(h.revealed,[2,3]);
-  assert.deepEqual(new Set(h.unobserved),new Set([2,3]));
-});
-
-test("without IntersectionObserver the original native-lazy images are materialised", ()=>{
-  const h=harness(false);
-  assert.deepEqual(h.observed,[]);
-  assert.deepEqual(h.revealed,[0,1,2,3]);
 });
 
 const cssHref="/_astro/guide.original.css";
@@ -104,8 +49,8 @@ const document=(route: string,deck: string)=>'<html><head><link rel="canonical" 
   +'<link rel="stylesheet" href="'+cssHref+'">'+hint(serif)+hint(sans)+'</head><body><article class="dp-reading-shell">'
   +'<header class="dp-reading-head"><div><h1>Guide</h1><p class="deck">'+deck+'</p></div></header>'
   +'<picture><source srcset="/images/stock/hard-pinned.webp"><img src="/images/stock/hard-pinned.webp" width="680" height="340" loading="eager"></picture>'
-  +'<table class="dp-card-comparison" data-dp-guide-comparison-art="true"></table>'.repeat(2)
-  +'<script type="module" src="/scripts/guide-comparison-art.mjs"></script></article></body></html>';
+  +'<table class="dp-card-comparison"><thead><tr><th><img data-compare-card-art="a"></th><th><img data-compare-card-art="b"></th></tr></thead></table>'.repeat(2)
+  +'</article></body></html>';
 
 test("exact style delivery is scoped, preserves the original cascade, and validates the font identity",async t=>{
   const dir=await mkdtemp(path.join(tmpdir(),"dp-guide-comparison-fixture-"));

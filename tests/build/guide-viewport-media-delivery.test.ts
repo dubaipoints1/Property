@@ -79,8 +79,8 @@ test("filter-independent viewport reveal is once-only and keeps keyboard card ac
   assert.equal(outside.calls(),1);
 });
 
-test("scope is 14 measured guide leaves and is applied strictly after Pagefind and link audit",()=>{
-  assert.equal(GUIDE_MEDIA_ROUTES.length,14);
+test("scope is 21 measured guide leaves and is applied strictly after Pagefind and link audit",()=>{
+  assert.equal(GUIDE_MEDIA_ROUTES.length,21);
   assert.equal(Object.values(scope.routes).filter(r=>"supporting" in r).length,13);
   for(const r of GUIDE_MEDIA_ROUTES) assert.match(r,/^\/guides\/[a-z0-9-]+\/$/);
   const post=JSON.parse(readFileSync("package.json","utf8")).scripts.postbuild;
