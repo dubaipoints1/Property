@@ -3,13 +3,14 @@
 // The secondary photograph is desktop-only in both layout AND delivery:
 // its <picture> source has a media condition, so phones fetch only the lead.
 import StockImage from "./StockImage.astro";
+import HotelPhotoVariant from "./HotelPhotoVariant.astro";
 import ImageCredit from "./ImageCredit.astro";
 import { getStockEntry } from "../lib/stockManifest";
-import { stockSrcset } from "../lib/stockDerivatives";
+import { HUB_HERO_PRIMARY_SIZES, stockSrcset } from "../lib/stockDerivatives";
 
 interface Feature { slug: string; title: string; href: string; headingId?: string; eyebrow?: string; description?: string; caption?: string; }
-interface Props { primary?: Feature; secondary?: Feature; }
-const { primary, secondary } = Astro.props;
+interface Props { primary?: Feature; secondary?: Feature; hotelPrimaryAvif?: boolean; }
+const { primary, secondary, hotelPrimaryAvif = false } = Astro.props;
 const primaryEntry = primary && getStockEntry(primary.slug);
 const secondaryEntry = secondary && getStockEntry(secondary.slug);
 // A real photograph must exist. This component never manufactures a cover
@@ -26,7 +27,11 @@ const transparentPixel = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEA
     <div class="dp-editorial-hero-media">
       <figure class="dp-editorial-hero-main">
         <a href={main.href} aria-label={main.title} class="dp-editorial-hero-image-link">
-          <StockImage slug={main.slug} class="dp-editorial-hero-image" delivery="feature" sizes="(max-width: 799px) calc(100vw - 32px), (max-width: 1199px) 42vw, 520px" loading="eager" />
+          {hotelPrimaryAvif ? (
+            <HotelPhotoVariant slug={main.slug} sizes={HUB_HERO_PRIMARY_SIZES}>
+              <StockImage slug={main.slug} class="dp-editorial-hero-image" delivery="feature" sizes={HUB_HERO_PRIMARY_SIZES} loading="eager" />
+            </HotelPhotoVariant>
+          ) : <StockImage slug={main.slug} class="dp-editorial-hero-image" delivery="feature" sizes={HUB_HERO_PRIMARY_SIZES} loading="eager" />}
         </a>
         <figcaption>
           {main.eyebrow && <span class="dp-editorial-hero-kicker">{main.eyebrow}</span>}

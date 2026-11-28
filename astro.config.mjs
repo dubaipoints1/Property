@@ -8,6 +8,7 @@ import rehypeSlug from "rehype-slug";
 import rehypeTableScroll from "./src/lib/rehypeTableScroll.mjs";
 import guideSupportingPhotoDelivery from "./scripts/images/guide-supporting-photo-delivery.mjs";
 import compactAssets from "./scripts/images/build-compact-assets.mjs";
+import hotelDetailPhotoDelivery from "./scripts/images/deliver-hotel-detail-photos.mjs";
 import { isHeldPerkReferenceRoute } from "./src/data/perkPages.ts";
 
 export default defineConfig({
@@ -25,6 +26,9 @@ export default defineConfig({
   },
   integrations: [
     guideSupportingPhotoDelivery(),
+    // Wrap only measured programme documents, after Astro has rendered the
+    // shared layout and before compactAssets discovers AVIF candidates.
+    hotelDetailPhotoDelivery(),
     compactAssets(),
     preact(),
     // rehype-slug adds id="…" attributes to every heading so the
