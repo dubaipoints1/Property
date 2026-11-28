@@ -31,6 +31,7 @@ import { cardFxFeeLabel, cardFxNeedsReview, cardFeeNeedsReview } from "~/lib/car
 import { matchupsForCard, matchupSlug } from "~/data/cardMatchups";
 import { getCollection } from "astro:content";
 import type { CardData } from "~/lib/cardsData";
+import reviewSpeedRoutes from "../../scripts/build/card-review-speed-routes.json";
 
 interface Props {
   title: string;
@@ -232,7 +233,8 @@ const deferRelatedArt = slug === "mashreq-noon" || slug === "mashreq-platinum-pl
   || slug === "dib-prime-platinum" || slug === "dib-shams-signature" || slug === "dib-shams-infinite"
   || slug === "rakbank-red" || slug === "rakbank-titanium"
   || slug === "fab-du-titanium" || slug === "fab-rewards-indulge" || slug === "fab-rewards-active"
-  || slug === "mashreq-aura" || slug === "mashreq-aura-world" || slug === "mashreq-aura-world-elite";
+  || slug === "mashreq-aura" || slug === "mashreq-aura-world" || slug === "mashreq-aura-world-elite"
+  || (slug !== undefined && reviewSpeedRoutes.deferRelatedArt.includes(slug));
 const incomeLabel = cardData?.eligibility.publishedIncomeBasis === "salary" ? "Published minimum monthly salary"
   : cardData?.eligibility.publishedIncomeBasis === "salaried-applicants" ? "Minimum monthly salary (salaried applicants)"
   : "Published minimum monthly income";

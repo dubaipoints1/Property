@@ -27,14 +27,21 @@ interface Props {
 }
 
 const { title, heading, description, columns, rows } = Astro.props;
-// These three measured category pages spend their initial transfer on
-// off-screen native lazy images. Salary bands and perk tables retain
-// their existing delivery; the table, source links and no-JS art stay.
+// Only measured over-budget tables defer off-screen native lazy images.
+// The table, source links and no-JS art stay in the compiled HTML.
+const additionalViewportArtwork = [
+  "/cards/salary/5000/",
+  "/cards/salary/8000/",
+  "/cards/salary/12000/",
+  "/cards/salary/20000/",
+  "/cards/salary/30000/",
+  "/cards/perks/lounge-access/",
+].includes(Astro.url.pathname);
 const viewportArtwork = [
   "/cards/cashback/",
   "/cards/islamic/",
   "/cards/miles/",
-].includes(Astro.url.pathname);
+].includes(Astro.url.pathname) || additionalViewportArtwork;
 const displayRows = rows.map((row) => ({
   ...row,
   cardSlug: row.href.match(/^\/cards\/([^/]+)\/$/)?.[1],
