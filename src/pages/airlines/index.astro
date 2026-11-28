@@ -6,6 +6,7 @@
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import { collectionPageGraph, siteUrlFrom } from "~/lib/schema";
 import StockImage from "~/components/StockImage.astro";
+import AirlineRailArt from "~/components/AirlineRailArt.astro";
 import ImageCredit from "~/components/ImageCredit.astro";
 import EditorialHubHero from "~/components/EditorialHubHero.astro";
 import EditorialRail from "~/components/EditorialRail.astro";
@@ -120,7 +121,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/airlines/", name: "Airline
               {others.map((p) => (
                 <li class="intel-card-item">
                   <a href={`/airlines/${p.id}/`} class="intel-card">
-                    <StockImage
+                    <AirlineRailArt
                       slug={`programme-${p.id}`}
                       coverTitle={p.data.name}
                       coverCategory="Programme"
@@ -139,6 +140,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/airlines/", name: "Airline
                 </li>
               ))}
           </EditorialRail>
+          <script is:inline type="module" src="/scripts/airline-rail-art.mjs"></script>
           </div>
       ) : (
         <section class="airlines-roster">
