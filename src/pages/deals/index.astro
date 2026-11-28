@@ -104,7 +104,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
     </div>
   </header>
 
-  <div class="intel-grid runway-deals-grid">
+  <div class="intel-grid runway-deals-grid" data-deal-directory>
     <div class="intel-main">
       {dealReport && (
         <section class="deals-dsf" aria-labelledby="deal-reporting-heading" data-deal-reporting>
@@ -187,7 +187,11 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
                 {endingSoon.map((d) => (
                   <li class="dp-deal-rail-item" data-deal data-deal-soon-item {...dealAttrs(d)}>
                     <a href={`/deals/${d.entry.id}/`} class="dp-deal-rail-card" aria-labelledby={`deal-${d.entry.id}`}>
-                      {d.hasArt && <span class="dp-deal-rail-art" data-deal-listing-art><DealVisual dealId={d.entry.id} title={d.entry.data.title} logo={d.entry.data.logo} merchant={d.entry.data.merchant} bankSlug={d.entry.data.bank?.id} bankName={d.bankName} coverSize="sm" class="intel-card-image" sizes="(max-width: 640px) min(82vw, 320px), 300px" /></span>}
+                      {d.hasArt && (
+                        <span class="dp-deal-rail-art" data-deal-listing-art data-deal-art-slot>
+                          <DealVisual dealId={d.entry.id} title={d.entry.data.title} logo={d.entry.data.logo} merchant={d.entry.data.merchant} bankSlug={d.entry.data.bank?.id} bankName={d.bankName} coverSize="sm" class="intel-card-image" sizes="(max-width: 640px) min(82vw, 320px), 300px" />
+                        </span>
+                      )}
                       <div class="intel-card-body" data-deal-offer-facts>
                         <span class="intel-card-cat">{d.entry.data.sector ? SECTOR_LABELS[d.entry.data.sector] : formatCategory(d.entry.data.category)} · {d.bankName}</span>
                         <h3 id={`deal-${d.entry.id}`}>{d.entry.data.title}</h3>
@@ -224,7 +228,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
                         <p class="intel-card-meta">Last checked <time datetime={d.entry.data.lastVerified.toISOString().slice(0, 10)}>{fmt(d.entry.data.lastVerified)}</time>.</p>
                       </div>
                       {d.hasArt && (
-                        <span class="dp-deal-listing-art" data-deal-listing-art>
+                        <span class="dp-deal-listing-art" data-deal-listing-art data-deal-art-slot>
                           <DealVisual dealId={d.entry.id} title={d.entry.data.title} logo={d.entry.data.logo} merchant={d.entry.data.merchant}
                             bankSlug={d.entry.data.bank?.id} bankName={d.bankName} coverSize="sm" class="intel-card-image"
                             sizes="clamp(63px, 7.5vw, 105px)" />
@@ -283,6 +287,9 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
 </BaseLayout>
 
 <script>
+  import { initialiseDealListingArt } from "~/scripts/dealListingArt.mjs";
+  initialiseDealListingArt(document.querySelector("[data-deal-directory]"));
+
   // Deals filter: category, "has a code" and issuer, combined
   // with AND. Progressive enhancement only — the controls start hidden and
   // every deal is in the HTML, so no JS means the full list.
@@ -354,6 +361,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
   .dp-deal-rail-card p { margin: 0; color: var(--ink-soft); font-size: .875rem; line-height: 1.5; }
   .dp-deal-rail-card .intel-card-body { display: grid; gap: 10px; }
   .dp-deal-rail-art { display: grid; place-items: center; min-inline-size: 0; overflow: hidden; border: 1px solid var(--line-soft); border-radius: var(--dp-ui-radius); }
+  .dp-deal-rail-art[data-deal-art-slot] { box-sizing: content-box; aspect-ratio: 1.8; }
   .dp-deal-rail-art :global(.intel-card-image) { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 1.8; object-fit: contain; }
   /* Inherits the .intel-* idiom from /guides/, /news/, /airlines/.
      Inlined here scoped to /deals/ for evolution independence; a
@@ -430,6 +438,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
     border-radius: var(--dp-ui-radius);
     overflow: hidden;
   }
+  .dp-deal-listing-art[data-deal-art-slot] { box-sizing: content-box; aspect-ratio: 1.5; }
   .dp-deal-listing-art :global(:is(.intel-featured-image, .intel-card-image)) {
     display: block;
     width: 100%;
@@ -614,6 +623,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
       grid-template-columns: minmax(0, 1fr) clamp(64px, 22vw, 95px);
     }
     .dp-deal-listing-art :global(:is(.intel-featured-image, .intel-card-image)) { aspect-ratio: 1; }
+    .dp-deal-listing-art[data-deal-art-slot] { aspect-ratio: 1; }
     /* The issuer is named next to the thumbnail rather than over it. */
     .dp-deal-listing-art :global(.dp-deal-logo-bank) { display: none; }
     .intel-featured-body, .intel-card-body { gap: 5px; }
