@@ -6,9 +6,9 @@ import { join } from "node:path";
 import { extractInlineScripts } from "../../scripts/build/csp-hashes.mjs";
 import { inlineTrustPageStyles, TRUST_PAGE_HEADINGS } from "../../scripts/build/trust-page-style-delivery.mjs";
 
-test("only the three exact trust pages keep their original styles as ordered inline bytes", async () => {
-  const scoped = ["/editorial-policy/", "/editorial-policy/how-we-score/", "/glossary/"];
-  const excluded = ["/", "/about/", "/corrections/", "/editorial-policy/next/", "/how-we-make-money/", "/team/", "/valuations/methodology/"];
+test("only the four exact trust pages keep their original styles as ordered inline bytes", async () => {
+  const scoped = ["/editorial-policy/", "/editorial-policy/how-we-score/", "/glossary/", "/how-we-make-money/"];
+  const excluded = ["/", "/about/", "/corrections/", "/editorial-policy/next/", "/team/", "/valuations/methodology/"];
   assert.deepEqual(Object.keys(TRUST_PAGE_HEADINGS), scoped);
   const dir = await mkdtemp(join(tmpdir(), "dp-trust-delivery-"));
   const html = (route: string) => join(dir, route, "index.html");
@@ -30,7 +30,7 @@ test("only the three exact trust pages keep their original styles as ordered inl
     }
     const last = scoped.at(-1)!;
     await writeFile(html(last), doc(last, "Different page").replace("</body>", `<template><header class="dp-trust-head"><h1>${TRUST_PAGE_HEADINGS[last]}</h1></header></template></body>`));
-    await assert.rejects(inlineTrustPageStyles(dir), /Trust page route identity mismatch: \/glossary\//);
+    await assert.rejects(inlineTrustPageStyles(dir), /Trust page route identity mismatch: \/how-we-make-money\//);
     assert.equal(await readFile(html(scoped[0]), "utf8"), doc(scoped[0]));
     await writeFile(html(last), doc(last));
     const result = await inlineTrustPageStyles(dir);

@@ -1,4 +1,4 @@
-// Exact CSS delivery for three measured trust pages. No typography,
+// Exact CSS delivery for four measured trust pages. No typography,
 // policy copy, analytics, or shared-route changes.
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -10,6 +10,7 @@ export const TRUST_PAGE_HEADINGS = Object.freeze({
   "/editorial-policy/": "How we research, verify, and correct DubaiPoints.",
   "/editorial-policy/how-we-score/": "How we score",
   "/glossary/": "Terms, the way we use them.",
+  "/how-we-make-money/": "What pays for DubaiPoints — and what doesn't shape what we publish.",
 });
 
 const hasClass = (node, key) => node.attrs?.find(attr => attr.name === "class")?.value.split(/\s+/).includes(key);
