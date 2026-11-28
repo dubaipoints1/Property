@@ -21,9 +21,11 @@ test("article-only scope; any photo wrapper preserves the full original and no-J
   assert.ok(scope[route].photo&&Object.keys(scope).every(x=>/^\/news\/[a-z0-9-]+\/$/.test(x)));
   const old=doc(),result=planNewsSupportingPhoto(old,route,stock);
   assert.equal(result.changed,true);
-  assert.ok(result.html.includes(`<template data-dp-news-photo-template>${img}</template><noscript style="display:contents">${img}</noscript>`));
+  assert.ok(result.html.includes(`<template data-dp-news-photo-template>${img}</template><noscript>${img}</noscript>`));
+  assert.ok(result.html.includes('[data-dp-news-supporting-photo]>noscript:has(>img){display:contents}'));
   assert.ok(result.html.includes("<p>Exact offer prose.</p>"));
   assert.deepEqual(planNewsSupportingPhoto(result.html,route,stock),{html:result.html,changed:false});
+  assert.throws(()=>planNewsSupportingPhoto(result.html.replace('noscript:has(>img)','noscript'),route,stock),/prior transform drift/);
   assert.throws(()=>planNewsSupportingPhoto(result.html.replace(stock.alt,"Different image label"),route,stock),/fallback mismatch/);
   assert.throws(()=>planNewsSupportingPhoto(doc(main.replace("data-reading-media","data-reading-media data-reading-photo-lead")),route,stock),/not a lead/);
   assert.throws(()=>planNewsSupportingPhoto(old,"/news/",stock),/scope mismatch/);

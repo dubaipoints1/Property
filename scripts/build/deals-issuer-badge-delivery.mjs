@@ -17,6 +17,7 @@ export const BADGES = new Map([
 
 const runner = "/scripts/deal-issuer-art.mjs";
 const script = `<script type="module" src="${runner}"></script>`;
+const fallbackStyle = '<style data-dp-deal-badge-fallback>[data-deal-issuer-art]>noscript:has(>img){display:contents}</style>';
 const attr = (node,name) => node?.attrs?.find(a => a.name === name)?.value;
 const cls = (node,token) => attr(node,"class")?.split(/\s+/).includes(token);
 function* nodes(node) {
@@ -49,6 +50,7 @@ export function planDealIssuerBadge(html, route) {
   const children = badge.childNodes?.filter(n => n.tagName) ?? [];
   const merchant = [...nodes(figure)].filter(n => n.tagName === "img" && cls(n,"dp-deal-logo-mark"));
   const scripts = all.filter(n => n.tagName === "script" && attr(n,"src") === runner);
+  const fallbackStyles = all.filter(n => n.tagName === "style" && attr(n,"data-dp-deal-badge-fallback") !== undefined);
   const moved = all.filter(n => attr(n,"data-deal-issuer-art") !== undefined);
   if (attr(canonical,"href") !== "https://dubaipoints.ae" + route || merchant.length !== 1 ||
     children.length !== 2 || children[0].tagName !== "span" || !cls(children[0],"dp-deal-logo-with")) {
@@ -59,11 +61,12 @@ export function planDealIssuerBadge(html, route) {
   const to = target.sourceCodeLocation?.endOffset;
   if (!Number.isInteger(from) || !Number.isInteger(to) || from >= to) throw Error("Issuer badge source offsets missing");
   const raw = html.slice(from,to);
-  if (moved.length || scripts.length) {
-    const match = /^<template data-deal-issuer-template>([\s\S]+?)<\/template><noscript style="display:contents">([\s\S]+?)<\/noscript><\/span>$/
+  if (moved.length || scripts.length || fallbackStyles.length) {
+    const match = /^<template data-deal-issuer-template>([\s\S]+?)<\/template><noscript>([\s\S]+?)<\/noscript><\/span>$/
       .exec(raw.slice(marker(width).length));
     if (moved.length !== 1 || moved[0] !== target || scripts.length !== 1 || !raw.startsWith(marker(width)) ||
-        !match || match[1] !== match[2] || html.slice(scripts[0].sourceCodeLocation?.startOffset,scripts[0].sourceCodeLocation?.endOffset) !== script) {
+        !match || match[1] !== match[2] || html.slice(scripts[0].sourceCodeLocation?.startOffset,scripts[0].sourceCodeLocation?.endOffset) !== script ||
+        fallbackStyles.length !== 1 || html.slice(fallbackStyles[0].sourceCodeLocation?.startOffset,fallbackStyles[0].sourceCodeLocation?.endOffset) !== fallbackStyle) {
       throw Error("Issuer badge existing delivery drift");
     }
     imageMarkup(match[1],src);
@@ -72,8 +75,8 @@ export function planDealIssuerBadge(html, route) {
   imageMarkup(raw,src);
   const after = area.sourceCodeLocation?.endOffset;
   if (!Number.isInteger(after) || after < to) throw Error("Issuer badge module placement drift");
-  const wrapped = `${marker(width)}<template data-deal-issuer-template>${raw}</template><noscript style="display:contents">${raw}</noscript></span>`;
-  return { html:html.slice(0,from) + wrapped + html.slice(to,after) + script + html.slice(after), changed:true };
+  const wrapped = `${marker(width)}<template data-deal-issuer-template>${raw}</template><noscript>${raw}</noscript></span>`;
+  return { html:html.slice(0,from) + wrapped + html.slice(to,after) + fallbackStyle + script + html.slice(after), changed:true };
 }
 
 export async function deliverDealIssuerBadges(dist) {

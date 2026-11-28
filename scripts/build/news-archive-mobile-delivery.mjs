@@ -15,6 +15,9 @@ const scriptPath = "/scripts/news-supporting-photo.mjs";
 const moduleTag = `<script type="module" src="${scriptPath}"></script>`;
 const slotKey = "data-dp-news-supporting-photo";
 const template = "data-dp-news-photo-template";
+// A JS-on <noscript> contains raw text. Only the real JS-off child may
+// participate in layout; leave the browser's native hiding rule otherwise.
+const fallbackStyle='<style data-dp-news-photo-fallback>[data-dp-news-supporting-photo]>noscript:has(>img){display:contents}</style>';
 export const SKOPJE_ARTICLE = "/news/flydubai-dubai-skopje-three-weekly-from-1-april-2027/";
 const skopjeCanon = `<link rel="canonical" href="https://dubaipoints.ae${SKOPJE_ARTICLE}">`;
 const skopjeMarker = "data-dp-news-skopje-italic";
@@ -122,17 +125,19 @@ export function planNewsSupportingPhoto(html,route,stock) {
   const foundPhoto=doc.filter(n=>n.tagName==="img"&&attr(n,"data-stock-slug")===id);
   const foundSlot=doc.filter(n=>attr(n,slotKey)!==undefined);
   const foundModule=doc.filter(n=>n.tagName==="script"&&attr(n,"src")===scriptPath);
+  const foundFallback=doc.filter(n=>n.tagName==="style"&&attr(n,"data-dp-news-photo-fallback")!==undefined);
   if (attr(canonical,"href")!=="https://dubaipoints.ae"+route) throw Error("News photo canonical mismatch");
-  const existing=Boolean(foundSlot.length||foundModule.length);
+  const existing=Boolean(foundSlot.length||foundModule.length||foundFallback.length);
   const part=(n)=>html.slice(n.sourceCodeLocation?.startOffset,n.sourceCodeLocation?.endOffset);
   const span=`<span ${slotKey}="${id}" style="display:block;aspect-ratio:${stock.width}/${stock.height};max-block-size:440px">`;
   let node, image, original, tagHost;
   if (existing) {
     node=single(foundSlot,"existing slot");
     if (foundPhoto.length||part(single(foundModule,"existing module"))!==moduleTag||
+        part(single(foundFallback,"existing real-image fallback style"))!==fallbackStyle||
         attr(node,slotKey)!==id||!part(node).startsWith(span)||!part(node).endsWith("</span>")) throw Error("News photo prior transform drift");
     const inside=part(node).slice(span.length,-7);
-    const saved=inside.match(/^<template data-dp-news-photo-template>([\s\S]*)<\/template><noscript style="display:contents">([\s\S]*)<\/noscript>$/);
+    const saved=inside.match(/^<template data-dp-news-photo-template>([\s\S]*)<\/template><noscript>([\s\S]*)<\/noscript>$/);
     if (!saved||saved[1]!==saved[2]) throw Error("News photo no-JavaScript fallback mismatch");
     original=saved[1];
     image=single(parseFragment(original).childNodes,"exact image");
@@ -157,8 +162,8 @@ export function planNewsSupportingPhoto(html,route,stock) {
   if (existing) return {html,changed:false};
   const loc=node.sourceCodeLocation, end=body.sourceCodeLocation?.endTag?.startOffset;
   if (!loc||!Number.isInteger(end)||loc.endOffset>=end) throw Error("News photo source offsets missing");
-  const replacement=`${span}<template ${template}>${original}</template><noscript style="display:contents">${original}</noscript></span>`;
-  return {html:html.slice(0,loc.startOffset)+replacement+html.slice(loc.endOffset,end)+moduleTag+html.slice(end),changed:true};
+  const replacement=`${span}<template ${template}>${original}</template><noscript>${original}</noscript></span>`;
+  return {html:html.slice(0,loc.startOffset)+replacement+html.slice(loc.endOffset,end)+fallbackStyle+moduleTag+html.slice(end),changed:true};
 }
 
 export async function deliverNewsPhotos(dist) {

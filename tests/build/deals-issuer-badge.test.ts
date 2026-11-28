@@ -18,13 +18,16 @@ test("only the exact below-fold issuer mark changes delivery, with unchanged imm
   const newHTML=planDealIssuerBadge(html,route);
   assert.deepEqual([...BADGES.keys()].sort(),[route,"/deals/adib-lulu-thursdays-20pct/","/deals/dib-mann-marzi-15pct/","/deals/enbd-yas-island-parks-30pct/","/deals/fab-binsina-3pct-cashback/"]);
   assert.equal(newHTML.html,before+'<span data-deal-issuer-art style="display:inline-grid;inline-size:80px;block-size:16px">' +
-    `<template data-deal-issuer-template>${mark}</template><noscript style="display:contents">${mark}</noscript></span>` +
-    tail+'<script type="module" src="/scripts/deal-issuer-art.mjs"></script>'+after);
+    `<template data-deal-issuer-template>${mark}</template><noscript>${mark}</noscript></span>` +
+    tail+'<style data-dp-deal-badge-fallback>[data-deal-issuer-art]>noscript:has(>img){display:contents}</style>'+
+    '<script type="module" src="/scripts/deal-issuer-art.mjs"></script>'+after);
   assert.equal(newHTML.changed,true);
   assert.deepEqual(planDealIssuerBadge(newHTML.html,route),{html:newHTML.html,changed:false});
   assert.throws(()=>planDealIssuerBadge(html,"/deals/citi-makemytrip-10pct-plus-10pct-wallet/"),/outside explicit scope/);
   assert.throws(()=>planDealIssuerBadge(html.replace("adib.svg","other.svg"),route),/source or semantics drift/);
-  assert.throws(()=>planDealIssuerBadge(newHTML.html.replace('style="display:contents"><img','style="display:contents"><img hidden'),route),/existing delivery drift/);
+  assert.ok(newHTML.html.includes('[data-deal-issuer-art]>noscript:has(>img){display:contents}'));
+  assert.throws(()=>planDealIssuerBadge(newHTML.html.replace('<noscript><img','<noscript><img hidden'),route),/existing delivery drift/);
+  assert.throws(()=>planDealIssuerBadge(newHTML.html.replace('noscript:has(>img)','noscript'),route),/existing delivery drift/);
   const postbuild=JSON.parse(readFileSync("package.json","utf8")).scripts.postbuild;
   assert.ok(postbuild.indexOf("pagefind --site dist") < postbuild.indexOf("deals-issuer-badge-delivery.mjs"));
 });

@@ -26,9 +26,13 @@ const one=(values,identity)=>{
 const sourceNode=(n)=>n.sourceCodeLocation;
 const NODE_ID="data-dp-guide-media-slot";
 const COMPARE_RESERVED="data-card-art-reserved";
+const FALLBACK_STYLE="data-dp-guide-media-nojs";
+// A scripted browser parses noscript as raw text: never expose it as a
+// flex/grid item. Only the unscripted original <img> makes this rule match.
+const fallback=`<style ${FALLBACK_STYLE}>[${NODE_ID}]>noscript:has(>img){display:contents}</style>`;
 const token=(kind,id)=>`${kind}:${id}`;
-const wrapped=raw=>`<template data-dp-guide-media-template>${raw}</template><noscript style="display:contents">${raw}</noscript>`;
-const previous=/^<template data-dp-guide-media-template>([\s\S]+?)<\/template><noscript style="display:contents">([\s\S]+?)<\/noscript>$/;
+const wrapped=raw=>`<template data-dp-guide-media-template>${raw}</template><noscript>${raw}</noscript>`;
+const previous=/^<template data-dp-guide-media-template>([\s\S]+?)<\/template><noscript>([\s\S]+?)<\/noscript>$/;
 
 function inspectImage(n,kind,id,stocks,cards) {
   if(n.tagName!=="img"||attr(n,"loading")!=="lazy"||attr(n,"decoding")!=="async"||
@@ -96,9 +100,12 @@ export function planGuideViewportMedia(html,route,stocks,cards) {
     ...(cfg.compare??[]).map(id=>["compare",id])];
   const already=nodes.filter(n=>attr(n,NODE_ID)!==undefined);
   const scripts=nodes.filter(n=>n.tagName==="script"&&attr(n,"src")===runtime);
-  if(already.length||scripts.length){
-    if(already.length!==sets.length||scripts.length!==1||
-       html.slice(sourceNode(scripts[0])?.startOffset,sourceNode(scripts[0])?.endOffset)!==script)
+  const styles=nodes.filter(n=>n.tagName==="style"&&attr(n,FALLBACK_STYLE)!==undefined);
+  if(already.length||scripts.length||styles.length){
+    if(already.length!==sets.length||scripts.length!==1||styles.length!==1||
+       styles[0].parentNode!==body||scripts[0].parentNode!==body||
+       sourceNode(scripts[0])?.endOffset!==sourceNode(body)?.endTag?.startOffset||
+       html.slice(sourceNode(styles[0])?.startOffset,sourceNode(scripts[0])?.endOffset)!==fallback+script)
       throw Error("Guide media partial or unknown delivery");
     for (const [kind,id] of sets){
       const n=one(already.filter(x=>attr(x,NODE_ID)===token(kind,id)),id);
@@ -152,7 +159,7 @@ export function planGuideViewportMedia(html,route,stocks,cards) {
   }
   const close=sourceNode(body)?.endTag?.startOffset;
   if(!Number.isInteger(close)) throw Error("Guide media body close missing");
-  changes.push([close,close,script]);
+  changes.push([close,close,fallback+script]);
   let out=html;
   for(const [from,to,value] of changes.sort((a,b)=>b[0]-a[0])) out=out.slice(0,from)+value+out.slice(to);
   return {html:out,wrapped:sets.length};

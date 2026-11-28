@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {readFileSync} from "node:fs";
+import {parse} from "parse5";
 import {planGuideViewportMedia, GUIDE_MEDIA_ROUTES} from "../../scripts/build/guide-viewport-media-delivery.mjs";
 import {initialiseGuideViewportMedia} from "../../public/scripts/guide-viewport-media.mjs";
 import scope from "../../scripts/build/guide-viewport-media-routes.json" with {type:"json"};
@@ -11,6 +12,8 @@ const stock={slug:"guide-best-grocery-cards-uae-2026",source:"pexels",file:"imag
 const stocks=new Map([[stock.slug,stock]]);
 const crop=`<img class="article-hero-image" src="/${stock.file}" alt="${stock.alt}" width="${stock.width}" height="${stock.height}" loading="lazy" fetchpriority="low" decoding="async" data-stock-slug="${stock.slug}" data-stock-source="${stock.source}">`;
 const doc=(route:string,inner:string)=>`<!doctype html><html><head><link rel="canonical" href="https://dubaipoints.ae${route}"></head><body><main><article class="dp-reading-shell">${inner}</article></main></body></html>`;
+const scopedStyle='<style data-dp-guide-media-nojs>[data-dp-guide-media-slot]>noscript:has(>img){display:contents}</style>';
+const delivery=scopedStyle+'<script type="module" src="/scripts/guide-viewport-media.mjs"></script>';
 
 test("supporting photo stays the original on both paths and never captures a lead or rewriting credits",()=>{
   const lead='<div class="dp-reading-media dp-reading-photo-lead" data-reading-media data-reading-photo-lead><img src="/lead.jpg" loading="eager"></div>';
@@ -19,15 +22,18 @@ test("supporting photo stays the original on both paths and never captures a lea
   const safe=doc(stockRoute,startPart+clip+crop+'</div>');
   const next=planGuideViewportMedia(safe,stockRoute,stocks,{});
   assert.equal(next.wrapped,1);
-  const original='<template data-dp-guide-media-template>'+crop+'</template><noscript style="display:contents">'+crop+'</noscript>';
+  const original='<template data-dp-guide-media-template>'+crop+'</template><noscript>'+crop+'</noscript>';
   assert.ok(next.html.includes(clip+`<span data-dp-guide-media-slot="supporting:${stock.slug}" style="display:block;aspect-ratio:1880/1254;max-block-size:440px">`+original+'</span></div>'));
   const onlyWrapper=next.html.replace(/<span data-dp-guide-media-slot=[^>]+>/,"").replace(original,crop).replace("</span></div></article>","</div></article>")
-    .replace('<script type="module" src="/scripts/guide-viewport-media.mjs"></script>',"");
+    .replace(delivery,"");
   assert.equal(onlyWrapper,safe);
   assert.deepEqual(planGuideViewportMedia(next.html,stockRoute,stocks,{}),{html:next.html,wrapped:0});
   assert.throws(()=>planGuideViewportMedia(safe.replace('loading="lazy"','loading="eager"'),stockRoute,stocks,{}),/image attribute drift/);
   assert.throws(()=>planGuideViewportMedia(doc(stockRoute,clip+crop+'</div>'+startPart),stockRoute,stocks,{}),/after article body/);
-  assert.throws(()=>planGuideViewportMedia(next.html.replace('style="display:contents"><img','style="display:contents"><img hidden'),stockRoute,stocks,{}),/no-JS source drift/);
+  assert.throws(()=>planGuideViewportMedia(next.html.replace('<noscript><img','<noscript><img hidden'),stockRoute,stocks,{}),/no-JS source drift/);
+  assert.throws(()=>planGuideViewportMedia(next.html.replace(scopedStyle,""),stockRoute,stocks,{}),/partial or unknown delivery/);
+  assert.throws(()=>planGuideViewportMedia(next.html.replace(scopedStyle,scopedStyle+scopedStyle),stockRoute,stocks,{}),/partial or unknown delivery/);
+  assert.throws(()=>planGuideViewportMedia(next.html.replace("noscript:has(>img)","noscript"),stockRoute,stocks,{}),/partial or unknown delivery/);
   assert.throws(()=>planGuideViewportMedia(safe,"/guides/expat-starter-first-credit-card/",stocks,{}),/outside exact/);
 });
 
@@ -43,14 +49,37 @@ test("comparison only touches the exact measured existing card image boxes under
   assert.equal((result.html.match(/data-card-art-reserved>/g)??[]).length,4);
   for(const id of ids)assert.ok(result.html.includes(`<span class="dp-compare-card-art" data-size="identity" data-card-art-reserved><span class="dp-compare-card-imagebox" data-dp-guide-media-slot="compare:${id}"> <template`));
   assert.equal(result.html.replaceAll(' data-card-art-reserved','').replace(/ data-dp-guide-media-slot="compare:[a-z0-9-]+"/g,"")
-    .replace(/<template data-dp-guide-media-template>([\s\S]+?)<\/template><noscript style="display:contents">\1<\/noscript>/g,"$1")
-    .replace('<script type="module" src="/scripts/guide-viewport-media.mjs"></script>',""),content);
+    .replace(/<template data-dp-guide-media-template>([\s\S]+?)<\/template><noscript>\1<\/noscript>/g,"$1")
+    .replace(delivery,""),content);
   assert.equal((result.html.match(/unmeasured-photo.jpg/g)??[]).length,1);
   assert.deepEqual(planGuideViewportMedia(result.html,path,new Map(),cards),{html:result.html,wrapped:0});
   assert.throws(()=>planGuideViewportMedia(content.replace("dp-prose","unrecognised-holder"),path,new Map(),cards),/comparison artwork identity/);
   assert.throws(()=>planGuideViewportMedia(content.replace('data-size="identity"','data-size="small"'),path,new Map(),cards),/comparison artwork identity/);
   assert.throws(()=>planGuideViewportMedia(content.replace('data-size="identity"','data-size="identity" data-card-art-reserved'),path,new Map(),cards),/artwork reservation drift/);
   assert.throws(()=>planGuideViewportMedia(result.html.replace(' data-card-art-reserved',''),path,new Map(),cards),/artwork reservation drift/);
+});
+
+test("related art leaves noscript text inert with scripting on and unwraps only a real fallback image",()=>{
+  const route="/guides/skywards-business-class-redemptions-2026/";
+  const spec=scope.routes[route];
+  const photo={...stock,slug:spec.supporting,file:`images/stock/${spec.supporting}.jpg`};
+  const localStocks=new Map([[photo.slug,photo]]);
+  const supporting=crop.replace(stock.file,photo.file).replace(stock.slug,photo.slug);
+  const [id]=spec.related;
+  const file=`images/cards/${id}.webp`;
+  const image=`<img src="/${file}" alt="Original card art" width="320" height="200" loading="lazy" decoding="async" data-card-art="${id}">`;
+  const raw=doc(route,`<div class="dp-article-body"><p>Original copy.</p></div><div class="dp-reading-media" data-reading-media>${supporting}</div>`+
+    `<div class="dp-guide-cards"><a href="/cards/${id}/"><span class="dp-card-art is-thumb">${image}</span>Original card</a></div>`);
+  const {html}=planGuideViewportMedia(raw,route,localStocks,{[id]:{file,width:320,height:200}});
+  assert.ok(html.includes(`data-dp-guide-media-slot="related:${id}"><template data-dp-guide-media-template>${image}</template><noscript>${image}</noscript>`));
+  assert.ok(html.endsWith(delivery+"</body></html>"));
+  type Tree={nodeName:string;childNodes?:Tree[]};
+  const scan=(n:Tree):Tree[]=>[n,...(n.childNodes??[]).flatMap(scan)];
+  for(const scriptingEnabled of [true,false]){
+    const fallback=scan(parse(html,{scriptingEnabled})).filter(n=>n.nodeName==="noscript");
+    assert.equal(fallback.length,2);
+    assert.ok(fallback.every(n=>n.childNodes?.length===1&&n.childNodes[0].nodeName===(scriptingEnabled?"#text":"img")));
+  }
 });
 
 test("filter-independent viewport reveal is once-only and keeps keyboard card activation and old browser fallback",()=>{
