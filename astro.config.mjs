@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { unified } from "@astrojs/markdown-remark";
 import rehypeSlug from "rehype-slug";
 import rehypeTableScroll from "./src/lib/rehypeTableScroll.mjs";
+import guideSupportingPhotoDelivery from "./scripts/images/guide-supporting-photo-delivery.mjs";
 import compactAssets from "./scripts/images/build-compact-assets.mjs";
 import { isHeldPerkReferenceRoute } from "./src/data/perkPages.ts";
 
@@ -23,6 +24,7 @@ export default defineConfig({
     processor: unified({ rehypePlugins: [rehypeSlug, rehypeTableScroll] }),
   },
   integrations: [
+    guideSupportingPhotoDelivery(),
     compactAssets(),
     preact(),
     // rehype-slug adds id="…" attributes to every heading so the
