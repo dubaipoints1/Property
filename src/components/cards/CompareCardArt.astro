@@ -1,5 +1,6 @@
 ---
 import { getCardArt } from "~/lib/cardArt";
+import { publicCardArtworkCreditUrl } from "~/lib/cardIssuerReferences";
 import { cardArtSrcset } from "~/lib/stockDerivatives";
 
 interface Props {
@@ -17,9 +18,8 @@ interface Props {
 const { slug, deferred = false, finderViewportDeferred = false, showNoscriptArt = false, size = "compact" } = Astro.props;
 const art = getCardArt(slug);
 const srcset = art ? cardArtSrcset(slug, art) : undefined;
-// The manifest records issuer imagery, not a generic stock credit. Link
-// to the actual product page (or image source when no page is recorded).
-const creditUrl = art ? art.page ?? art.url : undefined;
+// The manifest records issuer imagery, not a generic stock credit.
+const creditUrl = art ? publicCardArtworkCreditUrl(art) : undefined;
 const creditLabel = creditUrl ? new URL(creditUrl).hostname.replace(/^www\./, "") : undefined;
 const image = art && {
   src: `/${art.file}`,
