@@ -227,14 +227,15 @@ const issuerLinks = issuerDocuments ? [] : sources;
 const publishedIncome = cardData?.eligibility.publishedMinMonthlyIncome;
 // These issuer batches are the measured surfaces; do not change eager/lazy
 // behaviour on unrelated card profiles or the main card artwork.
-const deferRelatedArt = slug === "mashreq-noon" || slug === "mashreq-platinum-plus" || slug === "mashreq-solitaire"
+const existingRelatedArtDeferral = slug === "mashreq-noon" || slug === "mashreq-platinum-plus" || slug === "mashreq-solitaire"
   || slug === "fab-adnoc-rewards" || slug === "fab-gems-world" || slug === "fab-travel"
   || slug === "dib-consumer-cashback-platinum" || slug === "dib-shams-platinum"
   || slug === "dib-prime-platinum" || slug === "dib-shams-signature" || slug === "dib-shams-infinite"
   || slug === "rakbank-red" || slug === "rakbank-titanium"
   || slug === "fab-du-titanium" || slug === "fab-rewards-indulge" || slug === "fab-rewards-active"
-  || slug === "mashreq-aura" || slug === "mashreq-aura-world" || slug === "mashreq-aura-world-elite"
-  || (slug !== undefined && reviewSpeedRoutes.deferRelatedArt.includes(slug));
+  || slug === "mashreq-aura" || slug === "mashreq-aura-world" || slug === "mashreq-aura-world-elite";
+const measuredRelatedArtDeferral = slug !== undefined && reviewSpeedRoutes.deferRelatedArt.includes(slug);
+const deferRelatedArt = existingRelatedArtDeferral || measuredRelatedArtDeferral;
 const incomeLabel = cardData?.eligibility.publishedIncomeBasis === "salary" ? "Published minimum monthly salary"
   : cardData?.eligibility.publishedIncomeBasis === "salaried-applicants" ? "Minimum monthly salary (salaried applicants)"
   : "Published minimum monthly income";
@@ -557,7 +558,7 @@ const schema = {
       <div class="dp-article-related-grid">
         {relatedCards.map((c) => (
           <a href={`/cards/${c.slug}/`} class="dp-article-related-card">
-            {deferRelatedArt ? (
+            {existingRelatedArtDeferral || (measuredRelatedArtDeferral && getCardArt(c.slug)) ? (
               <span class="dp-related-art-slot">
                 <template data-related-card-art>
                   <CardImage cardSlug={c.slug} cardName={c.name} bankName={relatedBankName(c.bank)} coverSize="med"
