@@ -86,7 +86,7 @@ function inspectPlacement(node,kind,id) {
   }
 }
 
-const photoSlot=(id,stock)=>`<span ${NODE_ID}="${token("supporting",id)}" style="display:block;aspect-ratio:${stock.width}/${stock.height};max-block-size:440px">`;
+const photoSlot=(id,stock)=>`<span ${NODE_ID}="${token("supporting",id)}" style="display:block;inline-size:100%;aspect-ratio:${stock.width}/${stock.height};max-block-size:440px">`;
 
 export function planGuideViewportMedia(html,route,stocks,cards) {
   const cfg=Object.hasOwn(scope.routes,route)?scope.routes[route]:null;

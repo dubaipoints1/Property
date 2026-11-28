@@ -23,7 +23,7 @@ test("supporting photo stays the original on both paths and never captures a lea
   const next=planGuideViewportMedia(safe,stockRoute,stocks,{});
   assert.equal(next.wrapped,1);
   const original='<template data-dp-guide-media-template>'+crop+'</template><noscript>'+crop+'</noscript>';
-  assert.ok(next.html.includes(clip+`<span data-dp-guide-media-slot="supporting:${stock.slug}" style="display:block;aspect-ratio:1880/1254;max-block-size:440px">`+original+'</span></div>'));
+  assert.ok(next.html.includes(clip+`<span data-dp-guide-media-slot="supporting:${stock.slug}" style="display:block;inline-size:100%;aspect-ratio:1880/1254;max-block-size:440px">`+original+'</span></div>'));
   const onlyWrapper=next.html.replace(/<span data-dp-guide-media-slot=[^>]+>/,"").replace(original,crop).replace("</span></div></article>","</div></article>")
     .replace(delivery,"");
   assert.equal(onlyWrapper,safe);

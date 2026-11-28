@@ -129,7 +129,7 @@ export function planNewsSupportingPhoto(html,route,stock) {
   if (attr(canonical,"href")!=="https://dubaipoints.ae"+route) throw Error("News photo canonical mismatch");
   const existing=Boolean(foundSlot.length||foundModule.length||foundFallback.length);
   const part=(n)=>html.slice(n.sourceCodeLocation?.startOffset,n.sourceCodeLocation?.endOffset);
-  const span=`<span ${slotKey}="${id}" style="display:block;aspect-ratio:${stock.width}/${stock.height};max-block-size:440px">`;
+  const span=`<span ${slotKey}="${id}" style="display:block;inline-size:100%;aspect-ratio:${stock.width}/${stock.height};max-block-size:440px">`;
   let node, image, original, tagHost;
   if (existing) {
     node=single(foundSlot,"existing slot");
