@@ -1,5 +1,22 @@
 # Shared variable-font delivery subsets
 
+## Five salary-band trackers — 28 November 2026
+
+The exact band labels and intro use the 14,232 B Newsreader italic subset
+under the CSS alias `Newsreader Salary Band`. The zero glyph preserves
+width measurements. That verified face is embedded in the exact band
+HTML to avoid a network-dependent heading shift. A distinct 15,696 B
+normal subset covers the recorded band display strings and footer wordmark. Only the five
+compiled band routes receive these font declarations and normal preload;
+the stylesheet shared by Astro's issuer/band route is unchanged. The
+original font licence and shared normal fallback are retained.
+Regenerate/check with the reviewed local FontTools and HarfBuzz toolchain
+against the built salary band corpus, as recorded in the manifests:
+
+```sh
+/path/to/private/venv/bin/python scripts/fonts/subset-salary-bands.py --dist /path/to/built/site --hb-shape /path/to/hb-shape --check
+```
+
 ## Salary calculator intro — 28 November 2026
 
 Only the calculator's fixed intro uses its small Newsreader italic subset
