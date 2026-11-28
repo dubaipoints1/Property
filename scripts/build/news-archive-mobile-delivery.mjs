@@ -17,7 +17,7 @@ const slotKey = "data-dp-news-supporting-photo";
 const template = "data-dp-news-photo-template";
 // A JS-on <noscript> contains raw text. Only the real JS-off child may
 // participate in layout; leave the browser's native hiding rule otherwise.
-const fallbackStyle='<style data-dp-news-photo-fallback>[data-dp-news-supporting-photo]>noscript:has(>img){display:contents}</style>';
+const fallbackStyle='<style data-dp-news-photo-fallback>[data-dp-news-supporting-photo]>noscript:has(>img){display:contents}[data-dp-news-supporting-photo]:has(>img,>noscript>img){--dp-photo-reserve:auto}</style>';
 export const SKOPJE_ARTICLE = "/news/flydubai-dubai-skopje-three-weekly-from-1-april-2027/";
 const skopjeCanon = `<link rel="canonical" href="https://dubaipoints.ae${SKOPJE_ARTICLE}">`;
 const skopjeMarker = "data-dp-news-skopje-italic";
@@ -129,7 +129,7 @@ export function planNewsSupportingPhoto(html,route,stock) {
   if (attr(canonical,"href")!=="https://dubaipoints.ae"+route) throw Error("News photo canonical mismatch");
   const existing=Boolean(foundSlot.length||foundModule.length||foundFallback.length);
   const part=(n)=>html.slice(n.sourceCodeLocation?.startOffset,n.sourceCodeLocation?.endOffset);
-  const span=`<span ${slotKey}="${id}" style="display:block;inline-size:100%;aspect-ratio:${stock.width}/${stock.height};max-block-size:440px">`;
+  const span=`<span ${slotKey}="${id}" style="display:block;inline-size:100%;aspect-ratio:var(--dp-photo-reserve,${stock.width}/${stock.height});max-block-size:440px">`;
   let node, image, original, tagHost;
   if (existing) {
     node=single(foundSlot,"existing slot");

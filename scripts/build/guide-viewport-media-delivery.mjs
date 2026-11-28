@@ -29,7 +29,7 @@ const COMPARE_RESERVED="data-card-art-reserved";
 const FALLBACK_STYLE="data-dp-guide-media-nojs";
 // A scripted browser parses noscript as raw text: never expose it as a
 // flex/grid item. Only the unscripted original <img> makes this rule match.
-const fallback=`<style ${FALLBACK_STYLE}>[${NODE_ID}]>noscript:has(>img){display:contents}</style>`;
+const fallback=`<style ${FALLBACK_STYLE}>[${NODE_ID}]>noscript:has(>img){display:contents}[${NODE_ID}^="supporting:"]:has(>img,>noscript>img){--dp-photo-reserve:auto}</style>`;
 const token=(kind,id)=>`${kind}:${id}`;
 const wrapped=raw=>`<template data-dp-guide-media-template>${raw}</template><noscript>${raw}</noscript>`;
 const previous=/^<template data-dp-guide-media-template>([\s\S]+?)<\/template><noscript>([\s\S]+?)<\/noscript>$/;
@@ -86,7 +86,7 @@ function inspectPlacement(node,kind,id) {
   }
 }
 
-const photoSlot=(id,stock)=>`<span ${NODE_ID}="${token("supporting",id)}" style="display:block;inline-size:100%;aspect-ratio:${stock.width}/${stock.height};max-block-size:440px">`;
+const photoSlot=(id,stock)=>`<span ${NODE_ID}="${token("supporting",id)}" style="display:block;inline-size:100%;aspect-ratio:var(--dp-photo-reserve,${stock.width}/${stock.height});max-block-size:440px">`;
 
 export function planGuideViewportMedia(html,route,stocks,cards) {
   const cfg=Object.hasOwn(scope.routes,route)?scope.routes[route]:null;

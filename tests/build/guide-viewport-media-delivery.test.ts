@@ -12,7 +12,7 @@ const stock={slug:"guide-best-grocery-cards-uae-2026",source:"pexels",file:"imag
 const stocks=new Map([[stock.slug,stock]]);
 const crop=`<img class="article-hero-image" src="/${stock.file}" alt="${stock.alt}" width="${stock.width}" height="${stock.height}" loading="lazy" fetchpriority="low" decoding="async" data-stock-slug="${stock.slug}" data-stock-source="${stock.source}">`;
 const doc=(route:string,inner:string)=>`<!doctype html><html><head><link rel="canonical" href="https://dubaipoints.ae${route}"></head><body><main><article class="dp-reading-shell">${inner}</article></main></body></html>`;
-const scopedStyle='<style data-dp-guide-media-nojs>[data-dp-guide-media-slot]>noscript:has(>img){display:contents}</style>';
+const scopedStyle='<style data-dp-guide-media-nojs>[data-dp-guide-media-slot]>noscript:has(>img){display:contents}[data-dp-guide-media-slot^="supporting:"]:has(>img,>noscript>img){--dp-photo-reserve:auto}</style>';
 const delivery=scopedStyle+'<script type="module" src="/scripts/guide-viewport-media.mjs"></script>';
 
 test("supporting photo stays the original on both paths and never captures a lead or rewriting credits",()=>{
@@ -23,7 +23,7 @@ test("supporting photo stays the original on both paths and never captures a lea
   const next=planGuideViewportMedia(safe,stockRoute,stocks,{});
   assert.equal(next.wrapped,1);
   const original='<template data-dp-guide-media-template>'+crop+'</template><noscript>'+crop+'</noscript>';
-  assert.ok(next.html.includes(clip+`<span data-dp-guide-media-slot="supporting:${stock.slug}" style="display:block;inline-size:100%;aspect-ratio:1880/1254;max-block-size:440px">`+original+'</span></div>'));
+  assert.ok(next.html.includes(clip+`<span data-dp-guide-media-slot="supporting:${stock.slug}" style="display:block;inline-size:100%;aspect-ratio:var(--dp-photo-reserve,1880/1254);max-block-size:440px">`+original+'</span></div>'));
   const onlyWrapper=next.html.replace(/<span data-dp-guide-media-slot=[^>]+>/,"").replace(original,crop).replace("</span></div></article>","</div></article>")
     .replace(delivery,"");
   assert.equal(onlyWrapper,safe);
