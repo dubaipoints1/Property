@@ -66,8 +66,18 @@ const skywardsBaseline = publishedAEDPerUnit("Emirates Skywards");
 </BaseLayout>
 
 <style>
-  /* Same variable Newsreader italic outlines for the fixed intro only;
-     unseen glyphs still use the normal shared font stack. */
+  /* Same reviewed variable Newsreader normal face used on the homepage.
+     The shared normal originals still cover characters outside this cmap. */
+  @font-face {
+    font-family: "Newsreader Variable";
+    font-style: normal;
+    font-weight: 200 800;
+    font-display: swap;
+    src: url("../assets/fonts/newsreader-latin-wght-normal-home.woff2") format("woff2-variations");
+    unicode-range: U+0020-007E,U+00A0,U+00A9,U+00B7,U+2014,U+2026;
+  }
+  /* The exact intro copy is covered by the verified italic subset.
+     Use the existing system fallback while it loads, not a second webfont. */
   @font-face {
     font-family: "Newsreader Salary Deck";
     font-style: italic;
@@ -76,7 +86,7 @@ const skywardsBaseline = publishedAEDPerUnit("Emirates Skywards");
     src: url("../assets/fonts/newsreader-latin-wght-italic-salary-calculator.woff2") format("woff2-variations");
     unicode-range: U+0020,U+002E,U+0043,U+0061-0069,U+006B-0070,U+0072-0075,U+0077,U+0079;
   }
-  .dp-salary-calc-head .deck { font-family: "Newsreader Salary Deck", var(--font-display); }
+  .dp-salary-calc-head .deck { font-family: "Newsreader Salary Deck", Georgia, 'Times New Roman', serif; }
   .dp-calc-shell {
     max-width: var(--container-listing);
     margin: 0 auto;

@@ -5,8 +5,12 @@
 Only the calculator's fixed intro uses the 11,016 B Newsreader italic subset
 under the CSS alias `Newsreader Salary Deck`. The complete weight axis, font
 metrics, retained outlines, layout and supplied OFL notice are unchanged.
-The declared Unicode range is the exact emitted cmap; any new glyph falls
-back to the original shared faces. No global font or body copy changed.
+The declared Unicode range is the exact emitted cmap; only the system serif
+is used while this fixed-copy font loads so the original italic webfont is
+not fetched in parallel. A copy change requires renewing the pinned subset.
+Normal text on this route reuses the existing, smaller normal homepage
+subset and preloads that copy; shared normal faces still cover any other
+character. No global font or body copy changed.
 `salary-calculator-italic.manifest.json` records the binary hashes, exact
 deck and shaping proof. Verify deterministically with the existing reviewed
 FontTools/Brotli/HarfBuzz toolchain:

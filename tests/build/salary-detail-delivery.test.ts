@@ -26,7 +26,7 @@ test("the calculator intro keeps the approved font, exact deck glyph coverage, s
   assert.equal(sha(await fromRoot(assets + manifest.licence.file)), manifest.licence.sha256);
   assert.ok(manifest.shaping.allEqual && manifest.shaping.stringsCompared >= 32);
   assert.equal(text.match(/<p class="deck">\s*([^<>]+?)\s*<\/p>/)?.[1].replace(/\s+/g, " ").trim(), manifest.deck);
-  assert.match(text, /\.dp-salary-calc-head \.deck \{ font-family: "Newsreader Salary Deck", var\(--font-display\); \}/);
+  assert.match(text, /\.dp-salary-calc-head \.deck \{ font-family: "Newsreader Salary Deck", Georgia, 'Times New Roman', serif; \}/);
   assert.ok(text.includes(`unicode-range: ${manifest.invariants.unicodeRange};`));
   assert.ok(text.includes(manifest.file));
   const ranges = manifest.invariants.unicodeRange.split(",").map((range: string) =>
@@ -52,10 +52,13 @@ const shell = '<section class="dp-calc-shell"><astro-island component-url="/_ast
 const sheetLink = '<link rel="stylesheet" href="/_astro/fixture.css">';
 const fonts = ["/_astro/newsreader-latin-wght-normal-site.a.woff2", "/_astro/geist-latin-wght-normal-site.b.woff2"];
 const fontLinks = fonts.map(href => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`).join("");
+const compact = "/_astro/newsreader-latin-wght-normal-home.c.woff2";
+const compactFace = `<style>@font-face{font-family:Newsreader;src:url(${compact})}</style>`;
+const compactHints = fontLinks.replace(fonts[0],compact);
 const css = fonts.map((href,i)=> `@font-face{font-family:f${i};src:url(${href})}`).join("")+".deck{color:var(--ink)}";
 const fixture = (path: string, body = shell) => "<html><head>" + sheetLink + fontLinks +
   `<link rel="canonical" href="https://dubaipoints.ae${path}"><script>window.theme='untouched';</script>` +
-  "</head><body>" + body + "</body></html>";
+  compactFace + "</head><body>" + body + "</body></html>";
 
 test("only the calculator delivery inlines exact CSS, preserves body and scripts and fails closed on layout drift", async () => {
   const dir = await mkdtemp(join(tmpdir(), "dp-salary-calculator-style-"));
@@ -75,12 +78,12 @@ test("only the calculator delivery inlines exact CSS, preserves body and scripts
     await writeFile(file,before);
     const [result]=await inlineSalaryCalculatorStyles(dir);
     const rendered=await readFile(file,"utf8");
-    const marker=/<style data-dp-salary-calculator-css="\/_astro\/fixture\.css" data-dp-css-sha256="[a-f0-9]{64}">([\s\S]*)<\/style>/;
+    const marker=/<style data-dp-salary-calculator-css="\/_astro\/fixture\.css" data-dp-css-sha256="[a-f0-9]{64}">([\s\S]*?)<\/style>/;
     assert.equal(result.inlinedCount,1);
     assert.equal(rendered.match(marker)?.[1],css);
-    assert.equal(rendered.replace(fontLinks,"").replace(marker,sheetLink),before.replace(fontLinks,""));
+    assert.equal(rendered.replace(compactHints,"").replace(marker,sheetLink),before.replace(fontLinks,""));
     assert.deepEqual(extractInlineScripts(rendered),extractInlineScripts(before));
-    assert.ok(rendered.indexOf(fontLinks) < rendered.indexOf("<style"));
+    assert.ok(rendered.indexOf(compactHints) >= 0 && rendered.indexOf(compactHints) < rendered.indexOf("<style"));
     assert.equal((await inlineSalaryCalculatorStyles(dir))[0].inlinedCount,0);
     for (const path of ["/","/salary-transfer/","/salary-transfer/adib/"]) assert.equal(await readFile(join(dir,path,"index.html"),"utf8"),fixture(path));
   } finally { await rm(dir,{recursive:true,force:true}); }
