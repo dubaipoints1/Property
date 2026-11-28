@@ -317,6 +317,10 @@ export function transformManualCardStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "manual-card", "Manual card");
 }
 
+export function transformTrustPageStyles(html, readCss) {
+  return transformStylesWithNormalFontHints(html, readCss, "trust-page", "Trust page");
+}
+
 export function transformDealsDirectoryStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "deals-directory", "Deals directory");
 }
