@@ -1,6 +1,6 @@
 // Format-neutral delivery for the three measured over-budget card tables.
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { lstat, readFile, realpath, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { transformCardTableStyles } from "./home-style-delivery.mjs";
@@ -23,14 +23,24 @@ export async function tableFontDeclaration() {
     || JSON.stringify(Object.keys(proof.decks)) !== JSON.stringify(CARD_TABLE_STYLE_ROUTES)) {
     throw Error("Card table Newsreader subset not reviewed");
   }
-  return { decks: proof.decks, exact: '<style data-dp-card-table-font>' +
-    `@font-face{font-family:"Newsreader Card Table";font-style:italic;font-weight:200 800;font-display:swap;src:url("data:font/woff2;base64,${binary.toString("base64")}") format("woff2-variations");unicode-range:${range}}` +
+  const asset = name.replace(/\.woff2$/, `.${proof.sha256.slice(0,16)}.woff2`);
+  return { decks: proof.decks, asset, binary, exact: '<style data-dp-card-table-font>' +
+    `@font-face{font-family:"Newsreader Card Table";font-style:italic;font-weight:200 800;font-display:swap;src:url("/_astro/${asset}") format("woff2-variations");unicode-range:${range}}` +
     '.dp-cmp-head.dp-pagehead .deck{font-family:"Newsreader Card Table",var(--font-display)}</style>' };
 }
 
 export async function inlineCardTableStyles(distDir) {
-  const { decks, exact } = await tableFontDeclaration();
-  return inlineExactRouteStyles(distDir, {
+  const { decks, exact, asset, binary } = await tableFontDeclaration();
+  const assets = path.join(await realpath(distDir), "_astro");
+  if (!(await lstat(assets)).isDirectory() || await realpath(assets) !== assets) throw Error("Card table asset directory is not exact");
+  const file = path.join(assets, asset);
+  const verify = async () => {
+    if (!(await lstat(file)).isFile() || await realpath(file) !== file || !(await readFile(file)).equals(binary)) {
+      throw Error("Card table asset collision");
+    }
+  };
+  await verify().catch(error => { if (error.code !== "ENOENT") throw error; });
+  const result = await inlineExactRouteStyles(distDir, {
     routes: CARD_TABLE_STYLE_ROUTES,
     label: "Card table",
     transform: (html, css) => transformCardTableStyles(html, css, exact),
@@ -41,6 +51,11 @@ export async function inlineCardTableStyles(distDir) {
         && [...body.matchAll(/<table class="dp-compare-table"[^>]*>/g)].length === 1;
     },
   });
+  await writeFile(file,binary,{flag:"wx"}).catch(async error => {
+    if (error.code !== "EEXIST") throw error;
+    await verify();
+  });
+  return result;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {

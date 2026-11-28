@@ -8,11 +8,11 @@ import { extractInlineScripts } from "../../scripts/build/csp-hashes.mjs";
 
 test("table delivery changes only three verified heads, preserving CSS, scripts, data, and copy", async () => {
   const root = await mkdtemp(join(tmpdir(), "dp-card-table-"));
-  const file = route => join(root, route, "index.html");
-  const { decks, exact } = await tableFontDeclaration();
+  const file = (route: string) => join(root, route, "index.html");
+  const { decks, exact, asset, binary } = await tableFontDeclaration();
   const hints = ["/_astro/newsreader-latin-wght-normal-site.a.woff2", "/_astro/geist-latin-wght-normal-site.b.woff2"];
   const css = hints.map(href => `@font-face{font-family:test;src:url("${href}")}`).join("") + ".dp-compare-table{color:var(--ink)}";
-  const scene = (route, deck = decks[route]) => `<!doctype html><html><head><link rel="canonical" href="https://dubaipoints.ae${route}">` +
+  const scene = (route: string, deck = decks[route]) => `<!doctype html><html><head><link rel="canonical" href="https://dubaipoints.ae${route}">` +
     hints.map(href => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`).join("") +
     '<link rel="stylesheet" href="/_astro/shared.css"><script>document.title="retained"</script></head><body>' +
     `<header class="dp-pagehead is-narrow dp-cmp-head"><h1>Cards</h1><p class="deck">${deck}</p></header>` +
@@ -31,9 +31,15 @@ test("table delivery changes only three verified heads, preserving CSS, scripts,
     await assert.rejects(inlineCardTableStyles(root), /route identity mismatch/);
     assert.equal(await readFile(file(own[0]), "utf8"), scene(own[0]));
     await writeFile(file(last), scene(last));
+    const fontFile=join(root,"_astro",asset);
+    await writeFile(fontFile, "wrong font");
+    await assert.rejects(inlineCardTableStyles(root), /asset collision/);
+    assert.equal(await readFile(file(last),"utf8"),scene(last));
+    await rm(fontFile);
     const rows = await inlineCardTableStyles(root);
     assert.deepEqual(rows.map(row => row.route), own);
     assert.ok(rows.every(row => row.inlinedCount === 1));
+    assert.ok((await readFile(fontFile)).equals(binary));
     for (const r of own) {
       const text = await readFile(file(r), "utf8");
       assert.ok(text.includes(exact));
