@@ -1,0 +1,5 @@
+# Cards: preserve mobile transfer margin on live reviews
+
+- **Tier:** T3. Measured production follow-up after #623, no editorial or tracking changes. Only include confirmed early related artwork, using the already-reviewed viewport observer and original art, alternative text, same link, dimensions and no-JavaScript rendering.
+- **ADCB Betaqti:** hosted preview did not fetch the related Titanium Gold artwork on the cold navigation. Public trace transferred 260,062 bytes at score 97, including the already approved and visibly not-yet-needed 73,296-byte same-source file. The patch applies the existing real-art-only viewport gate to this route, without changing original assets or CSS.
+- **Gates:** compare complete baseline and candidate dist, Pagefind/index/analytics and existing font/ranking/terms unchanged; reproduce the image behaviour in normal mobile, dark/light, with/without scripts; exact hosted and public cold reruns; independent T3 Council before protected merge. Unchanged analytics-only trace variance is measured, never remedied through an analytics change.
