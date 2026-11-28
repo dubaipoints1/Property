@@ -41,6 +41,8 @@ interface Props {
   schema?: unknown;
   /** Exclude the complete document, including shared chrome, from Pagefind. */
   excludeFromSearch?: boolean;
+  /** Use the existing contact destination instead of a direct footer mail link. */
+  footerContactViaAbout?: boolean;
 }
 
 const {
@@ -52,6 +54,7 @@ const {
   ogType = "website",
   schema,
   excludeFromSearch = false,
+  footerContactViaAbout = false,
 } = Astro.props;
 
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
@@ -224,7 +227,7 @@ const googleTagEnabled = shouldLoadGoogleTag({ production: import.meta.env.PROD,
     <main id="main-content" tabindex="-1" class={fullWidth ? "dp-main is-full" : "dp-main"}>
       <slot />
     </main>
-    <Footer />
+    <Footer contactViaAbout={footerContactViaAbout} />
 
     <!-- Motion layer (2026-10-04 redesign, Phase 1): scroll reveal. The
          number ticker and cursor spotlight were removed on 7 Oct 2026
