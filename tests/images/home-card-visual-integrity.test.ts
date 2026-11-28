@@ -162,7 +162,13 @@ test("real-art source uses resolver path, intrinsic dimensions, descriptive alt 
   const art = locate(root, node => classNames(node).includes("is-art") && classNames(node).includes("hp-tile"));
   assert.equal(art.length, 1);
   const images = locate(art[0].node, node => node.name === "img");
-  assert.equal(images.length, 1);
+  assert.equal(images.length, 2);
+  assert.equal(attribute(art[0].node, "data-home-pick-art")?.kind, "empty");
+  const branches = images.map(({ ancestors }) => ancestors.at(-1)!);
+  assert.deepEqual(branches.map(node => node.name), ["template", "noscript"]);
+  assert.ok(attribute(branches[0], "data-home-pick-photo"));
+  const imageAttributes = ({ node }: Located) => node.attributes?.map(({ name, kind, value }) => ({ name, kind, value }));
+  assert.deepEqual(imageAttributes(images[0]), imageAttributes(images[1]), "viewport and no-script variants must use the exact same issuer art and metadata");
   const image = images[0].node;
   for (const [name, value] of [["src", "`/${c.art.file}`"], ["width", "c.art.width"], ["height", "c.art.height"], ["alt", "`${c.name} card, as shown by ${c.bankName}`"]]) {
     assert.equal(attribute(image, name)?.kind, "expression", name);

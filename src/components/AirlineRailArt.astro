@@ -1,0 +1,25 @@
+---
+// Only the Airlines index rail uses this delivery. Keep the exact stock
+// asset, alt, sizes and crop; neither the feature nor the credits depend on JS.
+import type { ComponentProps } from "astro/types";
+import StockImage from "./StockImage.astro";
+import { getStockEntry } from "../lib/stockManifest";
+
+type Props = ComponentProps<typeof StockImage>;
+const props = Astro.props;
+const stock = getStockEntry(props.slug);
+const deferPhoto = stock?.source === "pexels" || stock?.source === "unsplash";
+---
+
+{deferPhoto ? (
+  <span class="airline-rail-art-slot" data-airline-rail-art>
+    <template data-airline-photo><StockImage {...props} /></template>
+    <noscript><StockImage {...props} /></noscript>
+  </span>
+) : <StockImage {...props} />}
+
+<style>
+  /* Match the index's .intel-card-image outer box before its img loads. */
+  .airline-rail-art-slot { display: block; inline-size: 100%; aspect-ratio: 3 / 2; }
+  .airline-rail-art-slot noscript { display: contents; }
+</style>

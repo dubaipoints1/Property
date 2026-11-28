@@ -28,6 +28,11 @@ const hasFeeSourceProfiles = feeSourceHub !== undefined;
 // Chrome's native lazy-load margin can fetch a full screen of this long
 // grid before the hub heading paints. Keep other bank pages unchanged.
 const deferBankCardArt = bank.id === "emirates-nbd";
+// Exact measured over-budget hubs only; keep ENBD's existing loader.
+const deferMeasuredHubArt = [
+  "/banks/adcb/", "/banks/adib/", "/banks/citi/", "/banks/dib/",
+  "/banks/fab/", "/banks/hsbc/", "/banks/mashreq/", "/banks/nbf/",
+].includes(Astro.url.pathname);
 
 const relatedGuides = await Promise.all(
   (bank.data.relatedGuides ?? []).map((ref) => getEntry(ref)),
@@ -123,7 +128,7 @@ const cardTiles = allCards.map((c) => {
     )}
   </div>
 
-  <div slot="cards" class="dp-bank-cards-grid">
+  <div slot="cards" class="dp-bank-cards-grid" data-dp-bank-artwork={deferMeasuredHubArt || undefined}>
     {
       cardTiles.length === 0 ? (
         <p class="dp-bank-cards-empty">{hasFeeSourceProfiles ? "See the fee profiles below. New applications for each tier are unconfirmed." : `No cards from ${bank.data.name} indexed yet.`}</p>
@@ -137,6 +142,10 @@ const cardTiles = allCards.map((c) => {
               </span>
               {t.hasArt && (deferBankCardArt ? (
                 <span class="dp-bank-card-art dp-bank-art-slot" data-enbd-card-art>
+                  <CardsIndexDeferredArt cardSlug={t.slug} cardName={t.name} bankName={bank.data.name} coverSize="thumb" sizes="84px" />
+                </span>
+              ) : deferMeasuredHubArt ? (
+                <span class="dp-bank-card-art dp-bank-art-slot" data-dp-bank-art-slot>
                   <CardsIndexDeferredArt cardSlug={t.slug} cardName={t.name} bankName={bank.data.name} coverSize="thumb" sizes="84px" />
                 </span>
               ) : <CardImage cardSlug={t.slug} cardName={t.name} bankName={bank.data.name} coverSize="thumb" class="dp-bank-card-art" sizes="84px" />)}
@@ -182,7 +191,7 @@ const cardTiles = allCards.map((c) => {
         }, { rootMargin: '96px 0px' });
         slots.forEach(slot => observer.observe(slot));
       })();
-    </script>}
+    </script>}{deferMeasuredHubArt && <script is:inline type="module" src="/scripts/bank-viewport-art.mjs"></script>}
   </div>
 
   <div slot="articles">

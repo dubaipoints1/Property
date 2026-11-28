@@ -50,6 +50,7 @@ const fmtVerified = (d: Date) =>
 // The bank's own mark leads the page (2026-10-20 ruling: logos, not
 // generic skyline photographs). White-only marks sit on the brand navy.
 const mark = slug && !bankHasTextOnlyMark(slug) ? bankMark(slug) : null;
+const compactAdibMark = Astro.url.pathname === "/banks/adib/" && slug === "adib" && mark?.src === "/logos/banks/adib.svg";
 
 // JSON-LD: bank hubs emit Organization (sub-type FinancialService) +
 // BreadcrumbList. Customer-service contact and the issuer website are
@@ -113,7 +114,12 @@ const schema = {
     </div>
     {mark && (
       <span slot="media" class:list={["dp-hub-mark", { "is-plated": mark.plated }]}>
-        <img src={mark.src} alt="" loading="eager" decoding="async" />
+        {compactAdibMark ? (
+          <picture style="display:contents">
+            <source type="image/webp" srcset="/logos/banks/compact/adib-bank-hub.webp" />
+            <img src={mark.src} alt="" loading="eager" decoding="async" />
+          </picture>
+        ) : <img src={mark.src} alt="" loading="eager" decoding="async" />}
       </span>
     )}
 
