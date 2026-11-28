@@ -5,12 +5,14 @@ import path from "node:path";
 import { fileURLToPath,pathToFileURL } from "node:url";
 import { parseFragment } from "parse5";
 import { GUIDE_MEDIA_ROUTES as VIEWPORT_ROUTES } from "./guide-viewport-media-delivery.mjs";
+import viewportScope from "./guide-viewport-media-routes.json" with { type: "json" };
 import { GUIDE_COMPARISON_ART_ROUTES } from "../../src/lib/guideComparisonArtwork.mjs";
 import { inlineExactRouteStyles,STYLE_IDENTITY_TOKEN } from "./programme-style-delivery.mjs";
 import { transformGuideMediaStyles } from "./home-style-delivery.mjs";
 
 const INLINE_EXPAT="/guides/expat-starter/";
-const GUIDE_MEDIA_ROUTES=VIEWPORT_ROUTES.filter(route=>!GUIDE_COMPARISON_ART_ROUTES.includes(route));
+const GUIDE_MEDIA_ROUTES=VIEWPORT_ROUTES.filter(route=>!GUIDE_COMPARISON_ART_ROUTES.includes(route)&&
+  viewportScope.routes[route].typographyUnchanged!==true);
 const file="newsreader-latin-wght-italic-guide-media.woff2";
 const sourceSha="48bc8861b9b2ca9300747cad4fd6a3b4ac3028d364df00bd1b72097baa75e509";
 const assetDir=new URL("../../src/assets/fonts/",import.meta.url);
@@ -28,6 +30,20 @@ const head=html=>{
   return {markup:match[1],close:match.index+match[0].lastIndexOf("<")};
 };
 const tags=markup=>[...markup.matchAll(STYLE_IDENTITY_TOKEN)].map(([t])=>t);
+const fontPreload=href=>`<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`;
+
+function expatItalicPreload(tokens,styles,font,alreadyCompact) {
+  // Match the fully compiled original fallback, not a hard-coded Vite hash.
+  const originalAsset=/url\(["']?(\/_astro\/newsreader-latin-wght-italic-site\.[A-Za-z0-9_-]+\.woff2)["']?\)/g;
+  const urls=[...new Set(styles.flatMap(style=>[...style.matchAll(originalAsset)].map(([,href])=>href)))];
+  if(urls.length!==1) throw Error("Expat Starter existing CSS/fallback identity drift");
+  const original=fontPreload(urls[0]), compact=fontPreload(`/_astro/${font.asset}`);
+  const hints=tokens.filter(t=>/^<link\b/i.test(t)&&/newsreader-latin-wght-italic-(?:site|guide-media)\./.test(t));
+  if(hints.length!==1||hints[0]!== (alreadyCompact?compact:original)) {
+    throw Error("Expat Starter italic preload identity drift");
+  }
+  return {original,compact};
+}
 
 export async function guideMediaItalicFace() {
   const [binary,raw,licence]=await Promise.all([readFile(new URL(file,assetDir)),
@@ -52,16 +68,17 @@ export function guideMediaTypography(html,readCss,font,route) {
     tags(head(html).markup).filter(t=>t===`<link rel="canonical" href="https://dubaipoints.ae${route}">`).length!==1) {
     throw Error("Guide media typography route identity");
   }
-  let result;
+  let result, preload;
   if(route===INLINE_EXPAT){
     // Earlier reviewed Expat CSS already ships inline and this pass
     // must not reread, rewrite, rearrange or duplicate those styles.
     const existing=tags(head(html).markup);
     const styles=existing.filter(t=>/^<style data-dp-expat-starter-css=/.test(t));
     if(existing.some(t=>/^<link\b[^>]*\brel="stylesheet"/i.test(t))||
-      styles.length===0||!styles.some(t=>t.includes("newsreader-latin-wght-italic-site."))) {
+      styles.length===0) {
       throw Error("Expat Starter existing CSS/fallback identity drift");
     }
+    preload=expatItalicPreload(existing,styles,font,existing.some(t=>/^<style\b[^>]*\bdata-dp-guide-media-italic=/.test(t)));
     result={html,inlinedCount:0,cssBytes:0,fingerprint:sha(head(html).markup)};
   }else result=transformGuideMediaStyles(html,readCss);
   const {markup,close}=head(result.html);
@@ -73,9 +90,10 @@ export function guideMediaTypography(html,readCss,font,route) {
   }
   if(existing.length) return result;
   if(route!==INLINE_EXPAT&&result.inlinedCount===0) throw Error("Guide media stale assigned stylesheet markers");
-  return {...result,html:result.html.slice(0,close)+font.css+result.html.slice(close),
+  const updated=preload?markup.replace(STYLE_IDENTITY_TOKEN,t=>t===preload.original?preload.compact:t):markup;
+  return {...result,html:result.html.slice(0,close-markup.length)+updated+font.css+result.html.slice(close),
     inlinedCount:result.inlinedCount+1,cssBytes:result.cssBytes+Buffer.byteLength(font.css),
-    fingerprint:sha(result.fingerprint+"\0"+font.css)};
+    fingerprint:sha(result.fingerprint+"\0"+font.css+(preload?"\0"+preload.compact:""))};
 }
 
 export async function inlineGuideMediaStyles(dist) {

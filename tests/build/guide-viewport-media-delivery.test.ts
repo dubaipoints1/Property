@@ -32,7 +32,7 @@ test("supporting photo stays the original on both paths and never captures a lea
 });
 
 test("comparison only touches the exact measured existing card image boxes underneath the guide body",()=>{
-  const path="/guides/uae-credit-card-eligibility-2026/";
+  const path="/guides/best-cashback-cards-uae-2026/";
   const ids=scope.routes[path].compare;
   const cards=Object.fromEntries(ids.map(id=>[id,{file:`images/cards/${id}.webp`,width:320,height:200}]));
   const markup=ids.map(id=>`<div class="dp-comparison-heading"><a href="/cards/${id}/">Original label</a><span class="dp-compare-card-art"><span class="dp-compare-card-imagebox"> <img src="/images/cards/${id}.webp" width="320" height="200" alt="" loading="lazy" decoding="async" data-compare-card-art="${id}"> </span></span></div>`).join("");
@@ -79,9 +79,13 @@ test("filter-independent viewport reveal is once-only and keeps keyboard card ac
   assert.equal(outside.calls(),1);
 });
 
-test("scope is 21 measured guide leaves and is applied strictly after Pagefind and link audit",()=>{
-  assert.equal(GUIDE_MEDIA_ROUTES.length,21);
-  assert.equal(Object.values(scope.routes).filter(r=>"supporting" in r).length,13);
+test("scope is 23 measured guide leaves and is applied strictly after Pagefind and link audit",()=>{
+  assert.equal(GUIDE_MEDIA_ROUTES.length,23);
+  assert.equal(Object.values(scope.routes).filter(r=>"supporting" in r).length,17);
+  assert.equal(scope.routes["/guides/uae-credit-card-eligibility-2026/"].supporting,"guide-uae-credit-card-eligibility-2026");
+  assert.equal(scope.routes["/guides/best-no-annual-fee-cards-uae-2026/"].supporting,"guide-best-no-annual-fee-cards-uae-2026");
+  assert.equal(scope.routes["/guides/dubai-brunch-on-credit-card-discounts/"].supporting,"guide-dubai-brunch-on-credit-card-discounts");
+  assert.equal(scope.routes["/guides/expat-starter-avoid-mistakes/"].supporting,"guide-expat-starter-avoid-mistakes");
   for(const r of GUIDE_MEDIA_ROUTES) assert.match(r,/^\/guides\/[a-z0-9-]+\/$/);
   const post=JSON.parse(readFileSync("package.json","utf8")).scripts.postbuild;
   const delivery=post.indexOf("guide-viewport-media-delivery.mjs");
