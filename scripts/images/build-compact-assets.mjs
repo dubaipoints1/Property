@@ -4,10 +4,13 @@ import { mkdir, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import dealHeroDelivery from "../../data/deal-hero-delivery.json" with { type: "json" };
 
 const project = new URL("../../", import.meta.url);
-const compactUrl = /\/(images\/(?:stock|ai)\/compact\/[a-z0-9-]+-(?:240|400|800|960)\.webp|images\/(?:stock|ai)\/compact\/[a-z0-9-]+-\d+\.avif|images\/cards\/compact\/[a-z0-9-]+-720\.webp|logos\/(?:partners|banks)\/compact\/[a-z0-9-]+-(?:192|360)\.png)(?=[ ,"'&<])/g;
+const compactUrl = /\/(images\/(?:stock|ai)\/compact\/[a-z0-9-]+-(?:240|400|800|960)\.webp|images\/(?:stock|ai)\/compact\/[a-z0-9-]+-\d+\.avif|images\/cards\/compact\/[a-z0-9-]+-720\.webp|logos\/(?:partners|banks)\/compact\/[a-z0-9-]+-(?:192|360|400)\.png|logos\/partners\/compact\/[a-z0-9-]+-\d+\.webp)(?=[ ,"'&<])/g;
 const AVIF_WIDTHS = new Set([400, 800, 960, 1200, 1365]);
+const extraHeroPNGs = new Set(Object.values(dealHeroDelivery.routes)
+  .flatMap(policy => policy.merchant && policy.extraPng ? [policy.merchant] : []));
 
 export function referencedCompactAssets(html) {
   return Array.from(html.matchAll(compactUrl), (match) => match[1]);
@@ -59,6 +62,15 @@ export function assetJob(asset, entries, cardArt = new Map()) {
   if (logo && (logo[1] === "partners" || logo[3] === "192")) {
     return { source: `logos/${logo[1]}/${logo[2]}.png`, width: Number(logo[3]), logo: true };
   }
+  const hero = /^logos\/partners\/compact\/([a-z0-9-]+)-(\d+)\.(png|webp)$/.exec(asset);
+  if (hero) {
+    const [, name, widthString, format] = hero;
+    const width = Number(widthString);
+    if (String(width) === widthString && (
+      (format === "png" && width === dealHeroDelivery.extraPngWidth && extraHeroPNGs.has(name)) ||
+      (format === "webp" && Object.hasOwn(dealHeroDelivery.losslessWebp, name) && dealHeroDelivery.losslessWebp[name].includes(width))
+    )) return { source: `logos/partners/${name}.png`, width, logo: true, ...(format === "webp" ? { format: "lossless-webp" } : {}) };
+  }
   throw Error(`Unexpected compact asset /${asset}`);
 }
 
@@ -90,8 +102,10 @@ export default function compactAssets() {
             } else if (job.logo) {
               // Resize the approved artwork only, retaining proportions
               // and alpha with lossless encoding in the original format.
-              pipeline = pipeline.resize({ width: job.width, withoutEnlargement: true })
-                .png({ compressionLevel: 9 });
+              pipeline = pipeline.resize({ width: job.width, withoutEnlargement: true });
+              pipeline = job.format === "lossless-webp"
+                ? pipeline.webp({ lossless: true, effort: 6 })
+                : pipeline.png({ compressionLevel: 9 });
             } else {
               pipeline = pipeline.rotate().resize({ width: job.width, withoutEnlargement: true })
                 .webp({ quality: 72, effort: 5 });

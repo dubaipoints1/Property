@@ -8,7 +8,8 @@
 
 import StockImage from "../StockImage.astro";
 import { bankMark, isWhiteLogo } from "../../lib/logos";
-import { compactLogoSrcset } from "../../lib/stockDerivatives";
+import { compactLogoSrcset, dealHeroArtPolicy, dealHeroLogo, stockAvifSrcset } from "../../lib/stockDerivatives";
+import { getStockEntry } from "../../lib/stockManifest";
 
 interface Props {
   dealId: string;
@@ -26,30 +27,54 @@ interface Props {
 const { dealId, title, logo, merchant, bankSlug, bankName, coverSize = "med", class: className, loading = "lazy", sizes } = Astro.props;
 const bank = bankSlug ? bankMark(bankSlug) : undefined;
 const platedLogo = logo ? isWhiteLogo(logo) : false;
-const logoSrcset = import.meta.env.PROD && coverSize !== "hero" && logo ? compactLogoSrcset(`/logos/partners/${logo}`) : undefined;
-const bankSrcset = import.meta.env.PROD && coverSize !== "hero" && bank ? compactLogoSrcset(bank.src) : undefined;
+const heroPolicy = import.meta.env.PROD && coverSize === "hero" && Astro.url.pathname === `/deals/${dealId}/`
+  ? dealHeroArtPolicy(dealId) : undefined;
+const heroLogo = logo && heroPolicy ? dealHeroLogo(`/logos/partners/${logo}`, "merchant", heroPolicy.merchant) : undefined;
+const heroBank = bank && heroPolicy ? dealHeroLogo(bank.src, "bank", heroPolicy.bank) : undefined;
+const logoSrcset = heroLogo?.srcset ??
+  (import.meta.env.PROD && coverSize !== "hero" && logo ? compactLogoSrcset(`/logos/partners/${logo}`) : undefined);
+const bankSrcset = heroBank?.srcset ??
+  (import.meta.env.PROD && coverSize !== "hero" && bank ? compactLogoSrcset(bank.src) : undefined);
+const logoSizes = heroLogo?.sizes ??
+  (logoSrcset ? (coverSize === "sm" ? "(max-width: 640px) 54px, 74px" : "(max-width: 640px) 54px, 129px") : undefined);
+const stock = !logo && heroPolicy?.avif ? getStockEntry(`deal-${dealId}`) : undefined;
+const avif = stock?.source === "pexels" ? stockAvifSrcset(stock, "feature") : undefined;
 ---
 
 {logo ? (
   <span class:list={["dp-deal-logo", className, `is-${coverSize}`, { "is-plated": platedLogo }]}>
     <span class="dp-deal-logo-inner">
-    <img
-      class="dp-deal-logo-mark"
-      src={`/logos/partners/${logo}`}
-      srcset={logoSrcset}
-      sizes={logoSrcset ? (coverSize === "sm" ? "(max-width: 640px) 54px, 74px" : "(max-width: 640px) 54px, 129px") : undefined}
-      alt={`${merchant ?? "Merchant"} logo`}
-      loading={loading}
-      decoding="async"
-    />
+    {heroLogo?.lossless ? (
+      <picture style="display:contents">
+        <source type="image/webp" media="(max-resolution: 3dppx)" srcset={heroLogo.lossless} sizes={logoSizes} />
+        <img class="dp-deal-logo-mark" src={`/logos/partners/${logo}`} srcset={logoSrcset}
+          sizes={logoSizes} alt={`${merchant ?? "Merchant"} logo`} loading={loading} decoding="async" />
+      </picture>
+    ) : (
+      <img
+        class="dp-deal-logo-mark"
+        src={`/logos/partners/${logo}`}
+        srcset={logoSrcset}
+        sizes={logoSizes}
+        alt={`${merchant ?? "Merchant"} logo`}
+        loading={loading}
+        decoding="async"
+      />
+    )}
     </span>
     {bank && (
       <span class:list={["dp-deal-logo-bank", { "is-plated": bank.plated }]}>
         <span class="dp-deal-logo-with">with</span>
-        <img src={bank.src} srcset={bankSrcset} sizes={bankSrcset ? "90px" : undefined} alt={bankName ?? ""} loading={loading} decoding="async" />
+        <img src={bank.src} srcset={bankSrcset} sizes={heroBank?.sizes ?? (bankSrcset ? "90px" : undefined)} alt={bankName ?? ""} loading={loading} decoding="async" />
       </span>
     )}
   </span>
+) : avif ? (
+  <picture style="display:contents">
+    <source type="image/avif" srcset={avif} sizes={sizes ?? "100vw"} />
+    <StockImage slug={`deal-${dealId}`} coverTitle={title} coverCategory="Deal" coverSize={coverSize}
+      class={className} loading={loading} sizes={sizes} delivery="feature" />
+  </picture>
 ) : (
   <StockImage
     slug={`deal-${dealId}`}
