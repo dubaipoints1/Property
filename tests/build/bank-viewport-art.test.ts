@@ -34,7 +34,9 @@ test("only eight measured hubs share the directory module, with original image a
   assert.match(hub, /<div slot="cards" class="dp-bank-cards-grid" data-dp-bank-artwork=\{deferMeasuredHubArt \|\| undefined\}>/);
   assert.match(hub, /data-dp-bank-art-slot>\s*<CardsIndexDeferredArt cardSlug=\{t\.slug\} cardName=\{t\.name\} bankName=\{bank\.data\.name\} coverSize="thumb" sizes="84px" \/>/);
   assert.match(hub, /dp-bank-art-slot \{ display: block; aspect-ratio: 16 \/ 10; overflow: hidden; \}/);
-  assert.match(hub, /\{deferMeasuredHubArt && <script is:inline type="module" src="\/scripts\/bank-viewport-art\.mjs"><\/script>\}/);
+  // Whitespace between these two SSR expressions adds a text byte even
+  // when the shared loader is disabled for this issuer.
+  assert.match(hub, /<\/script>\}\{deferMeasuredHubArt && <script is:inline type="module" src="\/scripts\/bank-viewport-art\.mjs"><\/script>\}/);
   const image = read("src/components/CardsIndexDeferredArt.astro");
   assert.match(image, /<template data-cards-art-template><CardImage \{\.\.\.props\} \/><\/template>\s*<noscript><CardImage \{\.\.\.props\} \/><\/noscript>/);
 });
