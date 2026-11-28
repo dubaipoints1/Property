@@ -317,6 +317,10 @@ export function transformManualCardStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "manual-card", "Manual card");
 }
 
+export function transformDealsDirectoryStyles(html, readCss) {
+  return transformStylesWithNormalFontHints(html, readCss, "deals-directory", "Deals directory");
+}
+
 export function transformCardTableStyles(html, readCss, exactFont) {
   const parts = splitHead(html);
   const tokens = [...parts.head.matchAll(TOKEN)].map(match => match[0]);
