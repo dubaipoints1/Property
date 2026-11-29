@@ -267,8 +267,9 @@ export default function SalaryTransferTracker({ offers, scope, cardPaths, timeli
           : noCard && path?.financeAlternative
             ? "Qualifying finance required without a card"
             : undefined;
-        const example = getSalaryOfferRules(offer)?.trackerExamples;
+        const example = path?.trackerExamples;
         return [{ offer, reward, rewardNote: offer.comparisonNote ? undefined : salaryOfferSourceNote(offer) ?? salaryOfferComparisonNote(offer, reward)
+          ?? path?.accountEligibilityNote
           ?? (example ? "Bank example · total over 12 qualifying months" : rewardNote) }];
       })
       .sort((a, b) => {

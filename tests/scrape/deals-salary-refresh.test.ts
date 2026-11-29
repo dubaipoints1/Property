@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import fixture from "./fixtures/2026-11-29-deals-salary-refresh.json";
 import { isDealLiveAt } from "../../src/lib/dealWindow.mjs";
-import { salaryOfferComparisonNote } from "../../src/lib/salaryTransferRules.ts";
+import { getSalaryOfferRules, salaryOfferComparisonNote } from "../../src/lib/salaryTransferRules.ts";
 
 const read = (page: string) => readFileSync(new URL(`../../src/content/${page}.mdx`, import.meta.url), "utf8");
 const captures = (pins: string[], pattern: RegExp) => {
@@ -61,7 +61,7 @@ test("Citi resort offer uses the flexible rate, guarantee and single published d
   assert.doesNotMatch(mdx, /^promoCode:/m);
 });
 
-test("only HSBC's source-bound new-to-bank campaign gets the account-eligibility comparison note", () => {
+test("HSBC's source-bound account advisory cannot alter shared comparison or bank-hub aggregation", () => {
   const mdx = read("salaryTransferOffers/hsbc-new-to-bank-2026-sep-dec");
   const [premier, premierMonths] = captures(fixture.hsbcPremier.pins, /AED ([\d,]+) \(or equivalent\) within (\d+) months/);
   const [advance] = captures(fixture.hsbcAdvance.pins, /⃃([\d,]+)$/);
@@ -73,8 +73,9 @@ test("only HSBC's source-bound new-to-bank campaign gets the account-eligibility
   const campaign = { id: "hsbc-new-to-bank-2026-sep-dec", bankSlug: "hsbc",
     sourceUrl: frontmatterValue(mdx, "sourceUrl"), comparisonNote: undefined };
   const example = { rewardAmount: 750 };
-  assert.match(salaryOfferComparisonNote(campaign, example) ?? "", /relationship-balance rules/);
-  assert.equal(salaryOfferComparisonNote({ ...campaign, sourceUrl: fixture.hsbcPremier.url }, example), undefined);
+  assert.match(getSalaryOfferRules(campaign)?.accountEligibilityNote ?? "", /relationship-balance rules/);
+  assert.equal(getSalaryOfferRules({ ...campaign, sourceUrl: fixture.hsbcPremier.url }), undefined);
+  assert.equal(salaryOfferComparisonNote(campaign, example), undefined);
   // Changes in prose must not change the existing campaign's typed terms.
   const yaml = mdx.split("---")[1];
   assert.equal(createHash("sha256").update(yaml).digest("hex"), "ccb2ae2c6d035fa1ec4175414323dd5464ecb67d0d0e3140cba8037d7b45009e");

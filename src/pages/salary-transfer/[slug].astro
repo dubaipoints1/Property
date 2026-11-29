@@ -178,7 +178,8 @@ const siteUrl = siteUrlFrom(Astro.site);
                 </thead>
                 <tbody>
                   {o.salaryBands.map((b) => {
-                    const rewardNote = o.comparisonNote ? undefined : salaryOfferComparisonNote(o, b);
+                    const rewardNote = o.comparisonNote ? undefined :
+                      salaryOfferComparisonNote(o, b) ?? getSalaryOfferRules(o)?.accountEligibilityNote;
                     return (
                       <tr>
                         <td>

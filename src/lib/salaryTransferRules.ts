@@ -115,8 +115,6 @@ export function salaryOfferComparisonNote(offer: Campaign, reward: ComparisonBan
   if (offer.comparisonNote) return offer.comparisonNote;
   const cohort = getSalaryOfferRules(offer)?.restrictedCohort;
   if (cohort) return cohort;
-  const accountEligibility = getSalaryOfferRules(offer)?.accountEligibilityNote;
-  if (accountEligibility) return accountEligibility;
   const base = baseComparisonReward(offer, reward);
   if (base === reward.rewardAmount) return undefined;
   if (base === 0) return reward.components?.find((component) => component.requires)?.requires;
