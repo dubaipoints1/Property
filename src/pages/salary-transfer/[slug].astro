@@ -140,6 +140,14 @@ const siteUrl = siteUrlFrom(Astro.site);
           <p><a href="https://www.rakbank.ae/globalassets/rakbank/all-pdfs/002-campaign/islamic-salary-transfer-tc-nov-2026.pdf">RAKislamic’s November offer</a> is not listed while the English and Arabic salary tables disagree.</p>
         )}
 
+        {props.bankId === "adcb" && (
+          <p><a href="https://www.adcb.com/beyondisl">ADCB Islamic’s BEYOND promotion</a> pays TouchPoints, not cash, and requires both an eligible salary transfer and card spend. The <a href="https://www.adcb.com/en/multimedia/pdfs/2026/september/ib-beyond-new-to-bank-customer-acquisition-offer-tnc.pdf">English terms</a> use the average of the first three salaries; the Arabic terms use the highest. We do not compare the rewards.</p>
+        )}
+
+        {props.bankId === "sharjah-islamic-bank" && (
+          <p>Sharjah Islamic Bank’s published <a href="https://www.sib.ae/en/Zoud">Zoud salary draw</a> ended in September 2026. It was a chance to win, not a fixed salary-transfer reward. We have not verified a current fixed cash successor.</p>
+        )}
+
         {bankOffers.map((o) => {
           const noteEntry = renderedNotes.find((n) => n.id === o.id);
           const NoteContent = noteEntry?.Content;
@@ -170,7 +178,8 @@ const siteUrl = siteUrlFrom(Astro.site);
                 </thead>
                 <tbody>
                   {o.salaryBands.map((b) => {
-                    const rewardNote = o.comparisonNote ? undefined : salaryOfferComparisonNote(o, b);
+                    const rewardNote = o.comparisonNote ? undefined :
+                      salaryOfferComparisonNote(o, b) ?? getSalaryOfferRules(o)?.accountEligibilityNote;
                     return (
                       <tr>
                         <td>
