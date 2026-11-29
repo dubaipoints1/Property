@@ -1,6 +1,9 @@
 // Keep this list explicit. Unrelated bank hubs, reviews and the homepage
 // must keep their existing delivery. Add routes only after testing ownership.
 export const MANUAL_CARD_STYLE_ROUTES = Object.freeze({
+  "/banks/sharjah-islamic-bank/": "Sharjah Islamic Bank",
+  "/cards/sharjah-islamic-bank-smiles-titanium-mastercard/": "Sharjah Islamic Bank Smiles Titanium Mastercard Covered Card",
+  "/cards/sharjah-islamic-bank-smiles-world-mastercard/": "Sharjah Islamic Bank Smiles World Mastercard Covered Card",
   "/cards/nbq-visa-gold/": "NBQ Visa Gold Credit Card",
   "/cards/nbq-visa-platinum/": "NBQ Visa Platinum Credit Card",
   "/banks/nbq/": "National Bank of Umm Al Qaiwain",

@@ -22,6 +22,9 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "bank-sharjah-islamic-bank": "Text-led issuer fee references; no cleared bank or campaign artwork.",
+  "card-sharjah-islamic-bank-smiles-titanium-mastercard": "Text-led source reference; no cleared issuer card artwork.",
+  "card-sharjah-islamic-bank-smiles-world-mastercard": "Text-led source reference; no cleared issuer card artwork.",
   "news-mercato-eid-al-etihad-workshop-timetable-2026":
     "Text-led organiser timetable and activity distinctions, without licensed event imagery or assumed attendance.",
   "news-hilton-apartment-collection-dubai-business-bay-december-2026":

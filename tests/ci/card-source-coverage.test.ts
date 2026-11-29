@@ -9,7 +9,7 @@ import { NINETY_DAYS_MS, isStale } from '../../src/lib/verification.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // Replay the catalogue as of the latest exact issuer captures in this batch.
-const AS_OF = '2026-11-26';
+const AS_OF = '2026-11-29';
 const sha = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
 const fresh = () => loadCoverageInputs(ROOT);
 const audit = (input = fresh(), asOf = AS_OF) => auditCardSourceCoverage(input, { asOf });
@@ -27,7 +27,7 @@ test('real catalogue: all slugs, including closed and unconfirmed profiles, have
   const cardCount = Object.keys(input.cards).length;
   assert.ok(cardCount >= 80, "retain the covered Citi baseline");
   assert.deepEqual(report.summary, {
-    cards: cardCount, banks: 21, activeScrapers: 14, configuredScraperRoutes: 58, manualPrimaryRoutes: cardCount - 58,
+    cards: cardCount, banks: 22, activeScrapers: 14, configuredScraperRoutes: 58, manualPrimaryRoutes: cardCount - 58,
     configuredDocumentGaps: 32, routeDocumentGaps: 0, manualDocumentRoutes: 33, uniqueManualDocuments: 5,
     manualDocumentNumericHolds: 3, routeProductInventoryDifferences: 1, canonicalDocumentCandidates: cardCount, overdueSourceRecords: 0,
     cardsWithPendingFields: cardCount, errors: 0, warnings: 1,

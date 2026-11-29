@@ -576,11 +576,11 @@ export const CardDataSchema = z.object({
     capturedAt: z.string().datetime(),
     sourceTextSha256: z.string().regex(/^[a-f0-9]{64}$/),
     sourceBodySha256: z.string().regex(/^[a-f0-9]{64}$/).nullable(),
-    sourceRepresentation: z.enum(["http-decoded-response-body", "visible-main-dom-and-accessibility-snapshot", "pdftotext-layout"]).default("http-decoded-response-body"),
+    sourceRepresentation: z.enum(["http-decoded-response-body", "visible-main-dom-and-accessibility-snapshot", "pdftotext-layout", "pypdf-layout"]).default("http-decoded-response-body"),
     captureMethod: z.enum(["public-http-reader", "normal-public-browser-ui"]).default("public-http-reader"),
     sourceSnapshotSha256: z.string().regex(/^[a-f0-9]{64}$/).optional(),
     sourceScope: z.string().optional(),
-    sourceExtraction: z.enum(["pdftotext-layout", "http-decoded-readable-text", "http-decoded-html-excerpt"]).optional(),
+    sourceExtraction: z.enum(["pdftotext-layout", "pypdf-layout", "http-decoded-readable-text", "http-decoded-html-excerpt"]).optional(),
     sourceStartByte: z.number().int().nonnegative().optional(),
     sourceEndByte: z.number().int().nonnegative().optional(),
     firstLine: z.number().int().positive(),
@@ -593,8 +593,11 @@ export const CardDataSchema = z.object({
       : v.sourceRepresentation === "pdftotext-layout"
       ? v.sourceBodySha256 !== null && v.captureMethod === "public-http-reader" && v.sourceSnapshotSha256 === undefined
         && (v.sourceExtraction === undefined || v.sourceExtraction === "pdftotext-layout")
+      : v.sourceRepresentation === "pypdf-layout"
+      ? v.sourceBodySha256 !== null && v.captureMethod === "normal-public-browser-ui" && v.sourceSnapshotSha256 === undefined
+        && v.sourceExtraction === "pypdf-layout" && v.sourceScope !== undefined
       : v.sourceBodySha256 !== null,
-      "DOM evidence requires a snapshot without HTTP bytes; PDF text requires a retained body hash and public HTTP capture without a DOM snapshot"))).optional(),
+      "DOM evidence needs a snapshot without HTTP bytes; PDF text needs original-document bytes and the declared extraction method"))).optional(),
   /** Visible unresolved source conflicts, not a machine guess at resolution. */
   _dataIssues: z.record(z.string(), z.string().min(1)).optional(),
   _lastScraped: z.string().nullable().default(null),
