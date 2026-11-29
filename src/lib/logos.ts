@@ -21,7 +21,8 @@ export interface BankMark {
 
 // Bank names with no licensed logo asset. Render site text, not an image.
 export function bankHasTextOnlyMark(slug: string): boolean {
-  return slug === "united-arab-bank" || slug === "nbq" || slug === "ajman-bank" || slug === "cbi" || slug === "al-masraf";
+  return slug === "united-arab-bank" || slug === "nbq" || slug === "ajman-bank" || slug === "cbi" ||
+    slug === "al-masraf" || slug === "sharjah-islamic-bank";
 }
 
 export function bankMark(slug: string): BankMark {

@@ -6,6 +6,7 @@ import { SIB_SMILES_KFS, SIB_SMILES_PROFILES, parseSibSmilesFees, type SibSmiles
 import { CardDataSchema, getActiveCards, getCardData, getCardsByBank } from "../../src/lib/cardsData.ts";
 import { cardValueTerms } from "../../src/lib/cardValue.ts";
 import { finderEvidence } from "../../src/lib/finderEvidence.ts";
+import { bankHasTextOnlyMark } from "../../src/lib/logos.ts";
 import registry from "../../scripts/scrape/manual-primary.registry.json";
 
 const holder = JSON.parse(readFileSync(new URL("./fixtures/2026-11-sib-smiles-fees.json", import.meta.url), "utf8")) as { sources: SibSmilesSource[] };
@@ -79,6 +80,7 @@ test("profiles are fee references outside active comparison, calculation and Fin
     assert.ok(!getActiveCards().some(x => x.slug === profile.slug));
   }
   assert.deepEqual(getCardsByBank("sharjah-islamic-bank"), []);
+  assert.equal(bankHasTextOnlyMark("sharjah-islamic-bank"), true);
 });
 
 test("pypdf provenance requires original PDF bytes, browser capture and an explicit extractor", () => {
