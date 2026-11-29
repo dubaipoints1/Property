@@ -107,7 +107,7 @@ test("output is sorted and de-duplicated regardless of input order", () => {
 test("limited campaign coverage is tracked separately from outstanding bank terms or reviews", () => {
   const coveredBanks = [
     "adcb", "adib", "al-masraf", "fab", "mashreq",
-    ...SALARY_OFFER_CHECKED_WITHOUT_BANDED_CASH, "nbq",
+    ...SALARY_OFFER_CHECKED_WITHOUT_BANDED_CASH, "nbq", "sharjah-islamic-bank",
   ];
   const c = classifyCoverage({
     coveredBanks,
@@ -119,6 +119,6 @@ test("limited campaign coverage is tracked separately from outstanding bank term
   });
   assert.deepEqual(c.tracked, ["adib", "fab", "mashreq"]);
   assert.deepEqual(c.advertisedWithoutCurrentTerms, ["adcb", "al-masraf"]);
-  assert.deepEqual(c.reviewPending, ["nbq"]);
+  assert.deepEqual(c.reviewPending, ["nbq", "sharjah-islamic-bank"]);
   assert.equal(coverageGuardError(c, coveredBanks.length), null);
 });

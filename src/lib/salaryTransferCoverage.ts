@@ -19,7 +19,7 @@
  */
 
 // Covering an issuer's cards is not evidence about its salary-transfer offers.
-export const SALARY_OFFER_REVIEW_PENDING_BANKS: readonly string[] = ["nbq"];
+export const SALARY_OFFER_REVIEW_PENDING_BANKS: readonly string[] = ["nbq", "sharjah-islamic-bank"];
 export const SALARY_OFFER_ADVERTISED_WITHOUT_CURRENT_TERMS = ["adcb", "al-masraf"];
 export const SALARY_OFFER_CHECKED_WITHOUT_BANDED_CASH = [
   "ajman-bank", "al-hilal", "cbd", "cbi", "citi", "liv", "nbf", "nbk", "united-arab-bank", "wio",
