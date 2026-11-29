@@ -22,6 +22,16 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-mercato-eid-al-etihad-workshop-timetable-2026":
+    "Text-led organiser timetable and activity distinctions, without licensed event imagery or assumed attendance.",
+  "news-hilton-apartment-collection-dubai-business-bay-december-2026":
+    "Text-led property listing and booking checks; no licensed property picture or room inspection.",
+  "news-rakbank-flight-hotel-cashback-invitation-december-2026":
+    "Text-led invitation terms; no issuer image or illustration implies offer eligibility.",
+  "guide-dxb-emirates-flydubai-pushchair-check-in":
+    "Text-led carrier baggage procedures; no photo implies cabin permission or gate return.",
+  "guide-air-arabia-uae-basic-value-ultimate-baggage":
+    "Text-led fare comparison; no aircraft or baggage photo establishes a fare entitlement.",
   "news-dubai-3-day-super-sale-eid-extension-november-2026":
     "Text-led organiser dates and store checks; no venue photograph implies participation or verified stock.",
   "news-fairmont-dubai-black-friday-full-prepayment-2026":
