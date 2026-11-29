@@ -1,0 +1,80 @@
+{
+  "description": "Scoped product browser snapshots and three English layout extracts from the original June 2026 Smiles KFS (whole-source bytes privately retained, not a full transcription).",
+  "sources": [
+    {
+      "id": "sib-smiles-titanium-product",
+      "url": "https://www.sib.ae/en/SmilesTitanium",
+      "capturedAt": "2026-11-29T11:51:06.820Z",
+      "representation": "visible-main-dom-and-accessibility-snapshot",
+      "sourceScope": "Bounded live product H2 and two visible document link labels and hrefs; no form or raw HTML",
+      "fixtureIsCompleteSource": false,
+      "sourceBodySha256": null,
+      "sourceTextSha256": "86278c35e78c67bb5d16af6e1006055ed49b4bd34b3fc6761e4fa562aca6fdd6",
+      "sourceSnapshotSha256": "86278c35e78c67bb5d16af6e1006055ed49b4bd34b3fc6761e4fa562aca6fdd6",
+      "fixtureTextSha256": "86278c35e78c67bb5d16af6e1006055ed49b4bd34b3fc6761e4fa562aca6fdd6",
+      "firstLine": 1,
+      "lastLine": 3,
+      "text": "heading: Smiles Titanium Mastercard\nSmiles Card - Key Facts: https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14\nSmiles Titanium Tariff: https://www.sib.ae/docs/default-source/default-document-library/smiles-titanium-tariff_2024.pdf?sfvrsn=7c62f4bb_7"
+    },
+    {
+      "id": "sib-smiles-world-product",
+      "url": "https://www.sib.ae/en/SmilesWorld",
+      "capturedAt": "2026-11-29T11:51:06.820Z",
+      "representation": "visible-main-dom-and-accessibility-snapshot",
+      "sourceScope": "Bounded live product H2 and two visible document link labels and hrefs; no form or raw HTML",
+      "fixtureIsCompleteSource": false,
+      "sourceBodySha256": null,
+      "sourceTextSha256": "517b8e1f11b72639a8fa55c87ea90883d29e2ccd17192ea2c98d9d4c7fee70d3",
+      "sourceSnapshotSha256": "517b8e1f11b72639a8fa55c87ea90883d29e2ccd17192ea2c98d9d4c7fee70d3",
+      "fixtureTextSha256": "517b8e1f11b72639a8fa55c87ea90883d29e2ccd17192ea2c98d9d4c7fee70d3",
+      "firstLine": 1,
+      "lastLine": 3,
+      "text": "heading: Smiles World Mastercard\nSmiles Card - Key Facts: https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14\nSmiles World Tariff: https://www.sib.ae/docs/default-source/default-document-library/smiles-world-tariff_2024.pdf?sfvrsn=7c92c5f8_7"
+    },
+    {
+      "id": "smiles-annual-columns",
+      "url": "https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14",
+      "capturedAt": "2026-11-29T11:48:05.000Z",
+      "representation": "pypdf-layout",
+      "sourceScope": "PDF p. 2, pypdf 6.21.4 layout, exact English left portion only",
+      "fixtureIsCompleteSource": false,
+      "sourceBodyBytes": 2631546,
+      "sourceBodySha256": "17063a9ce60e9726d0a9b574f010cdc88831439b7ce4aa6bb7f34dc63183bf33",
+      "sourceTextSha256": "1aa075799390ff47427b7c60a8d43285d5efe73dca613d63df06be7b932a5525",
+      "fixtureTextSha256": "3d2fa529e8ffa91ff380bfdb1fe7e866725b3e5ccc8b9aecbe78cffed684449f",
+      "firstLine": 3,
+      "lastLine": 4,
+      "text": "                                                                                                 World Elite                           World                        Titanium\n   Annual fee                                                                                 AED 733.95(2)                       AED 525(3)                            Free"
+    },
+    {
+      "id": "smiles-kfs-vat",
+      "url": "https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14",
+      "capturedAt": "2026-11-29T11:48:05.000Z",
+      "representation": "pypdf-layout",
+      "sourceScope": "PDF p. 2, pypdf 6.21.4 layout, exact English left portion only",
+      "fixtureIsCompleteSource": false,
+      "sourceBodyBytes": 2631546,
+      "sourceBodySha256": "17063a9ce60e9726d0a9b574f010cdc88831439b7ce4aa6bb7f34dc63183bf33",
+      "sourceTextSha256": "1aa075799390ff47427b7c60a8d43285d5efe73dca613d63df06be7b932a5525",
+      "fixtureTextSha256": "aa15801af6a9b77a2c6dcb7839ddb3e68323aa894d31298a22d892af44bc0aa5",
+      "firstLine": 32,
+      "lastLine": 32,
+      "text": " 1    Charges are VAT inclusive"
+    },
+    {
+      "id": "smiles-world-excellence",
+      "url": "https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14",
+      "capturedAt": "2026-11-29T11:48:05.000Z",
+      "representation": "pypdf-layout",
+      "sourceScope": "PDF p. 2, pypdf 6.21.4 layout, exact English left portion only",
+      "fixtureIsCompleteSource": false,
+      "sourceBodyBytes": 2631546,
+      "sourceBodySha256": "17063a9ce60e9726d0a9b574f010cdc88831439b7ce4aa6bb7f34dc63183bf33",
+      "sourceTextSha256": "1aa075799390ff47427b7c60a8d43285d5efe73dca613d63df06be7b932a5525",
+      "fixtureTextSha256": "ca2ac95795541272b499e512bc346a47a5f4f347e54ed90cb25e1c62287d8ee1",
+      "firstLine": 34,
+      "lastLine": 34,
+      "text": " 3   No annual fee for Excellence Banking Cardholders"
+    }
+  ]
+}

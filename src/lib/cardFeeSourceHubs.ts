@@ -12,6 +12,10 @@ export const FEE_SOURCE_HUBS: Readonly<Record<string, { title: string; descripti
     title: "Al Masraf Mastercard Platinum and World fee profiles | DubaiPoints",
     description: "Al Masraf’s conventional Mastercard Platinum and World tariff and VAT basis. New applications for each tier and any waiver are unconfirmed.",
   },
+  "sharjah-islamic-bank": {
+    title: "Sharjah Islamic Bank Smiles card fee profiles | DubaiPoints",
+    description: "Sharjah Islamic Bank’s published Smiles Titanium and Smiles World annual fees and the restricted World waiver. New application outcomes remain unconfirmed.",
+  },
 };
 
 export const hasFeeSourceHub = (slug: string | undefined) => !!slug && Object.hasOwn(FEE_SOURCE_HUBS, slug);

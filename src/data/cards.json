@@ -1,4 +1,417 @@
 {
+  "sharjah-islamic-bank-smiles-titanium-mastercard": {
+    "bank": "sharjah-islamic-bank",
+    "name": "Sharjah Islamic Bank Smiles Titanium Mastercard Covered Card",
+    "network": "Mastercard",
+    "categories": [
+      "Islamic"
+    ],
+    "sharia": true,
+    "annualFee": {
+      "amount": 0,
+      "currency": "AED"
+    },
+    "vatPolicy": "inclusive",
+    "standardFeeConditions": "standard-only",
+    "applicationAvailability": "unconfirmed",
+    "fxFee": null,
+    "earnRates": {
+      "everythingElse": null
+    },
+    "eligibility": {
+      "minSalary": null,
+      "salaryTransferRequired": null,
+      "residencyRequired": null,
+      "employmentTypes": []
+    },
+    "kfsUrl": "https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14",
+    "lastVerified": "2026-11-29",
+    "sources": [
+      "https://www.sib.ae/en/SmilesTitanium",
+      "https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14",
+      "https://www.sib.ae/docs/default-source/default-document-library/smiles-titanium-tariff_2024.pdf?sfvrsn=7c62f4bb_7"
+    ],
+    "refreshMode": "manual-primary",
+    "_provenance": {
+      "joiningFee": "needs-review",
+      "fxFee": "needs-review",
+      "earnRates": "needs-review",
+      "loyaltyProgram": "needs-review",
+      "eligibility.minSalary": "needs-review",
+      "eligibility.salaryTransferRequired": "needs-review",
+      "eligibility.residencyRequired": "needs-review",
+      "eligibility.employmentTypes": "needs-review",
+      "applicationAvailability": "needs-review",
+      "interestRate": "needs-review",
+      "cashAdvanceFee": "needs-review",
+      "minPayment": "needs-review",
+      "welcomeBonus": "needs-review",
+      "_features": "needs-review",
+      "perks": "needs-review",
+      "partnerBrands": "needs-review",
+      "name": "editor-confirmed",
+      "network": "editor-confirmed",
+      "sharia": "editor-confirmed",
+      "annualFee": "editor-confirmed",
+      "vatPolicy": "editor-confirmed",
+      "standardFeeConditions": "editor-confirmed",
+      "annualFeeWaiver": "needs-review"
+    },
+    "_dataIssues": {
+      "reviewScope": "This source reference verifies the published standard primary annual fee, not your opening or renewal charge.",
+      "annualFee": "The Key Facts Statement lists no standard primary annual fee. That does not establish a zero joining fee or zero other costs.",
+      "eligibility": "The bank lists this card and a shared enquiry option. New application outcomes and an exact application eligibility assessment are not confirmed.",
+      "fxFee": "This reference does not establish the total cost of foreign spending.",
+      "earnRates": "No rewards rate or value is modelled for this reference.",
+      "welcomeBonus": "A current welcome offer and full conditions have not been verified."
+    },
+    "_fieldEvidence": {
+      "name": [
+        {
+          "parserId": "sib/smiles-kfs-primary-annual/v1",
+          "productScope": "Sharjah Islamic Bank Smiles Titanium Mastercard Covered Card",
+          "unit": "Named product heading and linked KFS",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.sib.ae/en/SmilesTitanium",
+          "capturedAt": "2026-11-29T11:51:06.820Z",
+          "sourceTextSha256": "86278c35e78c67bb5d16af6e1006055ed49b4bd34b3fc6761e4fa562aca6fdd6",
+          "sourceBodySha256": null,
+          "sourceScope": "Bounded live product H2 and two visible document link labels and hrefs; no form or raw HTML",
+          "sourceRepresentation": "visible-main-dom-and-accessibility-snapshot",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceSnapshotSha256": "86278c35e78c67bb5d16af6e1006055ed49b4bd34b3fc6761e4fa562aca6fdd6",
+          "firstLine": 1,
+          "lastLine": 3,
+          "rawText": "heading: Smiles Titanium Mastercard\nSmiles Card - Key Facts: https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14\nSmiles Titanium Tariff: https://www.sib.ae/docs/default-source/default-document-library/smiles-titanium-tariff_2024.pdf?sfvrsn=7c62f4bb_7",
+          "rawTextSha256": "86278c35e78c67bb5d16af6e1006055ed49b4bd34b3fc6761e4fa562aca6fdd6"
+        }
+      ],
+      "network": [
+        {
+          "parserId": "sib/smiles-kfs-primary-annual/v1",
+          "productScope": "Sharjah Islamic Bank Smiles Titanium Mastercard Covered Card",
+          "unit": "Named Mastercard product",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.sib.ae/en/SmilesTitanium",
+          "capturedAt": "2026-11-29T11:51:06.820Z",
+          "sourceTextSha256": "86278c35e78c67bb5d16af6e1006055ed49b4bd34b3fc6761e4fa562aca6fdd6",
+          "sourceBodySha256": null,
+          "sourceScope": "Bounded live product H2 and two visible document link labels and hrefs; no form or raw HTML",
+          "sourceRepresentation": "visible-main-dom-and-accessibility-snapshot",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceSnapshotSha256": "86278c35e78c67bb5d16af6e1006055ed49b4bd34b3fc6761e4fa562aca6fdd6",
+          "firstLine": 1,
+          "lastLine": 3,
+          "rawText": "heading: Smiles Titanium Mastercard\nSmiles Card - Key Facts: https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14\nSmiles Titanium Tariff: https://www.sib.ae/docs/default-source/default-document-library/smiles-titanium-tariff_2024.pdf?sfvrsn=7c62f4bb_7",
+          "rawTextSha256": "86278c35e78c67bb5d16af6e1006055ed49b4bd34b3fc6761e4fa562aca6fdd6"
+        }
+      ],
+      "annualFee": [
+        {
+          "parserId": "sib/smiles-kfs-primary-annual/v1",
+          "productScope": "Sharjah Islamic Bank Smiles Titanium Mastercard Covered Card",
+          "unit": "Issuer links this product to the exact KFS",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.sib.ae/en/SmilesTitanium",
+          "capturedAt": "2026-11-29T11:51:06.820Z",
+          "sourceTextSha256": "86278c35e78c67bb5d16af6e1006055ed49b4bd34b3fc6761e4fa562aca6fdd6",
+          "sourceBodySha256": null,
+          "sourceScope": "Bounded live product H2 and two visible document link labels and hrefs; no form or raw HTML",
+          "sourceRepresentation": "visible-main-dom-and-accessibility-snapshot",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceSnapshotSha256": "86278c35e78c67bb5d16af6e1006055ed49b4bd34b3fc6761e4fa562aca6fdd6",
+          "firstLine": 1,
+          "lastLine": 3,
+          "rawText": "heading: Smiles Titanium Mastercard\nSmiles Card - Key Facts: https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14\nSmiles Titanium Tariff: https://www.sib.ae/docs/default-source/default-document-library/smiles-titanium-tariff_2024.pdf?sfvrsn=7c62f4bb_7",
+          "rawTextSha256": "86278c35e78c67bb5d16af6e1006055ed49b4bd34b3fc6761e4fa562aca6fdd6"
+        },
+        {
+          "parserId": "sib/smiles-kfs-primary-annual/v1",
+          "productScope": "Sharjah Islamic Bank Smiles Titanium Mastercard Covered Card",
+          "unit": "Named primary annual-fee column in AED",
+          "vatTreatment": "inclusive",
+          "sourceUrl": "https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14",
+          "capturedAt": "2026-11-29T11:48:05.000Z",
+          "sourceTextSha256": "1aa075799390ff47427b7c60a8d43285d5efe73dca613d63df06be7b932a5525",
+          "sourceBodySha256": "17063a9ce60e9726d0a9b574f010cdc88831439b7ce4aa6bb7f34dc63183bf33",
+          "sourceScope": "PDF p. 2, pypdf 6.21.4 layout, exact English left portion only",
+          "sourceRepresentation": "pypdf-layout",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceExtraction": "pypdf-layout",
+          "firstLine": 3,
+          "lastLine": 4,
+          "rawText": "                                                                                                 World Elite                           World                        Titanium\n   Annual fee                                                                                 AED 733.95(2)                       AED 525(3)                            Free",
+          "rawTextSha256": "3d2fa529e8ffa91ff380bfdb1fe7e866725b3e5ccc8b9aecbe78cffed684449f"
+        },
+        {
+          "parserId": "sib/smiles-kfs-primary-annual/v1",
+          "productScope": "Sharjah Islamic Bank Smiles Titanium Mastercard Covered Card",
+          "unit": "VAT basis",
+          "vatTreatment": "inclusive",
+          "sourceUrl": "https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14",
+          "capturedAt": "2026-11-29T11:48:05.000Z",
+          "sourceTextSha256": "1aa075799390ff47427b7c60a8d43285d5efe73dca613d63df06be7b932a5525",
+          "sourceBodySha256": "17063a9ce60e9726d0a9b574f010cdc88831439b7ce4aa6bb7f34dc63183bf33",
+          "sourceScope": "PDF p. 2, pypdf 6.21.4 layout, exact English left portion only",
+          "sourceRepresentation": "pypdf-layout",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceExtraction": "pypdf-layout",
+          "firstLine": 32,
+          "lastLine": 32,
+          "rawText": " 1    Charges are VAT inclusive",
+          "rawTextSha256": "aa15801af6a9b77a2c6dcb7839ddb3e68323aa894d31298a22d892af44bc0aa5"
+        }
+      ],
+      "vatPolicy": [
+        {
+          "parserId": "sib/smiles-kfs-primary-annual/v1",
+          "productScope": "Sharjah Islamic Bank Smiles Titanium Mastercard Covered Card",
+          "unit": "VAT basis",
+          "vatTreatment": "inclusive",
+          "sourceUrl": "https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14",
+          "capturedAt": "2026-11-29T11:48:05.000Z",
+          "sourceTextSha256": "1aa075799390ff47427b7c60a8d43285d5efe73dca613d63df06be7b932a5525",
+          "sourceBodySha256": "17063a9ce60e9726d0a9b574f010cdc88831439b7ce4aa6bb7f34dc63183bf33",
+          "sourceScope": "PDF p. 2, pypdf 6.21.4 layout, exact English left portion only",
+          "sourceRepresentation": "pypdf-layout",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceExtraction": "pypdf-layout",
+          "firstLine": 32,
+          "lastLine": 32,
+          "rawText": " 1    Charges are VAT inclusive",
+          "rawTextSha256": "aa15801af6a9b77a2c6dcb7839ddb3e68323aa894d31298a22d892af44bc0aa5"
+        }
+      ]
+    },
+    "_lastScraped": null,
+    "_lastReviewed": "2026-11-29"
+  },
+  "sharjah-islamic-bank-smiles-world-mastercard": {
+    "bank": "sharjah-islamic-bank",
+    "name": "Sharjah Islamic Bank Smiles World Mastercard Covered Card",
+    "network": "Mastercard",
+    "categories": [
+      "Islamic"
+    ],
+    "sharia": true,
+    "annualFee": {
+      "amount": 525,
+      "currency": "AED"
+    },
+    "vatPolicy": "inclusive",
+    "standardFeeConditions": "standard-only",
+    "applicationAvailability": "unconfirmed",
+    "annualFeeWaiver": "Annual fee waived for Excellence Banking cardholders.",
+    "fxFee": null,
+    "earnRates": {
+      "everythingElse": null
+    },
+    "eligibility": {
+      "minSalary": null,
+      "salaryTransferRequired": null,
+      "residencyRequired": null,
+      "employmentTypes": []
+    },
+    "kfsUrl": "https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14",
+    "lastVerified": "2026-11-29",
+    "sources": [
+      "https://www.sib.ae/en/SmilesWorld",
+      "https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14",
+      "https://www.sib.ae/docs/default-source/default-document-library/smiles-world-tariff_2024.pdf?sfvrsn=7c92c5f8_7"
+    ],
+    "refreshMode": "manual-primary",
+    "_provenance": {
+      "joiningFee": "needs-review",
+      "fxFee": "needs-review",
+      "earnRates": "needs-review",
+      "loyaltyProgram": "needs-review",
+      "eligibility.minSalary": "needs-review",
+      "eligibility.salaryTransferRequired": "needs-review",
+      "eligibility.residencyRequired": "needs-review",
+      "eligibility.employmentTypes": "needs-review",
+      "applicationAvailability": "needs-review",
+      "interestRate": "needs-review",
+      "cashAdvanceFee": "needs-review",
+      "minPayment": "needs-review",
+      "welcomeBonus": "needs-review",
+      "_features": "needs-review",
+      "perks": "needs-review",
+      "partnerBrands": "needs-review",
+      "name": "editor-confirmed",
+      "network": "editor-confirmed",
+      "sharia": "editor-confirmed",
+      "annualFee": "editor-confirmed",
+      "vatPolicy": "editor-confirmed",
+      "standardFeeConditions": "editor-confirmed",
+      "annualFeeWaiver": "editor-confirmed"
+    },
+    "_dataIssues": {
+      "reviewScope": "This source reference verifies the published standard primary annual fee, not your opening or renewal charge.",
+      "annualFee": "The Key Facts Statement lists the VAT-inclusive standard annual fee and the Excellence Banking waiver. A separate joining fee and your actual opening or renewal charge are not confirmed.",
+      "eligibility": "The bank lists this card and a shared enquiry option. New application outcomes and an exact application eligibility assessment are not confirmed.",
+      "fxFee": "This reference does not establish the total cost of foreign spending.",
+      "earnRates": "No rewards rate or value is modelled for this reference.",
+      "welcomeBonus": "A current welcome offer and full conditions have not been verified."
+    },
+    "_fieldEvidence": {
+      "name": [
+        {
+          "parserId": "sib/smiles-kfs-primary-annual/v1",
+          "productScope": "Sharjah Islamic Bank Smiles World Mastercard Covered Card",
+          "unit": "Named product heading and linked KFS",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.sib.ae/en/SmilesWorld",
+          "capturedAt": "2026-11-29T11:51:06.820Z",
+          "sourceTextSha256": "517b8e1f11b72639a8fa55c87ea90883d29e2ccd17192ea2c98d9d4c7fee70d3",
+          "sourceBodySha256": null,
+          "sourceScope": "Bounded live product H2 and two visible document link labels and hrefs; no form or raw HTML",
+          "sourceRepresentation": "visible-main-dom-and-accessibility-snapshot",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceSnapshotSha256": "517b8e1f11b72639a8fa55c87ea90883d29e2ccd17192ea2c98d9d4c7fee70d3",
+          "firstLine": 1,
+          "lastLine": 3,
+          "rawText": "heading: Smiles World Mastercard\nSmiles Card - Key Facts: https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14\nSmiles World Tariff: https://www.sib.ae/docs/default-source/default-document-library/smiles-world-tariff_2024.pdf?sfvrsn=7c92c5f8_7",
+          "rawTextSha256": "517b8e1f11b72639a8fa55c87ea90883d29e2ccd17192ea2c98d9d4c7fee70d3"
+        }
+      ],
+      "network": [
+        {
+          "parserId": "sib/smiles-kfs-primary-annual/v1",
+          "productScope": "Sharjah Islamic Bank Smiles World Mastercard Covered Card",
+          "unit": "Named Mastercard product",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.sib.ae/en/SmilesWorld",
+          "capturedAt": "2026-11-29T11:51:06.820Z",
+          "sourceTextSha256": "517b8e1f11b72639a8fa55c87ea90883d29e2ccd17192ea2c98d9d4c7fee70d3",
+          "sourceBodySha256": null,
+          "sourceScope": "Bounded live product H2 and two visible document link labels and hrefs; no form or raw HTML",
+          "sourceRepresentation": "visible-main-dom-and-accessibility-snapshot",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceSnapshotSha256": "517b8e1f11b72639a8fa55c87ea90883d29e2ccd17192ea2c98d9d4c7fee70d3",
+          "firstLine": 1,
+          "lastLine": 3,
+          "rawText": "heading: Smiles World Mastercard\nSmiles Card - Key Facts: https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14\nSmiles World Tariff: https://www.sib.ae/docs/default-source/default-document-library/smiles-world-tariff_2024.pdf?sfvrsn=7c92c5f8_7",
+          "rawTextSha256": "517b8e1f11b72639a8fa55c87ea90883d29e2ccd17192ea2c98d9d4c7fee70d3"
+        }
+      ],
+      "annualFee": [
+        {
+          "parserId": "sib/smiles-kfs-primary-annual/v1",
+          "productScope": "Sharjah Islamic Bank Smiles World Mastercard Covered Card",
+          "unit": "Issuer links this product to the exact KFS",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.sib.ae/en/SmilesWorld",
+          "capturedAt": "2026-11-29T11:51:06.820Z",
+          "sourceTextSha256": "517b8e1f11b72639a8fa55c87ea90883d29e2ccd17192ea2c98d9d4c7fee70d3",
+          "sourceBodySha256": null,
+          "sourceScope": "Bounded live product H2 and two visible document link labels and hrefs; no form or raw HTML",
+          "sourceRepresentation": "visible-main-dom-and-accessibility-snapshot",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceSnapshotSha256": "517b8e1f11b72639a8fa55c87ea90883d29e2ccd17192ea2c98d9d4c7fee70d3",
+          "firstLine": 1,
+          "lastLine": 3,
+          "rawText": "heading: Smiles World Mastercard\nSmiles Card - Key Facts: https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14\nSmiles World Tariff: https://www.sib.ae/docs/default-source/default-document-library/smiles-world-tariff_2024.pdf?sfvrsn=7c92c5f8_7",
+          "rawTextSha256": "517b8e1f11b72639a8fa55c87ea90883d29e2ccd17192ea2c98d9d4c7fee70d3"
+        },
+        {
+          "parserId": "sib/smiles-kfs-primary-annual/v1",
+          "productScope": "Sharjah Islamic Bank Smiles World Mastercard Covered Card",
+          "unit": "Named primary annual-fee column in AED",
+          "vatTreatment": "inclusive",
+          "sourceUrl": "https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14",
+          "capturedAt": "2026-11-29T11:48:05.000Z",
+          "sourceTextSha256": "1aa075799390ff47427b7c60a8d43285d5efe73dca613d63df06be7b932a5525",
+          "sourceBodySha256": "17063a9ce60e9726d0a9b574f010cdc88831439b7ce4aa6bb7f34dc63183bf33",
+          "sourceScope": "PDF p. 2, pypdf 6.21.4 layout, exact English left portion only",
+          "sourceRepresentation": "pypdf-layout",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceExtraction": "pypdf-layout",
+          "firstLine": 3,
+          "lastLine": 4,
+          "rawText": "                                                                                                 World Elite                           World                        Titanium\n   Annual fee                                                                                 AED 733.95(2)                       AED 525(3)                            Free",
+          "rawTextSha256": "3d2fa529e8ffa91ff380bfdb1fe7e866725b3e5ccc8b9aecbe78cffed684449f"
+        },
+        {
+          "parserId": "sib/smiles-kfs-primary-annual/v1",
+          "productScope": "Sharjah Islamic Bank Smiles World Mastercard Covered Card",
+          "unit": "VAT basis",
+          "vatTreatment": "inclusive",
+          "sourceUrl": "https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14",
+          "capturedAt": "2026-11-29T11:48:05.000Z",
+          "sourceTextSha256": "1aa075799390ff47427b7c60a8d43285d5efe73dca613d63df06be7b932a5525",
+          "sourceBodySha256": "17063a9ce60e9726d0a9b574f010cdc88831439b7ce4aa6bb7f34dc63183bf33",
+          "sourceScope": "PDF p. 2, pypdf 6.21.4 layout, exact English left portion only",
+          "sourceRepresentation": "pypdf-layout",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceExtraction": "pypdf-layout",
+          "firstLine": 32,
+          "lastLine": 32,
+          "rawText": " 1    Charges are VAT inclusive",
+          "rawTextSha256": "aa15801af6a9b77a2c6dcb7839ddb3e68323aa894d31298a22d892af44bc0aa5"
+        }
+      ],
+      "vatPolicy": [
+        {
+          "parserId": "sib/smiles-kfs-primary-annual/v1",
+          "productScope": "Sharjah Islamic Bank Smiles World Mastercard Covered Card",
+          "unit": "VAT basis",
+          "vatTreatment": "inclusive",
+          "sourceUrl": "https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14",
+          "capturedAt": "2026-11-29T11:48:05.000Z",
+          "sourceTextSha256": "1aa075799390ff47427b7c60a8d43285d5efe73dca613d63df06be7b932a5525",
+          "sourceBodySha256": "17063a9ce60e9726d0a9b574f010cdc88831439b7ce4aa6bb7f34dc63183bf33",
+          "sourceScope": "PDF p. 2, pypdf 6.21.4 layout, exact English left portion only",
+          "sourceRepresentation": "pypdf-layout",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceExtraction": "pypdf-layout",
+          "firstLine": 32,
+          "lastLine": 32,
+          "rawText": " 1    Charges are VAT inclusive",
+          "rawTextSha256": "aa15801af6a9b77a2c6dcb7839ddb3e68323aa894d31298a22d892af44bc0aa5"
+        }
+      ],
+      "annualFeeWaiver": [
+        {
+          "parserId": "sib/smiles-kfs-primary-annual/v1",
+          "productScope": "Sharjah Islamic Bank Smiles World Mastercard Covered Card",
+          "unit": "World footnote (3), not Elite footnote (2)",
+          "vatTreatment": "inclusive",
+          "sourceUrl": "https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14",
+          "capturedAt": "2026-11-29T11:48:05.000Z",
+          "sourceTextSha256": "1aa075799390ff47427b7c60a8d43285d5efe73dca613d63df06be7b932a5525",
+          "sourceBodySha256": "17063a9ce60e9726d0a9b574f010cdc88831439b7ce4aa6bb7f34dc63183bf33",
+          "sourceScope": "PDF p. 2, pypdf 6.21.4 layout, exact English left portion only",
+          "sourceRepresentation": "pypdf-layout",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceExtraction": "pypdf-layout",
+          "firstLine": 3,
+          "lastLine": 4,
+          "rawText": "                                                                                                 World Elite                           World                        Titanium\n   Annual fee                                                                                 AED 733.95(2)                       AED 525(3)                            Free",
+          "rawTextSha256": "3d2fa529e8ffa91ff380bfdb1fe7e866725b3e5ccc8b9aecbe78cffed684449f"
+        },
+        {
+          "parserId": "sib/smiles-kfs-primary-annual/v1",
+          "productScope": "Sharjah Islamic Bank Smiles World Mastercard Covered Card",
+          "unit": "Excellence Banking only",
+          "vatTreatment": "inclusive",
+          "sourceUrl": "https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14",
+          "capturedAt": "2026-11-29T11:48:05.000Z",
+          "sourceTextSha256": "1aa075799390ff47427b7c60a8d43285d5efe73dca613d63df06be7b932a5525",
+          "sourceBodySha256": "17063a9ce60e9726d0a9b574f010cdc88831439b7ce4aa6bb7f34dc63183bf33",
+          "sourceScope": "PDF p. 2, pypdf 6.21.4 layout, exact English left portion only",
+          "sourceRepresentation": "pypdf-layout",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceExtraction": "pypdf-layout",
+          "firstLine": 34,
+          "lastLine": 34,
+          "rawText": " 3   No annual fee for Excellence Banking Cardholders",
+          "rawTextSha256": "ca2ac95795541272b499e512bc346a47a5f4f347e54ed90cb25e1c62287d8ee1"
+        }
+      ]
+    },
+    "_lastScraped": null,
+    "_lastReviewed": "2026-11-29"
+  },
   "nbq-visa-gold": {
     "bank": "nbq",
     "name": "NBQ Visa Gold Credit Card",

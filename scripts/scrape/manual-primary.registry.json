@@ -3,6 +3,54 @@
   "refreshMode": "manual-primary",
   "cards": [
     {
+      "slug": "sharjah-islamic-bank-smiles-titanium-mastercard",
+      "bank": "sharjah-islamic-bank",
+      "productUrl": "https://www.sib.ae/en/SmilesTitanium",
+      "kfsUrl": "https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14",
+      "sourceFixtureIds": [
+        "sib-smiles-titanium-product",
+        "smiles-annual-columns",
+        "smiles-kfs-vat",
+        "smiles-world-excellence"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_sib-smiles-fees.ts",
+        "export": "parseSibSmilesFees",
+        "sha256": "b18f9a4c878b652b58f34140671fbe3e18dc31618cb08f69aa435c3c5945fd8c",
+        "dependencies": []
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-11-sib-smiles-fees.json",
+          "sha256": "b9127b62650b94f08324147aaed73d09119f8f0c4109f3609efa5c2abe811ed3"
+        }
+      ]
+    },
+    {
+      "slug": "sharjah-islamic-bank-smiles-world-mastercard",
+      "bank": "sharjah-islamic-bank",
+      "productUrl": "https://www.sib.ae/en/SmilesWorld",
+      "kfsUrl": "https://www.sib.ae/docs/default-source/default-document-library/key-facts---smiles-june-20265c2925f3320643ad82df90046a89a124.pdf?sfvrsn=253bb4e8_14",
+      "sourceFixtureIds": [
+        "sib-smiles-world-product",
+        "smiles-annual-columns",
+        "smiles-kfs-vat",
+        "smiles-world-excellence"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_sib-smiles-fees.ts",
+        "export": "parseSibSmilesFees",
+        "sha256": "b18f9a4c878b652b58f34140671fbe3e18dc31618cb08f69aa435c3c5945fd8c",
+        "dependencies": []
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-11-sib-smiles-fees.json",
+          "sha256": "b9127b62650b94f08324147aaed73d09119f8f0c4109f3609efa5c2abe811ed3"
+        }
+      ]
+    },
+    {
       "slug": "nbq-visa-gold",
       "bank": "nbq",
       "productUrl": "https://nbq.ae/personal/cards/nbq-gold-credit-card",
