@@ -43,6 +43,7 @@ const rules = {
     bank: "hsbc",
     source: "https://www.hsbc.ae/content/dam/hsbc/ae/docs/en/offers/new-to-bank-and-customer-relationship-offer-terms-and-conditions.pdf",
     confirmHighestTier: "The Premier reward also requires qualifying Global Money transactions. This calculator does not verify that activity.",
+    accountEligibilityNote: "Check HSBC’s separate relationship-balance rules for the salary route.",
   },
   "hsbc-premier-existing-2026": {
     bank: "hsbc",
@@ -76,6 +77,7 @@ export interface SalaryOfferRules {
   financeAlternative?: true;
   needsConfirmation?: string;
   confirmHighestTier?: string;
+  accountEligibilityNote?: string;
   trackerNote?: string;
   trackerExamples?: true;
   earlyExitNote?: string;
@@ -113,6 +115,8 @@ export function salaryOfferComparisonNote(offer: Campaign, reward: ComparisonBan
   if (offer.comparisonNote) return offer.comparisonNote;
   const cohort = getSalaryOfferRules(offer)?.restrictedCohort;
   if (cohort) return cohort;
+  const accountEligibility = getSalaryOfferRules(offer)?.accountEligibilityNote;
+  if (accountEligibility) return accountEligibility;
   const base = baseComparisonReward(offer, reward);
   if (base === reward.rewardAmount) return undefined;
   if (base === 0) return reward.components?.find((component) => component.requires)?.requires;

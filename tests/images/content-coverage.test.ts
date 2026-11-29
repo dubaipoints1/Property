@@ -22,6 +22,8 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "deal-citi-intercontinental-rak-flexible-rate": "Text-led issuer offer. No property photograph or inventory was verified for the promotion.",
+  "deal-dib-talabat-weekend-dib25": "Text-led issuer offer using the existing licensed talabat partner mark; no campaign photograph cleared.",
   "bank-sharjah-islamic-bank": "Text-led issuer fee references; no cleared bank or campaign artwork.",
   "card-sharjah-islamic-bank-smiles-titanium-mastercard": "Text-led source reference; no cleared issuer card artwork.",
   "card-sharjah-islamic-bank-smiles-world-mastercard": "Text-led source reference; no cleared issuer card artwork.",
