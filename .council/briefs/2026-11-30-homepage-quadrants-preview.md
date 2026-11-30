@@ -1,6 +1,11 @@
+---
+chairman-status: approved
+chairman-approved-on: 2026-11-30
+---
+
 # Four photo-led homepage sections — 30 November 2026
 
-Status: **preview only**. Live base `c42af3c036ab6b9c2f5ebb7b5c6dd3793e1ff6da`; extends the photo-led preview at `751df624b59787b4c67bcd0e9d816c6ec42da32a`. No merge or deployment to the live site authorised.
+Status: **owner approved the scoped rollout, subject to Council and release checks**. Mostafa directed: “Ok, get Council sign-off and roll out the four-section homepage once the checks pass. Keep the hero and tracking unchanged.” Reviewed [four-section preview](https://832d04f3.dubaipoints.pages.dev/) `2053b2a1546b5eaa3841893cf168bf8a38d5e87d`; live base `c42af3c036ab6b9c2f5ebb7b5c6dd3793e1ff6da`.
 
 Mostafa asked for more photos, less copy and four large sections. Below the unchanged hero and proof, use Latest News, Guides, Salary Tracker and Credit Cards, 2×2 on wider displays and one reading column on phones. Each has a clear native link to its full section.
 
@@ -12,4 +17,6 @@ Mostafa asked for more photos, less copy and four large sections. Below the unch
 
 Use the [two-by-two feature grid pattern](https://preview.21st.dev/@ln-dev7/components/bento-01) for visual hierarchy and [split image plus headlines](https://21st.dev/@ziegfiroyt/components/blog25) for the small News section, implemented with existing Astro and site tokens. No imported demo code, dependencies, new image rows or paid calls. Use existing credited photography and issuer art; do not download the pictures at the opening hero's expense.
 
-Before sharing: check original hero DOM and controls, phone and desktop light/dark, touch/keyboard, narrow/landscape, no-JavaScript, reduced motion, image deferral and the exact hosted preview. Show the owner the mobile preview before any live decision.
+Before release: check the exact hosted build and mobile budget, independent Council reviewers, and the executed PR gates. Reverify the production deployment and public homepage after merging. The preview checks cover browser-emulated phones, not a fresh physical iPhone test.
+
+Separate build prerequisite `751df624`: the known archived deal heading selects an existing shared upright font if and only if the audited route and other display copy match. The active route guard, deal body, terms, dates and offer logic are preserved. Review separately as a build gate within this PR; no wider deal change is authorised.
