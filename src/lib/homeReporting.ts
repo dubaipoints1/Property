@@ -1,10 +1,12 @@
 import { orderNews } from "./homeNews";
 
-type ReportingEntry = { id: string; data: { publishedAt: Date } };
+type ReportingEntry = { id: string; data: { publishedAt: Date; staleAfter?: Date } };
+const FEATURE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1_000;
 
 export function selectHomeReporting<T extends ReportingEntry>(
   entries: readonly T[],
   buildAt: Date,
+  hasPhoto: (entry: T) => boolean = () => false,
 ) {
   const buildTime = buildAt.getTime();
   if (!Number.isFinite(buildTime)) throw new Error("Invalid homepage reporting build date");
@@ -12,6 +14,12 @@ export function selectHomeReporting<T extends ReportingEntry>(
   // Retain publication dates and the existing deterministic tie-break. Future
   // posts cannot become a lead or headline before their publication time.
   const ordered = orderNews(entries).filter(entry => entry.data.publishedAt.getTime() <= buildTime);
-  const [lead, ...headlines] = ordered.slice(0, 5);
-  return { lead, headlines };
+  // An illustrated feature may lead the shelf, not the publication order.
+  // Never promote an old or expired article just to show a photograph.
+  const featured = ordered.find(entry => buildTime - entry.data.publishedAt.getTime() <= FEATURE_MAX_AGE_MS
+    && (!entry.data.staleAfter || buildTime < entry.data.staleAfter.getTime())
+    && hasPhoto(entry));
+  const lead = featured ?? ordered[0];
+  const headlines = ordered.filter(entry => entry.id !== lead?.id).slice(0, 3);
+  return { lead, headlines, featured: Boolean(featured) };
 }

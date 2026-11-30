@@ -21,7 +21,7 @@ test("the three authored examples are distinct active profiles for distinct read
   assert.equal(new Set(examples.map(example => example.slug)).size, 3);
   for (const example of examples) {
     assert.ok(active.some(card => card.slug === example.slug));
-    assert.ok(example.why && example.check && example.revisit);
+    assert.ok(example.label.length < 30 && example.check);
     assert.ok(getCardArt(example.slug), `${example.slug} has genuine manifest art`);
     assert.ok(example.reviewHref.endsWith(`/${example.slug}/`));
     assert.equal(example.sourceHref, `${example.reviewHref}#card-review-sources`);
@@ -46,7 +46,7 @@ test("missing, retired and application-unconfirmed selections are omitted withou
   assert.ok(!selectHomeCardExamples(replace(held)).some(example => example.slug === held.slug));
 });
 
-test("the no-annual-fee explanation cannot survive a fee increase, held fee or scraped zero", () => {
+test("the low-fee example cannot survive a fee increase, held fee or scraped zero", () => {
   for (const kind of ["increased", "held", "scraped-zero"]) {
     const card = clone("liv-cashback");
     if (kind === "increased") card.annualFee.amount = 100;
@@ -106,25 +106,35 @@ test("component preserves the existing deferred loader, real geometry, credits a
   assert.equal((source.match(/loading="lazy" decoding="async"/g) ?? []).length, 2);
   assert.match(source, /width=\{example.art.width\} height=\{example.art.height\}/);
   assert.match(source, /object-fit: contain/);
-  assert.match(source, /Card image: \{example.bankName\}/);
+  assert.match(source, /<figcaption><span class="sr-only">Card image: <\/span>\{example.bankName\}<\/figcaption>/);
   assert.match(source, /Issuer image unavailable/);
   assert.equal((source.match(/src="\/scripts\/home-pick-art.mjs"/g) ?? []).length, 1);
   assert.doesNotMatch(source, /fetch\(|setInterval|autoplay|client:|data-hp-anim|opacity:\s*0|data-tilt/);
 });
 
-test("component offers native review notes, visible source status, focused actions and compact phone rows", () => {
+test("quadrant leads with linked issuer art and puts fees, limits and sources together in one closed disclosure", () => {
   const source = readFileSync("src/components/HomeCardExamples.astro", "utf8");
-  assert.ok(source.indexOf('class="dp-home-example-status"') < source.indexOf('<details class="dp-home-example-notes">'));
-  assert.match(source, /<summary>Source and review notes/);
-  assert.match(source, /Revisit this example when:/);
-  assert.match(source, /href="\/cards\/finder\/"/);
-  assert.match(source, /href=\{compareHref\}/);
-  assert.match(source, /\{compareHref && <a/);
-  assert.match(source, /href="\/cards\/"/);
+  assert.match(source, /data-home-quadrant="cards"/);
+  assert.match(source, /<h2 id="hp-cards-h">Credit Cards<\/h2>/);
+  assert.ok(source.indexOf('class="dp-home-examples-list"') < source.indexOf('<details class="dp-home-example-notes">'));
+  assert.match(source, /<a class="dp-home-example-review" href=\{example\.reviewHref\} aria-label=\{/);
+  assert.match(source, /Read \$\{example\.card\.name\} review/);
+  assert.equal((source.match(/<details\b[^>]*>/g) ?? []).length, 1);
+  const notes = source.match(/<details class="dp-home-example-notes">([\s\S]*?)<\/details>/)?.[1];
+  assert.match(notes ?? "", /<summary>Example terms and sources<\/summary>/);
+  assert.match(notes ?? "", /example\.facts\.map[\s\S]*fact\.qualifier[\s\S]*dp-home-example-status[\s\S]*\{example\.check\}[\s\S]*cardFxFeeLabel\(example\.card\)[\s\S]*href=\{example\.sourceHref\}/);
+  const collapsed = source.split("<style>")[0].replace(/<details\b[\s\S]*?<\/details>/, "");
+  assert.doesNotMatch(collapsed, /example\.facts|example\.recordedLabel|example\.check|cardFxFeeLabel\(example\.card\)|example\.sourceHref/, "individual card claims should not crowd the closed quadrant");
+  assert.equal((source.match(/\{example\.check\}/g) ?? []).length, 1);
+  assert.doesNotMatch(source, /Why this example:|Revisit this example when:/);
+  assert.match(notes ?? "", /href="\/cards\/finder\/"/);
+  assert.match(notes ?? "", /\{compareHref && <a href=\{compareHref\}/);
+  assert.match(source, /href="\/cards\/" class="dp-home-quadrant-action">All cards/);
   assert.match(source, /min-block-size: var\(--dp-ui-control, 44px\)/);
   assert.match(source, /:focus-visible/);
-  assert.match(source, /grid-template-columns: 88px minmax\(0, 1fr\)/);
-  assert.match(source, /not a market-wide ranking or an approval decision/);
+  assert.match(source, /\.dp-home-examples-list \{[^}]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)[^}]*aspect-ratio: 16 \/ 9/);
+  assert.match(source, /\.dp-home-example-art img \{[^}]*position: absolute[^}]*object-fit: contain/);
+  assert.match(source, /not a ranking or an approval decision/);
   assert.match(source, /examples.length/);
   assert.doesNotMatch(source, /Three selected|not rotated on a timer|var\(--line-soft\)/);
   assert.match(source, /No card examples are currently available/);

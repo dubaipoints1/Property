@@ -14,116 +14,104 @@ const examples = selectHomeCardExamples(getActiveCards()).map(example => ({
 }));
 const compareHref = homeExamplesCompareHref(examples);
 // Keep these hooks in step with the existing near-viewport homepage loader.
-const artSizes = "(max-width: 899px) 88px, 168px";
+const artSizes = "(max-width: 739px) calc((100vw - 80px) / 3), (max-width: 1280px) 14vw, 170px";
 ---
 
-<section class="dp-home-card-examples" id="home-card-examples" aria-labelledby="hp-cards-h">
-  <header class="dp-home-examples-head">
-    <p class="dp-home-examples-kicker">Choose by use case</p>
-    <h2 id="hp-cards-h">Credit cards for different needs.</h2>
-    <p>{examples.length > 0 ? `${examples.length} selected example${examples.length === 1 ? "" : "s"}, not a market-wide ranking or an approval decision. Read the conditions before choosing.` : "No card examples are currently available. Use Finder or browse the card profiles to explore the recorded terms."}</p>
+<section class="dp-home-quadrant dp-home-card-examples" data-home-quadrant="cards" id="home-card-examples" aria-labelledby="hp-cards-h">
+  <header class="dp-home-quadrant-head">
+    <h2 id="hp-cards-h">Credit Cards</h2>
+    <a href="/cards/" class="dp-home-quadrant-action">All cards <span aria-hidden="true">→</span></a>
   </header>
-  <ul class="dp-home-examples-list" role="list">
-    {examples.map(example => (
-      <li>
-        <article class="dp-home-example" aria-labelledby={`home-example-${example.id}`}>
-          <div class="dp-home-example-identity">
+  {examples.length > 0 ? (
+    <>
+      <ul class="dp-home-examples-list" role="list" aria-label="Credit card examples">
+        {examples.map(example => (
+          <li>
             <figure class="dp-home-example-visual">
-              {example.art ? (
-                <span class="dp-home-example-art" data-home-pick-art>
-                  <template data-home-pick-photo><img src={`/${example.art.file}`} srcset={cardArtSrcset(example.slug, example.art)} sizes={artSizes} width={example.art.width} height={example.art.height} alt={`${example.card.name}, as shown by ${example.bankName}`} loading="lazy" decoding="async" /></template>
-                  <noscript><img src={`/${example.art.file}`} srcset={cardArtSrcset(example.slug, example.art)} sizes={artSizes} width={example.art.width} height={example.art.height} alt={`${example.card.name}, as shown by ${example.bankName}`} loading="lazy" decoding="async" /></noscript>
-                </span>
-              ) : <span class="dp-home-example-art is-missing">Issuer image unavailable</span>}
-              {example.art && <figcaption>Card image: {example.bankName}</figcaption>}
+              <a class="dp-home-example-review" href={example.reviewHref} aria-label={`Read ${example.card.name} review${example.art ? "" : " (issuer image unavailable)"}`}>
+                {example.art ? (
+                  <span class="dp-home-example-art" data-home-pick-art>
+                    <template data-home-pick-photo><img src={`/${example.art.file}`} srcset={cardArtSrcset(example.slug, example.art)} sizes={artSizes} width={example.art.width} height={example.art.height} alt={`${example.card.name}, as shown by ${example.bankName}`} loading="lazy" decoding="async" /></template>
+                    <noscript><img src={`/${example.art.file}`} srcset={cardArtSrcset(example.slug, example.art)} sizes={artSizes} width={example.art.width} height={example.art.height} alt={`${example.card.name}, as shown by ${example.bankName}`} loading="lazy" decoding="async" /></noscript>
+                  </span>
+                ) : <span class="dp-home-example-art is-missing">Issuer image unavailable</span>}
+              </a>
+              {example.art && <figcaption><span class="sr-only">Card image: </span>{example.bankName}</figcaption>}
             </figure>
-            <div class="dp-home-example-title">
-              <p class="dp-home-example-label">{example.label}</p>
-              <h3 id={`home-example-${example.id}`}>{example.card.name}</h3>
-              <p class="dp-home-example-why"><strong>Why this example:</strong> {example.why}</p>
-            </div>
-          </div>
-          <dl class="dp-home-example-facts">
-            {example.facts.map(fact => (
-              <div>
-                <dt>{fact.label}</dt>
-                <dd>{fact.value}{fact.qualifier && <small>{fact.qualifier}</small>}</dd>
-              </div>
-            ))}
-          </dl>
-          <p class="dp-home-example-check"><strong>Check first:</strong> {example.check}</p>
-          <p class="dp-home-example-status">Source record: <time datetime={example.recordedAt}>{example.recordedLabel}</time>{example.partial ? " · partial profile" : ""}</p>
-          <details class="dp-home-example-notes">
-            <summary>Source and review notes<span class="sr-only"> for {example.card.name}</span></summary>
-            <p>{example.partial ? "This is a partial source profile; some terms still need confirmation." : "Check the current issuer terms before applying."}</p>
-            <p><strong>Foreign-currency fee:</strong> {cardFxFeeLabel(example.card)}</p>
-            <p><strong>Revisit this example when:</strong> {example.revisit}</p>
-            <a href={example.sourceHref}>Sources and review scope <span aria-hidden="true">→</span></a>
-          </details>
-          <a class="dp-ui-action dp-ui-quiet dp-home-example-review" href={example.reviewHref}>Read review<span class="sr-only"> of {example.card.name}</span> <span aria-hidden="true">→</span></a>
-        </article>
-      </li>
-    ))}
-  </ul>
-  <nav class="dp-home-examples-actions" aria-label="Explore credit-card tools">
-    <a class="dp-ui-action dp-ui-primary" href="/cards/finder/">Find cards for your profile</a>
-    {compareHref && <a class="dp-ui-action dp-ui-secondary" href={compareHref}>Compare these examples</a>}
-    <a class="dp-ui-action dp-ui-quiet" href="/cards/">All cards <span aria-hidden="true">→</span></a>
-  </nav>
-  <p class="dp-home-examples-footnote">Terms vary. Rewards and approval are not guaranteed.</p>
+          </li>
+        ))}
+      </ul>
+      <p class="dp-home-quadrant-sub">Compare UAE cards by fees, rewards and eligibility.</p>
+      <details class="dp-home-example-notes">
+        <summary>Example terms and sources</summary>
+        <p>Examples, not a ranking or an approval decision.</p>
+        <ul class="dp-home-example-terms" role="list">
+          {examples.map(example => (
+            <li>
+              <h3><a href={example.reviewHref}>{example.card.name}</a></h3>
+              <dl class="dp-home-example-facts">
+                {example.facts.map(fact => (
+                  <div>
+                    <dt>{fact.label}</dt>
+                    <dd>{fact.value}{fact.qualifier && <small>{fact.qualifier}</small>}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p class="dp-home-example-status">Source record: <time datetime={example.recordedAt}>{example.recordedLabel}</time>{example.partial ? " · partial profile" : ""}</p>
+              <p>{example.partial ? "This is a partial source profile; some terms still need confirmation." : "Check the current issuer terms before applying."}</p>
+              <p>{example.check}</p>
+              <p><strong>Foreign-currency fee:</strong> {cardFxFeeLabel(example.card)}</p>
+              <a href={example.sourceHref}>Sources and review scope <span aria-hidden="true">→</span></a>
+            </li>
+          ))}
+        </ul>
+        <nav class="dp-home-examples-actions" aria-label="Explore credit-card tools">
+          <a href="/cards/finder/">Find cards for your profile</a>
+          {compareHref && <a href={compareHref}>Compare these examples</a>}
+        </nav>
+      </details>
+    </>
+  ) : <p class="dp-home-quadrant-sub">No card examples are currently available. <a href="/cards/finder/">Try Card Finder</a>.</p>}
   {examples.some(example => example.art) && <script is:inline type="module" src="/scripts/home-pick-art.mjs"></script>}
 </section>
 
 <style>
-  .dp-home-card-examples { inline-size: min(calc(100% - 40px), calc(var(--container-listing) - 64px)); margin: clamp(32px, 5vw, 64px) auto; color: var(--ink); font-family: var(--font-ui); scroll-margin-block-start: calc(var(--dp-sticky-header-height) + 16px); }
-  .dp-home-examples-head { max-inline-size: 62ch; margin-block-end: 24px; }
-  .dp-home-examples-kicker, .dp-home-example-label { color: var(--green); font: 650 .6875rem/1.45 var(--font-ui); letter-spacing: .1em; text-transform: uppercase; }
-  .dp-home-examples-kicker { margin: 0 0 8px; }
-  .dp-home-examples-head h2 { margin: 0; font: 500 clamp(1.75rem, 3vw, 2.5rem)/1.1 var(--font-display); letter-spacing: -.025em; text-wrap: balance; }
-  .dp-home-examples-head > p:last-child { margin: 12px 0 0; color: var(--ink-soft); font-size: .9375rem; line-height: 1.55; }
-  .dp-home-examples-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 36px); list-style: none; padding: 0; margin: 0; }
+  .dp-home-examples-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: clamp(8px, 2.4vw, 20px);
+    list-style: none;
+    aspect-ratio: 16 / 9;
+    padding: clamp(10px, 2vw, 24px);
+    margin: 0;
+    border-radius: 8px;
+    background: var(--shade-1);
+  }
   .dp-home-examples-list > li { min-inline-size: 0; }
-  .dp-home-example { display: grid; align-content: start; gap: 14px; min-inline-size: 0; padding-block-start: 20px; border-block-start: 1px solid var(--line); }
-  .dp-home-example-identity { display: grid; gap: 16px; min-inline-size: 0; }
-  .dp-home-example-visual { margin: 0; inline-size: 168px; max-inline-size: 100%; }
-  .dp-home-example-art { display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; inline-size: 100%; aspect-ratio: 16 / 10; min-inline-size: 0; }
-  .dp-home-example-art img { display: block; inline-size: 100%; block-size: 100%; min-inline-size: 0; min-block-size: 0; max-inline-size: 100%; max-block-size: 100%; object-fit: contain; }
+  .dp-home-example-visual { margin: 0; inline-size: 100%; max-inline-size: 100%; }
+  .dp-home-example-art { position: relative; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; inline-size: 100%; aspect-ratio: 16 / 10; min-block-size: 70px; min-inline-size: 0; }
+  .dp-home-example-art img { position: absolute; inset: 0; display: block; inline-size: 100%; block-size: 100%; min-inline-size: 0; min-block-size: 0; max-inline-size: 100%; max-block-size: 100%; object-fit: contain; }
   .dp-home-example-art noscript { display: contents; }
   .dp-home-example-art.is-missing { padding: 8px; border: 1px dashed var(--line); background: var(--shade-1); color: var(--ink-soft); font-size: .6875rem; line-height: 1.4; text-align: center; }
-  .dp-home-example-visual figcaption { margin-block-start: 6px; color: var(--ink-soft); font: 400 .6875rem/1.4 var(--font-ui); overflow-wrap: anywhere; }
-  .dp-home-example-title { min-inline-size: 0; }
-  .dp-home-example-label { margin: 0 0 6px; }
-  .dp-home-example h3 { margin: 0; font: 550 clamp(1.25rem, 2vw, 1.5rem)/1.18 var(--font-display); letter-spacing: -.015em; overflow-wrap: anywhere; }
-  .dp-home-example-why, .dp-home-example-check, .dp-home-example-notes p { margin: 0; color: var(--ink-soft); font-size: .8125rem; line-height: 1.55; }
-  .dp-home-example-why { margin-block-start: 8px; }
-  .dp-home-example :is(.dp-home-example-why, .dp-home-example-check, .dp-home-example-notes) strong { font-weight: 650; color: var(--ink); }
-  .dp-home-example-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding-block: 12px; border-block: 1px solid var(--line); }
+  .dp-home-example-visual figcaption { margin-block-start: 8px; color: var(--ink-soft); font: 400 .6875rem/1.4 var(--font-ui); text-align: center; overflow-wrap: anywhere; }
+  .dp-home-example-review { display: block; min-block-size: var(--dp-ui-control, 44px); color: inherit; text-decoration: none; border-radius: 6px; }
+  .dp-home-example-review:hover { box-shadow: 0 0 0 1px var(--line); }
+  .dp-home-example-terms { list-style: none; padding: 0; margin: 10px 0 0; }
+  .dp-home-example-terms > li { padding-block: 14px; border-block-start: 1px solid var(--line); }
+  .dp-home-example-terms h3 { margin: 0 0 8px; font: 550 1.2rem/1.18 var(--font-display); overflow-wrap: anywhere; }
+  .dp-home-example-notes p { margin: 0; color: var(--ink-soft); font-size: .8125rem; line-height: 1.55; }
+  .dp-home-example-notes strong { font-weight: 650; color: var(--ink); }
+  .dp-home-example-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 12px; margin: 0; padding-block: 9px; border-block: 1px solid var(--line); }
   .dp-home-example-facts > div { min-inline-size: 0; }
   .dp-home-example-facts > div:nth-child(n + 3) { grid-column: 1 / -1; }
   .dp-home-example-facts dt { color: var(--ink-soft); font-size: .6875rem; line-height: 1.4; }
   .dp-home-example-facts dd { margin: 4px 0 0; color: var(--ink); font: 650 .9375rem/1.35 var(--font-ui); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .dp-home-example-facts small { display: block; margin-block-start: 3px; color: var(--ink-soft); font: 400 .75rem/1.45 var(--font-ui); }
-  .dp-home-example-notes { border-block-end: 1px solid var(--line); }
-  .dp-home-example-status { margin: 0; color: var(--ink-soft); font-size: .75rem; line-height: 1.45; }
+  .dp-home-example-notes .dp-home-example-status { margin-block-start: 8px; color: var(--ink-soft); font-size: .75rem; line-height: 1.45; }
   .dp-home-example-notes summary { min-block-size: var(--dp-ui-control, 44px); padding-block: 10px; color: var(--green); font-size: .8125rem; font-weight: 600; cursor: pointer; }
   .dp-home-example-notes p + p { margin-block-start: 8px; }
   .dp-home-example-notes a { display: inline-flex; align-items: center; gap: 6px; min-block-size: var(--dp-ui-control, 44px); color: var(--green); font-size: .8125rem; text-decoration: underline; text-underline-offset: 3px; }
-  .dp-home-example-review { justify-self: start; }
-  .dp-home-examples-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 24px; }
-  .dp-home-examples-footnote { max-inline-size: 85ch; margin: 12px 0 0; color: var(--ink-soft); font-size: .75rem; line-height: 1.55; }
+  .dp-home-examples-actions { display: flex; flex-wrap: wrap; gap: 0 12px; }
   .dp-home-card-examples :is(a, summary):focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
-  @media (min-width: 900px) {
-    .dp-home-card-examples { inline-size: min(calc(100% - 96px), calc(var(--container-listing) - 64px)); }
-  }
-  @media (max-width: 899px) {
-    .dp-home-examples-list { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-    .dp-home-example-identity { grid-template-columns: 88px minmax(0, 1fr); align-items: start; gap: 14px; }
-    .dp-home-example-visual { inline-size: 88px; }
-    .dp-home-example-art { min-block-size: 56px; }
-    .dp-home-example { gap: 12px; padding-block-start: 16px; }
-  }
-  @media (max-width: 359px) {
-    .dp-home-example-identity { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
-    .dp-home-example-visual { inline-size: 72px; }
-  }
 </style>

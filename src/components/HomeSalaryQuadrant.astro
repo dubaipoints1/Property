@@ -1,0 +1,18 @@
+---
+import HomeQuadrantPhoto from "~/components/HomeQuadrantPhoto.astro";
+---
+
+<section class="dp-home-quadrant" id="home-salary" aria-labelledby="home-salary-title" data-home-quadrant="salary">
+  <header class="dp-home-quadrant-head">
+    <h2 id="home-salary-title">Salary Tracker</h2>
+    <a href="/salary-transfer/" class="dp-home-quadrant-action">Compare offers <span aria-hidden="true">→</span></a>
+  </header>
+  <HomeQuadrantPhoto slug="guide-salary-transfer-mechanics-2026" />
+  <p class="dp-home-quadrant-sub">Check salary requirements, when bonuses pay and when banks can take them back.</p>
+  <a href="/salary-transfer/calculator/" class="dp-home-salary-tool">Salary calculator <span aria-hidden="true">→</span></a>
+</section>
+
+<style>
+  .dp-home-salary-tool { display: inline-flex; align-items: center; gap: .4em; min-block-size: var(--dp-ui-control, 44px); inline-size: fit-content; color: var(--green); font: 600 .8125rem/1.35 var(--font-ui); text-decoration: underline; text-underline-offset: .16em; }
+  .dp-home-salary-tool:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+</style>

@@ -1,0 +1,54 @@
+---
+import { getCollection } from "astro:content";
+import HomeQuadrantPhoto from "~/components/HomeQuadrantPhoto.astro";
+import { selectHomeGuides } from "~/lib/homeNews";
+import { getStockEntry } from "~/lib/stockManifest";
+
+const buildTime = Date.now();
+const recentGuideMs = 21 * 24 * 60 * 60 * 1_000;
+const starterGuide = "expat-starter";
+const guides = (await getCollection("guides")).filter(guide =>
+  guide.data.publishedAt.getTime() <= buildTime && guide.data.updatedAt.getTime() <= buildTime,
+);
+const guidePhoto = (id: string) => {
+  const entry = getStockEntry(`guide-${id}`);
+  return entry?.source === "pexels" || entry?.source === "unsplash" ? entry : undefined;
+};
+const [recentWithPhoto] = selectHomeGuides(guides.filter(guide =>
+  buildTime - guide.data.updatedAt.getTime() <= recentGuideMs && Boolean(guidePhoto(guide.id)),
+));
+const [latestReview] = selectHomeGuides(guides);
+const guide = recentWithPhoto ?? guides.find(guide => guide.id === starterGuide) ?? latestReview;
+const related = latestReview && latestReview.id !== guide?.id ? latestReview : undefined;
+const photo = guide ? guidePhoto(guide.id) : undefined;
+const title = guide?.id === starterGuide ? "The UAE expat starter guide" : guide?.data.title;
+const dateLabel = (date: Date) => date.toLocaleDateString("en-GB", {
+  day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+});
+---
+
+<section class="dp-home-quadrant" id="home-guides" aria-labelledby="hp-guides-h" data-home-quadrant="guides">
+  <header class="dp-home-quadrant-head">
+    <h2 id="hp-guides-h">Guides</h2>
+    <a href="/guides/" class="dp-home-quadrant-action">All guides <span aria-hidden="true">→</span></a>
+  </header>
+
+  {guide ? (
+    <article class="dp-home-quadrant-feature" data-home-guides>
+      {photo && <HomeQuadrantPhoto slug={photo.slug} />}
+      <p class="dp-home-quadrant-meta">
+        {!recentWithPhoto && guide.id === starterGuide && <><span>Start here</span><span aria-hidden="true">·</span></>}
+        <time datetime={guide.data.updatedAt.toISOString().slice(0, 10)}>Updated {dateLabel(guide.data.updatedAt)}</time>
+      </p>
+      <h3><a href={`/guides/${guide.id}/`}>{title}</a></h3>
+    </article>
+  ) : (
+    <p class="dp-home-quadrant-sub">No guides have been published yet.</p>
+  )}
+  {related && (
+    <p class="dp-home-quadrant-sub dp-home-quadrant-related">
+      <a href={`/guides/${related.id}/`}>{related.data.title}</a>
+      <time datetime={related.data.updatedAt.toISOString().slice(0, 10)}>Updated {dateLabel(related.data.updatedAt)}</time>
+    </p>
+  )}
+</section>

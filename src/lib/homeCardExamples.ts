@@ -12,25 +12,19 @@ export const HOME_CARD_EXAMPLE_CHOICES = [
     id: "first-card",
     slug: "liv-cashback",
     label: "First card / low fee",
-    why: "An example with no annual fee, before you decide whether a paid card fits.",
-    check: "Monthly spend tiers, reduced categories and the assigned-limit cap matter. Confirm the card and repayment terms before applying.",
-    revisit: "The annual fee, qualifying-spend tiers or eligibility requirements change.",
+    check: "Check the monthly spend tiers, reduced-rate categories and assigned-credit-limit cap.",
   },
   {
     id: "everyday-cashback",
     slug: "citi-cashback",
     label: "Everyday cashback",
-    why: "An example for eligible domestic purchases, with cashback credited automatically.",
-    check: "Assigned-credit-limit and transaction exclusions apply. Check the fee waiver; overseas cashback is not a guaranteed net return.",
-    revisit: "The annual-fee waiver, eligible purchases or credit-limit rules change.",
+    check: "Check eligible purchases, credit-limit rules and the fee waiver. Weigh FX costs separately for overseas spending.",
   },
   {
     id: "travel-miles",
     slug: "emirates-nbd-skywards-signature",
     label: "Travel / miles",
-    why: "A direct Skywards-earning example for readers with an Emirates redemption in mind.",
-    check: "Joining and renewal charges are separate. Check geographic earning rules, named merchant categories and the current welcome conditions.",
-    revisit: "The joining or renewal fees, earning scope or programme terms change.",
+    check: "Check geographic earning rules, qualifying merchants and current welcome conditions.",
   },
 ] as const;
 
@@ -43,7 +37,7 @@ export interface HomeExampleFact {
 
 /** Pure: callers supply the already validated public card profiles.
  * Omit an unavailable selection rather than quietly replace it with the
- * largest bonus, retain an obsolete explanation or block unrelated pages. */
+ * largest bonus, retain an obsolete use case or block unrelated pages. */
 export function selectHomeCardExamples(cards: readonly HomeExampleCard[]) {
   const bySlug = new Map(cards.map(card => [card.slug, card]));
   return HOME_CARD_EXAMPLE_CHOICES.flatMap(choice => {

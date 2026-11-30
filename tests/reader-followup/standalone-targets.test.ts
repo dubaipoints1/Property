@@ -10,6 +10,7 @@ const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta
 const header = read("src/components/Header.astro");
 const footer = read("src/components/Footer.astro");
 const home = read("src/pages/index.astro");
+const quadrants = read("src/components/HomeQuadrants.astro");
 const global = read("src/styles/global.css");
 const homeGlobal = read("src/styles/home-global.css");
 
@@ -43,8 +44,11 @@ test("footer brand, short navigation and standalone contact use real non-overlap
   assert.match(footer, /\.dp-footer a:focus-visible\s*\{[^}]*outline:/);
 });
 
-test("every homepage more/trust link receives the shared target rather than only the newest sections", () => {
-  houseTarget(rule(home, ".hp-more"));
+test("every homepage quadrant, quick tool and trust link receives the shared target", () => {
+  houseTarget(rule(quadrants, ".dp-home-quadrants :global(.dp-home-quadrant-link)"));
+  assert.match(quadrants, /:global\(\.dp-home-quadrant-action\)\s*,\s*\.dp-home-quadrants :global\(\.dp-home-quadrant-link\)/);
+  houseTarget(rule(home, ".hp-tools-head .hp-tools-deals"));
+  assert.match(rule(home, ".hp-tools a"), /inline-size:\s*100%\s*;/);
   houseTarget(rule(home, ".hp-close-links a"));
   assert.doesNotMatch(home, /#latest \.hp-more, \.hp-guide-section \.hp-more\s*\{/,
     "do not restore the partial exception that left older controls undersized");

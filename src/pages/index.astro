@@ -7,25 +7,23 @@
 // scroll-scrubbed reel is unchanged. Below it:
 //
 //   Dusk       compact, static proof and visual transition
-//   Reporting  one lead, four chronological headlines and links to desks
-//   Tools      four task-led starting points, with native links
-//   Live       salary-transfer offers and deals, hairline lists
-//   Cards      three different needs, reviewed examples rather than a ranking
-//   Guides     separately dated evergreen reading
-//   Strategy   existing goal tool, unchanged ranking rules
-//   Start      everything on the site, hairline grid
+//   Front door four photo-led sections: news, guides, salary and cards
+//   Tools      four task-led starting points and the deals index
+//   Explore    existing strategy and directory behind a native disclosure
 //   Close      how we work and where to follow new offers
 //
-// No boxes, no stock photos, gold only on small labels. Every figure is
+// Every figure is
 // computed from L2 / collections at build (§6). Earlier history (the
 // August v0 composition, the 7 Sept gold-band withdrawal) is in git.
 
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import PressStrip from "~/components/PressStrip.astro";
 import HomeJourneyHero from "~/components/HomeJourneyHero.astro";
+import HomeQuadrants from "~/components/HomeQuadrants.astro";
 import HomeReporting from "~/components/HomeReporting.astro";
+import HomeGuideQuadrant from "~/components/HomeGuideQuadrant.astro";
+import HomeSalaryQuadrant from "~/components/HomeSalaryQuadrant.astro";
 import HomeCardExamples from "~/components/HomeCardExamples.astro";
-import { selectHomeGuides } from "~/lib/homeNews";
 import { getCollection } from "astro:content";
 import { getActiveCards } from "~/lib/cardsData";
 import { hasUsableSalaryMinimum } from "~/lib/cardEligibility";
@@ -37,10 +35,7 @@ import {
   compareByWelcomeValue,
 } from "~/lib/cardsDataFormat";
 import { getLiveOffers } from "~/lib/offerAdapter";
-import { getSalaryTransferTimeline } from "~/lib/salaryTransferTimeline";
 import { salaryOfferSourceNote } from "~/lib/salaryTransferRules";
-import { formatAED } from "~/lib/salaryTransfer";
-import { resolveDealIssuer } from "~/lib/dealIssuer";
 import { getLiveDeals } from "~/lib/deals";
 import { isHotelProgramme } from "~/lib/programmes";
 
@@ -60,12 +55,6 @@ const fmtShort = (d: Date) =>
 // that actually carry dates.
 
 
-// News and evergreen guide updates have separate editions. A guide re-check
-// must not hide a genuinely newer news story or masquerade as new reporting.
-const latestGuides = selectHomeGuides(allGuides);
-const fmtLong = (d: Date) =>
-  d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-
 // Homepage reel and selected Aperture controller live in HomeJourneyHero.astro.
 
 // ── S4 Strategy panel — goal-ranked top-3s, all deterministic L2 ─────
@@ -82,10 +71,10 @@ const bankNameOf = (c: ActiveCard) =>
   allBanks.find((b) => b.id === c.bank)?.data.name ?? c.bank;
 
 const STARTING_POINTS = [
-  { href: "/guides/expat-starter/", title: "New to UAE rewards", desc: "Start with UAE banking, your first card and how points work here." },
-  { href: "/cards/finder/", title: "Choose a credit card", desc: "Build a shortlist around what you spend, fees and eligibility." },
-  { href: "/salary-transfer/", title: "Check salary offers", desc: "Compare bank offers, when they pay and what can trigger a clawback." },
-  { href: "/transfer-finder/", title: "Use your points", desc: "See which bank and hotel points transfer to airline miles." },
+  { href: "/guides/expat-starter/", title: "New to UAE rewards" },
+  { href: "/cards/finder/", title: "Card Finder" },
+  { href: "/salary-transfer/", title: "Check salary offers" },
+  { href: "/transfer-finder/", title: "Transfer points" },
 ];
 
 // Source-qualified rows are useful discovery, not a universal rankable rate.
@@ -231,53 +220,17 @@ const goals = [
   },
 ] as const;
 
-// ── S2 Live desk: salary-transfer offers ─────────────────────────────
-// Real rows from the salaryTransferOffers collection; each column
-// renders only while genuinely live rows exist (honest emptiness).
-const liveOffers = await getLiveOffers();
-const fmtVerified = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-const offerRows = liveOffers.filter((o) => !o.comparisonNote && !salaryOfferSourceNote(o)).map((o) => {
-  const best = o.salaryBands.reduce((a, b) => (b.rewardAmount > a.rewardAmount ? b : a));
-  const minBand = o.salaryBands.reduce((a, b) => (b.minSalary < a.minSalary ? b : a));
-  return {
-    bankSlug: o.bankSlug,
-    bankName: o.bankName,
-    upTo: `${formatAED(best.rewardAmount)} ${best.rewardType === "cash" ? "cash" : best.rewardType.replace("_", " ")}`,
-    from: `${formatAED(minBand.minSalary)}+ salary`,
-    bands: o.salaryBands.length,
-    sharia: o.sharia,
-    verified: fmtVerified(o.lastVerified),
-    deadline: getSalaryTransferTimeline(o)?.endDate === "published"
-      ? `ends ${fmtShort(new Date(o.validUntil))}`
-      : "check deadline with bank",
-  };
-});
-
-// ── S2 Live desk: deals ──────────────────────────────────────────────
-// Same honest-emptiness contract. Soonest-expiring first, capped at
-// four rows — the /deals/ index is the full surface. The expiry filter
-// is load-bearing: an expired deal sat on the homepage for a week in
-// August 2026 before this guard existed. Do not weaken it.
-const todayMs = Date.now();
-const liveDealsAll = await getLiveDeals(todayMs);
-const liveDealsRaw = liveDealsAll.slice(0, 4);
-const dealRows = await Promise.all(
-  liveDealsRaw.map(async (d) => ({
-    id: d.id,
-    title: d.data.title,
-    issuer: (await resolveDealIssuer(d)).name,
-    ends: fmtShort(d.data.expiresOn),
-    code: d.data.promoCode,
-  })),
-);
+// Keep the existing live counts in the optional directory. The destination
+// pages, not the homepage, show the terms, deadlines and salary bands.
+const comparableOfferCount = (await getLiveOffers()).filter(o => !o.comparisonNote && !salaryOfferSourceNote(o)).length;
+const liveDealsAll = await getLiveDeals();
 
 // "Everything on DubaiPoints" grid. Counts are computed, never typed.
 const DIRECTORY = [
   { href: "/cards/", count: `${cards.length} cards`, title: "Credit-card reviews", desc: "Cashback, miles and Islamic cards compared on fees, earn rates and eligibility." },
   { href: "/banks/", count: `${allBanks.length} banks`, title: "Bank guides", desc: "Every covered UAE issuer — fees, eligibility and card line-ups." },
   { href: "/airlines/", count: `${airlinePrograms.length} programmes`, title: "Miles & loyalty", desc: "Skywards, Etihad Guest, Qatar and the other airline programmes — tiers, partners and sweet spots." },
-  { href: "/salary-transfer/", count: `${offerRows.length} live offers`, title: "Salary-transfer tracker", desc: "Band-by-band cash and rate offers across UAE banks, every entry dated." },
+  { href: "/salary-transfer/", count: `${comparableOfferCount} live offers`, title: "Salary-transfer tracker", desc: "Band-by-band cash and rate offers across UAE banks, every entry dated." },
   { href: "/deals/", count: liveDealsAll.length > 0 ? `${liveDealsAll.length} live` : "Deals desk", title: "Lifestyle deals", desc: "Time-bound UAE dining, retail and travel offers — dated, sourced, archived when they end." },
   { href: "/guides/", count: `${allGuides.length} guides`, title: "Guides", desc: "The expat starter series, eligibility, AECB credit, transfer ratios and the groundwork." },
 ];
@@ -303,23 +256,24 @@ const DIRECTORY = [
     </p>
   </div>
 
-  <HomeReporting />
+  <HomeQuadrants>
+    <HomeReporting />
+    <HomeGuideQuadrant />
+    <HomeSalaryQuadrant />
+    <HomeCardExamples />
+  </HomeQuadrants>
 
   <!-- ── Starting points: reuse the existing #tools destination ────── -->
   <section class="hp-sec hp-sec-tools" id="tools" aria-labelledby="hp-tools-h">
-    <div class="hp-sec-head">
-      <div>
-        <p class="hp-kicker">Start here</p>
-        <h2 id="hp-tools-h">Choose your <em>starting point.</em></h2>
-      </div>
+    <div class="hp-tools-head">
+      <h2 id="hp-tools-h">Quick tools</h2>
+      <a class="hp-tools-deals" href="/deals/">Live deals <span aria-hidden="true">→</span></a>
     </div>
     <ul class="hp-tools" role="list">
-      {STARTING_POINTS.map((t, i) => (
+      {STARTING_POINTS.map(t => (
         <li>
           <a href={t.href}>
-            <span class="n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
-            <h3>{t.title}</h3>
-            <p>{t.desc}</p>
+            {t.title}
             <span class="ar" aria-hidden="true">↗</span>
           </a>
         </li>
@@ -327,82 +281,8 @@ const DIRECTORY = [
     </ul>
   </section>
 
-  <!-- ── Live now: salary-transfer offers + deals ──────────────────── -->
-  {(offerRows.length > 0 || dealRows.length > 0) && (
-    <section class="hp-sec" data-hp-anim aria-labelledby="hp-live-h">
-      <div class="hp-sec-head">
-        <div>
-          <p class="hp-kicker">Live now</p>
-          <h2 id="hp-live-h">What's on offer <em>right now.</em></h2>
-        </div>
-        <p class="hp-sec-sub">Checked against each bank's published terms. Offers change without notice — verify before applying.</p>
-      </div>
-      <div class="hp-live">
-        {offerRows.length > 0 && (
-          <div role="group" aria-labelledby="hp-live-st">
-            <div class="hp-live-head">
-              <h3 id="hp-live-st">Salary transfer</h3>
-              <a href="/salary-transfer/" class="hp-more">Tracker →</a>
-            </div>
-            <ul class="hp-rows">
-              {offerRows.slice(0, 4).map((r) => (
-                <li>
-                  <a href={`/salary-transfer/${r.bankSlug}/`}>
-                    <span class="who">{r.bankName}</span>
-                    <span class="what">Up to <strong>{r.upTo}</strong> · {r.from}{r.sharia ? " · Sharia-compliant" : ""}</span>
-                    <span class="when">Verified {r.verified} · {r.deadline}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {dealRows.length > 0 && (
-          <div role="group" aria-labelledby="hp-live-deals">
-            <div class="hp-live-head">
-              <h3 id="hp-live-deals">Deals</h3>
-              <a href="/deals/" class="hp-more">All deals →</a>
-            </div>
-            <ul class="hp-rows">
-              {dealRows.slice(0, 4).map((r) => (
-                <li>
-                  <a href={`/deals/${r.id}/`}>
-                    <span class="who">{r.issuer}</span>
-                    <span class="what">{r.title}</span>
-                    <span class="when">Ends {r.ends}{r.code && <> · Code <strong>{r.code}</strong></>}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </div>
-    </section>
-  )}
-
-  <HomeCardExamples />
-
-  <!-- ── Guides: evergreen reading, with its own explicit review dates ── -->
-  {latestGuides.length > 0 && <section class="hp-sec hp-guide-section" id="home-guides" data-hp-anim aria-labelledby="hp-guides-h">
-    <div class="hp-sec-head">
-      <div>
-        <p class="hp-kicker">Evergreen reading</p>
-        <h2 id="hp-guides-h">Useful <em>guides.</em></h2>
-      </div>
-      <a href="/guides/" class="hp-more">All guides →</a>
-    </div>
-    <ul class="hp-latest hp-guides" data-home-guides>
-      {latestGuides.map((guide, i) => (
-        <li style={`--i:${i}`}>
-          <a href={`/guides/${guide.id}/`}>
-            <span class="meta"><span class="cat">Guide</span><time datetime={guide.data.updatedAt.toISOString().slice(0, 10)}>Updated {fmtLong(guide.data.updatedAt)}</time></span>
-            <h3>{guide.data.title}</h3>
-            <p>{guide.data.description}</p>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>}
+  <details class="hp-more-tools">
+    <summary>More tools and site links</summary>
 
   <!-- ── Strategy: goal-ranked, no-JS radio tabs (unchanged logic) ─── -->
   <section class="dp-strategy hp-strategy" data-hp-anim aria-label="Build your points strategy">
@@ -475,6 +355,7 @@ const DIRECTORY = [
       ))}
     </ul>
   </section>
+  </details>
 
   <PressStrip />
 
@@ -537,13 +418,8 @@ const DIRECTORY = [
 
 
 <style>
-  /* ── Below the hero: direction B, "night to day" (8 Oct 2026) ──────
-     The reel ends on night; the dusk band fades that night into the
-     paper page; every section below is type on paper divided by
-     hairlines (no boxes, no shadows, no thumbnails); the page closes on
-     night again and runs into the footer. One serif voice for every
-     heading, the italic second phrase in navy, gold only for small
-     labels. Section rhythm after the 21st.dev Hirael library. */
+  /* Retain the opening transition and closing trust panel around the
+     new four-section grid. */
   .hp-dusk {
     position: relative;
     background: var(--navy-pin);
@@ -569,8 +445,6 @@ const DIRECTORY = [
   /* Sections carry the gutter as margin, so their hairlines stop at the
      text edge instead of running to the screen edge. */
   .hp-sec, .hp-strategy { --hp-gut: 20px; margin-inline: var(--hp-gut); padding: 72px 0; }
-  .hp-sec + .hp-sec, .hp-strategy + .hp-sec { border-top: 1px solid var(--line); }
-  .hp-sec-tools { padding-block: 32px 40px; }
   .hp-sec-head { display: flex; flex-direction: column; gap: 14px; margin-bottom: 32px; }
   .hp-kicker {
     display: flex; align-items: center; gap: 12px; margin: 0 0 14px;
@@ -584,61 +458,27 @@ const DIRECTORY = [
     color: var(--ink); margin: 0; text-wrap: balance;
   }
   .hp-sec h2 em, .hp-strategy h2 em { font-style: italic; font-weight: 400; color: var(--green); }
-  .hp-sec-sub { margin: 0; font-size: 16px; line-height: 1.55; color: var(--muted); max-width: 44ch; }
-  .hp-more {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--dp-ui-control);
-    align-self: flex-start;
-    font-size: 14px; font-weight: 600; color: var(--green); text-decoration: none;
-    border-bottom: 1px solid var(--gold); padding-bottom: 3px;
-  }
-  .hp-more:hover { color: var(--ink); }
   .hp-sec ul, .hp-sec ol { list-style: none; margin: 0; padding: 0; }
   .hp-sec a { color: inherit; text-decoration: none; }
   .hp-sec a:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
 
-  /* Starting points: always visible, including when keyboard focus arrives
-     ahead of a scroll reveal. Preserve full-row touch targets on phones. */
+  /* Existing hero destination, with the four paths but no duplicate decks. */
   #tools { scroll-margin-block-start: calc(var(--dp-sticky-header-height) + 16px); }
-  .hp-sec-tools .hp-sec-head { margin-bottom: 18px; }
-  .hp-sec-tools h2 { font-size: clamp(30px, 4vw, 48px); }
-  .hp-sec-tools .hp-kicker, .hp-tools .n { color: var(--green); }
+  .hp-sec-tools { padding-block: 8px 16px; }
+  .hp-tools-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  .hp-sec-tools h2 { font-size: clamp(25px, 3.2vw, 34px); }
+  .hp-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
   .hp-tools li { min-inline-size: 0; border-top: 1px solid var(--line); }
-  .hp-tools li:last-child { border-bottom: 1px solid var(--line); }
-  .hp-tools a { display: grid; grid-template-columns: 28px minmax(0, 1fr) 20px; gap: 3px 9px; min-block-size: var(--dp-ui-control); padding: 12px 0; align-items: baseline; }
-  .hp-tools .n { font-family: var(--font-display); font-style: italic; font-size: 18px; }
-  .hp-tools h3 { grid-area: 1 / 2; margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 21px; line-height: 1.15; letter-spacing: -0.01em; color: var(--ink); }
-  .hp-tools p { grid-area: 2 / 2; margin: 0; font-size: 14px; line-height: 1.45; color: var(--muted); }
-  .hp-tools .ar { grid-row: 1; grid-column: 3; text-align: right; color: var(--green); }
-  .hp-tools a:hover h3 { color: var(--green); }
+  .hp-tools a, .hp-tools-head .hp-tools-deals { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-block-size: var(--dp-ui-control); padding-block: 7px; font: 600 .875rem/1.35 var(--font-ui); }
+  .hp-tools a { inline-size: 100%; }
+  .hp-tools .ar, .hp-tools-head .hp-tools-deals { color: var(--green); }
+  .hp-tools a:hover, .hp-tools-head .hp-tools-deals:hover { text-decoration: underline; text-underline-offset: .16em; }
 
-  /* Live now: two hairline lists. */
-  .hp-live { display: grid; gap: 48px; }
-  .hp-live-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-  .hp-live-head h3 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 24px; color: var(--ink); }
-  .hp-rows li { border-top: 1px solid var(--line); }
-  .hp-rows li:last-child { border-bottom: 1px solid var(--line); }
-  .hp-rows a { display: grid; gap: 4px; padding: 16px 0; }
-  .hp-rows .who { font-weight: 600; font-size: 16px; color: var(--ink); }
-  .hp-rows a:hover .who { color: var(--green); }
-  .hp-rows .what { font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
-  .hp-rows .what strong { color: var(--ink); }
-  .hp-rows .when { font-size: 12.5px; color: var(--muted); }
-
-  /* News and guides: separate editions, shared editorial rhythm. */
-  .hp-latest li { border-top: 1px solid var(--line); }
-  .hp-latest li:last-child { border-bottom: 1px solid var(--line); }
-  .hp-latest a { display: block; padding: 24px 0; }
-  .hp-latest .meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-  .hp-latest .cat { color: var(--green); }
-  .hp-latest h3 { margin: 10px 0 0; font-family: var(--font-display); font-weight: 500; font-size: 23px; line-height: 1.2; letter-spacing: -0.01em; color: var(--ink); text-wrap: pretty; }
-  .hp-latest a:hover h3 { color: var(--green); }
-  .hp-latest p {
-    margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: var(--muted);
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-  }
-  .hp-guide-section { border-top: 1px solid var(--line); }
+  .hp-more-tools { inline-size: min(calc(100% - 40px), calc(var(--container-listing) - 64px)); margin: 0 auto 24px; border-block: 1px solid var(--line); }
+  .hp-more-tools summary { min-block-size: 44px; padding: 11px 4px; color: var(--green); cursor: pointer; font: 650 .875rem/1.45 var(--font-ui); }
+  .hp-more-tools summary:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  .hp-more-tools :is(.hp-sec, .hp-strategy) { margin-inline: 0; padding-block: 36px; }
+  .hp-more-tools .hp-sec { border-block-start: 1px solid var(--line); }
 
   /* Strategy: the shared panel, unboxed and on paper. */
   .hp-strategy { border-bottom: 0; border-top: 1px solid var(--line); }
@@ -693,19 +533,10 @@ const DIRECTORY = [
     .hp-dusk { padding: 8px 48px 40px; }
     .hp-proof { grid-template-columns: repeat(4, auto); justify-content: space-between; font-size: 14px; }
     .hp-sec, .hp-strategy { --hp-gut: max(48px, calc((100% - var(--container-listing)) / 2 + 32px)); padding: 112px 0; }
-    .hp-sec-tools { padding-block: 48px 52px; }
+    .hp-sec-tools { padding-block: 14px 20px; }
+    .hp-more-tools { inline-size: min(calc(100% - 96px), calc(var(--container-listing) - 64px)); }
     .hp-sec-head { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 48px; margin-bottom: 52px; }
-    .hp-sec-head .hp-more { align-self: flex-end; }
     .hp-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; }
-    .hp-tools li, .hp-tools li:last-child { border-bottom: 0; }
-    .hp-tools a { grid-template-columns: minmax(0, 1fr) 20px; gap: 7px 0; padding: 14px 0 18px; align-content: start; height: 100%; }
-    .hp-tools .n { grid-area: 1 / 1; margin-bottom: 7px; }
-    .hp-tools .ar { grid-column: 2; }
-    .hp-tools h3 { font-size: 24px; grid-area: 2 / 1 / 3 / 3; }
-    .hp-tools p { grid-area: 3 / 1 / 4 / 3; max-width: 26ch; }
-    .hp-live { grid-template-columns: 1fr 1fr; gap: 64px; }
-    .hp-guides { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 48px; }
-    .hp-guides li, .hp-guides li:last-child { border-bottom: 0; }
     .hp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 48px; }
     .hp-close { padding: 128px 48px 96px; }
     .hp-stats { grid-template-columns: repeat(4, 1fr); }
@@ -719,13 +550,13 @@ const DIRECTORY = [
   }
   [data-hp-anim] { --ease: cubic-bezier(0.22, 1, 0.36, 1); }
   /* Hairlines draw left to right as their row arrives. */
-  .hp-latest li, .hp-grid li, .hp-rows li { position: relative; }
-  [data-hp-anim] :is(.hp-latest, .hp-grid, .hp-rows) li::before {
+  .hp-grid li { position: relative; }
+  [data-hp-anim] .hp-grid li::before {
     content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px;
     background: var(--gold); transform-origin: left; transform: scaleX(0); opacity: 0;
     pointer-events: none;
   }
-  [data-hp-anim].is-in :is(.hp-latest, .hp-grid, .hp-rows) li::before {
+  [data-hp-anim].is-in .hp-grid li::before {
     animation: hp-rule 1.6s var(--ease) calc(0.15s + var(--i, 0) * 0.09s) 1 both;
   }
   @keyframes hp-rule {
@@ -734,15 +565,8 @@ const DIRECTORY = [
     100% { transform: scaleX(1); opacity: 0; }
   }
 
-  /* Small hover details. */
-  .hp-tools .ar, .hp-more { transition: transform 0.25s var(--ease), color 0.2s; }
-  .hp-tools a:hover .ar { transform: translate(3px, -3px); }
-  .hp-more { background: linear-gradient(var(--gold), var(--gold)) left bottom / 0 1px no-repeat; transition: background-size 0.35s var(--ease), color 0.2s; }
-  .hp-more:hover { background-size: 100% 2px; }
-
   @media (prefers-reduced-motion: reduce) {
-    .hp-tools .ar, .hp-more,
-    :is(.hp-latest, .hp-grid, .hp-rows) li::before {
+    .hp-grid li::before {
       transition: none !important;
       animation: none !important;
     }
