@@ -1,7 +1,6 @@
 ---
 import { getCollection } from "astro:content";
-import StockImage from "~/components/StockImage.astro";
-import ImageCredit from "~/components/ImageCredit.astro";
+import HomeQuadrantPhoto from "~/components/HomeQuadrantPhoto.astro";
 import { selectHomeReporting } from "~/lib/homeReporting";
 import { newsDeskLabel } from "~/lib/homeNews";
 import { getStockEntry } from "~/lib/stockManifest";
@@ -19,114 +18,37 @@ const featurePhoto = (id: string) => {
 const { lead, headlines, featured } = selectHomeReporting(await getCollection("news"), new Date(), entry => Boolean(featurePhoto(entry.id)));
 const photo = featured && lead ? featurePhoto(lead.id) : undefined;
 const filePhoto = lead?.id === qpointsStory && photo?.slug === qatarFilePhoto;
-const deck = lead?.id === qpointsStory
-  ? "Check the renewal date in your account before booking an extra flight."
-  : lead?.data.description;
-const photoSizes = "(max-width: 899px) calc(100vw - 40px), (max-width: 1280px) 55vw, 680px";
+const [post] = headlines;
 const dateLabel = (date: Date) => date.toLocaleDateString("en-GB", {
   day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
 });
 const isoDay = (date: Date) => date.toISOString().slice(0, 10);
 ---
 
-<section class="dp-home-reporting" id="latest" aria-labelledby="home-reporting-title" data-home-reporting>
-  <header class="dp-home-reporting-head">
+<section class="dp-home-quadrant dp-home-reporting" id="latest" aria-labelledby="home-reporting-title" data-home-quadrant="news" data-home-reporting>
+  <header class="dp-home-quadrant-head">
     <h2 id="home-reporting-title">Latest News</h2>
-    <a class="dp-home-reporting-more" href="/news/">All news <span aria-hidden="true">→</span></a>
+    <a class="dp-home-quadrant-action" href="/news/">All news <span aria-hidden="true">→</span></a>
   </header>
 
   {lead ? (
-    <div class="dp-home-reporting-edition" data-home-news>
-      <article class="dp-home-reporting-lead" data-home-reporting-lead>
-        {photo && (
-          <figure class="dp-home-feature-photo" data-home-feature-photo>
-            <div class="dp-home-feature-frame">
-              <template data-home-feature-image>
-                <StockImage slug={photo.slug} delivery="feature" sizes={photoSizes} loading="lazy" />
-              </template>
-              <noscript><StockImage slug={photo.slug} delivery="feature" sizes={photoSizes} loading="lazy" /></noscript>
-            </div>
-            <figcaption>
-              {filePhoto ? (
-                <span>File photo: {photo.source_url
-                  ? <a href={photo.source_url} rel="noopener noreferrer">{photo.photographer} / Pexels</a>
-                  : `${photo.photographer} / Pexels`}</span>
-              ) : <ImageCredit slug={photo.slug} />}
-            </figcaption>
-          </figure>
-        )}
-        <p class="dp-home-reporting-meta">
+    <div data-home-news>
+      <article class="dp-home-quadrant-feature" data-home-reporting-lead>
+        {photo && <HomeQuadrantPhoto slug={photo.slug} label={filePhoto ? "File photo" : undefined} />}
+        <p class="dp-home-quadrant-meta">
           {photo && <><span>Featured</span><span aria-hidden="true">·</span></>}
           <span>{newsDeskLabel(lead.data.beat)}</span><span aria-hidden="true">·</span><time datetime={isoDay(lead.data.publishedAt)}>{dateLabel(lead.data.publishedAt)}</time>
         </p>
         <h3 id="home-reporting-lead-title"><a href={`/news/${lead.id}/`} data-home-feature-link>{lead.data.title}</a></h3>
-        {deck && <p class="dp-home-reporting-deck">{deck}</p>}
       </article>
-
-      {headlines.length > 0 && <ul class="dp-home-reporting-headlines" role="list" aria-label="More news">
-        {headlines.map(post => (
-          <li>
-            <p class="dp-home-reporting-meta"><span>{newsDeskLabel(post.data.beat)}</span><span aria-hidden="true">·</span><time datetime={isoDay(post.data.publishedAt)}>{dateLabel(post.data.publishedAt)}</time></p>
-            <h3><a href={`/news/${post.id}/`}>{post.data.title}</a></h3>
-          </li>
-        ))}
-      </ul>}
+      {post && (
+        <p class="dp-home-quadrant-sub dp-home-quadrant-related">
+          <a href={`/news/${post.id}/`}>{post.data.title}</a>
+          <time datetime={isoDay(post.data.publishedAt)}>{dateLabel(post.data.publishedAt)}</time>
+        </p>
+      )}
     </div>
   ) : (
-    <p class="dp-home-reporting-empty">No news has been published yet. <a href="/guides/">Explore the guides</a>.</p>
+    <p class="dp-home-quadrant-sub">No news has been published yet.</p>
   )}
-
-  <nav class="dp-home-reporting-desks" aria-label="News categories">
-    <a href="/news/airlines/">Airlines &amp; miles <span aria-hidden="true">→</span></a>
-    <a href="/news/hotels/">Hotels &amp; points <span aria-hidden="true">→</span></a>
-    <a href="/news/banking/">Banking &amp; cards <span aria-hidden="true">→</span></a>
-  </nav>
-  {photo && <script is:inline type="module" src="/scripts/home-feature-photo.mjs"></script>}
 </section>
-
-<style>
-  .dp-home-reporting {
-    inline-size: min(calc(100% - 40px), calc(var(--container-listing) - 64px));
-    margin-inline: auto;
-    padding-block: clamp(28px, 4vw, 58px);
-    min-inline-size: 0;
-    color: var(--ink);
-    scroll-margin-block-start: calc(var(--dp-sticky-header-height) + 16px);
-  }
-  .dp-home-reporting-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 14px; padding-block-end: 12px; border-block-end: 1px solid var(--line); }
-  .dp-home-reporting-head h2 { margin: 0; font: 500 clamp(2rem, 3.5vw, 3.25rem)/1.04 var(--font-display); letter-spacing: -.025em; text-wrap: balance; }
-  .dp-home-reporting a { color: inherit; text-decoration: none; }
-  .dp-home-reporting a:hover { color: var(--green); text-decoration: underline; text-underline-offset: .17em; }
-  .dp-home-reporting a:focus-visible { outline: 2px solid var(--green); outline-offset: 5px; border-radius: 2px; }
-  .dp-home-reporting-more { display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; color: var(--green); font: 600 .8125rem/1.4 var(--font-ui); }
-  .dp-home-reporting-edition { display: grid; min-inline-size: 0; }
-  .dp-home-reporting-lead { min-inline-size: 0; padding-block: 16px 20px; }
-  .dp-home-feature-photo { margin: 0 0 14px; }
-  .dp-home-feature-frame { aspect-ratio: 16 / 9; background: var(--shade-1); border-radius: 8px; overflow: clip; }
-  .dp-home-feature-frame :global(img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
-  .dp-home-feature-photo figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 5px; margin-block-start: 5px; color: var(--ink-soft); font: 400 .75rem/1.4 var(--font-ui); }
-  .dp-home-feature-photo :global(.dp-image-credit) { margin: 0; color: var(--ink-soft); }
-  .dp-home-feature-photo figcaption a, .dp-home-feature-photo :global(.dp-image-credit a) { text-decoration: underline; text-underline-offset: .13em; }
-  .dp-home-reporting-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 10px; color: var(--ink-soft); font: 550 .75rem/1.45 var(--font-ui); font-variant-numeric: tabular-nums; }
-  .dp-home-reporting-meta > span:first-child { color: var(--green); }
-  .dp-home-reporting-lead h3 { margin: 0; max-inline-size: 31ch; font: 500 clamp(1.55rem, 2.6vw, 2.4rem)/1.1 var(--font-display); letter-spacing: -.025em; overflow-wrap: anywhere; text-wrap: pretty; }
-  .dp-home-reporting-lead h3 a { display: grid; align-items: center; min-block-size: 44px; }
-  .dp-home-reporting-deck { margin: 8px 0 0; max-inline-size: 54ch; color: var(--ink-soft); font: 400 .9375rem/1.55 var(--font-ui); }
-  .dp-home-reporting-headlines { min-inline-size: 0; list-style: none; padding: 0; margin: 0; }
-  .dp-home-reporting-headlines li { padding-block: 12px; border-block-start: 1px solid var(--line); min-inline-size: 0; }
-  .dp-home-reporting-headlines .dp-home-reporting-meta { margin-block-end: 0; }
-  .dp-home-reporting-headlines h3 { margin: 0; max-inline-size: 43ch; font: 500 clamp(1.125rem, 1.65vw, 1.5rem)/1.16 var(--font-display); letter-spacing: -.01em; overflow-wrap: anywhere; text-wrap: pretty; }
-  .dp-home-reporting-headlines h3 a { display: grid; align-items: center; min-block-size: 44px; padding-block: 2px; }
-  .dp-home-reporting-desks { display: flex; align-items: center; flex-wrap: wrap; gap: 0 16px; border-block-start: 1px solid var(--line); font: 550 .8125rem/1.4 var(--font-ui); }
-  .dp-home-reporting-desks a { display: inline-flex; align-items: center; gap: 10px; min-block-size: 44px; color: var(--green); }
-  .dp-home-reporting-empty { margin-block: 26px; font: 400 1rem/1.6 var(--font-ui); }
-  .dp-home-reporting-empty a { text-decoration: underline; }
-  @media (min-width: 900px) {
-    .dp-home-reporting { inline-size: min(calc(100% - 96px), calc(var(--container-listing) - 64px)); }
-    .dp-home-reporting-edition { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px; padding-block: 22px; }
-    .dp-home-reporting-lead { padding-block: 0; }
-    .dp-home-reporting-headlines { padding-inline-start: 28px; border-inline-start: 1px solid var(--line); }
-    .dp-home-reporting-headlines li:first-child { padding-block-start: 0; border-block-start: 0; }
-    .dp-home-reporting-headlines li:last-child { padding-block-end: 0; }
-  }
-</style>

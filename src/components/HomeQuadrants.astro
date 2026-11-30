@@ -1,0 +1,115 @@
+<div class="dp-home-quadrants" id="home-quadrants">
+  <slot />
+  <script is:inline type="module" src="/scripts/home-feature-photo.mjs"></script>
+</div>
+
+<style>
+  .dp-home-quadrants {
+    --hp-quad-media-aspect: 16 / 9;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(16px, 2.25vw, 28px);
+    inline-size: min(calc(100% - 32px), calc(var(--container-listing) - 64px));
+    margin: clamp(28px, 4vw, 56px) auto;
+    align-items: stretch;
+  }
+  .dp-home-quadrants :global(.dp-home-quadrant) {
+    display: grid;
+    align-content: start;
+    gap: 13px;
+    margin: 0;
+    padding: clamp(14px, 2vw, 22px);
+    min-inline-size: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--ink);
+    scroll-margin-block-start: calc(var(--dp-sticky-header-height) + 16px);
+  }
+  .dp-home-quadrants :global(.dp-home-quadrant-head) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0 12px;
+    min-block-size: var(--dp-ui-control);
+  }
+  .dp-home-quadrants :global(.dp-home-quadrant-head h2) {
+    margin: 0;
+    min-inline-size: 0;
+    color: var(--ink);
+    font: 500 clamp(1.625rem, 3vw, 2.3125rem)/1.08 var(--font-display);
+    letter-spacing: -.025em;
+    text-wrap: balance;
+  }
+  .dp-home-quadrants :global(.dp-home-quadrant-action),
+  .dp-home-quadrants :global(.dp-home-quadrant-link) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: var(--dp-ui-control);
+    color: var(--green);
+    text-decoration: none;
+    font: 650 .8125rem/1.35 var(--font-ui);
+  }
+  .dp-home-quadrants :global(.dp-home-quadrant-feature) { min-inline-size: 0; }
+  .dp-home-quadrants :global(.dp-home-quadrant-feature > figure) { margin-block-end: 12px; }
+  .dp-home-quadrants :global(.dp-home-quadrant-feature h3) {
+    margin: 0;
+    font: 500 clamp(1.25rem, 2.3vw, 1.6875rem)/1.16 var(--font-display);
+    letter-spacing: -.015em;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  .dp-home-quadrants :global(.dp-home-quadrant-feature h3 a) {
+    display: inline-grid;
+    align-items: center;
+    min-block-size: 44px;
+    color: inherit;
+    text-decoration: none;
+  }
+  .dp-home-quadrants :global(.dp-home-quadrant-meta) {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 3px 6px;
+    margin: 0 0 4px;
+    color: var(--ink-soft);
+    font: 550 .75rem/1.45 var(--font-ui);
+  }
+  .dp-home-quadrants :global(.dp-home-quadrant-sub) {
+    margin: 0;
+    color: var(--ink-soft);
+    font: 400 .9375rem/1.5 var(--font-ui);
+  }
+  .dp-home-quadrants :global(.dp-home-quadrant-related) {
+    border-block-start: 1px solid var(--line);
+  }
+  .dp-home-quadrants :global([data-home-news] > .dp-home-quadrant-related) { margin-block-start: 9px; }
+  .dp-home-quadrants :global(.dp-home-quadrant-related a) {
+    display: inline-grid;
+    align-items: center;
+    min-block-size: 44px;
+    padding-block: 4px;
+    color: var(--green);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .dp-home-quadrants :global(.dp-home-quadrant-related time) {
+    display: block;
+    color: var(--ink-soft);
+    font-size: .75rem;
+  }
+  .dp-home-quadrants :global(a:hover) { text-decoration: underline; text-underline-offset: .17em; }
+  .dp-home-quadrants :global(a:focus-visible), .dp-home-quadrants :global(summary:focus-visible) {
+    outline: 2px solid var(--green);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  @media (min-width: 740px) {
+    .dp-home-quadrants {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      inline-size: min(calc(100% - 64px), calc(var(--container-listing) - 64px));
+    }
+  }
+</style>

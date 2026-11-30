@@ -1,0 +1,39 @@
+---
+import StockImage from "~/components/StockImage.astro";
+import ImageCredit from "~/components/ImageCredit.astro";
+import { getStockEntry } from "~/lib/stockManifest";
+
+interface Props { slug: string; label?: string }
+const { slug, label } = Astro.props;
+const entry = getStockEntry(slug);
+// Public site stock cleared for reuse; a generic quadrant must not imply that
+// the named bank, offer or article event is depicted.
+const photo = entry?.source === "pexels" || entry?.source === "unsplash" ? entry : undefined;
+const credit = photo && `${photo.photographer} / ${photo.source === "pexels" ? "Pexels" : "Unsplash"}`;
+const sizes = "(max-width: 739px) calc(100vw - 64px), (max-width: 1240px) calc(50vw - 72px), 510px";
+---
+
+{photo && (
+  <figure class="dp-home-quadrant-photo" data-home-quadrant-photo>
+    <div class="dp-home-quadrant-image">
+      <template data-home-quadrant-image>
+        <StockImage slug={slug} delivery="feature" sizes={sizes} loading="lazy" />
+      </template>
+      <noscript><StockImage slug={slug} delivery="feature" sizes={sizes} loading="lazy" /></noscript>
+    </div>
+    <figcaption>
+      {label ? (
+        <span>{label}: {photo.source_url ? <a href={photo.source_url} rel="noopener noreferrer">{credit}</a> : credit}</span>
+      ) : <ImageCredit slug={slug} />}
+    </figcaption>
+  </figure>
+)}
+
+<style>
+  .dp-home-quadrant-photo { min-inline-size: 0; margin: 0; }
+  .dp-home-quadrant-image { aspect-ratio: var(--hp-quad-media-aspect, 16 / 9); background: var(--shade-1); border-radius: 6px; overflow: clip; }
+  .dp-home-quadrant-image :global(img) { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  figcaption { margin-block-start: 5px; color: var(--ink-soft); font: 400 .75rem/1.4 var(--font-ui); overflow-wrap: anywhere; }
+  figcaption a { color: inherit; text-decoration: underline; text-underline-offset: .13em; }
+  figcaption :global(.dp-image-credit) { margin: 0; color: inherit; }
+</style>

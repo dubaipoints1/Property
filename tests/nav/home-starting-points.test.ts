@@ -31,8 +31,8 @@ test("the existing homepage tools anchor exposes four different real starting pa
   assert.doesNotMatch(section, /data-hp-anim|<\s*(?:form|input|button|script|img|video)\b|client:|\bon\w+=/i);
 });
 
-test("reporting follows the unchanged hero and proof, and both starting anchors remain", () => {
-  const landmarks = ["<HomeJourneyHero />", 'class="hp-dusk"', "<HomeReporting />", 'id="tools"', 'id="hp-live-h"', "<HomeCardExamples />", 'id="home-guides"', 'id="hp-dir-h"'];
+test("the four sections follow the unchanged hero and proof, and both starting anchors remain", () => {
+  const landmarks = ["<HomeJourneyHero />", 'class="hp-dusk"', "<HomeQuadrants>", "<HomeReporting />", "<HomeGuideQuadrant />", "<HomeSalaryQuadrant />", "<HomeCardExamples />", "</HomeQuadrants>", 'id="tools"', '<details class="hp-more-tools">', 'id="hp-dir-h"'];
   const positions = landmarks.map(marker => {
     const first = home.indexOf(marker);
     assert.notEqual(first, -1, marker);
@@ -42,6 +42,7 @@ test("reporting follows the unchanged hero and proof, and both starting anchors 
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
   const hero = read("src/components/HomeJourneyHero.astro");
   assert.match(read("src/components/HomeReporting.astro"), /<section\b[^>]*\bid="latest"/);
+  assert.match(home, /href="\/deals\/"[^>]*>Live deals/);
   for (const id of ["tools", "latest"]) assert.ok(hero.includes(`href="#${id}"`));
   const footer = read("src/components/Footer.astro");
   for (const route of ["/cards/compare/", "/calculator/", "/salary-transfer/calculator/"]) {

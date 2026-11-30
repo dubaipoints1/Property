@@ -106,30 +106,34 @@ test("component preserves the existing deferred loader, real geometry, credits a
   assert.equal((source.match(/loading="lazy" decoding="async"/g) ?? []).length, 2);
   assert.match(source, /width=\{example.art.width\} height=\{example.art.height\}/);
   assert.match(source, /object-fit: contain/);
-  assert.match(source, /Card image: \{example.bankName\}/);
+  assert.match(source, /<figcaption><span class="sr-only">Card image: <\/span>\{example.bankName\}<\/figcaption>/);
   assert.match(source, /Issuer image unavailable/);
   assert.equal((source.match(/src="\/scripts\/home-pick-art.mjs"/g) ?? []).length, 1);
   assert.doesNotMatch(source, /fetch\(|setInterval|autoplay|client:|data-hp-anim|opacity:\s*0|data-tilt/);
 });
 
-test("component puts compact facts and a linked card title first, with longer caveats only in the native disclosure", () => {
+test("quadrant leads with linked issuer art and puts fees, limits and sources together in one closed disclosure", () => {
   const source = readFileSync("src/components/HomeCardExamples.astro", "utf8");
-  assert.ok(source.indexOf('class="dp-home-example-status"') < source.indexOf('<details class="dp-home-example-notes">'));
-  assert.match(source, /<h3[^>]*>\s*<a class="dp-home-example-review" href=\{example\.reviewHref\}/);
+  assert.match(source, /data-home-quadrant="cards"/);
+  assert.match(source, /<h2 id="hp-cards-h">Credit Cards<\/h2>/);
+  assert.ok(source.indexOf('class="dp-home-examples-list"') < source.indexOf('<details class="dp-home-example-notes">'));
+  assert.match(source, /<a class="dp-home-example-review" href=\{example\.reviewHref\} aria-label=\{/);
+  assert.match(source, /Read \$\{example\.card\.name\} review/);
+  assert.equal((source.match(/<details\b[^>]*>/g) ?? []).length, 1);
   const notes = source.match(/<details class="dp-home-example-notes">([\s\S]*?)<\/details>/)?.[1];
-  assert.match(notes ?? "", /<summary>Conditions and sources/);
-  assert.match(notes ?? "", /\{example\.check\}[\s\S]*cardFxFeeLabel\(example\.card\)[\s\S]*href=\{example\.sourceHref\}/);
+  assert.match(notes ?? "", /<summary>Example terms and sources<\/summary>/);
+  assert.match(notes ?? "", /example\.facts\.map[\s\S]*fact\.qualifier[\s\S]*dp-home-example-status[\s\S]*\{example\.check\}[\s\S]*cardFxFeeLabel\(example\.card\)[\s\S]*href=\{example\.sourceHref\}/);
+  const collapsed = source.split("<style>")[0].replace(/<details\b[\s\S]*?<\/details>/, "");
+  assert.doesNotMatch(collapsed, /example\.facts|example\.recordedLabel|example\.check|cardFxFeeLabel\(example\.card\)|example\.sourceHref/, "individual card claims should not crowd the closed quadrant");
   assert.equal((source.match(/\{example\.check\}/g) ?? []).length, 1);
   assert.doesNotMatch(source, /Why this example:|Revisit this example when:/);
-  assert.match(source, /href="\/cards\/finder\/"/);
-  assert.match(source, /href=\{compareHref\}/);
-  assert.match(source, /\{compareHref && <a/);
-  assert.match(source, /href="\/cards\/"/);
+  assert.match(notes ?? "", /href="\/cards\/finder\/"/);
+  assert.match(notes ?? "", /\{compareHref && <a href=\{compareHref\}/);
+  assert.match(source, /href="\/cards\/" class="dp-home-quadrant-action">All cards/);
   assert.match(source, /min-block-size: var\(--dp-ui-control, 44px\)/);
   assert.match(source, /:focus-visible/);
-  assert.match(source, /grid-template-columns: 144px minmax\(0, 1fr\)/);
-  assert.match(source, /grid-template-columns: 120px minmax\(0, 1fr\)/);
-  assert.match(source, /\(max-width: 359px\) 120px, \(max-width: 899px\) 144px, 216px/);
+  assert.match(source, /\.dp-home-examples-list \{[^}]*grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)[^}]*aspect-ratio: 16 \/ 9/);
+  assert.match(source, /\.dp-home-example-art img \{[^}]*position: absolute[^}]*object-fit: contain/);
   assert.match(source, /not a ranking or an approval decision/);
   assert.match(source, /examples.length/);
   assert.doesNotMatch(source, /Three selected|not rotated on a timer|var\(--line-soft\)/);
