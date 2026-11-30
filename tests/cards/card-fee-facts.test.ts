@@ -77,7 +77,7 @@ test("issuer-only FX fee retains tax and additional-scheme qualifiers on every v
   assert.equal(card.fxFeeScope, "issuer-processing-only");
   assert.match(label, /issuer processing fee including VAT; scheme charges may also apply/);
   assert.equal(cardFxFeeLabel({ ...card, _provenance: { fxFee: "needs-review" } }), "Pending");
-  for (const file of ["src/pages/cards/cashback.astro", "src/pages/cards/islamic.astro", "src/pages/cards/miles.astro", "src/pages/cards/salary/[point].astro", "src/pages/cards/fees.astro", "src/pages/index.astro", "src/components/cards/FeeBlock.astro", "src/layouts/CardReviewLayout.astro"])
+  for (const file of ["src/pages/cards/cashback.astro", "src/pages/cards/islamic.astro", "src/pages/cards/miles.astro", "src/pages/cards/salary/[point].astro", "src/pages/cards/fees.astro", "src/components/HomeCardExamples.astro", "src/components/cards/FeeBlock.astro", "src/layouts/CardReviewLayout.astro"])
     assert.match(readFileSync(file, "utf8"), /cardFxFeeLabel\(/, file);
   const scenario = readFileSync("src/components/cards/CardValueScenario.astro", "utf8");
   assert.match(scenario, /foreign-currency charges aren’t included/);

@@ -8,13 +8,15 @@ const loader = read("public/scripts/home-pick-art.mjs");
 
 test("only the real Picks slots defer media; the hero, card details and missing disclosures are not handled by this script", () => {
   const page = read("src/pages/index.astro");
-  const scope = page.match(/<section class="hp-sec" data-hp-anim aria-labelledby="hp-cards-h">([\s\S]+?)<\/section>/)?.[1];
+  const examples = read("src/components/HomeCardExamples.astro");
+  const scope = examples.match(/<section\b[^>]*\bid="home-card-examples"[^>]*aria-labelledby="hp-cards-h">([\s\S]+?)<\/section>/)?.[1];
   assert.ok(scope);
-  assert.match(scope, /\{c\.art \? \(\s*<span class="hp-tile is-art" data-home-pick-art>/);
-  assert.match(scope, /<span class="hp-tile is-missing" data-home-card-image="unavailable">/);
-  assert.match(scope, /<\/ul>\s*\{rated\.some\(c => c\.art\) && <script is:inline type="module" src="\/scripts\/home-pick-art\.mjs"><\/script>\}/);
-  assert.equal(page.split("/scripts/home-pick-art.mjs").length, 2);
-  assert.match(page, /\.hp-tile\.is-art noscript \{ display: contents; \}/);
+  assert.match(scope, /\{example\.art \? \(\s*<span class="dp-home-example-art" data-home-pick-art>/);
+  assert.match(scope, /class="dp-home-example-art is-missing"[^>]*>Issuer image unavailable/);
+  assert.match(scope, /\{examples\.some\(example => example\.art\) && <script is:inline type="module" src="\/scripts\/home-pick-art\.mjs"><\/script>\}/);
+  assert.equal(examples.split("/scripts/home-pick-art.mjs").length, 2);
+  assert.doesNotMatch(page, /\/scripts\/home-pick-art\.mjs/);
+  assert.match(examples, /\.dp-home-example-art noscript \{ display: contents; \}/);
 });
 
 function scene(mode: "modern" | "older" | "unrelated") {

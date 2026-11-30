@@ -1,0 +1,96 @@
+---
+import { getCollection } from "astro:content";
+import { selectHomeReporting } from "~/lib/homeReporting";
+import { newsDeskLabel } from "~/lib/homeNews";
+
+// Use the newest published coverage at build time, not a pinned preview story.
+const { lead, headlines } = selectHomeReporting(await getCollection("news"), new Date());
+const dateLabel = (date: Date) => date.toLocaleDateString("en-GB", {
+  day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+});
+const isoDay = (date: Date) => date.toISOString().slice(0, 10);
+---
+
+<section class="dp-home-reporting" id="latest" aria-labelledby="home-reporting-title" data-home-reporting>
+  <header class="dp-home-reporting-head">
+    <div>
+      <p class="dp-home-reporting-kicker">From the news desk</p>
+      <h2 id="home-reporting-title">Latest reporting.</h2>
+    </div>
+    <a class="dp-home-reporting-more" href="/news/">All reporting <span aria-hidden="true">→</span></a>
+  </header>
+
+  {lead ? (
+    <div class="dp-home-reporting-edition" data-home-news>
+      <article class="dp-home-reporting-lead" data-home-reporting-lead>
+        <a class="dp-home-reporting-lead-link" href={`/news/${lead.id}/`} aria-labelledby="home-reporting-lead-title">
+          <p class="dp-home-reporting-meta"><span>{newsDeskLabel(lead.data.beat)}</span><span aria-hidden="true">·</span><time datetime={isoDay(lead.data.publishedAt)}>{dateLabel(lead.data.publishedAt)}</time></p>
+          <h3 id="home-reporting-lead-title">{lead.data.title}</h3>
+          <p class="dp-home-reporting-deck">{lead.data.description}</p>
+          <span class="dp-home-reporting-read">Read the report <span aria-hidden="true">→</span></span>
+        </a>
+      </article>
+
+      {headlines.length > 0 && <ul class="dp-home-reporting-headlines" role="list" aria-label="More reporting">
+        {headlines.map(post => (
+          <li>
+            <p class="dp-home-reporting-meta"><span>{newsDeskLabel(post.data.beat)}</span><span aria-hidden="true">·</span><time datetime={isoDay(post.data.publishedAt)}>{dateLabel(post.data.publishedAt)}</time></p>
+            <h3><a href={`/news/${post.id}/`}>{post.data.title}</a></h3>
+          </li>
+        ))}
+      </ul>}
+    </div>
+  ) : (
+    <p class="dp-home-reporting-empty">No reports have been published yet. <a href="/guides/">Explore the guides</a>.</p>
+  )}
+
+  <nav class="dp-home-reporting-desks" aria-label="Explore news desks">
+    <span>Explore the desks</span>
+    <a href="/news/airlines/">Airlines &amp; miles <span aria-hidden="true">→</span></a>
+    <a href="/news/hotels/">Hotels &amp; points <span aria-hidden="true">→</span></a>
+    <a href="/news/banking/">Banking &amp; cards <span aria-hidden="true">→</span></a>
+  </nav>
+</section>
+
+<style>
+  .dp-home-reporting {
+    inline-size: min(calc(100% - 40px), calc(var(--container-listing) - 64px));
+    margin-inline: auto;
+    padding-block: clamp(36px, 4vw, 64px);
+    min-inline-size: 0;
+    color: var(--ink);
+    scroll-margin-block-start: calc(var(--dp-sticky-header-height) + 16px);
+  }
+  .dp-home-reporting-head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; padding-block-end: 22px; border-block-end: 1px solid var(--ink); }
+  .dp-home-reporting-kicker { margin: 0 0 10px; color: var(--green); font: 650 .6875rem/1.4 var(--font-ui); letter-spacing: .14em; text-transform: uppercase; }
+  .dp-home-reporting-head h2 { margin: 0; font: 500 clamp(2rem, 3.5vw, 3.25rem)/1.04 var(--font-display); letter-spacing: -.025em; text-wrap: balance; }
+  .dp-home-reporting a { color: inherit; text-decoration: none; }
+  .dp-home-reporting a:hover { color: var(--green); }
+  .dp-home-reporting a:not(.dp-home-reporting-lead-link):hover, .dp-home-reporting-lead-link:hover h3 { text-decoration: underline; text-underline-offset: .17em; }
+  .dp-home-reporting a:focus-visible { outline: 2px solid var(--green); outline-offset: 5px; border-radius: 2px; }
+  .dp-home-reporting-more, .dp-home-reporting-read { display: inline-flex; align-items: center; gap: 12px; min-block-size: 44px; color: var(--green); font: 600 .8125rem/1.4 var(--font-ui); }
+  .dp-home-reporting-edition { display: grid; min-inline-size: 0; }
+  .dp-home-reporting-lead { min-inline-size: 0; padding-block: 26px 22px; }
+  .dp-home-reporting-lead-link { display: block; }
+  .dp-home-reporting-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 10px; color: var(--ink-soft); font: 550 .75rem/1.45 var(--font-ui); font-variant-numeric: tabular-nums; }
+  .dp-home-reporting-meta > span:first-child { color: var(--green); }
+  .dp-home-reporting-lead h3 { margin: 0; max-inline-size: 28ch; font: 500 clamp(1.8rem, 3vw, 2.75rem)/1.08 var(--font-display); letter-spacing: -.025em; overflow-wrap: anywhere; text-wrap: pretty; }
+  .dp-home-reporting-deck { margin: 16px 0 4px; max-inline-size: 48ch; color: var(--ink-soft); font: 400 1rem/1.6 var(--font-ui); }
+  .dp-home-reporting-headlines { min-inline-size: 0; list-style: none; padding: 0; margin: 0; }
+  .dp-home-reporting-headlines li { padding-block: 18px; border-block-start: 1px solid var(--line); min-inline-size: 0; }
+  .dp-home-reporting-headlines h3 { margin: 0; max-inline-size: 43ch; font: 500 clamp(1.25rem, 1.65vw, 1.5rem)/1.16 var(--font-display); letter-spacing: -.01em; overflow-wrap: anywhere; text-wrap: pretty; }
+  .dp-home-reporting-headlines h3 a { display: grid; align-items: center; min-block-size: 44px; padding-block: 2px; }
+  .dp-home-reporting-desks { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 24px; padding-block-start: 15px; border-block-start: 1px solid var(--ink); font: 550 .8125rem/1.4 var(--font-ui); }
+  .dp-home-reporting-desks > span { flex-basis: 100%; margin-block-end: 4px; color: var(--ink-soft); font-size: .75rem; }
+  .dp-home-reporting-desks a { display: inline-flex; align-items: center; gap: 10px; min-block-size: 44px; color: var(--green); }
+  .dp-home-reporting-empty { margin-block: 26px; font: 400 1rem/1.6 var(--font-ui); }
+  .dp-home-reporting-empty a { text-decoration: underline; }
+  @media (min-width: 900px) {
+    .dp-home-reporting { inline-size: min(calc(100% - 96px), calc(var(--container-listing) - 64px)); }
+    .dp-home-reporting-edition { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 40px; padding-block: 26px; }
+    .dp-home-reporting-lead { padding-block: 0; padding-inline-end: 40px; border-inline-end: 1px solid var(--line); }
+    .dp-home-reporting-headlines li:first-child { padding-block-start: 0; border-block-start: 0; }
+    .dp-home-reporting-headlines li:last-child { padding-block-end: 0; }
+    .dp-home-reporting-desks > span { flex-basis: auto; margin: 0 auto 0 0; }
+  }
+</style>

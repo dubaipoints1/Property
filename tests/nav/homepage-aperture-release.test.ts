@@ -15,10 +15,11 @@ test("selected production hero reuses existing media, real links and one control
   assert.doesNotMatch(index, /data-reel(?:\s|=|>)/);
   assert.match(component, /getStockEntry\("hero-card-desk"\)/);
   for (const file of ["hero-journey-scrub-720.mp4", "hero-journey-scrub.mp4", "hero-journey-scrub-2560.mp4"]) assert.ok(component.includes(file));
-  for (const id of ["tools", "latest"]) {
-    assert.ok(component.includes(`href="#${id}"`));
-    assert.ok(index.includes(`id="${id}"`));
-  }
+  assert.match(component, /href="#tools"/);
+  assert.equal((index.match(/id="tools"/g) ?? []).length, 1);
+  assert.match(component, /href="#latest"/);
+  assert.equal((index.match(/<HomeReporting\s*\/>/g) ?? []).length, 1);
+  assert.equal((read("src/components/HomeReporting.astro").match(/id="latest"/g) ?? []).length, 1);
   assert.match(component, /Fly further\./);
   assert.match(component, /Pay less\./);
   assert.match(component, /initialiseHomeJourney\(\)/);
