@@ -20,6 +20,12 @@
       "previous": [{"file": "src/pages/index.astro", "lines": [519, 529, 743]}],
       "reason": "The quadrant preview shortens the homepage source. F11 addresses now point to the existing preference and cancellation checks at their new lines; the original finding and scope are retained."
     },
+    "homepageEditorialStripPreviewReferenceRefresh": {
+      "asOf": "2026-11-30",
+      "finding": "F11",
+      "previous": [{"file": "src/pages/index.astro", "lines": [400, 410, 568]}],
+      "reason": "The editorial strip moves existing source addresses without changing hero motion or the earlier audit finding."
+    },
     "productionSha": "651fb0506cc03f5821e0d28659043c57eee76062",
     "previewBase": "https://b56c0664.dubaipoints.pages.dev",
     "routeCount": 322,
@@ -2325,15 +2331,15 @@
       "sources": [
         {
           "file": "src/pages/index.astro",
-          "line": 400
+          "line": 391
         },
         {
           "file": "src/pages/index.astro",
-          "line": 410
+          "line": 401
         },
         {
           "file": "src/pages/index.astro",
-          "line": 568
+          "line": 558
         }
       ]
     },

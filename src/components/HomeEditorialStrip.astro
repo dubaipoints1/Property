@@ -1,0 +1,163 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import HomeQuadrantPhoto from "~/components/HomeQuadrantPhoto.astro";
+import { selectHomeGuides } from "~/lib/homeNews";
+import { selectHomeReporting } from "~/lib/homeReporting";
+import { getStockEntry } from "~/lib/stockManifest";
+
+interface Props { guides: CollectionEntry<"guides">[] }
+const { guides } = Astro.props;
+const now = new Date();
+const buildTime = now.getTime();
+const recentGuideMs = 21 * 24 * 60 * 60 * 1_000;
+const starterGuide = "expat-starter";
+
+// A cleared file photo of the named airline, not of the announcement.
+const qpointsStory = "qatar-privilege-club-lower-qpoints-thresholds-18-december";
+const qatarFilePhoto = "news-qatar-privilege-club-my-list-booking-avios-for-others";
+const clearedPhoto = (slug: string) => {
+  const entry = getStockEntry(slug);
+  return entry?.source === "pexels" || entry?.source === "unsplash" ? entry : undefined;
+};
+const newsPhoto = (id: string) => clearedPhoto(id === qpointsStory ? qatarFilePhoto : `news-${id}`);
+const guidePhoto = (id: string) => clearedPhoto(`guide-${id}`);
+
+const { lead, headlines, featured } = selectHomeReporting(await getCollection("news"), now, entry => Boolean(newsPhoto(entry.id)));
+const [latestHeadline] = headlines;
+const eligibleGuides = guides.filter(guide =>
+  guide.data.publishedAt.getTime() <= buildTime && guide.data.updatedAt.getTime() <= buildTime,
+);
+const [recentWithPhoto] = selectHomeGuides(eligibleGuides.filter(guide =>
+  buildTime - guide.data.updatedAt.getTime() <= recentGuideMs && Boolean(guidePhoto(guide.id)),
+));
+const [latestGuide] = selectHomeGuides(eligibleGuides);
+const guide = recentWithPhoto ?? eligibleGuides.find(entry => entry.id === starterGuide) ?? latestGuide;
+
+type Tile = { kind: "News" | "Guide"; href: string; title: string; date: Date; image?: string; filePhoto?: boolean };
+const newsTile = (entry: CollectionEntry<"news">, image?: string): Tile => ({
+  kind: "News", href: `/news/${entry.id}/`, title: entry.data.title, date: entry.data.publishedAt,
+  image, filePhoto: entry.id === qpointsStory && image === qatarFilePhoto,
+});
+const tiles = [
+  lead ? newsTile(lead, featured ? newsPhoto(lead.id)?.slug : undefined) : undefined,
+  guide ? {
+    kind: "Guide" as const, href: `/guides/${guide.id}/`,
+    title: guide.id === starterGuide ? "The UAE expat starter guide" : guide.data.title,
+    date: guide.data.updatedAt, image: guidePhoto(guide.id)?.slug,
+  } : undefined,
+  latestHeadline ? newsTile(latestHeadline, newsPhoto(latestHeadline.id)?.slug) : undefined,
+].filter((tile): tile is Tile => Boolean(tile));
+
+const dateLabel = (date: Date) => date.toLocaleDateString("en-GB", {
+  day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+});
+const leadSizes = "(max-width: 799px) min(78vw, 375px), (max-width: 1160px) 42vw, 464px";
+const supportingSizes = "(max-width: 799px) min(78vw, 375px), (max-width: 1160px) 28vw, 310px";
+---
+
+<div id="latest" class="dp-home-editorial" data-home-editorial>
+  <section aria-labelledby="home-editorial-title" data-editorial-rail>
+    <header class="dp-home-editorial-head"><h2 id="home-editorial-title">Latest News &amp; Guides</h2></header>
+    <ul class="dp-home-editorial-track" aria-labelledby="home-editorial-title" data-editorial-track tabindex="0" role="list">
+    {tiles.map((tile, index) => (
+      <li class:list={["dp-home-editorial-item", { "is-lead": index === 0, "is-text": !tile.image }]} data-home-story={tile.kind.toLowerCase()}>
+        <article>
+          {tile.image && (
+            <HomeQuadrantPhoto slug={tile.image} label={tile.filePhoto ? "File photo" : undefined} sizes={index === 0 ? leadSizes : supportingSizes} />
+          )}
+          <p class="dp-home-editorial-meta">
+            <span>{tile.kind}</span><span aria-hidden="true">·</span>
+            <time datetime={tile.date.toISOString().slice(0, 10)}>{tile.kind === "Guide" && "Updated "}{dateLabel(tile.date)}</time>
+          </p>
+          <h3><a href={tile.href} class="dp-home-editorial-link">{tile.title}</a></h3>
+        </article>
+      </li>
+    ))}
+    </ul>
+    {tiles.length === 0 && <p>No news or guides have been published yet.</p>}
+    <nav class="dp-home-editorial-links" aria-label="News and guides archives">
+      <a class="dp-home-editorial-action" href="/news/">All news <span aria-hidden="true">→</span></a>
+      <a id="home-guides" class="dp-home-editorial-action" href="/guides/">All guides <span aria-hidden="true">→</span></a>
+    </nav>
+  </section>
+  <script is:inline type="module" src="/scripts/home-feature-photo.mjs"></script>
+</div>
+
+<style>
+  .dp-home-editorial {
+    inline-size: min(calc(100% - 40px), var(--container-listing));
+    margin: clamp(24px, 3vw, 42px) auto clamp(16px, 3vw, 36px);
+    padding-block-end: 6px;
+    border-block-end: 1px solid var(--line);
+    color: var(--ink);
+  }
+  #latest, #home-guides { scroll-margin-block-start: calc(var(--dp-sticky-header-height) + 16px); }
+  .dp-home-editorial-head {
+    margin-block-end: 12px;
+    padding-block-end: 9px;
+    border-block-end: 1px solid var(--line);
+  }
+  h2 {
+    margin: 0;
+    font: 550 clamp(1.625rem, 3vw, 2.375rem)/1.1 var(--font-display);
+    letter-spacing: -.025em;
+  }
+  .dp-home-editorial-track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(78vw, 375px);
+    gap: clamp(12px, 2vw, 24px);
+    margin: 0;
+    padding: 4px 3px 10px;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: inline proximity;
+    scroll-padding-inline: 3px;
+    scrollbar-width: thin;
+  }
+  .dp-home-editorial-item {
+    --hp-quad-media-aspect: 16 / 9;
+    min-inline-size: 0;
+    scroll-snap-align: start;
+  }
+  .dp-home-editorial-item article { min-inline-size: 0; }
+  .dp-home-editorial-item.is-text article {
+    padding-block-start: 10px;
+    border-block-start: 2px solid var(--green);
+  }
+  .dp-home-editorial-meta {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px;
+    color: var(--ink-soft); margin: 9px 0 3px;
+    font: 500 .75rem/1.4 var(--font-ui);
+  }
+  .dp-home-editorial-meta span:first-child { color: var(--green); font-weight: 650; }
+  h3 { margin: 0; font: 500 clamp(1.25rem, 2vw, 1.5rem)/1.15 var(--font-display); text-wrap: pretty; overflow-wrap: anywhere; }
+  .is-lead h3 { font-size: clamp(1.4375rem, 2.4vw, 1.9rem); }
+  .dp-home-editorial-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--dp-ui-control);
+    color: inherit;
+    text-decoration: none;
+  }
+  .dp-home-editorial-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+  .dp-home-editorial-action {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--dp-ui-control);
+    gap: 5px;
+    color: var(--green);
+    font: 650 .8125rem/1.35 var(--font-ui);
+    text-decoration: none;
+  }
+  a:hover { text-decoration: underline; text-underline-offset: .15em; }
+  a:focus-visible, .dp-home-editorial-track:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  @media (min-width: 800px) {
+    .dp-home-editorial-track {
+      grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+      padding-block-end: 4px;
+    }
+    .dp-home-editorial .is-lead { --hp-quad-media-aspect: 24 / 9; }
+  }
+</style>

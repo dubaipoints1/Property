@@ -7,7 +7,7 @@
 // scroll-scrubbed reel is unchanged. Below it:
 //
 //   Dusk       compact, static proof and visual transition
-//   Front door four photo-led sections: news, guides, salary and cards
+//   Editorial  one mixed news and guides strip
 //   Tools      four task-led starting points and the deals index
 //   Explore    existing strategy and directory behind a native disclosure
 //   Close      how we work and where to follow new offers
@@ -19,11 +19,7 @@
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import PressStrip from "~/components/PressStrip.astro";
 import HomeJourneyHero from "~/components/HomeJourneyHero.astro";
-import HomeQuadrants from "~/components/HomeQuadrants.astro";
-import HomeReporting from "~/components/HomeReporting.astro";
-import HomeGuideQuadrant from "~/components/HomeGuideQuadrant.astro";
-import HomeSalaryQuadrant from "~/components/HomeSalaryQuadrant.astro";
-import HomeCardExamples from "~/components/HomeCardExamples.astro";
+import HomeEditorialStrip from "~/components/HomeEditorialStrip.astro";
 import { getCollection } from "astro:content";
 import { getActiveCards } from "~/lib/cardsData";
 import { hasUsableSalaryMinimum } from "~/lib/cardEligibility";
@@ -256,12 +252,7 @@ const DIRECTORY = [
     </p>
   </div>
 
-  <HomeQuadrants>
-    <HomeReporting />
-    <HomeGuideQuadrant />
-    <HomeSalaryQuadrant />
-    <HomeCardExamples />
-  </HomeQuadrants>
+  <HomeEditorialStrip guides={allGuides} />
 
   <!-- ── Starting points: reuse the existing #tools destination ────── -->
   <section class="hp-sec hp-sec-tools" id="tools" aria-labelledby="hp-tools-h">
@@ -418,8 +409,7 @@ const DIRECTORY = [
 
 
 <style>
-  /* Retain the opening transition and closing trust panel around the
-     new four-section grid. */
+  /* Keep the opening transition and closing trust panel. */
   .hp-dusk {
     position: relative;
     background: var(--navy-pin);

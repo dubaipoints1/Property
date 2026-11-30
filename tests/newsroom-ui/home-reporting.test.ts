@@ -66,42 +66,51 @@ test("empty and small editions remain honest and invalid timestamps fail closed"
   assert.throws(() => selectHomeReporting([story("invalid", "invalid")], at("2026-11-30")), /Invalid editorial date/);
 });
 
-test("Latest News keeps native links, headings and dates independent of its optional photograph", async () => {
-  const source = readFileSync("src/components/HomeReporting.astro", "utf8");
+test("Latest News & Guides uses one native title link per tile, and publication dates for news", async () => {
+  const filename = "src/components/HomeEditorialStrip.astro";
+  const source = readFileSync(filename, "utf8");
   const parsed = await parse(source);
   assert.ok(parsed.ast);
-  const compiled = await transform(source, { filename: "src/components/HomeReporting.astro" });
+  const compiled = await transform(source, { filename });
   assert.equal(compiled.diagnostics.filter(x => x.severity === 1).length, 0);
   assert.match(source, /getCollection\("news"\)/);
   assert.equal((source.match(/id="latest"/g) ?? []).length, 1);
-  assert.match(source, />Latest News<\/h2>/);
+  assert.match(source, /<h2 id="home-editorial-title">Latest News (?:&amp;|&) Guides<\/h2>/);
   assert.match(source, /href="\/news\/">All news/);
+  assert.match(source, /href="\/guides\/">All guides/);
   assert.doesNotMatch(source, /Latest reporting|From the news desk|Read the report/);
-  assert.match(source, /aria-labelledby="home-reporting-title"/);
-  assert.match(source, /data-home-quadrant="news"/);
-  assert.match(source, /datetime=\{isoDay\(lead\.data\.publishedAt\)\}/);
-  assert.match(source, /datetime=\{isoDay\(post\.data\.publishedAt\)\}/);
-  assert.match(source, /const \[post\] = headlines/);
-  assert.doesNotMatch(source, /headlines\.map|lead\.data\.description/);
-  assert.equal((source.match(/href=\{`\/news\/\$\{lead\.id\}\/`\}/g) ?? []).length, 1, "one focus stop for the lead, not duplicate Read more and headline links");
-  assert.doesNotMatch(source, /<script|<video|client:|data-hp-anim|is-pending|aria-live|setInterval|setTimeout|opacity:|display:\s*none|line-clamp|slate-/);
-  assert.match(source, /featured && lead \? featurePhoto\(lead\.id\) : undefined/);
-  assert.match(source, /\{photo && <HomeQuadrantPhoto slug=\{photo\.slug\} label=\{filePhoto \? "File photo" : undefined\}/);
+  assert.match(source, /aria-labelledby="home-editorial-title"/);
+  assert.match(source, /kind: "News", href: \x60\/news\/\$\{entry\.id\}\/\x60, title: entry\.data\.title, date: entry\.data\.publishedAt/);
+  assert.match(source, /<span>\{tile\.kind\}<\/span>/);
+  assert.match(source, /const \[latestHeadline\] = headlines/);
+  assert.doesNotMatch(source, /headlines\.map|(?:lead|guide|entry)\.data\.description/);
+  assert.equal((source.match(/href=\{tile\.href\}/g) ?? []).length, 1, "no duplicate Read more link");
+  assert.doesNotMatch(source, /<video|client:|data-hp-anim|is-pending|aria-live|setInterval|setTimeout|opacity:|display:\s*none|line-clamp|slate-/);
+  assert.match(source, /lead \? newsTile\(lead, featured \? newsPhoto\(lead\.id\)\?\.slug : undefined\)/);
+  assert.match(source, /<HomeQuadrantPhoto slug=\{tile\.image\} label=\{tile\.filePhoto \? "File photo" : undefined\}/);
 });
 
-test("the Guides quadrant uses a published guide, real stock and its recorded update date", async () => {
-  const filename = "src/components/HomeGuideQuadrant.astro";
-  const source = readFileSync(filename, "utf8");
-  const compiled = await transform(source, { filename });
-  assert.equal(compiled.diagnostics.filter(x => x.severity === 1).length, 0);
-  assert.match(source, /id="home-guides"[^>]+data-home-quadrant="guides"/);
-  assert.match(source, /href="\/guides\/"[^>]+>All guides/);
+test("the guide tile uses eligible guides, cleared photography and the recorded update date", () => {
+  const source = readFileSync("src/components/HomeEditorialStrip.astro", "utf8");
+  assert.match(source, /id="home-guides"[^>]+href="\/guides\/">All guides/);
   assert.match(source, /guide\.data\.publishedAt\.getTime\(\) <= buildTime && guide\.data\.updatedAt\.getTime\(\) <= buildTime/);
   assert.match(source, /buildTime - guide\.data\.updatedAt\.getTime\(\) <= recentGuideMs && Boolean\(guidePhoto\(guide\.id\)\)/);
-  assert.match(source, /getStockEntry\(`guide-\$\{id\}`\)/);
+  assert.match(source, /clearedPhoto\(\x60guide-\$\{id\}\x60\)/);
+  assert.match(source, /const entry = getStockEntry\(slug\)/);
   assert.match(source, /entry\?\.source === "pexels" \|\| entry\?\.source === "unsplash"/);
-  assert.match(source, /const guide = recentWithPhoto \?\? guides\.find\(guide => guide\.id === starterGuide\) \?\?/);
-  assert.match(source, /\{photo && <HomeQuadrantPhoto slug=\{photo\.slug\}/);
-  assert.match(source, /datetime=\{guide\.data\.updatedAt\.toISOString\(\)\.slice\(0, 10\)\}>Updated \{dateLabel\(guide\.data\.updatedAt\)\}/);
-  assert.doesNotMatch(source, /<script|guide\.data\.description|<video|client:|Newest guide/);
+  assert.match(source, /const guide = recentWithPhoto \?\? eligibleGuides\.find\(entry => entry\.id === starterGuide\) \?\? latestGuide/);
+  assert.match(source, /kind: "Guide" as const, href: \x60\/guides\/\$\{guide\.id\}\/\x60,[\s\S]*?date: guide\.data\.updatedAt/);
+  assert.match(source, /datetime=\{tile\.date\.toISOString\(\)\.slice\(0, 10\)\}>\{tile\.kind === "Guide" && "Updated "\}\{dateLabel\(tile\.date\)\}/);
+  assert.doesNotMatch(source, /Newest guide/);
+});
+
+test("optional photos remain credited and deferred until the mixed rail is reached", () => {
+  const loader = readFileSync("public/scripts/home-feature-photo.mjs", "utf8");
+  const photo = readFileSync("src/components/HomeQuadrantPhoto.astro", "utf8");
+  assert.match(loader, /querySelectorAll\("[^"]*\[data-home-editorial\][^"]* \[data-home-quadrant-photo\]"\)/);
+  assert.match(loader, /IntersectionObserver/);
+  assert.match(loader, /if \(!isIntersecting\) continue/);
+  assert.match(photo, /<template data-home-quadrant-image>/);
+  assert.match(photo, /<noscript><StockImage\b[^>]*loading="lazy"/);
+  assert.match(photo, /<figcaption>[\s\S]*?<ImageCredit slug=\{slug\}/);
 });

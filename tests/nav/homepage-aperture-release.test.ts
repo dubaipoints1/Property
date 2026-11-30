@@ -18,8 +18,9 @@ test("selected production hero reuses existing media, real links and one control
   assert.match(component, /href="#tools"/);
   assert.equal((index.match(/id="tools"/g) ?? []).length, 1);
   assert.match(component, /href="#latest"/);
-  assert.equal((index.match(/<HomeReporting\s*\/>/g) ?? []).length, 1);
-  assert.equal((read("src/components/HomeReporting.astro").match(/id="latest"/g) ?? []).length, 1);
+  assert.equal((index.match(/<HomeEditorialStrip\b[^>]*\/>/g) ?? []).length, 1);
+  assert.equal((read("src/components/HomeEditorialStrip.astro").match(/id="latest"/g) ?? []).length, 1);
+  assert.doesNotMatch(index, /id="latest"/);
   assert.match(component, /Fly further\./);
   assert.match(component, /Pay less\./);
   assert.match(component, /initialiseHomeJourney\(\)/);
