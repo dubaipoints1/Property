@@ -2,46 +2,42 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { parse, transform } from "@astrojs/compiler";
-import { HOME_REPORTING_PIN, selectHomeReporting } from "../../src/lib/homeReporting.ts";
+import { selectHomeReporting } from "../../src/lib/homeReporting.ts";
 
 const at = (date: string) => new Date(date);
 const story = (id: string, publishedAt = "2026-11-30T00:00:00Z") => ({
   id, data: { publishedAt: at(publishedAt) },
 });
-const stories = [story("a-latest"), story(HOME_REPORTING_PIN.id), story("b-latest"), story("c-latest"), story("d-latest"), story("older", "2026-11-29T00:00:00Z")];
+const stories = [story("d-latest"), story("lead", "2026-11-30T09:00:00Z"), story("b-latest"), story("c-latest"), story("a-latest"), story("older", "2026-11-29T00:00:00Z")];
 
-test("the reviewed Hatta lead is an explicit, build-time pin with four unique dated headlines", () => {
+test("the latest publication leads with four unique dated headlines", () => {
   const copy = [...stories];
   const selected = selectHomeReporting(stories, at("2026-11-30T12:00:00Z"));
-  assert.equal(selected.lead?.id, HOME_REPORTING_PIN.id);
+  assert.equal(selected.lead?.id, "lead");
   assert.deepEqual(selected.headlines.map(x => x.id), ["a-latest", "b-latest", "c-latest", "d-latest"]);
   assert.equal(new Set([selected.lead, ...selected.headlines].map(x => x?.id)).size, 5);
   assert.deepEqual(stories, copy, "selection does not reorder caller data");
   assert.equal(selected.lead, stories[1], "the original article and publication date survive");
 });
 
-test("pin falls back to publication chronology at its exact exclusive build boundary", () => {
-  assert.equal(selectHomeReporting(stories, at("2026-12-03T14:59:59.999Z")).lead?.id, HOME_REPORTING_PIN.id);
-  for (const build of ["2026-12-03T15:00:00Z", "2026-12-04T00:00:00Z"]) {
-    const selected = selectHomeReporting(stories, at(build));
-    assert.equal(selected.lead?.id, "a-latest");
-    assert.equal(selected.headlines.length, 4);
-  }
+test("a newer story becomes the lead when its publication time arrives", () => {
+  const next = story("next", "2026-12-01T09:00:00Z");
+  assert.equal(selectHomeReporting([...stories, next], at("2026-12-01T08:59:59.999Z")).lead?.id, "lead");
+  assert.equal(selectHomeReporting([...stories, next], at("2026-12-01T09:00:00Z")).lead, next);
 });
 
-test("missing, disabled or malformed pin never fabricates a lead or drops a recent story", () => {
-  for (const pin of [null, { id: "missing", until: "2026-12-03T15:00:00Z" }, { id: HOME_REPORTING_PIN.id, until: "invalid" }]) {
-    assert.equal(selectHomeReporting(stories, at("2026-11-30T12:00:00Z"), pin).lead?.id, "a-latest");
-  }
+test("deterministic same-date ordering does not depend on input order", () => {
+  const reversed = [...stories].reverse();
+  assert.deepEqual(selectHomeReporting(reversed, at("2026-11-30T12:00:00Z")), selectHomeReporting(stories, at("2026-11-30T12:00:00Z")));
 });
 
 test("future entries, duplicate IDs and a guide-like update cannot create false freshness", () => {
   const old = { ...story("old", "2026-01-01T00:00:00Z"), data: { publishedAt: at("2026-01-01"), updatedAt: at("2026-11-30") } };
-  const selected = selectHomeReporting([old, ...stories, story("a-latest", "2026-11-29T00:00:00Z"), story("not-published", "2026-12-01T00:00:00Z")], at("2026-11-30T12:00:00Z"), null);
-  assert.equal(selected.lead?.id, "a-latest");
-  assert.equal(selected.lead?.data.publishedAt.toISOString(), "2026-11-30T00:00:00.000Z");
-  assert.ok(!selected.headlines.some(x => ["a-latest", "not-published", "old"].includes(x.id)));
-  assert.equal(selectHomeReporting([story(HOME_REPORTING_PIN.id, "2026-12-01T00:00:00Z"), story("already-published")], at("2026-11-30T12:00:00Z")).lead?.id, "already-published");
+  const selected = selectHomeReporting([old, ...stories, story("lead", "2026-11-29T00:00:00Z"), story("not-published", "2026-12-01T00:00:00Z")], at("2026-11-30T12:00:00Z"));
+  assert.equal(selected.lead?.id, "lead");
+  assert.equal(selected.lead?.data.publishedAt.toISOString(), "2026-11-30T09:00:00.000Z");
+  assert.ok(!selected.headlines.some(x => ["lead", "not-published", "old"].includes(x.id)));
+  assert.equal(selectHomeReporting([story("tomorrow", "2026-12-01T00:00:00Z"), story("already-published")], at("2026-11-30T12:00:00Z")).lead?.id, "already-published");
 });
 
 test("empty and small editions remain honest and invalid timestamps fail closed", () => {

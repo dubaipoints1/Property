@@ -3,8 +3,7 @@ import { getCollection } from "astro:content";
 import { selectHomeReporting } from "~/lib/homeReporting";
 import { newsDeskLabel } from "~/lib/homeNews";
 
-// Build-time selection only. Do not imply the deployed page has a live clock
-// or that the temporary editorial lead expires without another deployment.
+// Use the newest published coverage at build time, not a pinned preview story.
 const { lead, headlines } = selectHomeReporting(await getCollection("news"), new Date());
 const dateLabel = (date: Date) => date.toLocaleDateString("en-GB", {
   day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
