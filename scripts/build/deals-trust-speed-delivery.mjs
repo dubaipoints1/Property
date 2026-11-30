@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseFragment } from "parse5";
 import { inlineExactRouteStyles, STYLE_IDENTITY_TOKEN } from "./programme-style-delivery.mjs";
 import { transformDealsTrustStyles } from "./home-style-delivery.mjs";
-import { MANN_DEAL_ROUTE, withYasDealNormalFace, YAS_DEAL_ROUTE, yasDealNormalFace } from "./yas-deal-normal-delivery.mjs";
+import { MANN_DEAL_ROUTE, useSharedNormalForArchivedDeal, withYasDealNormalFace, YAS_DEAL_ROUTE, yasDealNormalFace } from "./yas-deal-normal-delivery.mjs";
 import routes from "./deals-trust-speed-routes.json" with { type: "json" };
 
 const sourceSha = "48bc8861b9b2ca9300747cad4fd6a3b4ac3028d364df00bd1b72097baa75e509";
@@ -44,8 +44,9 @@ export async function dealsTrustFace(plan = routes) {
 }
 
 export function transformDealTrust(html, readCss, exactFace, normal) {
-  const identified = normal ? (normal.route === MANN_DEAL_ROUTE ? "mann-deal" : "yas-deal") : null;
-  const result = transformDealsTrustStyles(normal ? withYasDealNormalFace(html,normal) : html, readCss, identified);
+  const compact = normal && !useSharedNormalForArchivedDeal(html,normal) ? normal : null;
+  const identified = compact ? (compact.route === MANN_DEAL_ROUTE ? "mann-deal" : "yas-deal") : null;
+  const result = transformDealsTrustStyles(compact ? withYasDealNormalFace(html,compact) : html, readCss, identified);
   const head = /<head\b[^>]*>([\s\S]*?)<\/head\s*>/i.exec(result.html);
   if (!head) throw Error("Deal/Trust head missing");
   const existing = [...head[1].matchAll(STYLE_IDENTITY_TOKEN)].map(([t]) => t)
