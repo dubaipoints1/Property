@@ -104,7 +104,9 @@ test("homepage source retains hero anchor/motion hooks and renders distinct corr
   assert.match(reporting, /newsDeskLabel\(post\.data\.beat\)/);
   assert.match(reporting, /datetime=\{isoDay\(post\.data\.publishedAt\)\}/);
   assert.match(source, /Updated \{fmtLong\(guide\.data\.updatedAt\)\}/);
-  assert.doesNotMatch(reporting, /<script|is-pending|client:/);
+  assert.doesNotMatch(reporting, /is-pending|client:/);
+  assert.deepEqual(reporting.match(/<script[^>]*>/g), ['<script is:inline type="module" src="/scripts/home-feature-photo.mjs">'],
+    "news stays static apart from the optional image delivery module");
   assert.equal(find(root, node => node.name === "HomeJourneyHero").length, 1);
   assert.doesNotMatch(readFileSync("src/lib/homeNews.ts", "utf8"), /Date\.now|new Date\(/, "selection must not manufacture fresh dates");
 });
