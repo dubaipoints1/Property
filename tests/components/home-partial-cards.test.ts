@@ -7,9 +7,11 @@ import { readFileSync } from "node:fs";
 // unconfirmed figure carries its own "Pending".
 test("homepage featured cards use shared pending salary and limited source-record labels", () => {
   const page = readFileSync("src/pages/index.astro", "utf8");
-  assert.match(page, /minSalary: cardSalaryLabel\(c, \{ perMonth: true \}\)/);
-  assert.match(page, /limited: cardHasUnresolvedTerms\(c\)/);
-  assert.match(page, /c\.limited \? "Source checked" : "Verified"/);
+  const examples = readFileSync("src/components/HomeCardExamples.astro", "utf8");
+  const selection = readFileSync("src/lib/homeCardExamples.ts", "utf8");
+  assert.match(selection, /value: cardSalaryLabel\(card\)/);
+  assert.match(selection, /partial: cardHasUnresolvedTerms\(card\)/);
+  assert.match(examples, /example\.partial \? "This is a partial source profile; some terms still need confirmation\."/);
   assert.doesNotMatch(page, /terms pending/);
   assert.doesNotMatch(page, /desc: `Rank \$\{cards\.length\} cards/);
   assert.doesNotMatch(page, /against verified card data|verified card database/);

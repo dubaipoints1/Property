@@ -31,7 +31,7 @@ test("three guide updates have a separate selection and cannot displace any of s
   assert.equal(selectHomeNews(reporting).length, 6);
   assert.deepEqual(selectHomeGuides(guides).map(entry => entry.id), ["review-c", "review-b", "review-a"]);
   const source = readFileSync("src/pages/index.astro", "utf8");
-  assert.match(source, /const latestNews = selectHomeNews\(allNews\)/);
+  assert.match(source, /<HomeReporting \/>/);
   assert.match(source, /const latestGuides = selectHomeGuides\(allGuides\)/);
   assert.doesNotMatch(source, /const latest(?:\s*:\s*[^=]+)?\s*=\s*\[/, "no mixed news/guide edition");
 });
@@ -93,17 +93,18 @@ const has = (node: Node, name: string) => node.attributes?.some(attribute => att
 test("homepage source retains hero anchor/motion hooks and renders distinct correctly dated editions", async () => {
   const source = readFileSync("src/pages/index.astro", "utf8");
   const root = (await parse(source)).ast as unknown as Node;
-  const latest = find(root, node => node.name === "section" && node.attributes?.some(attribute => attribute.name === "id" && attribute.value === "latest"));
+  const reporting = readFileSync("src/components/HomeReporting.astro", "utf8");
+  const reportingRoot = (await parse(reporting)).ast as unknown as Node;
+  const latest = find(reportingRoot, node => node.name === "section" && node.attributes?.some(attribute => attribute.name === "id" && attribute.value === "latest"));
   assert.equal(latest.length, 1);
-  assert.ok(has(latest[0], "data-hp-anim"));
+  assert.equal(has(latest[0], "data-hp-anim"), false, "reading is available immediately");
   assert.equal(find(latest[0], node => has(node, "data-home-news")).length, 1);
   assert.equal(find(latest[0], node => has(node, "data-home-guides")).length, 0);
-  assert.match(source, /latestNews\.map\(\(post, i\)/);
-  assert.match(source, /newsDeskLabel\(post\.data\.beat\)/);
-  assert.match(source, /newsCategoryLabel\(post\.data\.category\)/);
-  assert.match(source, /datetime=\{post\.data\.publishedAt\.toISOString\(\)\.slice\(0, 10\)\}/);
+  assert.match(reporting, /headlines\.map\(post/);
+  assert.match(reporting, /newsDeskLabel\(post\.data\.beat\)/);
+  assert.match(reporting, /datetime=\{isoDay\(post\.data\.publishedAt\)\}/);
   assert.match(source, /Updated \{fmtLong\(guide\.data\.updatedAt\)\}/);
-  assert.match(source, /<NewsListingVisual id=\{post.id\} compact \/>/);
+  assert.doesNotMatch(reporting, /<script|is-pending|client:/);
   assert.equal(find(root, node => node.name === "HomeJourneyHero").length, 1);
   assert.doesNotMatch(readFileSync("src/lib/homeNews.ts", "utf8"), /Date\.now|new Date\(/, "selection must not manufacture fresh dates");
 });

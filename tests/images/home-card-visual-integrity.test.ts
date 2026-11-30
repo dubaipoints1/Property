@@ -9,7 +9,8 @@ import { getCardArt } from "../../src/lib/cardArt.ts";
 // branch has rendered in a browser. A separate disposable missing-art build
 // and viewport inspection remain part of release QA. Source URL/dimensions do
 // not replace visual acceptance of the issuer pixels. No issuer/network fetch.
-const home = readFileSync("src/pages/index.astro", "utf8");
+const home = readFileSync("src/components/HomeCardExamples.astro", "utf8");
+const selection = readFileSync("src/lib/homeCardExamples.ts", "utf8");
 const livePlus = "hsbc-live-plus";
 const acceptedImage = "https://www.hsbc.ae/content/dam/hsbc/en/images/16-9/14248-hsbc-live-plus-visa-signature-vertical-card-face-800x450.jpg";
 const acceptedPage = "https://www.hsbc.ae/credit-cards/compare/live-plus-credit-card/";
@@ -46,37 +47,27 @@ async function tree(source: string): Promise<Node> {
 }
 
 function missingArtContract(root: Node): Located {
-  const panels = locate(root, node => attribute(node, "data-home-card-image")?.value === "unavailable");
+  const panels = locate(root, node => classNames(node).includes("is-missing"));
   assert.equal(panels.length, 1, "the no-art branch must have one explicit unavailable panel");
   const panel = panels[0];
   assert.equal(panel.node.name, "span");
-  assert.deepEqual(classNames(panel.node), ["hp-tile", "is-missing"]);
-  assert.equal(attribute(panel.node, "data-home-card-image")?.kind, "quoted");
-
-  // A hidden ancestor would make the honest disclosure inaccessible too.
-  for (const node of [...panel.ancestors, ...locate(panel.node, () => true).map(item => item.node)]) {
+  assert.deepEqual(classNames(panel.node), ["dp-home-example-art", "is-missing"]);
+  for (const node of [...panel.ancestors, panel.node]) {
     for (const name of ["aria-hidden", "hidden", "inert"]) {
       assert.equal(attribute(node, name), undefined, `unavailable disclosure must not have ${name}`);
     }
   }
-  const contents = locate(panel.node, node => node.type !== "text").map(item => item.node);
-  assert.deepEqual(contents.map(node => node.name), ["span", "span", "span"], "no drawn chip, network mark, image, SVG or canvas in the missing-art branch");
-  assert.deepEqual(contents.slice(1).map(classNames), [["hp-missing-label"], ["hp-missing-hint"]]);
-  assert.deepEqual(contents.slice(1).map(node => text(node).trim().replace(/\s+/g, " ")), ["Issuer card image unavailable", "Read the card review →"]);
-  for (const node of contents) {
-    const allowed = node === panel.node ? ["class", "data-home-card-image"] : ["class"];
-    assert.deepEqual((node.attributes ?? []).map(item => item.name).sort(), allowed.sort(), "no style/tone/network/generated-card attributes");
-  }
-  assert.equal(locate(panel.node, node => node.type === "expression").length, 0, "missing art is a static disclosure, not a plausible product face");
-
+  assert.equal(locate(panel.node, node => node.type !== "text").length, 1, "no synthetic card, SVG or hidden promotion");
+  assert.equal(text(panel.node).trim(), "Issuer image unavailable");
+  assert.deepEqual((panel.node.attributes ?? []).map(item => item.name), ["class"]);
   const condition = [...panel.ancestors].reverse().find(node => node.type === "expression");
-  assert.ok(condition, "missing art must belong to the actual artwork conditional");
-  const conditionText = (condition.children ?? []).filter(node => node.type === "text").map(node => node.value ?? "").join("");
-  assert.match(conditionText, /^c\.art\s*\?\s*\([\s\S]*\)\s*:\s*\([\s\S]*\)$/);
+  assert.ok(condition, "the disclosure must be the actual no-art branch");
+  const expression = (condition.children ?? []).filter(node => node.type === "text").map(node => node.value ?? "").join("");
+  assert.match(expression, /example\.art\s*\?/);
   const branches = (condition.children ?? []).filter(node => node.type === "element");
   assert.equal(branches.length, 2);
-  assert.deepEqual(classNames(branches[0]), ["hp-tile", "is-art"]);
-  assert.equal(branches[1], panel.node, "the unavailable panel must be the no-art branch, not detached decorative copy");
+  assert.ok(attribute(branches[0], "data-home-pick-art"));
+  assert.equal(branches[1], panel.node);
   return panel;
 }
 
@@ -104,29 +95,19 @@ function ratio(value: string): number {
 }
 
 function containedSlotContract(source: string): void {
-  const slotRatio = ratio(declaration(source, ".hp-tile", "aspect-ratio"));
-  assert.ok(slotRatio >= 1.4 && slotRatio <= 1.8, "uniform landscape slots, not a landscape-shaped crop of portrait art");
-  assert.equal(ratio(declaration(source, ".hp-tile.is-art", "aspect-ratio")), slotRatio);
-  assert.equal(declaration(source, ".hp-tile", "width"), "100%");
-  const maximum = declaration(source, ".hp-tile", "max-width");
-  assert.match(maximum, /^\d+px$/);
-  assert.ok(parseFloat(maximum) >= 320 && parseFloat(maximum) <= 480, "art slot remains bounded on wide displays");
-  assert.equal(declaration(source, ".hp-tile", "min-width"), "0");
-  assert.equal(declaration(source, ".hp-tile", "box-sizing"), "border-box");
-  for (const property of ["width", "height", "max-width", "max-height"]) {
-    assert.equal(declaration(source, ".hp-tile.is-art img", property), "100%");
+  const slotRatio = ratio(declaration(source, ".dp-home-example-art", "aspect-ratio"));
+  assert.ok(slotRatio >= 1.4 && slotRatio <= 1.8, "uniform landscape slots without cropping portrait art");
+  assert.equal(declaration(source, ".dp-home-example-art", "inline-size"), "100%");
+  assert.equal(declaration(source, ".dp-home-example-visual", "max-inline-size"), "100%");
+  for (const property of ["inline-size", "block-size", "max-inline-size", "max-block-size"]) {
+    assert.equal(declaration(source, ".dp-home-example-art img", property), "100%");
   }
-  assert.equal(declaration(source, ".hp-tile.is-art img", "object-fit"), "contain");
-  assert.equal(declaration(source, ".hp-tile.is-art img", "min-height"), "0");
-  assert.equal(declaration(source, ".hp-tile.is-art img", "min-width"), "0");
-  assert.equal(declaration(source, ".hp-tile.is-missing", "display"), "flex");
-  assert.equal(declaration(source, ".hp-tile.is-missing", "background"), "var(--shade-1)");
-  assert.equal(declaration(source, ".hp-tile.is-missing::after", "display"), "none");
-  assert.equal(declaration(source, ".hp-verified", "display"), "block");
-  for (const selector of [".hp-tile.is-missing", ".hp-missing-label", ".hp-missing-hint", ".hp-verified"]) {
-    assert.doesNotMatch(rules(source, selector).join(";"), /(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:[;\s]|$)|font-size\s*:\s*0(?:[;\s]|$)|color\s*:\s*transparent|clip-path\s*:\s*inset\((?:50|100)%)/);
-  }
-  assert.doesNotMatch(source, /\.hp-(?:chip|network)\b|\.hp-tile\.(?:gold|navy|green)\b/, "retired fake-face styling must not return");
+  assert.equal(declaration(source, ".dp-home-example-art img", "object-fit"), "contain");
+  assert.equal(declaration(source, ".dp-home-example-art img", "min-block-size"), "0");
+  assert.equal(declaration(source, ".dp-home-example-art img", "min-inline-size"), "0");
+  assert.equal(declaration(source, ".dp-home-example-art.is-missing", "background"), "var(--shade-1)");
+  assert.doesNotMatch(rules(source, ".dp-home-example-art.is-missing").join(";"), /(?:display\s*:\s*none|visibility\s*:\s*hidden|opacity\s*:\s*0(?:[;\s]|$))/);
+  assert.doesNotMatch(source, /\.(?:hp|dp-home-example)-(?:chip|network)\b/, "retired fake-face styling must not return");
 }
 
 test("homepage no-art source branch is visible, explicit and contains no synthetic card face", async () => {
@@ -138,18 +119,18 @@ test("unresolved slugs remain unresolved independently of today's homepage card 
   const manifest = JSON.parse(readFileSync("data/card-art/manifest.json", "utf8"));
   assert.equal(Object.hasOwn(manifest, sentinel), false);
   assert.equal(getCardArt(sentinel), undefined, "the resolver must not invent or borrow another product's image");
-  assert.match(home, /art:\s*getCardArt\(c\.slug\)/);
+  assert.match(home, /art:\s*getCardArt\(example\.slug\)/);
 });
 
 test("missing-art source guard rejects hidden disclosure and reintroduced chip/network/tone faces", async () => {
-  const opening = '<span class="hp-tile is-missing" data-home-card-image="unavailable">';
+  const opening = '<span class="dp-home-example-art is-missing">';
   assert.ok(home.includes(opening), "sentinels must actually alter the checked branch");
   const mutations = [
     home.replace(opening, opening.replace(">", ' aria-hidden="true">')),
     home.replace(opening, opening + '<span class="hp-chip">Chip</span>'),
     home.replace(opening, opening + '<span class="hp-network">VISA</span>'),
-    home.replace(opening, '<span class={`hp-tile ${c.tone}`} data-home-card-image="unavailable">'),
-    home.replace("Issuer card image unavailable", "HSBC Live+"),
+    home.replace(opening, '<span class={`dp-home-example-art ${example.tone}`}>'),
+    home.replace("Issuer image unavailable", "HSBC Live+"),
   ];
   for (const source of mutations) {
     assert.notEqual(source, home);
@@ -159,7 +140,7 @@ test("missing-art source guard rejects hidden disclosure and reintroduced chip/n
 
 test("real-art source uses resolver path, intrinsic dimensions, descriptive alt and visible issuer credit", async () => {
   const root = await tree(home);
-  const art = locate(root, node => classNames(node).includes("is-art") && classNames(node).includes("hp-tile"));
+  const art = locate(root, node => attribute(node, "data-home-pick-art") !== undefined);
   assert.equal(art.length, 1);
   const images = locate(art[0].node, node => node.name === "img");
   assert.equal(images.length, 2);
@@ -170,25 +151,26 @@ test("real-art source uses resolver path, intrinsic dimensions, descriptive alt 
   const imageAttributes = ({ node }: Located) => node.attributes?.map(({ name, kind, value }) => ({ name, kind, value }));
   assert.deepEqual(imageAttributes(images[0]), imageAttributes(images[1]), "viewport and no-script variants must use the exact same issuer art and metadata");
   const image = images[0].node;
-  for (const [name, value] of [["src", "`/${c.art.file}`"], ["width", "c.art.width"], ["height", "c.art.height"], ["alt", "`${c.name} card, as shown by ${c.bankName}`"]]) {
+  for (const [name, value] of [["src", "`/${example.art.file}`"], ["width", "example.art.width"], ["height", "example.art.height"], ["alt", "`${example.card.name}, as shown by ${example.bankName}`"]]) {
     assert.equal(attribute(image, name)?.kind, "expression", name);
     assert.equal(attribute(image, name)?.value, value, name);
   }
   assert.equal(attribute(image, "aria-hidden"), undefined);
-  const credit = locate(root, node => classNames(node).includes("hp-verified"));
+  const credit = locate(root, node => node.name === "figcaption");
   assert.equal(credit.length, 1);
-  assert.match(text(credit[0].node), /c\.art\s*\?\s*` · card image: \$\{c\.bankName\}`\s*:\s*""/);
+  assert.match(text(credit[0].node), /Card image:\s*example\.bankName/);
+  assert.equal(locate(credit[0].node, node => node.type === "expression").length, 1);
   assert.equal(attribute(credit[0].node, "aria-hidden"), undefined);
-  assert.match(home, /verified:\s*new Date\(c\.lastVerified\)/);
-  assert.doesNotMatch(home, /verified:\s*[^\n]*(?:fetchedAt|c\.art)/, "image sourcing must not promote financial-verification dates");
+  assert.match(selection, /const recordedAt = new Date\(card\.lastVerified\)/);
+  assert.doesNotMatch(selection, /recordedAt\s*=\s*[^\n]*(?:fetchedAt|\.art)/, "image sourcing must not promote financial-verification dates");
 });
 
 test("portrait and landscape artwork share bounded slots and retain contain geometry in source CSS", () => {
   containedSlotContract(home);
   for (const source of [
     home.replace("object-fit: contain", "object-fit: cover"),
-    home.replace("max-width: 420px", "max-width: 100vw"),
-    home.replace("aspect-ratio: 1.586", "aspect-ratio: 0.63"),
+    home.replace("max-inline-size: 100%; }", "max-inline-size: 100vw; }"),
+    home.replace("aspect-ratio: 16 / 10", "aspect-ratio: 0.63"),
   ]) {
     assert.notEqual(source, home);
     assert.throws(() => containedSlotContract(source));

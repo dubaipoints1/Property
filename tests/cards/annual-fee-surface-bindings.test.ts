@@ -82,8 +82,10 @@ test("actual Product graph omits held or unavailable Offers, retaining product i
 });
 
 test("listings, SpecCard, homepage and review hero share the same provenance-aware annual label", () => {
-  for (const file of ["src/components/cards/SpecCard.astro", "src/pages/cards/index.astro", "src/pages/cards/cashback.astro", "src/pages/cards/islamic.astro", "src/pages/cards/miles.astro", "src/pages/cards/perks/[perk].astro", "src/pages/cards/salary/[point].astro", "src/pages/banks/[slug].astro", "src/pages/index.astro", "src/layouts/CardReviewLayout.astro"])
+  for (const file of ["src/components/cards/SpecCard.astro", "src/pages/cards/index.astro", "src/pages/cards/cashback.astro", "src/pages/cards/islamic.astro", "src/pages/cards/miles.astro", "src/pages/cards/perks/[perk].astro", "src/pages/cards/salary/[point].astro", "src/pages/banks/[slug].astro", "src/lib/homeCardExamples.ts", "src/layouts/CardReviewLayout.astro"])
     assert.match(read(file), /annualFeeLabel\(/, file);
+  assert.match(read("src/components/HomeCardExamples.astro"), /selectHomeCardExamples\(getActiveCards\(\)\)/);
+  assert.match(read("src/lib/homeCardExamples.ts"), /value: cardFeeAmountLabel\(card\)/);
   assert.match(read("src/components/cards/SpecCard.astro"), /feeLabel\.amount === "Pending" \? "annual fee pending"/);
   for (const card of getActiveCards().filter(card => cardFeeNeedsReview(card, "annualFee"))) {
     const qual = card.slug === "emirates-nbd-marriott-bonvoy-world" ? "waiver advertised" : null;
