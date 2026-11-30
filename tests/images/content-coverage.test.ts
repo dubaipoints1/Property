@@ -22,6 +22,18 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-hatta-art-creator-camp-december-family-sessions":
+    "Text-led official family-event timetable and registration limits; no licensed scene or confirmed attendance.",
+  "news-dib-noon-minutes-thursday-dib25-december-2026":
+    "Text-led issuer checkout terms; no image implies eligibility or a tested discount.",
+  "news-cathay-asia-miles-partner-awards-january-2027":
+    "Text-led partner-award ticketing rules; no aircraft or inventory image implies verified award availability.",
+  "news-gha-ja-the-resort-dubai-double-discovery-dollars-december":
+    "Text-led issuer booking conditions; no resort image implies a reviewed room or stay.",
+  "news-qatar-privilege-club-lower-qpoints-thresholds-18-december":
+    "Text-led programme threshold and renewal rules; no route or inventory represented.",
+  "guide-paying-abroad-local-currency-versus-aed-card-check":
+    "Text-led retail payment comparison; no image implies a tested terminal, issuer transaction, or fee saving.",
   "deal-citi-intercontinental-rak-flexible-rate": "Text-led issuer offer. No property photograph or inventory was verified for the promotion.",
   "deal-dib-talabat-weekend-dib25": "Text-led issuer offer using the existing licensed talabat partner mark; no campaign photograph cleared.",
   "bank-sharjah-islamic-bank": "Text-led issuer fee references; no cleared bank or campaign artwork.",
