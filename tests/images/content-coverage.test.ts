@@ -22,6 +22,20 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-dubai-eid-al-etihad-metro-and-public-parking-2026":
+    "Text-led RTA timetable; no event attendance, live station state or parking availability is depicted.",
+  "news-etihad-abu-dhabi-stopover-hotel-december-blackouts-2026":
+    "Text-led stopover terms; no hotel image or route image claims an available room or changed flight.",
+  "news-adib-talabat-eid-al-etihad-app-card-checkout-2026":
+    "Text-led issuer checkout rules; no unlicensed card or app imagery or checked transaction.",
+  "news-yas-winter-spectacular-check-two-park-ticket-dates":
+    "Text-led organiser ticket comparison; no cleared character or event art and no visit claimed.",
+  "news-address-winter-uae-one-night-book-by-23-december":
+    "Text-led operator offer conditions without a pictured room, first-hand stay or checked inventory.",
+  "news-adib-temporary-covered-card-limit-increase-ends-20-december":
+    "Text-led issuer notice; no credit approval, change in account state or issuer art depicted.",
+  "guide-uae-flight-ticket-same-passenger-name-correction":
+    "Text-led carrier procedures; no passenger, ticket record or private travel document depicted.",
   "news-hatta-art-creator-camp-december-family-sessions":
     "Text-led official family-event timetable and registration limits; no licensed scene or confirmed attendance.",
   "news-dib-noon-minutes-thursday-dib25-december-2026":
