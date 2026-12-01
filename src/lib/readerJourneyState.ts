@@ -23,6 +23,13 @@ export const CARD_FILTER_OPTIONS = {
 } as const;
 export const CARD_FILTER_KEYS = ["salary", "spend", "prefer", "network", "fee", "include_invite_only", "include_legacy"] as const;
 export type CardFilterKey = typeof CARD_FILTER_KEYS[number];
+
+/** Start from the review's reward type, not the card's eligibility threshold. */
+export function cardReviewFinderHref(earnUnit = ""): string {
+  const prefer = /cashback/i.test(earnUnit) ? "cashback" : /mile|avios/i.test(earnUnit) ? "miles" : "points";
+  return `/cards/finder/?${new URLSearchParams({ prefer })}`;
+}
+
 export interface CardFinderState {
   salary?: number;
   spend: typeof CARD_FILTER_OPTIONS.spend[number];

@@ -27,7 +27,8 @@ import { cardArtSrcset } from "~/lib/stockDerivatives";
 import HeroImage from "~/components/cards/HeroImage.astro";
 import { annualFeeLabel, formatEarnRate, welcomeBonusHeadline, formatAED } from "~/lib/cardsDataFormat";
 import { getActiveCards, getCardData } from "~/lib/cardsData";
-import { cardFxFeeLabel, cardFxNeedsReview, cardFeeNeedsReview } from "~/lib/cardFeeFacts";
+import { cardFxFeeLabel, cardFxNeedsReview, cardFeeAmountLabel, cardFeeNeedsReview } from "~/lib/cardFeeFacts";
+import { cardReviewFinderHref } from "~/lib/readerJourneyState";
 import { matchupsForCard, matchupSlug } from "~/data/cardMatchups";
 import { getCollection } from "astro:content";
 import type { CardData } from "~/lib/cardsData";
@@ -222,6 +223,11 @@ const relatedCards = getActiveCards()
   .map(({ c }) => c);
 const compareHref = slug ? `/cards/compare/?cards=${[slug, ...relatedCards.slice(0, 2).map((c) => c.slug)].join(",")}` : "/cards/compare/";
 const cardData = slug ? getCardData(slug) : undefined;
+// These reviewed pages have a direct target on their existing eligibility text.
+const showDecisionLinks = slug === "liv-cashback" || slug === "citi-cashback" || slug === "emirates-nbd-skywards-signature";
+const joiningFeeSummary = slug === "emirates-nbd-skywards-signature" && cardData
+  ? cardFeeAmountLabel(cardData, "joiningFee")
+  : null;
 const issuerDocuments = cardData?.publicIssuerReferences?.documents;
 const issuerLinks = issuerDocuments ? [] : sources;
 const publishedIncome = cardData?.eligibility.publishedMinMonthlyIncome;
@@ -349,9 +355,15 @@ const schema = {
         </ol>
       </nav>
       <h1>{heading ?? title}</h1>
-      <dl class="dp-card-summary-facts">
+      <dl class:list={["dp-card-summary-facts", { "dp-card-summary-facts--fee-pair": joiningFeeSummary !== null }]}>
+        {joiningFeeSummary !== null && (
+          <div>
+            <dt>Joining fee (year 1)</dt>
+            <dd>{joiningFeeSummary}</dd>
+          </div>
+        )}
         <div>
-          <dt>{cardData?.standardFeeConditions ? "Standard annual fee" : "Annual fee"}</dt>
+          <dt>{joiningFeeSummary !== null ? "Renewal fee" : cardData?.standardFeeConditions ? "Standard annual fee" : "Annual fee"}</dt>
           <dd>{recurringFee.amount}</dd>
           {(recurringFee.qual || vatQualifier) && <dd class="detail">{[recurringFee.qual, vatQualifier].filter(Boolean).join(" · ")}</dd>}
         </div>
@@ -370,6 +382,7 @@ const schema = {
               : minSalary === null ? "Pending" : formatAED(minSalary)}
           </dd>
           {publishedIncome !== undefined && <dd class="detail">Other eligibility conditions pending</dd>}
+          {showDecisionLinks && <dd class="detail"><a class="dp-card-eligibility-link" href="#review-eligibility">See eligibility details</a></dd>}
         </div>
         <div>
           <dt>FX markup</dt>
@@ -399,6 +412,7 @@ const schema = {
         : welcomeBonusStrap && <p class="dp-card-summary-bonus"><strong>Welcome bonus:</strong> {welcomeBonusStrap}</p>}
       <div class="dp-utility-actions">
         <a class="dp-ui-action dp-ui-primary" href={compareOtherCards ? "/cards/compare/" : compareHref}>{compareOtherCards ? "Compare other cards" : "Compare cards"}</a>
+        {showDecisionLinks && <a class="dp-ui-action dp-ui-secondary" href={cardReviewFinderHref(earnUnit)}>Find cards for your salary</a>}
         {issuerLinks.length > 0 && <a class="dp-ui-action dp-ui-secondary" href="#card-review-sources">See issuer sources</a>}
       </div>
     </div>
@@ -648,6 +662,15 @@ const schema = {
     overflow-wrap: anywhere;
   }
   .dp-card-summary-facts .detail { color: var(--ink-soft); font: 500 .75rem/1.35 var(--font-ui); }
+  .dp-card-summary-facts--fee-pair { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dp-card-eligibility-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--dp-ui-control, 44px);
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: .14em;
+  }
   .dp-card-summary-proof, .dp-card-summary-verdict, .dp-card-summary-bonus {
     margin: 10px 0 0;
     color: var(--ink-soft);
@@ -671,14 +694,17 @@ const schema = {
   }
   .dp-card-summary-art img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
   .dp-card-review-sources { scroll-margin-block-start: calc(var(--dp-sticky-header-height, 81px) + 16px); }
-  .dp-cr-body :global(:is(#adib-smiles-fx-terms, #adib-smiles-welcome-terms, .dp-dated-offer-heading)) {
+  .dp-cr-body :global(:is(#adib-smiles-fx-terms, #adib-smiles-welcome-terms, #review-eligibility, .dp-dated-offer-heading)) {
     scroll-margin-block-start: calc(var(--dp-sticky-header-height, 92px) + 16px);
   }
   @media (max-width: 719.98px) {
     .dp-card-summary-figure { inline-size: min(100%, 12rem); }
+    .dp-card-summary-facts--fee-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dp-card-summary-facts--fee-pair > div:nth-child(n+3) { border-block-start: 1px solid var(--line); }
+    .dp-card-summary-facts--fee-pair > div:nth-child(3) { border-inline-start: 0; }
   }
   @media (max-width: 359.98px) {
     .dp-card-summary-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .dp-card-summary-facts > div:nth-child(3) { grid-column: 1 / -1; border-block-start: 1px solid var(--line); border-inline-start: 0; }
+    .dp-card-summary-facts:not(.dp-card-summary-facts--fee-pair) > div:nth-child(3) { grid-column: 1 / -1; border-block-start: 1px solid var(--line); border-inline-start: 0; }
   }
 </style>
