@@ -1,0 +1,54 @@
+---
+import { getCollection } from "astro:content";
+import { getActiveCards } from "~/lib/cardsData";
+import { getCardArt } from "~/lib/cardArt";
+import { cardArtSrcset } from "~/lib/stockDerivatives";
+import { selectHomeCardExamples } from "~/lib/homeCardExamples";
+
+const banks = await getCollection("banks");
+const picks = selectHomeCardExamples(getActiveCards()).map(example => ({
+  ...example,
+  bankName: banks.find(bank => bank.id === example.card.bank)?.data.name ?? example.card.bank,
+  art: getCardArt(example.slug),
+}));
+const topicLabels = {
+  "first-card": "First card",
+  "everyday-cashback": "Everyday cashback",
+  "travel-miles": "Travel & miles",
+} as const;
+const artSizes = "(max-width: 374px) 94px, (max-width: 899px) 108px, 126px";
+---
+
+<section id="home-card-picks" class="dp-home-picks" aria-labelledby="hp-cards-h" data-home-picks>
+  <header class="dp-home-picks-head">
+    <h2 id="hp-cards-h">Credit card picks</h2>
+    <a class="dp-home-picks-all" href="/cards/">All cards <span aria-hidden="true">→</span></a>
+  </header>
+  {picks.length > 0 ? (
+    <>
+      <p class="dp-home-picks-note"><span>Examples, not a ranking.</span>{picks.length > 1 && <span class="dp-home-picks-hint">Swipe to browse <span aria-hidden="true">→</span></span>}</p>
+      <ul class="dp-home-picks-rail" role="list" aria-label="Credit card examples" tabindex="0" data-home-picks-rail>
+        {picks.map(pick => (
+          <li data-home-pick={pick.slug}>
+            <a class="dp-home-picks-link" href={pick.reviewHref} aria-labelledby={`home-pick-title-${pick.slug}`}>
+              {pick.art ? (
+                <span class="dp-home-picks-art" data-home-pick-art>
+                  <template data-home-pick-photo><img src={`/${pick.art.file}`} srcset={cardArtSrcset(pick.slug, pick.art)} sizes={artSizes} width={pick.art.width} height={pick.art.height} alt="" loading="lazy" decoding="async" /></template>
+                  <noscript><img src={`/${pick.art.file}`} srcset={cardArtSrcset(pick.slug, pick.art)} sizes={artSizes} width={pick.art.width} height={pick.art.height} alt="" loading="lazy" decoding="async" /></noscript>
+                </span>
+              ) : <span class="dp-home-picks-art is-missing">Issuer image unavailable</span>}
+              <span class="dp-home-picks-copy">
+                <span class="dp-home-picks-topic">{topicLabels[pick.id]}</span>
+                <span class="dp-home-picks-name" id={`home-pick-title-${pick.slug}`}>{pick.card.name}</span>
+                <span class="dp-home-picks-credit">{pick.art ? `Card image: ${pick.bankName}` : pick.bankName}</span>
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  ) : (
+    <p class="dp-home-picks-note">No card examples are available. <a class="dp-home-picks-all" href="/cards/finder/">Try Card Finder</a>.</p>
+  )}
+  {picks.some(pick => pick.art) && <script is:inline type="module" src="/scripts/home-pick-art.mjs"></script>}
+</section>

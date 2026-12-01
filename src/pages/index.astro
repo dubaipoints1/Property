@@ -20,6 +20,7 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
 import PressStrip from "~/components/PressStrip.astro";
 import HomeJourneyHero from "~/components/HomeJourneyHero.astro";
 import HomeEditorialStrip from "~/components/HomeEditorialStrip.astro";
+import HomeCardPicks from "~/components/HomeCardPicks.astro";
 import { getCollection } from "astro:content";
 import { getActiveCards } from "~/lib/cardsData";
 import { hasUsableSalaryMinimum } from "~/lib/cardEligibility";
@@ -272,6 +273,8 @@ const DIRECTORY = [
     </ul>
   </section>
 
+  <HomeCardPicks />
+
   <details class="hp-more-tools">
     <summary>More tools and site links</summary>
 
@@ -463,6 +466,36 @@ const DIRECTORY = [
   .hp-tools a { inline-size: 100%; }
   .hp-tools .ar, .hp-tools-head .hp-tools-deals { color: var(--green); }
   .hp-tools a:hover, .hp-tools-head .hp-tools-deals:hover { text-decoration: underline; text-underline-offset: .16em; }
+
+  /* Keep the manual picks shelf in the homepage stylesheet delivery path. */
+  :global(.dp-home-picks) { inline-size: min(calc(100% - 40px), calc(var(--container-listing) - 64px)); margin: 0 auto 24px; padding-block-start: 12px; border-block-start: 1px solid var(--line); }
+  :global(.dp-home-picks-head), :global(.dp-home-picks-note) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; }
+  :global(.dp-home-picks-head h2) { margin: 0; font: 500 clamp(1.5rem, 2.6vw, 2rem)/1.1 var(--font-display); color: var(--ink); letter-spacing: -.02em; }
+  :global(.dp-home-picks-all) { display: inline-flex; min-block-size: var(--dp-ui-control, 44px); align-items: center; gap: 6px; color: var(--green); text-decoration: none; font: 650 .8125rem/1.35 var(--font-ui); }
+  :global(.dp-home-picks-note) { justify-content: start; margin: 0 0 9px; color: var(--ink-soft); font: 500 .75rem/1.45 var(--font-ui); }
+  :global(.dp-home-picks-hint) { margin-inline-start: auto; color: var(--green); }
+  :global(.dp-home-picks-rail) { display: grid; grid-auto-flow: column; grid-auto-columns: min(79vw, 300px); gap: 12px; margin: 0; padding: 4px 3px 10px; list-style: none; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline proximity; scroll-padding-inline: 3px; scrollbar-width: thin; }
+  :global(.dp-home-picks-rail > li) { min-inline-size: 0; scroll-snap-align: start; }
+  :global(.dp-home-picks-link) { display: grid; grid-template-columns: 94px minmax(0, 1fr); align-items: center; gap: 10px; block-size: 100%; min-block-size: var(--dp-ui-control, 44px); border: 1px solid var(--line); border-radius: 8px; padding: 10px; color: var(--ink); text-decoration: none; }
+  :global(.dp-home-picks-link:hover) { background: var(--shade-1); }
+  :global(.dp-home-picks-link:hover .dp-home-picks-name), :global(.dp-home-picks-all:hover) { text-decoration: underline; text-underline-offset: .15em; }
+  :global(.dp-home-picks :is(a, ul):focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
+  :global(.dp-home-picks-art) { position: relative; display: grid; place-items: center; inline-size: 100%; aspect-ratio: 16 / 10; }
+  :global(.dp-home-picks-art img) { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; object-fit: contain; }
+  :global(.dp-home-picks-art.is-missing) { text-align: center; padding: 4px; background: var(--shade-1); color: var(--ink-soft); font: 500 .6875rem/1.3 var(--font-ui); }
+  :global(.dp-home-picks-copy) { display: grid; gap: 4px; min-inline-size: 0; overflow-wrap: anywhere; }
+  :global(.dp-home-picks-topic) { color: var(--green); font: 650 .6875rem/1.3 var(--font-ui); }
+  :global(.dp-home-picks-name) { font: 550 1.0625rem/1.1 var(--font-display); text-wrap: pretty; }
+  :global(.dp-home-picks-credit) { color: var(--ink-soft); font: 400 .6875rem/1.4 var(--font-ui); }
+  @media (min-width: 375px) {
+    :global(.dp-home-picks-link) { grid-template-columns: 108px minmax(0, 1fr); }
+  }
+  @media (min-width: 900px) {
+    :global(.dp-home-picks) { inline-size: min(calc(100% - 96px), calc(var(--container-listing) - 64px)); }
+    :global(.dp-home-picks-hint) { display: none; }
+    :global(.dp-home-picks-rail) { grid-auto-columns: minmax(0, 1fr); gap: 16px; }
+    :global(.dp-home-picks-link) { grid-template-columns: 126px minmax(0, 1fr); padding: 12px; gap: 14px; }
+  }
 
   .hp-more-tools { inline-size: min(calc(100% - 40px), calc(var(--container-listing) - 64px)); margin: 0 auto 24px; border-block: 1px solid var(--line); }
   .hp-more-tools summary { min-block-size: 44px; padding: 11px 4px; color: var(--green); cursor: pointer; font: 650 .875rem/1.45 var(--font-ui); }
