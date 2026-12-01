@@ -40,13 +40,27 @@ test("the rail uses only live unranked catalogue selections and manifest-backed 
 test("reading, focus, swipe and review links do not depend on the deferred artwork script", () => {
   assert.match(source, /<ul\b[^>]*role="list"[^>]*tabindex="0"[^>]*data-home-picks-rail/);
   assert.match(source, /Swipe to browse/);
-  assert.match(home, /\.dp-home-picks-rail\) \{[^}]*overflow-x: auto;[^}]*scroll-snap-type: inline proximity/);
-  assert.match(home, /\.dp-home-picks-rail > li\) \{[^}]*scroll-snap-align: start/);
-  assert.match(home, /\.dp-home-picks :is\(a, ul\):focus-visible\)/);
+  assert.match(home, /\.dp-home-picks-rail\) \{[^}]*overflow-x: auto;[^}]*scroll-snap-type: inline mandatory/);
+  assert.match(home, /\.dp-home-picks-rail > li\) \{[^}]*scroll-snap-align: center/);
+  assert.match(home, /\.dp-home-picks :is\(a, ul, button\):focus-visible\)/);
   assert.match(home, /\.dp-home-picks-link\) \{[^}]*min-block-size: var\(--dp-ui-control, 44px\)/);
   assert.match(home, /\.dp-home-picks-art img\) \{[^}]*object-fit: contain/);
   assert.doesNotMatch(home, /\.dp-home-picks-art noscript\) \{[^}]*display:/,
     "Do not override the browser's no-script gating; with JS on the fallback HTML is literal text");
   assert.doesNotMatch(home.split("/* Keep the manual picks shelf")[1]?.split(".hp-more-tools")[0] ?? "",
     /scroll-behavior:\s*smooth|animation:|transition:|overflow:\s*hidden/);
+});
+
+test("the card artwork is unboxed; mobile arrows enhance rather than replace native swipe", () => {
+  const linkStyles = home.match(/\.dp-home-picks-link\) \{([^}]+)}/)?.[1];
+  assert.ok(linkStyles);
+  assert.match(linkStyles, /justify-items: center/);
+  assert.doesNotMatch(linkStyles, /\b(?:background|border|box-shadow)[\w-]*\s*:/);
+  assert.match(source, /data-home-picks-nav hidden/);
+  assert.match(source, /aria-label="Previous card" aria-controls="hp-cards-rail"/);
+  assert.match(source, /aria-label="Next card" aria-controls="hp-cards-rail"/);
+  assert.match(source, /<ul id="hp-cards-rail"\s/);
+  assert.match(source, /role="status" data-home-picks-status/);
+  assert.match(home, /\.dp-home-picks-status\) \{[^}]*overflow: clip;[^}]*clip-path: inset\(50%\)/);
+  assert.match(home, /data-home-picks-enhanced\] > li:not\(\[data-home-pick-current\]\):not\(:focus-within\) \.dp-home-picks-copy\) \{ opacity: 0; }/);
 });

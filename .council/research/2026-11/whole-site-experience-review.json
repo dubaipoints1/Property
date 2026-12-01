@@ -26,6 +26,12 @@
       "previous": [{"file": "src/pages/index.astro", "lines": [400, 410, 568]}],
       "reason": "The editorial strip moves existing source addresses without changing hero motion or the earlier audit finding."
     },
+    "homepageCardPicksPreviewReferenceRefresh": {
+      "asOf": "2026-12-01",
+      "finding": "F11",
+      "previous": [{"file": "src/pages/index.astro", "lines": [391, 401, 558]}],
+      "reason": "The card picks preview shifts the existing below-hero motion source addresses without changing that behaviour or the audit finding."
+    },
     "productionSha": "651fb0506cc03f5821e0d28659043c57eee76062",
     "previewBase": "https://b56c0664.dubaipoints.pages.dev",
     "routeCount": 322,
@@ -2331,15 +2337,15 @@
       "sources": [
         {
           "file": "src/pages/index.astro",
-          "line": 391
+          "line": 394
         },
         {
           "file": "src/pages/index.astro",
-          "line": 401
+          "line": 404
         },
         {
           "file": "src/pages/index.astro",
-          "line": 558
+          "line": 600
         }
       ]
     },

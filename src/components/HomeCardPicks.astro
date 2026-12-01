@@ -16,7 +16,7 @@ const topicLabels = {
   "everyday-cashback": "Everyday cashback",
   "travel-miles": "Travel & miles",
 } as const;
-const artSizes = "(max-width: 374px) 94px, (max-width: 899px) 108px, 126px";
+const artSizes = "(max-width: 407px) calc(100vw - 128px), (min-width: 900px) 254px, 280px";
 ---
 
 <section id="home-card-picks" class="dp-home-picks" aria-labelledby="hp-cards-h" data-home-picks>
@@ -26,8 +26,7 @@ const artSizes = "(max-width: 374px) 94px, (max-width: 899px) 108px, 126px";
   </header>
   {picks.length > 0 ? (
     <>
-      <p class="dp-home-picks-note"><span>Examples, not a ranking.</span>{picks.length > 1 && <span class="dp-home-picks-hint">Swipe to browse <span aria-hidden="true">→</span></span>}</p>
-      <ul class="dp-home-picks-rail" role="list" aria-label="Credit card examples" tabindex="0" data-home-picks-rail>
+      <ul id="hp-cards-rail" class="dp-home-picks-rail" role="list" aria-label="Credit card examples" tabindex="0" data-home-picks-rail>
         {picks.map(pick => (
           <li data-home-pick={pick.slug}>
             <a class="dp-home-picks-link" href={pick.reviewHref} aria-labelledby={`home-pick-title-${pick.slug}`}>
@@ -46,9 +45,25 @@ const artSizes = "(max-width: 374px) 94px, (max-width: 899px) 108px, 126px";
           </li>
         ))}
       </ul>
+      <footer class="dp-home-picks-meta">
+        {picks.length > 1 && <>
+          <span class="dp-home-picks-hint" data-home-picks-hint>Swipe to browse <span aria-hidden="true">→</span></span>
+          <div class="dp-home-picks-nav" data-home-picks-nav hidden>
+            <button type="button" aria-label="Previous card" aria-controls="hp-cards-rail" aria-disabled="true" data-home-picks-prev>
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 4-6 6 6 6" /></svg>
+            </button>
+            <span class="dp-home-picks-index" aria-hidden="true" data-home-picks-index>1 / {picks.length}</span>
+            <button type="button" aria-label="Next card" aria-controls="hp-cards-rail" data-home-picks-next>
+              <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m8 4 6 6-6 6" /></svg>
+            </button>
+            <span class="dp-home-picks-status" role="status" data-home-picks-status></span>
+          </div>
+        </>}
+        <p class="dp-home-picks-note">Examples, not a ranking.</p>
+      </footer>
     </>
   ) : (
     <p class="dp-home-picks-note">No card examples are available. <a class="dp-home-picks-all" href="/cards/finder/">Try Card Finder</a>.</p>
   )}
-  {picks.some(pick => pick.art) && <script is:inline type="module" src="/scripts/home-pick-art.mjs"></script>}
+  {(picks.length > 1 || picks.some(pick => pick.art)) && <script is:inline type="module" src="/scripts/home-pick-art.mjs"></script>}
 </section>
