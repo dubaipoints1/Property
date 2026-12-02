@@ -46,10 +46,13 @@ function scene(mode: "modern" | "older" | "unrelated") {
   }
   const document = { querySelector(selector: string) {
     assert.equal(selector, '[aria-labelledby="hp-cards-h"]');
-    return mode === "unrelated" ? null : { querySelectorAll(inner: string) {
-      assert.equal(inner, "[data-home-pick-art]");
-      return slots;
-    } };
+    return mode === "unrelated" ? null : {
+      querySelectorAll(inner: string) {
+        assert.equal(inner, "[data-home-pick-art]");
+        return slots;
+      },
+      querySelector() { return null; },
+    };
   } };
   runInNewContext(loader, { document, window: mode === "modern" ? { IntersectionObserver: Observer } : {}, IntersectionObserver: Observer });
   return { calls, slots, pending, notify };
