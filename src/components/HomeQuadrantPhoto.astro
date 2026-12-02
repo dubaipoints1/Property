@@ -3,14 +3,14 @@ import StockImage from "~/components/StockImage.astro";
 import ImageCredit from "~/components/ImageCredit.astro";
 import { getStockEntry } from "~/lib/stockManifest";
 
-interface Props { slug: string; label?: string }
+interface Props { slug: string; label?: string; sizes?: string }
 const { slug, label } = Astro.props;
 const entry = getStockEntry(slug);
 // Public site stock cleared for reuse; a generic quadrant must not imply that
 // the named bank, offer or article event is depicted.
 const photo = entry?.source === "pexels" || entry?.source === "unsplash" ? entry : undefined;
 const credit = photo && `${photo.photographer} / ${photo.source === "pexels" ? "Pexels" : "Unsplash"}`;
-const sizes = "(max-width: 739px) calc(100vw - 64px), (max-width: 1240px) calc(50vw - 72px), 510px";
+const sizes = Astro.props.sizes ?? "(max-width: 739px) calc(100vw - 64px), (max-width: 1240px) calc(50vw - 72px), 510px";
 ---
 
 {photo && (

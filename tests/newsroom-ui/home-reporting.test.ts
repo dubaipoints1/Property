@@ -66,42 +66,46 @@ test("empty and small editions remain honest and invalid timestamps fail closed"
   assert.throws(() => selectHomeReporting([story("invalid", "invalid")], at("2026-11-30")), /Invalid editorial date/);
 });
 
-test("Latest News keeps native links, headings and dates independent of its optional photograph", async () => {
-  const source = readFileSync("src/components/HomeReporting.astro", "utf8");
-  const parsed = await parse(source);
-  assert.ok(parsed.ast);
-  const compiled = await transform(source, { filename: "src/components/HomeReporting.astro" });
+test("News & Guides uses one credited photo, a native grid and distinct headings", async () => {
+  const filename = "src/components/HomeEditorialStrip.astro";
+  const source = readFileSync(filename, "utf8");
+  assert.ok((await parse(source)).ast);
+  const compiled = await transform(source, { filename });
   assert.equal(compiled.diagnostics.filter(x => x.severity === 1).length, 0);
   assert.match(source, /getCollection\("news"\)/);
   assert.equal((source.match(/id="latest"/g) ?? []).length, 1);
-  assert.match(source, />Latest News<\/h2>/);
+  assert.match(source, /<h2 id="home-editorial-title">News &amp; Guides<\/h2>/);
+  assert.match(source, /aria-labelledby="home-editorial-title"/);
   assert.match(source, /href="\/news\/">All news/);
-  assert.doesNotMatch(source, /Latest reporting|From the news desk|Read the report/);
-  assert.match(source, /aria-labelledby="home-reporting-title"/);
-  assert.match(source, /data-home-quadrant="news"/);
-  assert.match(source, /datetime=\{isoDay\(lead\.data\.publishedAt\)\}/);
-  assert.match(source, /datetime=\{isoDay\(post\.data\.publishedAt\)\}/);
-  assert.match(source, /const \[post\] = headlines/);
-  assert.doesNotMatch(source, /headlines\.map|lead\.data\.description/);
-  assert.equal((source.match(/href=\{`\/news\/\$\{lead\.id\}\/`\}/g) ?? []).length, 1, "one focus stop for the lead, not duplicate Read more and headline links");
-  assert.doesNotMatch(source, /<script|<video|client:|data-hp-anim|is-pending|aria-live|setInterval|setTimeout|opacity:|display:\s*none|line-clamp|slate-/);
-  assert.match(source, /featured && lead \? featurePhoto\(lead\.id\) : undefined/);
-  assert.match(source, /\{photo && <HomeQuadrantPhoto slug=\{photo\.slug\} label=\{filePhoto \? "File photo" : undefined\}/);
+  assert.match(source, /href="\/guides\/">All guides/);
+  assert.equal((source.match(/<HomeQuadrantPhoto /g) ?? []).length, 1);
+  assert.match(source, /<HomeQuadrantPhoto slug=\{photo\.slug\} label=\{filePhoto \? "File photo" : undefined\}/);
+  assert.match(source, /span>\{leadIsNewest \? "Latest news" : "Featured"\}/);
+  assert.match(source, /span>\{leadIsNewest \? "News" : "Latest news"\}/);
+  assert.match(source, /data-home-editorial-latest=\{leadIsNewest \? "true" : undefined\}/);
+  assert.match(source, /data-home-editorial-latest=\{leadIsNewest \? undefined : "true"\}/);
+  assert.match(source, /<h3><a href=[^\n]+>\{lead\.data\.title\}<\/a><\/h3>/);
+  assert.match(source, /<h3><a href=[^\n]+>\{nextHeadline\.data\.title\}<\/a><\/h3>/);
+  assert.doesNotMatch(source, /data-editorial-track|scroll-snap|overflow-x|headlines\.map|\.description|line-clamp|autoplay|client:/);
 });
 
-test("the Guides quadrant uses a published guide, real stock and its recorded update date", async () => {
-  const filename = "src/components/HomeGuideQuadrant.astro";
-  const source = readFileSync(filename, "utf8");
-  const compiled = await transform(source, { filename });
-  assert.equal(compiled.diagnostics.filter(x => x.severity === 1).length, 0);
-  assert.match(source, /id="home-guides"[^>]+data-home-quadrant="guides"/);
-  assert.match(source, /href="\/guides\/"[^>]+>All guides/);
-  assert.match(source, /guide\.data\.publishedAt\.getTime\(\) <= buildTime && guide\.data\.updatedAt\.getTime\(\) <= buildTime/);
-  assert.match(source, /buildTime - guide\.data\.updatedAt\.getTime\(\) <= recentGuideMs && Boolean\(guidePhoto\(guide\.id\)\)/);
-  assert.match(source, /getStockEntry\(`guide-\$\{id\}`\)/);
+test("the one guide uses both publication and review eligibility, not photo recency", () => {
+  const source = readFileSync("src/components/HomeEditorialStrip.astro", "utf8");
+  assert.match(source, /id="home-guides"[^>]+href="\/guides\/">All guides/);
+  assert.match(source, /const \[guide\] = selectHomeGuides\(guides\.filter/);
+  assert.match(source, /entry\.data\.publishedAt\.getTime\(\) <= buildTime && entry\.data\.updatedAt\.getTime\(\) <= buildTime/);
+  assert.match(source, /datetime=\{isoDay\(guide\.data\.updatedAt\)\}>Updated \{dateLabel\(guide\.data\.updatedAt\)\}/);
   assert.match(source, /entry\?\.source === "pexels" \|\| entry\?\.source === "unsplash"/);
-  assert.match(source, /const guide = recentWithPhoto \?\? guides\.find\(guide => guide\.id === starterGuide\) \?\?/);
-  assert.match(source, /\{photo && <HomeQuadrantPhoto slug=\{photo\.slug\}/);
-  assert.match(source, /datetime=\{guide\.data\.updatedAt\.toISOString\(\)\.slice\(0, 10\)\}>Updated \{dateLabel\(guide\.data\.updatedAt\)\}/);
-  assert.doesNotMatch(source, /<script|guide\.data\.description|<video|client:|Newest guide/);
+  assert.doesNotMatch(source, /recentWithPhoto|guidePhoto/);
+});
+
+test("the optional lead photo remains credited and deferred until readers reach the section", () => {
+  const loader = readFileSync("public/scripts/home-feature-photo.mjs", "utf8");
+  const photo = readFileSync("src/components/HomeQuadrantPhoto.astro", "utf8");
+  assert.match(loader, /querySelectorAll\("[^"]*\[data-home-editorial\][^"]* \[data-home-quadrant-photo\]"\)/);
+  assert.match(loader, /IntersectionObserver/);
+  assert.match(loader, /if \(!isIntersecting\) continue/);
+  assert.match(photo, /<template data-home-quadrant-image>/);
+  assert.match(photo, /<noscript><StockImage\b[^>]*loading="lazy"/);
+  assert.match(photo, /<figcaption>[\s\S]*?<ImageCredit slug=\{slug\}/);
 });

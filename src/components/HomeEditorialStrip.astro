@@ -1,0 +1,126 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import HomeQuadrantPhoto from "~/components/HomeQuadrantPhoto.astro";
+import { orderNews, selectHomeGuides } from "~/lib/homeNews";
+import { selectHomeReporting } from "~/lib/homeReporting";
+import { getStockEntry } from "~/lib/stockManifest";
+
+interface Props { guides: CollectionEntry<"guides">[] }
+const { guides } = Astro.props;
+const now = new Date();
+const buildTime = now.getTime();
+
+// Cleared airline file photo; it does not depict the announcement.
+const qpointsStory = "qatar-privilege-club-lower-qpoints-thresholds-18-december";
+const qatarFilePhoto = "news-qatar-privilege-club-my-list-booking-avios-for-others";
+const newsPhoto = (id: string) => {
+  const entry = getStockEntry(id === qpointsStory ? qatarFilePhoto : `news-${id}`);
+  return entry?.source === "pexels" || entry?.source === "unsplash" ? entry : undefined;
+};
+
+const { lead, headlines, featured } = selectHomeReporting(await getCollection("news"), now, entry => Boolean(newsPhoto(entry.id)));
+const [nextHeadline] = headlines;
+const leadIsNewest = !nextHeadline || (lead && orderNews([lead, nextHeadline])[0] === lead);
+const photo = featured && lead ? newsPhoto(lead.id) : undefined;
+const filePhoto = lead?.id === qpointsStory && photo?.slug === qatarFilePhoto;
+const [guide] = selectHomeGuides(guides.filter(entry =>
+  entry.data.publishedAt.getTime() <= buildTime && entry.data.updatedAt.getTime() <= buildTime,
+));
+const isoDay = (date: Date) => date.toISOString().slice(0, 10);
+const dateLabel = (date: Date) => date.toLocaleDateString("en-GB", {
+  day: "numeric", month: "short", year: date.getUTCFullYear() === now.getUTCFullYear() ? undefined : "numeric", timeZone: "UTC",
+});
+const leadSizes = "(max-width: 759px) calc(100vw - 40px), (max-width: 1200px) 58vw, 670px";
+---
+
+<section id="latest" class="dp-home-editorial" aria-labelledby="home-editorial-title" data-home-editorial>
+  <header class="dp-home-editorial-head">
+    <h2 id="home-editorial-title">News &amp; Guides</h2>
+  </header>
+  <div class:list={["dp-home-editorial-grid", { "has-lead": lead }]} data-editorial-grid>
+    {lead && (
+      <article class="dp-home-editorial-lead" data-home-story="news" data-home-editorial-lead data-home-editorial-latest={leadIsNewest ? "true" : undefined}>
+        {photo && <HomeQuadrantPhoto slug={photo.slug} label={filePhoto ? "File photo" : undefined} sizes={leadSizes} />}
+        <p class="dp-home-editorial-meta">
+          <span>{leadIsNewest ? "Latest news" : "Featured"}</span><span aria-hidden="true">·</span>
+          <time datetime={isoDay(lead.data.publishedAt)}>{dateLabel(lead.data.publishedAt)}</time>
+        </p>
+        <h3><a href={`/news/${lead.id}/`}>{lead.data.title}</a></h3>
+      </article>
+    )}
+    <div class="dp-home-editorial-support">
+      {(nextHeadline || guide) && (
+        <ul class="dp-home-editorial-stories" role="list">
+          {nextHeadline && (
+            <li data-home-story="news" data-home-editorial-latest={leadIsNewest ? undefined : "true"}>
+              <p class="dp-home-editorial-meta">
+                <span>{leadIsNewest ? "News" : "Latest news"}</span><span aria-hidden="true">·</span>
+                <time datetime={isoDay(nextHeadline.data.publishedAt)}>{dateLabel(nextHeadline.data.publishedAt)}</time>
+              </p>
+              <h3><a href={`/news/${nextHeadline.id}/`}>{nextHeadline.data.title}</a></h3>
+            </li>
+          )}
+          {guide && (
+            <li data-home-story="guide">
+              <p class="dp-home-editorial-meta">
+                <span>Guide</span><span aria-hidden="true">·</span>
+                <time datetime={isoDay(guide.data.updatedAt)}>Updated {dateLabel(guide.data.updatedAt)}</time>
+              </p>
+              <h3><a href={`/guides/${guide.id}/`}>{guide.data.title}</a></h3>
+            </li>
+          )}
+        </ul>
+      )}
+      {!lead && !guide && <p class="dp-home-editorial-empty">No news or guides have been published yet.</p>}
+      <nav class="dp-home-editorial-links" aria-label="News and guides archives">
+        <a href="/news/">All news <span aria-hidden="true">→</span></a>
+        <a id="home-guides" href="/guides/">All guides <span aria-hidden="true">→</span></a>
+      </nav>
+    </div>
+  </div>
+  {photo && <script is:inline type="module" src="/scripts/home-feature-photo.mjs"></script>}
+</section>
+
+<style>
+  .dp-home-editorial {
+    inline-size: min(calc(100% - 40px), calc(var(--container-listing) - 64px));
+    margin: clamp(22px, 3vw, 40px) auto 16px;
+    border-block-end: 1px solid var(--line);
+    color: var(--ink);
+  }
+  #latest, #home-guides { scroll-margin-block-start: calc(var(--dp-sticky-header-height) + 16px); }
+  .dp-home-editorial-head { margin-block-end: 14px; }
+  h2, h3 { margin: 0; }
+  h2 { font: 550 clamp(1.625rem, 3vw, 2.375rem)/1.1 var(--font-display); letter-spacing: -.025em; }
+  .dp-home-editorial-grid, .dp-home-editorial-support, .dp-home-editorial-lead { min-inline-size: 0; }
+  .dp-home-editorial-lead { --hp-quad-media-aspect: 16 / 9; }
+  .dp-home-editorial-lead h3 { font: 550 clamp(1.375rem, 2.75vw, 2rem)/1.12 var(--font-display); letter-spacing: -.018em; }
+  .dp-home-editorial-stories h3 { font: 650 .9375rem/1.35 var(--font-ui); }
+  h3 { text-wrap: pretty; overflow-wrap: anywhere; }
+  .dp-home-editorial-meta {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px;
+    margin: 0 0 2px; color: var(--ink-soft);
+    font: 500 .75rem/1.4 var(--font-ui);
+  }
+  .dp-home-editorial-lead .dp-home-editorial-meta { margin-block-start: 8px; }
+  .dp-home-editorial-meta span:first-child { color: var(--green); font-weight: 650; }
+  .dp-home-editorial-stories { margin: 12px 0 0; padding: 0; list-style: none; }
+  .dp-home-editorial-stories li { padding: 9px 0 6px; border-block-start: 1px solid var(--line); }
+  h3 a { display: block; min-block-size: var(--dp-ui-control); padding-block: 3px; color: inherit; text-decoration: none; }
+  .dp-home-editorial-links { display: flex; flex-wrap: wrap; gap: 0 18px; }
+  .dp-home-editorial-links a {
+    display: inline-flex; align-items: center; gap: 5px;
+    min-block-size: var(--dp-ui-control);
+    color: var(--green); font: 650 .8125rem/1.35 var(--font-ui); text-decoration: none;
+  }
+  .dp-home-editorial-empty { color: var(--ink-soft); }
+  a:hover { text-decoration: underline; text-underline-offset: .15em; }
+  a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  @media (min-width: 760px) {
+    .dp-home-editorial { inline-size: min(calc(100% - 96px), calc(var(--container-listing) - 64px)); padding-block-end: 14px; }
+    .dp-home-editorial-grid.has-lead { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 50px); }
+    .dp-home-editorial-stories { margin-block-start: 0; }
+    .dp-home-editorial-stories li { padding-block: 11px 8px; }
+    .dp-home-editorial-stories h3 { font-size: 1rem; }
+  }
+</style>
