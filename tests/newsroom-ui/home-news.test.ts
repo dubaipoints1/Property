@@ -25,16 +25,17 @@ test("six latest genuine news entries use publication dates, not updates or phot
   assert.equal(selected[0], entries.at(-1), "selection retains the original entry and metadata");
 });
 
-test("three guide updates have a separate selection and cannot displace any of six news stories", () => {
+test("news and guide selectors keep independent chronology for the mixed editorial strip", () => {
   const reporting = Array.from({ length: 7 }, (_, i) => news(`report-${i}`, i + 1));
   const guides = [guide("old-review", 1), guide("review-c", 30), guide("review-b", 29), guide("review-a", 28)];
   assert.equal(selectHomeNews(reporting).length, 6);
   assert.deepEqual(selectHomeGuides(guides).map(entry => entry.id), ["review-c", "review-b", "review-a"]);
-  const source = readFileSync("src/pages/index.astro", "utf8");
-  assert.match(source, /<HomeReporting \/>/);
-  assert.match(source, /<HomeGuideQuadrant \/>/);
-  assert.match(readFileSync("src/components/HomeGuideQuadrant.astro", "utf8"), /selectHomeGuides\(guides\.filter/);
-  assert.doesNotMatch(source, /const latest(?:\s*:\s*[^=]+)?\s*=\s*\[/, "no mixed news/guide edition");
+  const strip = readFileSync("src/components/HomeEditorialStrip.astro", "utf8");
+  assert.match(strip, /selectHomeReporting\(await getCollection\("news"\),/);
+  assert.match(strip, /selectHomeGuides\(guides\.filter/);
+  assert.match(strip, /const \[nextHeadline\] = headlines/);
+  assert.match(strip, /orderNews\(\[lead, nextHeadline\]\)\[0\] === lead/,
+    "the newest headline uses publication order, including same-day tie breaks");
 });
 
 test("deduplicated selection produces unique route URLs with deterministic same-date ordering", () => {
@@ -91,25 +92,23 @@ function find(root: Node, predicate: (node: Node) => boolean): Node[] {
 }
 const has = (node: Node, name: string) => node.attributes?.some(attribute => attribute.name === name) ?? false;
 
-test("homepage source retains hero anchor/motion hooks and renders distinct correctly dated editions", async () => {
+test("one static editorial section keeps the hero anchor and content independent of image loading", async () => {
   const source = readFileSync("src/pages/index.astro", "utf8");
   const root = (await parse(source)).ast as unknown as Node;
-  const reporting = readFileSync("src/components/HomeReporting.astro", "utf8");
-  const reportingRoot = (await parse(reporting)).ast as unknown as Node;
-  const latest = find(reportingRoot, node => node.name === "section" && node.attributes?.some(attribute => attribute.name === "id" && attribute.value === "latest"));
+  const strip = readFileSync("src/components/HomeEditorialStrip.astro", "utf8");
+  const stripRoot = (await parse(strip)).ast as unknown as Node;
+  const latest = find(stripRoot, node => node.attributes?.some(attribute => attribute.name === "id" && attribute.value === "latest") ?? false);
   assert.equal(latest.length, 1);
   assert.equal(has(latest[0], "data-hp-anim"), false, "reading is available immediately");
-  assert.equal(find(latest[0], node => has(node, "data-home-news")).length, 1);
-  assert.equal(find(latest[0], node => has(node, "data-home-guides")).length, 0);
-  assert.match(reporting, /const \[post\] = headlines/);
-  assert.match(reporting, /newsDeskLabel\(lead\.data\.beat\)/);
-  assert.match(reporting, /datetime=\{isoDay\(post\.data\.publishedAt\)\}/);
-  const guideComponent = readFileSync("src/components/HomeGuideQuadrant.astro", "utf8");
-  assert.match(guideComponent, /Updated \{dateLabel\(guide\.data\.updatedAt\)\}/);
-  assert.match(guideComponent, /latestReview\.id !== guide\?\.id/);
-  assert.match(guideComponent, /href=\{\x60\/guides\/\$\{related\.id\}\//);
-  assert.doesNotMatch(reporting, /<script|is-pending|client:/);
-  assert.match(readFileSync("src/components/HomeQuadrants.astro", "utf8"),
+  assert.equal(find(root, node => node.name === "HomeEditorialStrip").length, 1);
+  const grid = find(latest[0], node => node.name === "div" && has(node, "data-editorial-grid"));
+  assert.equal(grid.length, 1);
+  assert.equal(find(grid[0], node => node.name === "article" && has(node, "data-home-editorial-lead")).length, 1);
+  assert.equal(find(grid[0], node => node.name === "li" && has(node, "data-home-story")).length, 2);
+  assert.equal(find(grid[0], node => has(node, "data-editorial-track")).length, 0);
+  assert.doesNotMatch(strip, /overflow-x|scroll-snap-type|tabindex="0"/);
+  assert.doesNotMatch(strip, /is-pending|client:|autoplay|setInterval|scrollIntoView/);
+  assert.match(strip,
     /<script is:inline type="module" src="\/scripts\/home-feature-photo.mjs">/,
     "only the optional artwork, never the reading or navigation, depends on the shared image loader");
   assert.equal(find(root, node => node.name === "HomeJourneyHero").length, 1);
