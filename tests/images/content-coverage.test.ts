@@ -250,6 +250,16 @@ const ALLOWED_MISSING: Record<string, string> = {
     "Deliberately text-led: Official claim-route instructions are the evidence; no private membership or account image.",
   "news-dxb-concourse-b-business-lounge-opening":
     "Deliberately text-led: Named reporting and airline access guidance, not unverified photography of the new lounge.",
+  "news-madinat-jumeirah-festive-market-free-entry-2026":
+    "Deliberately text-led: Operator dates, access and transport are the evidence. No licensed current-season event photo was cleared.",
+  "news-skywards-miles-mall-online-shopping-bonus-ends-6-december-2026":
+    "Deliberately text-led: Portal conditions and reward timing are the evidence, not an aircraft image or an account screenshot.",
+  "news-al-hilal-amazon-app-december-code-2026":
+    "Deliberately text-led: The official promotion terms are the evidence; no private Amazon checkout or issuer imagery is used.",
+  "news-four-seasons-dubai-residents-key-difc-or-beach-2026":
+    "Deliberately text-led: Compares two properties; a single venue photo would misrepresent scope. No booking or stay was undertaken.",
+  "guide-uae-card-refund-cashback-checklist":
+    "Deliberately text-led: Issuer documents and calendar-month comparison are the evidence, without a fabricated card statement.",
   // Phase E.26 deals (20 October 2026): photos are seeded by
   // .github/workflows/seed-images-e26.yml after push. Remove each line once
   // the manifest carries it (the stale-entry test below will insist).
