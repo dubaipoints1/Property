@@ -23,4 +23,4 @@ Independent current primary-source rechecks and Fact / Standards / Section revie
 - 6. Guide: `uae-hotel-points-booking-cancellation-cash-charge` · exact private source SHA-256 `5e4c9769528dba79090deafb8926378766cf755ed7ccb63567bf1b6b9d552081`.
 - 7. Guide: `skywards-missing-flight-miles-emirates-flydubai-uae` · exact private source SHA-256 `a20516258edf3017659971cf4a2d5c18ac58db4cf17f33057c8aa1235190d827`.
 
-No homepage, analytics, catalogue, monitor, schedule, settings or provider change. Legal acquisition, checkout, payment, and booking were not tested or claimed.
+The existing image coverage test records seven explicit, scoped text-led exceptions. No image assets or production image rules changed. No homepage, analytics, catalogue, monitor, schedule, settings or provider change. Checkout, payment, and booking were not tested or claimed.
