@@ -1,7 +1,7 @@
 {
-  "runId": "46764246721",
-  "attemptedAt": "2026-12-01T22:52:41.427Z",
-  "asOf": "2026-12-01T22:52:41.427Z",
+  "runId": "47032049104",
+  "attemptedAt": "2026-12-03T04:01:15.901Z",
+  "asOf": "2026-12-03T04:01:15.901Z",
   "dryRun": false,
   "healthy": false,
   "inspectedWindowPerQuery": 100,
@@ -10,10 +10,10 @@
   "scope": "Free reads of existing checks only; no new collection, provisioning or card verification.",
   "monitors": {
     "fee-docs": {
-      "attemptedAt": "2026-12-01T22:52:41.427Z",
+      "attemptedAt": "2026-12-03T04:01:15.901Z",
       "listComplete": true,
-      "newChecks": 1,
-      "readableChecks": 1,
+      "newChecks": 0,
+      "readableChecks": 0,
       "latestObservedCheck": {
         "id": "01a2317f-ab43-7092-9bd4-d0ebbc98caa5",
         "status": "completed",
@@ -27,7 +27,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-01T22:52:41.427Z",
+        "asOf": "2026-12-03T04:01:15.901Z",
         "schedule": {
           "cron": "0 12 1 * *",
           "timezone": "UTC"
@@ -41,10 +41,10 @@
       }
     },
     "product-pages": {
-      "attemptedAt": "2026-12-01T22:52:41.427Z",
+      "attemptedAt": "2026-12-03T04:01:15.901Z",
       "listComplete": true,
-      "newChecks": 1,
-      "readableChecks": 1,
+      "newChecks": 0,
+      "readableChecks": 0,
       "latestObservedCheck": {
         "id": "01a230da-d136-706e-8d16-5b8127de2d5e",
         "status": "completed",
@@ -58,7 +58,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-01T22:52:41.427Z",
+        "asOf": "2026-12-03T04:01:15.901Z",
         "schedule": {
           "cron": "0 9 1,15 * *",
           "timezone": "UTC"
@@ -72,7 +72,7 @@
       }
     },
     "salary-transfer": {
-      "attemptedAt": "2026-12-01T22:52:41.427Z",
+      "attemptedAt": "2026-12-03T04:01:15.901Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -89,7 +89,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-01T22:52:41.427Z",
+        "asOf": "2026-12-03T04:01:15.901Z",
         "schedule": {
           "cron": "0 11 8,22 * *",
           "timezone": "UTC"
@@ -103,38 +103,38 @@
       }
     },
     "press-rooms": {
-      "attemptedAt": "2026-12-01T22:52:41.427Z",
+      "attemptedAt": "2026-12-03T04:01:15.901Z",
       "listComplete": true,
-      "newChecks": 0,
-      "readableChecks": 0,
+      "newChecks": 1,
+      "readableChecks": 1,
       "latestObservedCheck": {
-        "id": "01a22cc5-3f23-73b6-8fd7-f0f9a8ed5ba5",
+        "id": "01a23711-c135-7504-9b51-68402b506353",
         "status": "completed",
-        "scheduledFor": "2026-11-30 14:00:00+00"
+        "scheduledFor": "2026-12-02 14:00:00+00"
       },
       "latestSuccessfulCheck": {
-        "id": "01a22cc5-3f23-73b6-8fd7-f0f9a8ed5ba5",
+        "id": "01a23711-c135-7504-9b51-68402b506353",
         "status": "completed",
-        "scheduledFor": "2026-11-30 14:00:00+00",
+        "scheduledFor": "2026-12-02 14:00:00+00",
         "totalPages": 8
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-01T22:52:41.427Z",
+        "asOf": "2026-12-03T04:01:15.901Z",
         "schedule": {
           "cron": "0 14 * * 1,3,5",
           "timezone": "UTC"
         },
-        "nextRunAt": "2026-12-02 14:00:00+00",
-        "lastRunAt": "2026-11-30 14:05:11.679+00",
+        "nextRunAt": "2026-12-04 14:00:00+00",
+        "lastRunAt": "2026-12-02 14:04:21.59+00",
         "currentCheckId": null,
-        "latestDueSlot": "2026-11-30T14:00:00.000Z",
+        "latestDueSlot": "2026-12-02T14:00:00.000Z",
         "state": "current-complete",
         "reason": "A completed non-empty error-free check covers the latest due slot; not whole-card verification"
       }
     },
     "offers": {
-      "attemptedAt": "2026-12-01T22:52:41.427Z",
+      "attemptedAt": "2026-12-03T04:01:15.901Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -151,7 +151,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-01T22:52:41.427Z",
+        "asOf": "2026-12-03T04:01:15.901Z",
         "schedule": {
           "cron": "0 13 * * 1,4",
           "timezone": "UTC"
@@ -165,38 +165,38 @@
       }
     },
     "programme-offers": {
-      "attemptedAt": "2026-12-01T22:52:41.427Z",
+      "attemptedAt": "2026-12-03T04:01:15.901Z",
       "listComplete": true,
-      "newChecks": 0,
-      "readableChecks": 0,
+      "newChecks": 1,
+      "readableChecks": 1,
       "latestObservedCheck": {
-        "id": "01a21229-89f9-7084-8331-1a5e3e36cb5f",
+        "id": "01a23636-0fc1-7164-a5ba-d7a07472e918",
         "status": "completed",
-        "scheduledFor": "2026-11-25 10:00:00+00"
+        "scheduledFor": "2026-12-02 10:00:00+00"
       },
       "latestSuccessfulCheck": {
-        "id": "01a21229-89f9-7084-8331-1a5e3e36cb5f",
+        "id": "01a23636-0fc1-7164-a5ba-d7a07472e918",
         "status": "completed",
-        "scheduledFor": "2026-11-25 10:00:00+00",
+        "scheduledFor": "2026-12-02 10:00:00+00",
         "totalPages": 6
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-01T22:52:41.427Z",
+        "asOf": "2026-12-03T04:01:15.901Z",
         "schedule": {
           "cron": "0 10 * * 3",
           "timezone": "UTC"
         },
-        "nextRunAt": "2026-12-02 10:00:00+00",
-        "lastRunAt": "2026-11-25 10:04:18.286+00",
+        "nextRunAt": "2026-12-09 10:00:00+00",
+        "lastRunAt": "2026-12-02 10:04:19.687+00",
         "currentCheckId": null,
-        "latestDueSlot": "2026-11-25T10:00:00.000Z",
+        "latestDueSlot": "2026-12-02T10:00:00.000Z",
         "state": "current-complete",
         "reason": "A completed non-empty error-free check covers the latest due slot; not whole-card verification"
       }
     },
     "press-rooms-weekly": {
-      "attemptedAt": "2026-12-01T22:52:41.427Z",
+      "attemptedAt": "2026-12-03T04:01:15.901Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -213,7 +213,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-01T22:52:41.427Z",
+        "asOf": "2026-12-03T04:01:15.901Z",
         "schedule": {
           "cron": "0 10 * * 4",
           "timezone": "UTC"
