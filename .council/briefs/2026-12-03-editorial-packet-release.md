@@ -9,7 +9,7 @@ chairman-status: approved
 
 # DP-2026-12-03-01 · seven exact-copy publications
 
-Mostafa, 3 December 2026: “push all,” in direct response to the seven numbered exact copies and DubaiPoints Editorial byline. Standing 23 November contributor/COI declaration applied per item; no known exception. Review scope is publication of these five News and two Guides only, with draft-only comments removed, no wording or claims changed. Earlier holds, today’s intake dispositions and homepage PR #641 are outside the request.
+Mostafa, 3 December 2026: “push all,” in direct response to the seven numbered exact copies and DubaiPoints Editorial byline. Standing 23 November contributor/COI declaration applied per item; no known exception. Review scope is publication of these five News and two Guides only, with draft-only comments removed, no wording or claims changed. RAK EATS is filed in general News, not the hotel feed; this is a metadata-only change. Earlier holds, today’s intake dispositions and homepage PR #641 are outside the request.
 
 ## Independent per-piece editorial review
 
