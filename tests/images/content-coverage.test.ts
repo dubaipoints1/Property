@@ -260,6 +260,20 @@ const ALLOWED_MISSING: Record<string, string> = {
     "Deliberately text-led: Compares two properties; a single venue photo would misrepresent scope. No booking or stay was undertaken.",
   "guide-uae-card-refund-cashback-checklist":
     "Deliberately text-led: Issuer documents and calendar-month comparison are the evidence, without a fabricated card statement.",
+  "news-rakbank-air-arabia-web-fare-discount-december-2026":
+    "Deliberately text-led: The bank's dated campaign terms and direct browser steps are the evidence. No eligible fare or checkout was captured.",
+  "news-adib-jumbo-december-covered-card-discount-2026":
+    "Deliberately text-led: Eligibility, the spend test, and payment exclusions come from the issuer's documents, not an illustrative checkout or card image.",
+  "news-etihad-abu-dhabi-gothenburg-year-round-december-2026":
+    "Deliberately text-led: Dated carrier and airport statements establish the intended schedule. No licensed inaugural-flight or route-specific image exists in this release.",
+  "news-oneandonly-royal-mirage-new-year-resident-gala-2026":
+    "Deliberately text-led: The current hotel package terms are the evidence. No licensed image of this gala was cleared.",
+  "news-rak-eats-manar-mall-promenade-december-2026":
+    "Deliberately text-led: Venue and tourism authority listings verify the dates, location, and hours. No licensed current-festival image was cleared.",
+  "guide-uae-hotel-points-booking-cancellation-cash-charge":
+    "Deliberately text-led: Compares two programmes' written charge and refund rules; no fabricated booking or card statement.",
+  "guide-skywards-missing-flight-miles-emirates-flydubai-uae":
+    "Deliberately text-led: Official claim channels and the programme rules provide the evidence without private account imagery.",
   // Phase E.26 deals (20 October 2026): photos are seeded by
   // .github/workflows/seed-images-e26.yml after push. Remove each line once
   // the manifest carries it (the stale-entry test below will insist).
