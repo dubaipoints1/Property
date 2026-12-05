@@ -1,6 +1,6 @@
 # 5 December 2026 newsroom packet: source and exact-copy recheck
 
-Reviewed in Dubai time on 5 December 2026. The linked private exact-review packet named DubaiPoints Editorial. Mostafa replied “Push all” in-session to the five ready items. Subsequent review holds the Emirates A350 route correction: this candidate stages two new News routes, one substantive guide update and one correction. The 23 November standing owner declaration covers conflicts and other contributors; no exception was identified for these items. This records the basis actually used, not fresh blanket authority or a finding about parties outside the owner’s declaration. Optional Etihad/TAROM revision and previously held date-specific Etihad copy are outside scope.
+Reviewed in Dubai time on 5 December 2026. The linked private exact-review packet named DubaiPoints Editorial. Mostafa replied “Push all” in-session to the five ready items. Subsequent review holds both Emirates A350 corrections: this candidate stages two new News routes and one substantive guide update. The 23 November standing owner declaration covers conflicts and other contributors; no exception was identified for these items. This records the basis actually used, not fresh blanket authority or a finding about parties outside the owner’s declaration. Optional Etihad/TAROM revision and previously held date-specific Etihad copy are outside scope.
 
 ## DXB Winter Festival and DSF Nights · new local News
 
@@ -29,6 +29,7 @@ Reviewed in Dubai time on 5 December 2026. The linked private exact-review packe
 
 ## Emirates A350 seat correction · existing route
 
+- **Held, article unchanged by this release.** In its [19 November 2026 Media Centre release](https://www.emirates.com/media-centre/emirates-tops-times-inaugural-worlds-best-airlines-2027-rankings/), under “Industry-first comfort innovations”, Emirates said it expected the new divider seat on 11 aircraft over the following six months. That is a target, not proof of installed aircraft or named routes. It contradicts the earlier version’s broad negative about a published rollout or fleet count. [Skywards Programme Rules §12](https://www.emirates.com/us/english/skywards/emirates-skywards-programme-rules/) does not establish an unchanged award price for a particular seat version.
 - [Emirates’ 3 September seat announcement](https://www.emirates.com/media-centre/powering-privacy-in-premium-economy---emirates-unveils-the-worlds-first-electric-premium-economy-seat-with-full-height-privacy-screen/), seat body: 28 new seats in 2-3-2 on newly received A350s, powered divider and the named design features. The “first” claim is attributed to Emirates, not represented as an industry survey. The company did not list specific routes there.
 - The current [Durban](https://www.emirates.com/media-centre/emirates-expands-premium-economy-to-durban-with-deployment-of-a350/) and [Vietnam](https://www.emirates.com/media-centre/emirates-expands-a350-operations-in-vietnam/) source texts do not confirm divider fitment. A correction updates the historic route-layout claim without treating the route or aircraft as a seat guarantee.
 
