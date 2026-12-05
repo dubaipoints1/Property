@@ -7,6 +7,7 @@ draft-status: complete
 factcheck-status: complete
 tech-status: pending
 chairman-status: approved
+chairman-date: 2026-12-05
 target-publish: 2026-12-05
 ---
 
@@ -17,6 +18,8 @@ Chairman direction in-session, 5 December 2026: “push all”, following the se
 ## Reader decision and limits
 
 Help an existing cardholder identify the right standard primary annual fee row. The standard Low-Rate is not the separately named UAE National or Expat variant. No fee waiver, joining fee, first-year or personalised renewal quote; no salary, account, eligibility, FX, earnings, welcome offer or benefits claims. The issuer's generic app link does not verify that either product is open to new applicants. The articles do not publish new artwork or an application link, or enter Finder, Compare, the marketed catalogue count or rankings. Existing tracking, other issuer records and the DIB Prime Classic hold are unchanged.
+
+Rendered QA found the default review template could hand these exact slugs to Compare even though they are deliberately unavailable there. It now leads to the issuer source notes on these two references and does not render their Finder/Compare journey. This enforces the already Approved release scope; no other review's journey is changed.
 
 ## Verified source and display boundary
 
