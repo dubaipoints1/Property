@@ -9,7 +9,7 @@ import { NINETY_DAYS_MS, isStale } from '../../src/lib/verification.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // Replay the catalogue as of the latest exact issuer captures in this batch.
-const AS_OF = '2026-11-29';
+const AS_OF = '2026-12-05';
 const sha = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
 const fresh = () => loadCoverageInputs(ROOT);
 const audit = (input = fresh(), asOf = AS_OF) => auditCardSourceCoverage(input, { asOf });
@@ -79,6 +79,14 @@ test('URLs must be public HTTPS, credential-free, on explicit issuer domains or 
   assert.ok(hasError(audit(source), 'source-url'));
   const wio = fresh(); wio.cards['wio-credit'].sources.push('https://assets.ctfassets.net/another-tenant/file.pdf');
   assert.ok(hasError(audit(wio), 'source-url'));
+  for (const wrongDubaiFirstUrl of [
+    'https://www.dubaifirst.com/en-ae/cashback-credit-card?unexpected=1',
+    'https://www.dubaifirst.com/en-ae/unrelated-product',
+    'https://cdn.dubaifirst.com/en-ae/cashback-credit-card',
+  ]) {
+    const issuer = fresh(); issuer.cards['dubai-first-cashback'].sources.push(wrongDubaiFirstUrl);
+    assert.ok(hasError(audit(issuer), 'source-url'), wrongDubaiFirstUrl);
+  }
   const product = fresh(); product.configs.adcb[0].urls.product = 'https://192.168.1.1/product';
   assert.ok(hasError(audit(product), 'source-url'));
 });
