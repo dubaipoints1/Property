@@ -45,7 +45,7 @@ const leadSizes = "(max-width: 759px) calc(100vw - 40px), (max-width: 1200px) 58
           <span>{leadIsNewest ? "Latest news" : "Featured"}</span><span aria-hidden="true">·</span>
           <time datetime={isoDay(lead.data.publishedAt)}>{dateLabel(lead.data.publishedAt)}</time>
         </p>
-        <h3><a href={`/news/${lead.id}/`}>{lead.data.title}</a></h3>
+        <h3><a href={`/news/${lead.id}/`} data-home-photo-link={photo ? "" : undefined}>{lead.data.title}</a></h3>
       </article>
     )}
     <div class="dp-home-editorial-support">
@@ -93,7 +93,7 @@ const leadSizes = "(max-width: 759px) calc(100vw - 40px), (max-width: 1200px) 58
   h2, h3 { margin: 0; }
   h2 { font: 550 clamp(1.625rem, 3vw, 2.375rem)/1.1 var(--font-display); letter-spacing: -.025em; }
   .dp-home-editorial-grid, .dp-home-editorial-support, .dp-home-editorial-lead { min-inline-size: 0; }
-  .dp-home-editorial-lead { --hp-quad-media-aspect: 16 / 9; }
+  .dp-home-editorial-lead { position: relative; --hp-quad-media-aspect: 16 / 9; }
   .dp-home-editorial-lead h3 { font: 550 clamp(1.375rem, 2.75vw, 2rem)/1.12 var(--font-display); letter-spacing: -.018em; }
   .dp-home-editorial-stories h3 { font: 650 .9375rem/1.35 var(--font-ui); }
   h3 { text-wrap: pretty; overflow-wrap: anywhere; }
@@ -107,6 +107,10 @@ const leadSizes = "(max-width: 759px) calc(100vw - 40px), (max-width: 1200px) 58
   .dp-home-editorial-stories { margin: 12px 0 0; padding: 0; list-style: none; }
   .dp-home-editorial-stories li { padding: 9px 0 6px; border-block-start: 1px solid var(--line); }
   h3 a { display: block; min-block-size: var(--dp-ui-control); padding-block: 3px; color: inherit; text-decoration: none; }
+  /* One story target, including its photo. The separately linked credit
+     remains independently usable. No repeated link in the tab order. */
+  [data-home-photo-link]::after { content: ""; position: absolute; inset: 0; }
+  .dp-home-editorial-lead :global(figcaption) { position: relative; z-index: 1; }
   .dp-home-editorial-links { display: flex; flex-wrap: wrap; gap: 0 18px; }
   .dp-home-editorial-links a {
     display: inline-flex; align-items: center; gap: 5px;

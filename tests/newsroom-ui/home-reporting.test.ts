@@ -86,6 +86,9 @@ test("News & Guides uses one credited photo, a native grid and distinct headings
   assert.match(source, /data-home-editorial-latest=\{leadIsNewest \? undefined : "true"\}/);
   assert.match(source, /<h3><a href=[^\n]+>\{lead\.data\.title\}<\/a><\/h3>/);
   assert.match(source, /<h3><a href=[^\n]+>\{nextHeadline\.data\.title\}<\/a><\/h3>/);
+  assert.equal((source.match(/data-home-photo-link=/g) ?? []).length, 1);
+  assert.match(source, /\[data-home-photo-link\]::after \{[^}]*position: absolute; inset: 0;/);
+  assert.match(source, /\.dp-home-editorial-lead :global\(figcaption\) \{ position: relative; z-index: 1; \}/);
   assert.doesNotMatch(source, /data-editorial-track|scroll-snap|overflow-x|headlines\.map|\.description|line-clamp|autoplay|client:/);
 });
 

@@ -8,7 +8,7 @@
 //
 //   Dusk       compact, static proof and visual transition
 //   Editorial  one photo lead with dated news and guide links
-//   Tools      four task-led starting points and the deals index
+//   Tools      six task-led starting points
 //   Explore    existing strategy and directory behind a native disclosure
 //   Close      how we work and where to follow new offers
 //
@@ -68,10 +68,12 @@ const bankNameOf = (c: ActiveCard) =>
   allBanks.find((b) => b.id === c.bank)?.data.name ?? c.bank;
 
 const STARTING_POINTS = [
-  { href: "/guides/expat-starter/", title: "New to UAE rewards" },
   { href: "/cards/finder/", title: "Card Finder" },
+  { href: "/cards/compare/", title: "Compare two cards" },
   { href: "/salary-transfer/", title: "Check salary offers" },
+  { href: "/deals/", title: "Browse live deals" },
   { href: "/transfer-finder/", title: "Transfer points" },
+  { href: "/guides/expat-starter/", title: "New to UAE rewards" },
 ];
 
 // Source-qualified rows are useful discovery, not a universal rankable rate.
@@ -257,16 +259,13 @@ const DIRECTORY = [
 
   <!-- ── Starting points: reuse the existing #tools destination ────── -->
   <section class="hp-sec hp-sec-tools" id="tools" aria-labelledby="hp-tools-h">
-    <div class="hp-tools-head">
-      <h2 id="hp-tools-h">Quick tools</h2>
-      <a class="hp-tools-deals" href="/deals/">Live deals <span aria-hidden="true">→</span></a>
-    </div>
+    <h2 id="hp-tools-h">Quick tools</h2>
     <ul class="hp-tools" role="list">
       {STARTING_POINTS.map(t => (
         <li>
           <a href={t.href}>
             {t.title}
-            <span class="ar" aria-hidden="true">↗</span>
+            <span class="ar" aria-hidden="true">→</span>
           </a>
         </li>
       ))}
@@ -455,17 +454,16 @@ const DIRECTORY = [
   .hp-sec a { color: inherit; text-decoration: none; }
   .hp-sec a:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
 
-  /* Existing hero destination, with the four paths but no duplicate decks. */
+  /* Existing hero destination: one list of ready-to-use paths, no decks. */
   #tools { scroll-margin-block-start: calc(var(--dp-sticky-header-height) + 16px); }
   .hp-sec-tools { padding-block: 8px 16px; }
-  .hp-tools-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 8px; }
-  .hp-sec-tools h2 { font-size: clamp(25px, 3.2vw, 34px); }
+  .hp-sec-tools h2 { margin-block-end: 10px; font-size: clamp(25px, 3.2vw, 34px); }
   .hp-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
   .hp-tools li { min-inline-size: 0; border-top: 1px solid var(--line); }
-  .hp-tools a, .hp-tools-head .hp-tools-deals { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-block-size: var(--dp-ui-control); padding-block: 7px; font: 600 .875rem/1.35 var(--font-ui); }
-  .hp-tools a { inline-size: 100%; }
-  .hp-tools .ar, .hp-tools-head .hp-tools-deals { color: var(--green); }
-  .hp-tools a:hover, .hp-tools-head .hp-tools-deals:hover { text-decoration: underline; text-underline-offset: .16em; }
+  .hp-tools a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-block-size: var(--dp-ui-control, 44px); padding-block: 7px; font: 600 .875rem/1.35 var(--font-ui); }
+  .hp-tools .ar { flex: none; color: var(--green); }
+  .hp-tools a:hover, .hp-tools a:focus-visible { text-decoration: underline; text-underline-offset: .16em; }
+  .hp-tools a:focus-visible { outline-offset: 2px; }
 
   /* Keep the manual picks shelf in the homepage stylesheet delivery path. */
   :global(.dp-home-picks) { inline-size: min(calc(100% - 40px), calc(var(--container-listing) - 64px)); margin: 0 auto 22px; padding-block-start: 10px; border-block-start: 1px solid var(--line); }
@@ -478,7 +476,8 @@ const DIRECTORY = [
   :global(.dp-home-picks-nav:not([hidden])) { position: relative; display: flex; align-items: center; gap: 8px; }
   :global(.dp-home-picks-index) { min-inline-size: 3ch; color: var(--ink-soft); font: 600 .75rem/1 var(--font-ui); font-variant-numeric: tabular-nums; text-align: center; }
   :global(.dp-home-picks-status) { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 1px; block-size: 1px; overflow: clip; clip-path: inset(50%); white-space: nowrap; }
-  :global(.dp-home-picks-nav button) { display: grid; place-items: center; inline-size: var(--dp-ui-control, 44px); block-size: var(--dp-ui-control, 44px); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--green); cursor: pointer; }
+  :global(.dp-home-picks-nav button) { position: relative; display: grid; place-items: center; inline-size: var(--dp-ui-control, 44px); block-size: var(--dp-ui-control, 44px); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--green); cursor: pointer; }
+  :global(.dp-home-picks-nav button::after) { content: ""; position: absolute; inset: 5px; border: 1px solid currentColor; border-radius: 50%; pointer-events: none; }
   :global(.dp-home-picks-nav button:hover:not([aria-disabled="true"])) { background: var(--shade-1); }
   :global(.dp-home-picks-nav button[aria-disabled="true"]) { opacity: .4; cursor: default; }
   :global(.dp-home-picks-rail) { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 12px; margin: 0; padding-block: 8px 6px; padding-inline: max(clamp(44px, calc(8vw + 18px), 54px), calc((100% - 300px) / 2)); list-style: none; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline mandatory; scrollbar-width: thin; }
@@ -568,7 +567,7 @@ const DIRECTORY = [
     .hp-sec-tools { padding-block: 14px 20px; }
     .hp-more-tools { inline-size: min(calc(100% - 96px), calc(var(--container-listing) - 64px)); }
     .hp-sec-head { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 48px; margin-bottom: 52px; }
-    .hp-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; }
+    .hp-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
     .hp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 48px; }
     .hp-close { padding: 128px 48px 96px; }
     .hp-stats { grid-template-columns: repeat(4, 1fr); }
