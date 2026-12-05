@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parse } from "yaml";
 import { parseSalaryOfferSweepSource, type SalaryOfferSourceReceipt } from "../../scripts/scrape/_salary-offer-sweep.ts";
@@ -13,7 +13,11 @@ function sourceAndRecord(id: string) {
   assert.ok(document);
   const source = parseSalaryOfferSweepSource(document);
   assert.ok(source);
-  const raw = readFileSync(new URL(`../../src/content/salaryTransferOffers/${id}.mdx`, import.meta.url), "utf8");
+  const record = ["salaryTransferOffers", "salaryTransferOfferHistory"]
+    .map((folder) => new URL(`../../src/content/${folder}/${id}.mdx`, import.meta.url))
+    .find((url) => existsSync(url));
+  assert.ok(record, `Missing source-backed record for ${id}`);
+  const raw = readFileSync(record, "utf8");
   const frontmatter = raw.match(/^---\r?\n([\s\S]+?)\r?\n---/)?.[1];
   assert.ok(frontmatter);
   const row = parse(frontmatter);

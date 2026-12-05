@@ -36,6 +36,7 @@ const cases = [
   ["hsbc-new-to-bank-2026-sep-dec", "published", /within 90 calendar days after/, /within 180 days of first funding/],
   ["mashreq-2026", "not-published", /12 equal monthly instalments, starting within 90 days/, /Two consecutive missing salaries/],
   ["rakbank-nov-2026", "published", /within 90 days of the later/, /dispute deadline is separate/],
+  ["rakbank-dec-2026", "published", /within 90 days of the later/, /dispute deadline is separate/],
   ["hsbc-premier-existing-2026", "published", /within 90 calendar days after/, /180 days of your first qualifying salary/],
   ["dib-xtra-2026", "not-published", /later applicable bundle or spend window/, /withhold or reverse/],
   ["emirates-nbd-payroll-cashback-2026-q4", "published", /after 150 calendar days from your first salary/, /12 consecutive salaries/],
