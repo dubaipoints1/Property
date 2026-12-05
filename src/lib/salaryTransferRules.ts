@@ -59,6 +59,13 @@ const rules = {
     compareBaseReward: true,
     commitmentNote: "Three qualifying salaries",
   },
+  "rakbank-dec-2026": {
+    bank: "rakbank",
+    source: "https://www.rakbank.ae/globalassets/rakbank/all-pdfs/001---campaign/salary-transfer-cash-reward-promotion-terms-and-conditions-dec-2026.pdf",
+    compareBaseReward: true,
+    accountEligibilityNote: "Existing accounts need first qualifying payroll in December. The 60-day window is for eligible new accounts.",
+    commitmentNote: "Three qualifying salaries",
+  },
   "standard-chartered-priority-2026-nov-2027-jan": {
     bank: "standard-chartered",
     source: "https://av.sc.com/ae/content/docs/sc-ae-wsdepositscampaign.pdf",
@@ -122,7 +129,7 @@ export function salaryOfferComparisonNote(offer: Campaign, reward: ComparisonBan
 }
 
 export function salaryOfferLowerBandQualification(offer: Campaign): string | undefined {
-  return offer.id === "rakbank-nov-2026" && getSalaryOfferRules(offer)
+  return (offer.id === "rakbank-nov-2026" || offer.id === "rakbank-dec-2026") && getSalaryOfferRules(offer)
     ? "AED 5,000–9,999: restricted payroll tier"
     : undefined;
 }
