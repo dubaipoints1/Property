@@ -96,13 +96,13 @@ const campaigns: Readonly<Record<string, SalaryTransferTimeline & { termsHash: s
     ],
   },
   "rakbank-dec-2026": {
-    termsHash: "ecbafd4a6ea32e4c3030335ebeeccbb8378ba89aa95d2934c6f8da443c3fc778",
+    termsHash: "875b7f9c0cb689ca5515ea698a671bf15becf06ec6b995f651ba53e6dd9b01a6",
     endDate: "published",
     steps: [
       "If your eligible account predates December, your first qualifying salary must arrive in December. For an eligible account opened in December, the first salary may arrive within 60 days of opening.",
       "Receive three consecutive qualifying salaries. Only RAKempower Payroll or RAKmore customers can qualify below AED 10,000, and the lowest of the three salaries sets the band.",
       "RAKBANK pays within 90 days of the later of the campaign ending or the third consecutive salary credit.",
-      "Keep the first eligible account in good standing. The bank may recover the reward if you were not entitled to it. The dispute deadline is separate from the payout clock.",
+      "The reward is paid only to your first eligible account, which must stay in good standing through payment. The bank may recover the reward if you were not entitled to it. The dispute deadline is separate from the payout clock.",
     ],
   },
   "hsbc-premier-existing-2026": {

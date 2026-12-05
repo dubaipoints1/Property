@@ -25,6 +25,7 @@ test("December matches the named bilingual conventional terms, not earlier editi
   assert.equal(row.creditCardRequired, false);
   assert.deepEqual(row.additionalProductsRequired, []);
   assert.ok(row.requirements[0].includes(`within ${p.firstSalaryDaysForNew} days of opening`));
+  assert.ok(row.requirements.some((requirement: string) => requirement.includes("paid only to your first eligible account, which must stay in good standing through payment")));
   assert.ok(row.clawbackTerms.includes(`within ${p.payoutDays} days of the later`));
   assert.ok(row.clawbackTerms.includes(`${p.disputeDays} calendar days from`));
   assert.equal(nov.archived, true);

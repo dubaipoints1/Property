@@ -24,6 +24,7 @@ Help readers check whether the bank's December conventional cash reward and sepa
 - The [November conventional PDF](https://www.rakbank.ae/globalassets/rakbank/all-pdfs/001---campaign/salary-transfer-cash-reward-promotion-terms-and-conditions-nov-2026.pdf) still returns 200. November is history only; this is not a renewal or a refreshed verification date for that historical page.
 - [December RAKislamic terms](https://www.rakbank.ae/globalassets/rakbank/all-pdfs/002-campaign/islamic-salary-transfer-tc-dec-2026.pdf) rechecked, unchanged: English and Arabic give different upper limits for the same reward band. Keep it unranked and outside all calculator inputs; do not import the conventional price or payout clock.
 - [Dossier](../research/2026-12/2026-12-05-rakbank-december-salary.md), deterministic parser and bounded fixture record the evidence. No prize draw, referral, selected tiers, other banks, tracking, monitoring or layout changes.
+- Independent fact-check finding: make the first-account-only rule explicit in the qualifying terms and timeline. This reflects the exact source at §§4 and 11 (layout lines 35–39 and 95–98). The change qualifies payment; it does not change any calculator input.
 
 ## Council sign-off
 
