@@ -72,8 +72,11 @@ const dealGuides = dealGuideIds.flatMap((id) => guides.filter((guide) => guide.i
 // An approved rate check, not a new inventory or checkout claim. Keep this
 // editorial link separate from the catalogue and its filter/count logic.
 const ihgReport = await getEntry("news", "ihg-cyber-sale-middle-east-deposit-2026");
-const dealReport = ihgReport?.data.staleAfter && ihgReport.data.publishedAt.getTime() <= todayMs
-  && isDealLiveAt({ expiresOn: ihgReport.data.staleAfter }, todayMs) ? ihgReport : undefined;
+// This placement was approved for the original November availability check
+// only. Editorial review of the linked story does not renew that inventory evidence.
+const originalIhgSnapshotDeadline = new Date("2026-12-03T00:00:00Z");
+const dealReport = ihgReport && ihgReport.data.publishedAt.getTime() <= todayMs
+  && isDealLiveAt({ expiresOn: originalIhgSnapshotDeadline }, todayMs) ? ihgReport : undefined;
 
 const fmt = (d: Date) =>
   d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });

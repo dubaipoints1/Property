@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from "astro:content";
 import ArticleLayout from "~/layouts/ArticleLayout.astro";
+import { isNewsSourceReviewDue } from "~/lib/newsSourceReview.mjs";
 
 export async function getStaticPaths() {
   const posts = await getCollection("news");
@@ -12,6 +13,7 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
+const sourceReviewDue = isNewsSourceReviewDue(post.data, Date.now());
 
 const toc = headings
   .filter((h) => h.depth === 2)
@@ -37,5 +39,23 @@ const formatCategory = (c: string) =>
   heroSlug={`news-${post.id}`}
   photoLead={post.id === "flydubai-dubai-skopje-three-weekly-from-1-april-2027"}
 >
+  {sourceReviewDue && (
+    <aside slot="before-hero" class="dp-news-review-note" role="note" aria-label="Check current details" data-news-source-review data-pagefind-ignore>
+      <strong>Check current details.</strong>
+      <span> This report may contain older dates, terms or availability. Check the current source before relying on them.</span>
+    </aside>
+  )}
   <Content />
 </ArticleLayout>
+
+<style>
+  .dp-news-review-note {
+    border-inline-start: 3px solid var(--gold);
+    padding: 0.625rem 0.875rem;
+    margin-block: 0 1rem;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+</style>
