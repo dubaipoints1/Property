@@ -18,8 +18,18 @@ test("review Finder links share the below-review destination, without assuming s
     const returning = new URL(cardJourneyHref(href, new URLSearchParams("salary=16000&via=finder")), target.origin);
     assert.equal(returning.searchParams.get("salary"), "16000", "Preserve the reader's own state when supplied");
   }
-  assert.match(review, /class="dp-utility-actions">\s*<a[^\n]+Compare cards[^\n]+\n\s*\{showDecisionLinks && <a[^\n]+cardReviewFinderHref\(earnUnit\)[^\n]+Find cards for your salary/);
+  assert.match(review, /<a[^\n]+Compare cards[^\n]+\n\s*\{showDecisionLinks && <a[^\n]+cardReviewFinderHref\(earnUnit\)[^\n]+Find cards for your salary/);
   assert.match(readFileSync("src/components/cards/NextSteps.astro", "utf8"), /const finderHref = cardReviewFinderHref\(earnUnit\)/);
+});
+
+test("Dubai First's two exact fee references link to issuer sources, not to their own Finder or Compare journey", () => {
+  const scope = review.match(/const feeReferenceOnly = ([^;]+);/)?.[1];
+  assert.ok(scope?.includes('availabilityUnconfirmed && cardData?.standardFeeConditions === "standard-only"'));
+  assert.deepEqual([...scope!.matchAll(/slug === "([^"]+)"/g)].map(match => match[1]),
+    ["dubai-first-cashback", "dubai-first-low-rate"]);
+  assert.match(review, /\{feeReferenceOnly \? \(\s*issuerLinks\.length > 0 && <a[^\n]+href="#card-review-sources">See issuer sources<\/a>\s*\) : \(\s*<>\s*<a[^\n]+Compare cards/);
+  assert.match(review, /\{!feeReferenceOnly && <CardJourney \/>\}/);
+  assert.match(review, /\{slug && !feeReferenceOnly && \(\s*<NextSteps/);
 });
 
 test("the scoped eligibility jump lands on the review's native focusable eligibility row", () => {

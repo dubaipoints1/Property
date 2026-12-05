@@ -245,6 +245,10 @@ const incomeLabel = cardData?.eligibility.publishedIncomeBasis === "salary" ? "P
   : cardData?.eligibility.publishedIncomeBasis === "salaried-applicants" ? "Minimum monthly salary (salaried applicants)"
   : "Published minimum monthly income";
 const availabilityUnconfirmed = cardData?.applicationAvailability === "unconfirmed";
+// This release adds tariff references, not cards to shop for. Keep the
+// real review journey unchanged elsewhere; these two slugs cannot be compared.
+const feeReferenceOnly = availabilityUnconfirmed && cardData?.standardFeeConditions === "standard-only"
+  && (slug === "dubai-first-cashback" || slug === "dubai-first-low-rate");
 const kfsCohortReference = availabilityUnconfirmed && cardData?.standardFeeConditions === "kfs-renewal-cohort";
 const compareOtherCards = kfsCohortReference || (availabilityUnconfirmed && hasFeeSourceHub(bankSlug));
 const applicationUnavailable = availabilityUnconfirmed || cardData?.discontinuedForNewApplicants !== undefined;
@@ -411,14 +415,20 @@ const schema = {
         ? <p class="dp-card-summary-bonus"><strong>Dated app offer:</strong> <a href={datedDigitalOfferHref}>Check dates and eligibility</a></p>
         : welcomeBonusStrap && <p class="dp-card-summary-bonus"><strong>Welcome bonus:</strong> {welcomeBonusStrap}</p>}
       <div class="dp-utility-actions">
-        <a class="dp-ui-action dp-ui-primary" href={compareOtherCards ? "/cards/compare/" : compareHref}>{compareOtherCards ? "Compare other cards" : "Compare cards"}</a>
-        {showDecisionLinks && <a class="dp-ui-action dp-ui-secondary" href={cardReviewFinderHref(earnUnit)}>Find cards for your salary</a>}
-        {issuerLinks.length > 0 && <a class="dp-ui-action dp-ui-secondary" href="#card-review-sources">See issuer sources</a>}
+        {feeReferenceOnly ? (
+          issuerLinks.length > 0 && <a class="dp-ui-action dp-ui-primary" href="#card-review-sources">See issuer sources</a>
+        ) : (
+          <>
+            <a class="dp-ui-action dp-ui-primary" href={compareOtherCards ? "/cards/compare/" : compareHref}>{compareOtherCards ? "Compare other cards" : "Compare cards"}</a>
+            {showDecisionLinks && <a class="dp-ui-action dp-ui-secondary" href={cardReviewFinderHref(earnUnit)}>Find cards for your salary</a>}
+            {issuerLinks.length > 0 && <a class="dp-ui-action dp-ui-secondary" href="#card-review-sources">See issuer sources</a>}
+          </>
+        )}
       </div>
     </div>
   </UtilityPageHead>
 
-  <CardJourney />
+  {!feeReferenceOnly && <CardJourney />}
 
   {heroImage && (
     <div class="dp-cr-hero-photo-wrap">
@@ -467,7 +477,7 @@ const schema = {
         <slot />
       </div>
 
-      {slug && (
+      {slug && !feeReferenceOnly && (
         <NextSteps
           slug={slug}
           cardName={cardName}
