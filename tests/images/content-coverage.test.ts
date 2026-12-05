@@ -22,6 +22,12 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-al-hilal-sharaf-dg-december-card-direct-2026":
+    "Text-led, first-party terms; no cleared subject-specific imagery or depicted availability.",
+  "news-liwa-village-admission-separate-activities-december-2026":
+    "Text-led, first-party terms; no cleared subject-specific imagery or depicted availability.",
+  "guide-etihad-shuttle-dubai-al-ain-before-booking":
+    "Text-led, first-party terms; no cleared subject-specific imagery or depicted availability.",
   "news-dubai-eid-al-etihad-metro-and-public-parking-2026":
     "Text-led RTA timetable; no event attendance, live station state or parking availability is depicted.",
   "news-etihad-abu-dhabi-stopover-hotel-december-blackouts-2026":
