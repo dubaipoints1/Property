@@ -1,6 +1,6 @@
 # 5 December 2026 newsroom packet: source and exact-copy recheck
 
-Reviewed in Dubai time on 5 December 2026. Scope: two new News routes, one substantive guide update and two corrections. The linked private exact-review packet named DubaiPoints Editorial. Mostafa replied “Push all” in-session to the five ready items. The 23 November standing owner declaration covers conflicts and other contributors; no exception was identified for these items. This records the basis actually used, not fresh blanket authority or a finding about parties outside the owner’s declaration. Optional Etihad/TAROM revision and previously held date-specific Etihad copy are outside scope.
+Reviewed in Dubai time on 5 December 2026. The linked private exact-review packet named DubaiPoints Editorial. Mostafa replied “Push all” in-session to the five ready items. Subsequent review holds the Emirates A350 route correction: this candidate stages two new News routes, one substantive guide update and one correction. The 23 November standing owner declaration covers conflicts and other contributors; no exception was identified for these items. This records the basis actually used, not fresh blanket authority or a finding about parties outside the owner’s declaration. Optional Etihad/TAROM revision and previously held date-specific Etihad copy are outside scope.
 
 ## DXB Winter Festival and DSF Nights · new local News
 
@@ -24,7 +24,7 @@ Reviewed in Dubai time on 5 December 2026. Scope: two new News routes, one subst
 
 ## Emirates A350 route correction · existing route
 
-- [Emirates’ 28 October Vietnam notice](https://www.emirates.com/media-centre/emirates-expands-a350-operations-in-vietnam/), schedule and cabin paragraphs: EK364/365 from 1 November 2026; EK394/395 and EK388/389 from 1 December 2026; four daily A350 Vietnam flights from 1 December. The announcement describes the cabin, not the redesigned divider’s allocation.
+- **Held, article unchanged by this release.** “Every Dubai–Vietnam flight” cannot stand. [Emirates’ 28 October Vietnam notice](https://www.emirates.com/media-centre/emirates-expands-a350-operations-in-vietnam/) limits the four A350 flights to Hanoi and Ho Chi Minh City: EK364/365 from 1 November 2026; EK394/395 and EK388/389 from 1 December 2026. Emirates’ own [Dubai–Da Nang schedule](https://www.emirates.com/english/destinations/dxb/dad/flights-from-dubai-to-da-nang/) lists EK370 as Boeing 777; its [Da Nang launch release](https://www.emirates.com/media-centre/emirates-officially-introduces-services-to-da-nang-and-siem-reap-via-bangkok/) describes the via-Bangkok service. The cabin notices do not show the redesigned divider’s allocation. A new title and description must be narrowed and approved exactly.
 - [Emirates’ 30 October Durban notice](https://www.emirates.com/media-centre/emirates-expands-premium-economy-to-durban-with-deployment-of-a350/), schedule/cabin paragraphs: EK775/776 from 1 March 2027 and Premium Economy arranged 2-3-2. Neither this cabin arrangement nor the aircraft family establishes divider fitment. Check the actual product before treating the feature as available.
 
 ## Emirates A350 seat correction · existing route

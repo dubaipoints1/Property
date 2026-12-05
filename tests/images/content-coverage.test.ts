@@ -284,6 +284,10 @@ const ALLOWED_MISSING: Record<string, string> = {
     "Deliberately text-led: The published airline dates and two airport transport arrangements are the evidence, not an unverified route or train image.",
   "guide-uae-grocery-cashback-merchant-category-checkout":
     "Deliberately text-led: Issuer merchant-classification terms support the guide without simulated statements, checkouts or card art.",
+  "news-dxb-winter-festival-south-gate-ticket-2026":
+    "Text-led guide to two separate event entrances and ticket rules; no licensed photo that reliably distinguishes both events was cleared.",
+  "news-emirates-durban-seasonal-return-flight-check":
+    "Text-led seasonal timetable; stock aircraft imagery could imply this is the separate March A350 service.",
   // Phase E.26 deals (20 October 2026): photos are seeded by
   // .github/workflows/seed-images-e26.yml after push. Remove each line once
   // the manifest carries it (the stale-entry test below will insist).
