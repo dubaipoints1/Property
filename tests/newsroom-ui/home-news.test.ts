@@ -103,6 +103,7 @@ test("one static editorial section keeps the hero anchor and content independent
   assert.equal(find(root, node => node.name === "HomeEditorialStrip").length, 1);
   const grid = find(latest[0], node => node.name === "div" && has(node, "data-editorial-grid"));
   assert.equal(grid.length, 1);
+  assert.equal(find(grid[0], node => node.name === "article" && node.attributes?.some(attribute => attribute.name === "data-home-editorial-latest" && attribute.value === "true") === true).length, 1);
   assert.equal(find(grid[0], node => node.name === "article" && has(node, "data-home-editorial-lead")).length, 1);
   assert.equal(find(grid[0], node => node.name === "li" && has(node, "data-home-story")).length, 2);
   assert.equal(find(grid[0], node => has(node, "data-editorial-track")).length, 0);
