@@ -1,4 +1,4 @@
-import { identicalKnownSections, type CardDifference, type DifferenceSection } from "../lib/cardDifference";
+import { identicalKnownSections, CARD_DIFFERENCE_ALL_FACTS, type CardDifference, type DifferenceSection } from "../lib/cardDifference";
 
 /** Hide only whole, known-identical sections across the selected cards.
  * Identity, example values, verification and review actions always remain. */
@@ -31,12 +31,12 @@ export function initialiseCardDifferences() {
     button.textContent = differencesOnly ? "Show all facts" : "Show differences only";
     status.textContent = selected.length < 2 ? "Choose at least two cards to compare differences. All facts are shown."
       : differencesOnly ? `${hidden.size} known-identical section${hidden.size === 1 ? "" : "s"} hidden. Unknown or conditional facts stay visible. Estimates and review links are always shown.`
-        : "All facts are shown. Differences-only hides known-identical sections; unknown or conditional facts stay visible.";
+        : CARD_DIFFERENCE_ALL_FACTS;
   };
   button.addEventListener("click", () => { differencesOnly = !differencesOnly; refresh(); });
   document.addEventListener("dp:card-selection", refresh);
   addEventListener("dp:card-profile", refresh);
-  toolbar.dataset.differencesReady = "true";
-  toolbar.hidden = false;
   refresh();
+  toolbar.dataset.differencesReady = "true";
+  button.removeAttribute("aria-hidden");
 }
