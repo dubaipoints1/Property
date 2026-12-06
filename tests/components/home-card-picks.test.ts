@@ -64,3 +64,12 @@ test("the card artwork is unboxed; mobile arrows enhance rather than replace nat
   assert.match(home, /\.dp-home-picks-status\) \{[^}]*overflow: clip;[^}]*clip-path: inset\(50%\)/);
   assert.match(home, /data-home-picks-enhanced\] > li:not\(\[data-home-pick-current\]\):not\(:focus-within\) \.dp-home-picks-copy\) \{ opacity: 0; }/);
 });
+
+test("keyboard browsing is scoped to the focused overflowing rail", () => {
+  const loader = read("public/scripts/home-pick-art.mjs");
+  assert.match(loader, /rail\.tabIndex = nav\.hidden \? -1 : 0/);
+  assert.match(loader, /rail\.addEventListener\("keydown"/);
+  assert.match(loader, /event\.target !== rail \|\| nav\.hidden/);
+  for (const key of ["ArrowLeft", "ArrowRight", "Home", "End"]) assert.ok(loader.includes(`"${key}"`), key);
+  assert.match(loader, /reducedMotion\.matches \? "instant" : "smooth"/);
+});

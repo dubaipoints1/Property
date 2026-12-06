@@ -48,8 +48,14 @@ test("the homepage stories, archives, quick tools and trust links retain house t
   assert.match(rule(strip, "h3 a"), /display:\s*block;.*min-block-size:\s*var\(--dp-ui-control\)/);
   houseTarget(rule(strip, ".dp-home-editorial-links a"));
   assert.match(strip, /a:focus-visible(?:\s*,[^{}]*)?\s*\{[^}]*outline:/);
-  houseTarget(rule(home, ".hp-tools-head .hp-tools-deals"));
-  assert.match(rule(home, ".hp-tools a"), /inline-size:\s*100%\s*;/);
+  const tool = rule(home, ".hp-tools a");
+  assert.match(tool, /display:\s*flex\s*;/);
+  assert.match(tool, /align-items:\s*center\s*;/);
+  assert.match(tool, /min-block-size:\s*var\(--dp-ui-control,\s*44px\)\s*;/);
+  assert.doesNotMatch(tool, /position:\s*absolute|inset:\s*-/);
+  assert.match(home, /href: "\/deals\/", title: "Browse live deals"/);
+  assert.match(home, /class="hp-tools" role="list"[\s\S]*?STARTING_POINTS\.map[\s\S]*?<a href=\{t\.href\}>/);
+  assert.match(home, /\.hp-tools a:focus-visible\s*\{[^}]*outline-offset:/);
   houseTarget(rule(home, ".hp-close-links a"));
   assert.doesNotMatch(home, /#latest \.hp-more, \.hp-guide-section \.hp-more\s*\{/,
     "do not restore the partial exception that left older controls undersized");

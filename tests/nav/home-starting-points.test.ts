@@ -5,19 +5,23 @@ import { existsSync, readFileSync } from "node:fs";
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const home = read("src/pages/index.astro");
 
-test("the existing homepage tools anchor exposes four different real starting paths", () => {
+test("the existing homepage tools anchor exposes six different real starting paths", () => {
   const paths = home.match(/const STARTING_POINTS = \[([\s\S]*?)\n\];/)?.[1];
   assert.ok(paths);
   assert.deepEqual(Array.from(paths.matchAll(/href: "([^"]+)"/g), match => match[1]), [
-    "/guides/expat-starter/",
     "/cards/finder/",
+    "/cards/compare/",
     "/salary-transfer/",
+    "/deals/",
     "/transfer-finder/",
+    "/guides/expat-starter/",
   ]);
   for (const path of [
     "src/content/guides/expat-starter.mdx",
     "src/pages/cards/finder/index.astro",
+    "src/pages/cards/compare.astro",
     "src/pages/salary-transfer/index.astro",
+    "src/pages/deals/index.astro",
     "src/pages/transfer-finder.astro",
   ]) assert.ok(existsSync(new URL(`../../${path}`, import.meta.url)), path);
 
@@ -45,7 +49,7 @@ test("one editorial strip follows the unchanged hero and proof before quick tool
   const strip = read("src/components/HomeEditorialStrip.astro");
   assert.match(strip, /<(?:div|section)\b[^>]*\bid="latest"[^>]*data-home-editorial/);
   assert.match(strip, /#latest,\s*#home-guides\s*\{\s*scroll-margin-block-start:\s*calc\(var\(--dp-sticky-header-height\) \+ 16px\)/);
-  assert.match(home, /href="\/deals\/"[^>]*>Live deals/);
+  assert.match(home, /href: "\/deals\/", title: "Browse live deals"/);
   for (const id of ["tools", "latest"]) assert.ok(hero.includes(`href="#${id}"`));
   const footer = read("src/components/Footer.astro");
   for (const route of ["/cards/compare/", "/calculator/", "/salary-transfer/calculator/"]) {

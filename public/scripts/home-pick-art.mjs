@@ -38,6 +38,7 @@ if (picks) {
     const sync = () => {
       nav.hidden = maxScroll() <= 2;
       hint.hidden = !nav.hidden;
+      rail.tabIndex = nav.hidden ? -1 : 0;
       rail.toggleAttribute("data-home-picks-enhanced", !nav.hidden);
       prev.setAttribute("aria-disabled", String(rail.scrollLeft <= 2));
       next.setAttribute("aria-disabled", String(rail.scrollLeft >= maxScroll() - 2));
@@ -61,6 +62,16 @@ if (picks) {
     });
     next.addEventListener("click", () => {
       if (next.getAttribute("aria-disabled") !== "true") move(1);
+    });
+    rail.addEventListener("keydown", (event) => {
+      if (event.target !== rail || nav.hidden || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        move(event.key === "ArrowLeft" ? -1 : 1);
+      } else if (event.key === "Home" || event.key === "End") {
+        event.preventDefault();
+        rail.scrollTo({ left: event.key === "Home" ? 0 : maxScroll(), behavior: reducedMotion.matches ? "instant" : "smooth" });
+      }
     });
     let announcement;
     rail.addEventListener("scroll", () => {
