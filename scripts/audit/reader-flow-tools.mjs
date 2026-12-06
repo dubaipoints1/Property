@@ -146,6 +146,45 @@ try {
   assert.equal(await page.locator('[data-salary-journey]').isVisible(),false);
   await ctx.close();
  }
+ // Stop the actual Compare module, not the whole page. Measure the painted
+ // grid before initialisation and again after the controls become operable.
+ for(const width of [320,390]) {
+  const ctx=await browser.newContext({viewport:{width,height:844},isMobile:true,hasTouch:true,colorScheme:width===320?'dark':'light'});
+  let release, intercepted=0;
+  const hold=new Promise(resolve=>{release=resolve;});
+  try {
+   await ctx.route('**/*',async r=>{
+    const url=new URL(r.request().url());
+    if(url.origin!==server.baseUrl) return r.abort();
+    if(/^\/_astro\/compare\.astro_astro_type_script_[^/]+\.js$/.test(url.pathname)) {intercepted++;await hold;}
+    return r.continue();
+   });
+   const page=await ctx.newPage(); page.on('pageerror',e=>errors.push(e.message));
+   assert.equal((await page.goto(server.baseUrl+'/cards/compare/',{waitUntil:'commit'})).status(),200);
+   await page.waitForFunction(()=>performance.getEntriesByName('first-contentful-paint').length>0);
+   const grid=page.locator('#dp-compare-grid');
+   const toggle=page.locator('[data-differences-toggle]');
+   await grid.waitFor({state:'visible'});
+   assert.equal(intercepted,1,'hold the exact Compare entry module');
+   assert.equal(await toggle.isVisible(),false,'inactive action is not exposed');
+   assert.equal(await toggle.isDisabled(),true);
+   assert.equal(await toggle.getAttribute('aria-hidden'),'true');
+   assert.ok(await toggle.evaluate(node=>node.getBoundingClientRect().height>0),'native action takes its final space');
+   const gridY=()=>grid.evaluate(node=>node.getBoundingClientRect().top+window.scrollY);
+   const before=await gridY();
+   release();
+   await toggle.waitFor({state:'visible'});
+   assert.equal(await toggle.getAttribute('aria-hidden'),null);
+   const after=await gridY();
+   assert.ok(Math.abs(after-before)<=1,`Compare grid moved ${after-before}px at ${width}px`);
+   await toggle.press('Space');
+   assert.equal(await toggle.getAttribute('aria-pressed'),'true');
+   assert.match(await page.locator('[data-differences-status]').innerText(),/Unknown or conditional facts stay visible/);
+   await toggle.press('Space');
+   assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+   console.log('Compare',width+'px','delayed module grid delta',after-before,'px; keyboard toggle passed');
+  } finally {release();await ctx.close();}
+ }
  const nojs=await browser.newContext({viewport:{width:320,height:740},javaScriptEnabled:false});
  await nojs.route('**/*',r=>r.request().url().startsWith(server.baseUrl+'/')?r.continue():r.abort());
  const p=await nojs.newPage();
@@ -177,6 +216,8 @@ try {
  artworkRequests=new Set();
  await p.goto(server.baseUrl+'/cards/compare/');
  await noHiddenArtwork('#dp-compare-grid','.dp-compare-col',3);
+ assert.equal(await p.locator('[data-card-differences]').isVisible(),false,'no enhanced row when JavaScript is off');
+ assert.ok(await p.getByText(/This static comparison shows the default cards/).isVisible());
  await nojs.close();
  assert.deepEqual(errors,[]);console.log('No-JS shortlist, disclosures, default-only artwork and zero page errors passed');
 }finally{await browser.close();server.close();}
