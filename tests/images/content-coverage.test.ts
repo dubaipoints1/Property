@@ -22,6 +22,12 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-eurowings-dubai-premium-biz-seat-december-2026":
+    "Text-led primary-source terms; no cleared subject-specific image or implied availability.",
+  "news-rove-dubai-attraction-tickets-direct-rate-december-2026":
+    "Text-led primary-source terms; no cleared subject-specific image or implied availability.",
+  "guide-uae-car-hire-card-deposit-preauthorisation-check":
+    "Text-led primary-source terms; no cleared subject-specific image or implied availability.",
   "news-al-hilal-sharaf-dg-december-card-direct-2026":
     "Text-led, first-party terms; no cleared subject-specific imagery or depicted availability.",
   "news-liwa-village-admission-separate-activities-december-2026":
