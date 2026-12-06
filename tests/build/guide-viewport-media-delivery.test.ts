@@ -116,14 +116,18 @@ test("filter-independent viewport reveal is once-only and keeps keyboard card ac
   assert.equal(outside.calls(),1);
 });
 
-test("scope is 23 measured guide leaves and is applied strictly after Pagefind and link audit",()=>{
-  assert.equal(GUIDE_MEDIA_ROUTES.length,23);
-  assert.equal(Object.values(scope.routes).filter(r=>"supporting" in r).length,17);
+test("scope is 24 measured guide leaves and is applied strictly after Pagefind and link audit",()=>{
+  assert.equal(GUIDE_MEDIA_ROUTES.length,24);
+  assert.equal(Object.values(scope.routes).filter(r=>"supporting" in r).length,18);
   assert.equal(Object.values(scope.routes).filter(r=>"compare" in r).length,8);
   assert.equal(scope.routes["/guides/uae-credit-card-eligibility-2026/"].supporting,"guide-uae-credit-card-eligibility-2026");
   assert.equal(scope.routes["/guides/best-no-annual-fee-cards-uae-2026/"].supporting,"guide-best-no-annual-fee-cards-uae-2026");
   assert.equal(scope.routes["/guides/dubai-brunch-on-credit-card-discounts/"].supporting,"guide-dubai-brunch-on-credit-card-discounts");
   assert.equal(scope.routes["/guides/expat-starter-avoid-mistakes/"].supporting,"guide-expat-starter-avoid-mistakes");
+  const dsf=scope.routes["/guides/dubai-shopping-festival-2026/"];
+  assert.equal(dsf.supporting,"guide-dubai-shopping-festival-2026");
+  assert.deepEqual(dsf.related,["fab-cashback","emirates-nbd-u-by-emaar-infinite","emirates-nbd-lulu-247-platinum"]);
+  assert.equal("compare" in dsf,false);
   for(const r of GUIDE_MEDIA_ROUTES) assert.match(r,/^\/guides\/[a-z0-9-]+\/$/);
   const post=JSON.parse(readFileSync("package.json","utf8")).scripts.postbuild;
   const delivery=post.indexOf("guide-viewport-media-delivery.mjs");
