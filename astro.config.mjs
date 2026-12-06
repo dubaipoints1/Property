@@ -46,6 +46,7 @@ export default defineConfig({
         !page.includes("/style-guide") &&
         !page.includes("/dev/") &&
         !page.includes("/404") &&
+        !/^\/search\/?$/.test(new URL(page).pathname) &&
         !isHeldPerkReferenceRoute(page),
     }),
   ],
