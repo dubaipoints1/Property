@@ -24,6 +24,8 @@ export const MANUAL_CARD_STYLE_ROUTES = Object.freeze({
   "/cards/dib-shams-platinum/": "DIB SHAMS Platinum Covered Card",
   "/cards/dib-shams-infinite/": "DIB SHAMS Infinite Covered Card",
   "/banks/fab/": "First Abu Dhabi Bank",
+  "/cards/dubai-first-cashback/": "Dubai First Cashback Credit Card",
+  "/cards/dubai-first-low-rate/": "Dubai First Low-Rate Credit Card",
   "/cards/fab-cashback-islamic/": "FAB Cashback Islamic Credit Card",
   "/cards/fab-etihad-guest-signature/": "FAB Etihad Guest Signature Credit Card",
   "/cards/fab-etihad-guest-platinum/": "FAB Etihad Guest Platinum Credit Card",
