@@ -4,7 +4,7 @@ import test from "node:test";
 import { initialiseCardSelection } from "../../src/scripts/cardSelection";
 import { initialiseCardDifferences } from "../../src/scripts/cardDifferences";
 import { initialiseFinderGuide } from "../../src/scripts/finderGuide";
-import { DIFFERENCE_SECTIONS, type CardDifference } from "../../src/lib/cardDifference";
+import { CARD_DIFFERENCE_ALL_FACTS, DIFFERENCE_SECTIONS, type CardDifference } from "../../src/lib/cardDifference";
 
 // Small deterministic DOM doubles exercise the actual controllers. These
 // are not browser/accessibility/layout certification; root runs real QA.
@@ -25,6 +25,7 @@ class Element {
   replaceChildren(...children: Element[]) { this.children = children; }
   addEventListener(event: string, handler: () => void) { this.handlers.set(event, handler); }
   setAttribute(key: string, value: string) { this.attributes[key] = value; }
+  removeAttribute(key: string) { delete this.attributes[key]; }
   focus() { this.focusCount++; }
   contains(node: unknown) { return node === this || this.children.includes(node as Element); }
   closest() { return this.closestNode ?? null; }
@@ -102,6 +103,7 @@ test("actual Finder selection handles 0/1/2/4/5, hidden picks and keyboard recov
 
 test("actual differences controller retains unknowns, aligns remaining tracks, restores all facts and handles one card", () => {
   const toolbar = new Element(), button = new Element(), status = new Element(), source = new Element();
+  button.setAttribute("aria-hidden", "true"); button.disabled = true; status.textContent = CARD_DIFFERENCE_ALL_FACTS;
   toolbar.selectors = new Map([["[data-differences-toggle]", button], ["[data-differences-status]", status]]);
   const known = Object.fromEntries(DIFFERENCE_SECTIONS.map(key => [key, { known: key === "eligibility", ...(key === "eligibility" ? { signature: "same" } : {}) }])) as CardDifference;
   source.textContent = JSON.stringify({ a: known, b: known });
@@ -114,7 +116,8 @@ test("actual differences controller retains unknowns, aligns remaining tracks, r
   const doc = { activeElement: sections[1], querySelector() { return toolbar; }, getElementById(id: string) { return id === "dp-compare-grid" ? grid : source; }, addEventListener(event: string, handler: () => void) { events.set(event, handler); } };
   globals({ document: doc, addEventListener() {} }, () => {
     initialiseCardDifferences();
-    assert.equal(toolbar.hidden, false); assert.equal(button.attributes["aria-pressed"], "false");
+    assert.equal(toolbar.hidden, false); assert.equal(button.attributes["aria-hidden"], undefined); assert.equal(button.disabled, false);
+    assert.equal(button.attributes["aria-pressed"], "false"); assert.equal(status.textContent, CARD_DIFFERENCE_ALL_FACTS);
     button.fire();
     assert.equal(sections.filter(section => section.hidden).length, 2);
     assert.ok(sections.filter(section => section.hidden).every(section => section.dataset.differenceSection === "eligibility"));
@@ -149,7 +152,12 @@ test("utilities retain progressive defaults and introduce no storage, network, t
   assert.match(finder, /<details class="dp-finder-formwrap" id="finder-filters">/);
   assert.match(finder, /<noscript>[\s\S]*default cards, not personalised results/);
   assert.match(compare, /<noscript>[\s\S]*static comparison shows the default cards/);
-  assert.match(compare, /data-card-differences hidden/);
+  assert.match(compare, /data-card-differences>/);
+  assert.match(compare, /data-differences-toggle aria-pressed="false" aria-hidden="true" disabled/);
+  assert.match(compare, /data-differences-all-facts=\{CARD_DIFFERENCE_ALL_FACTS\}/);
+  assert.match(compare, /data-differences-status role="status" aria-live="polite">\{CARD_DIFFERENCE_ALL_FACTS\}/);
+  assert.match(compare, /\[data-differences-toggle\]\[aria-hidden="true"\][^}]*visibility: hidden;/);
+  assert.match(compare, /@media \(scripting: none\) \{ \.dp-compare-differences \{ display: none; \} \}/);
   assert.equal((finder.match(/id="finder-form"/g) ?? []).length, 1);
   for (const path of ["cardSelection.ts", "cardDifferences.ts", "finderGuide.ts", "cardComparison.mjs", "cardFinder.mjs"]) {
     const source = readFileSync("src/scripts/" + path, "utf8");
