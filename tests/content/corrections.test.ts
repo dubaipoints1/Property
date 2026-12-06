@@ -88,4 +88,7 @@ test("Switch examples distinguish old calendar months and the separate cinema ga
   assert.match(review, /pre-10 January 2027 calendar-month floor/);
   assert.match(review, /not a forecast under the new statement-cycle rule/);
   assert.match(review, /illustrated shopping alone does not clear the cinema spend requirement/);
+  const total = review.split("**Total package:**")[1]?.split("## Key conditions")[0] ?? "";
+  assert.match(total, /before 10 January\s+2027/);
+  assert.match(total, /additional qualifying spend for the cinema benefit/);
 });
