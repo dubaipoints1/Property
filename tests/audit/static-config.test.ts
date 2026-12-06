@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
@@ -65,11 +65,26 @@ test("RECOMMENDED_HEADERS is report-only CSP, never an enforcing one", () => {
   assert.doesNotMatch(RECOMMENDED_HEADERS, /\n\s*Content-Security-Policy:/);
 });
 
-test("diffSitemap flags built routes missing from the sitemap and excludes 404/design-spike", () => {
+test("diffSitemap flags missing routes but excludes retained private and utility routes", () => {
   const locs = extractSitemapLocs(`<urlset><url><loc>https://dubaipoints.ae/</loc></url><url><loc>https://dubaipoints.ae/cards/</loc></url><url><loc>https://dubaipoints.ae/ghost/</loc></url></urlset>`);
   assert.deepEqual(locs, ["/", "/cards/", "/ghost/"]);
-  const diff = diffSitemap(["/", "/cards/", "/guides/", "/404.html", "/design-spike/"], locs);
+  const diff = diffSitemap(["/", "/cards/", "/guides/", "/404.html", "/design-spike/", "/search/"], locs);
   assert.deepEqual(diff, { inSitemapNotBuilt: ["/ghost/"], builtNotInSitemap: ["/guides/"] });
+});
+
+test("internal site search remains crawlable and usable but out of the XML sitemap", () => {
+  const page = readFileSync("src/pages/search.astro", "utf8");
+  const robots = readFileSync("public/robots.txt", "utf8");
+  assert.match(page, /<meta slot="head" name="robots" content="noindex,follow"/);
+  assert.match(page, /<SearchSurface\s*\/>/);
+  assert.doesNotMatch(robots, /^Disallow:\s*\/search\b/m);
+  if (existsSync("dist/sitemap-0.xml")) {
+    const routes = extractSitemapLocs(readFileSync("dist/sitemap-0.xml", "utf8"));
+    assert.ok(routes.includes("/cards/finder/") && routes.includes("/guides/"));
+    assert.ok(!routes.includes("/search/"));
+    const head = readFileSync("dist/search/index.html", "utf8").split("</head>")[0];
+    assert.match(head, /<meta name="robots" content="noindex,follow"/);
+  }
 });
 
 test("report records headersPresent=false when the file is absent", () => {
