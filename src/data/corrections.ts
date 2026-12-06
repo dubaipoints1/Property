@@ -29,6 +29,8 @@ export interface Correction {
   title: string;
   /** Card slugs affected, for the count and for cross-linking. */
   cardsAffected: string[];
+  /** Canonical non-card routes affected by the correction. */
+  pagesAffected?: readonly `/${string}/`[];
   /** What we originally published. HTML, because the entries carry links. */
   original: string;
   /** What is true, and what we changed. HTML. */
@@ -36,6 +38,48 @@ export interface Correction {
 }
 
 export const corrections: readonly Correction[] = [
+  {
+    date: new Date("2026-12-06"),
+    title: "Yas Island Emirates NBD ticket-offer deadline",
+    cardsAffected: [],
+    pagesAffected: ["/deals/enbd-yas-island-parks-30pct/"],
+    original:
+      'we listed <a href="/deals/enbd-yas-island-parks-30pct/">21 December 2026 as the last date</a> without distinguishing the bank deadline from the operators’ deadline.',
+    corrected:
+      'the bank lists 21 December, but all four operators list 20 December. We use the earlier date for this listing and show both sources. This does not extend a ticket’s redemption window or guarantee availability.',
+  },
+  {
+    date: new Date("2026-12-06"),
+    title: "Emirates A350 route scope and Premium Economy layout",
+    cardsAffected: [],
+    pagesAffected: [
+      "/news/emirates-a350-premium-economy-hanoi-ho-chi-minh-city-durban/",
+      "/news/emirates-a350-premium-economy-privacy-screen-seat/",
+    ],
+    original:
+      'our <a href="/news/emirates-a350-premium-economy-hanoi-ho-chi-minh-city-durban/">Vietnam and Durban report</a> said every Dubai–Vietnam route and both reports gave a 2-4-2 layout for Durban. The <a href="/news/emirates-a350-premium-economy-privacy-screen-seat/">privacy-screen article</a> also treated aircraft type as sufficient to identify the seat.',
+    corrected:
+      'the Vietnam announcement covers the named Hanoi and Ho Chi Minh City departures, not Da Nang. Emirates quotes 2-3-2 for Durban. Neither the layout nor the aircraft label confirms the divider, reward inventory or pricing.',
+  },
+  {
+    date: new Date("2026-12-06"),
+    title: "Credit-card guide fee, eligibility and rewards assumptions",
+    cardsAffected: ["emirates-nbd-skywards-infinite", "emirates-nbd-marriott-bonvoy-world-elite", "hsbc-live-plus"],
+    original:
+      'our <a href="/guides/expat-starter/">Expat Starter guide</a> presented a spend-based Skywards Infinite renewal waiver and a universal Marriott World Elite salary-transfer requirement. The Marriott example omitted the joining-fee condition and converted billing statements to days. The <a href="/cards/hsbc-live-plus/">HSBC Live+</a> Perks summary implied the disputed aggregate cap was known.',
+    corrected:
+      'the guide now separates standard joining and renewal fees, does not infer a transfer requirement or waiver, and uses the bank’s published Marriott bonus conditions and billing-statement clock. The HSBC cap is left unresolved. The <a href="/guides/expat-starter-car-costs/">fuel examples</a> state which other spend they assume before applying bonus rates. No whole-card verification date was reset.',
+  },
+  {
+    date: new Date("2026-12-06"),
+    title: "Hilton Diamond Reserve qualification and benefits",
+    cardsAffected: [],
+    pagesAffected: ["/hotels/hilton-honors/"],
+    original:
+      'our <a href="/hotels/hilton-honors/">Hilton hub</a> implied the nights route was the only practical way to qualify and described the upgrade and lounge benefits without important restrictions.',
+    corrected:
+      'Hilton offers a stays or nights route, each with an eligible-spend requirement. The status-earned upgrade reward depends on availability and participating properties; lounge and club access are subject to the programme’s guest and property exclusions.',
+  },
   {
     date: new Date("2026-11-26"),
     title: "Emirates NBD Marriott Bonvoy World fee and salary-transfer wording",

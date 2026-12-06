@@ -23,7 +23,11 @@ test("every entry states both what we published and what is true", () => {
     assert.ok(c.title.trim().length > 8, `${c.title}: needs a real title`);
     assert.ok(c.original.trim().length > 80, `${c.title}: original is too thin`);
     assert.ok(c.corrected.trim().length > 80, `${c.title}: correction is too thin`);
-    assert.ok(c.cardsAffected.length > 0, `${c.title}: names no affected page`);
+    assert.ok(c.cardsAffected.length > 0 || c.pagesAffected?.length, `${c.title}: names no affected page`);
+    for (const route of c.pagesAffected ?? []) {
+      assert.match(route, /^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/$/, `${c.title}: not a canonical route`);
+      assert.ok(`${c.original} ${c.corrected}`.includes(`href="${route}"`), `${c.title}: no link to ${route}`);
+    }
   }
 });
 

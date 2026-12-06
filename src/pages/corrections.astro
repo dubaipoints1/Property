@@ -50,10 +50,13 @@ const fmtShort = (d: Date) =>
           </time>{" "}
           — {entry.title}
           {" "}
-          <span class="count">
+          {entry.cardsAffected.length > 0 ? <span class="count">
             ({entry.cardsAffected.length}{" "}
             {entry.cardsAffected.length === 1 ? "card" : "cards"})
-          </span>
+          </span> : entry.pagesAffected?.length ? <span class="count">
+            ({entry.pagesAffected.length}{" "}
+            {entry.pagesAffected.length === 1 ? "page" : "pages"})
+          </span> : null}
         </h3>
         <p><strong>Original:</strong> <Fragment set:html={entry.original} /></p>
         <p><strong>Corrected:</strong> <Fragment set:html={entry.corrected} /></p>
