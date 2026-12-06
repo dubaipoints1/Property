@@ -1,7 +1,7 @@
 {
-  "runId": "47525377099",
-  "attemptedAt": "2026-12-05T13:30:47.097Z",
-  "asOf": "2026-12-05T13:30:47.097Z",
+  "runId": "47656626753",
+  "attemptedAt": "2026-12-06T13:43:36.307Z",
+  "asOf": "2026-12-06T13:43:36.307Z",
   "dryRun": false,
   "healthy": false,
   "inspectedWindowPerQuery": 100,
@@ -10,8 +10,8 @@
   "scope": "Free reads of existing checks only; no new collection, provisioning or card verification.",
   "monitors": {
     "fee-docs": {
-      "attemptedAt": "2026-12-05T13:30:47.097Z",
-      "listComplete": false,
+      "attemptedAt": "2026-12-06T13:43:36.307Z",
+      "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
       "latestObservedCheck": {
@@ -25,9 +25,9 @@
         "scheduledFor": "2026-12-01 12:00:00+00",
         "totalPages": 12
       },
-      "historyComplete": false,
+      "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-05T13:30:47.097Z",
+        "asOf": "2026-12-06T13:43:36.307Z",
         "schedule": {
           "cron": "0 12 1 * *",
           "timezone": "UTC"
@@ -41,7 +41,7 @@
       }
     },
     "product-pages": {
-      "attemptedAt": "2026-12-05T13:30:47.097Z",
+      "attemptedAt": "2026-12-06T13:43:36.307Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -58,7 +58,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-05T13:30:47.097Z",
+        "asOf": "2026-12-06T13:43:36.307Z",
         "schedule": {
           "cron": "0 9 1,15 * *",
           "timezone": "UTC"
@@ -72,7 +72,7 @@
       }
     },
     "salary-transfer": {
-      "attemptedAt": "2026-12-05T13:30:47.097Z",
+      "attemptedAt": "2026-12-06T13:43:36.307Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -89,7 +89,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-05T13:30:47.097Z",
+        "asOf": "2026-12-06T13:43:36.307Z",
         "schedule": {
           "cron": "0 11 8,22 * *",
           "timezone": "UTC"
@@ -103,10 +103,10 @@
       }
     },
     "press-rooms": {
-      "attemptedAt": "2026-12-05T13:30:47.097Z",
+      "attemptedAt": "2026-12-06T13:43:36.307Z",
       "listComplete": true,
-      "newChecks": 1,
-      "readableChecks": 1,
+      "newChecks": 0,
+      "readableChecks": 0,
       "latestObservedCheck": {
         "id": "01a2415e-5ba0-77fb-8e0c-f419e3b64caf",
         "status": "completed",
@@ -120,7 +120,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-05T13:30:47.097Z",
+        "asOf": "2026-12-06T13:43:36.307Z",
         "schedule": {
           "cron": "0 14 * * 1,3,5",
           "timezone": "UTC"
@@ -134,7 +134,7 @@
       }
     },
     "offers": {
-      "attemptedAt": "2026-12-05T13:30:47.097Z",
+      "attemptedAt": "2026-12-06T13:43:36.307Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -151,7 +151,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-05T13:30:47.097Z",
+        "asOf": "2026-12-06T13:43:36.307Z",
         "schedule": {
           "cron": "0 13 * * 1,4",
           "timezone": "UTC"
@@ -165,8 +165,8 @@
       }
     },
     "programme-offers": {
-      "attemptedAt": "2026-12-05T13:30:47.097Z",
-      "listComplete": false,
+      "attemptedAt": "2026-12-06T13:43:36.307Z",
+      "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
       "latestObservedCheck": {
@@ -180,9 +180,9 @@
         "scheduledFor": "2026-12-02 10:00:00+00",
         "totalPages": 6
       },
-      "historyComplete": false,
+      "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-05T13:30:47.097Z",
+        "asOf": "2026-12-06T13:43:36.307Z",
         "schedule": {
           "cron": "0 10 * * 3",
           "timezone": "UTC"
@@ -196,7 +196,7 @@
       }
     },
     "press-rooms-weekly": {
-      "attemptedAt": "2026-12-05T13:30:47.097Z",
+      "attemptedAt": "2026-12-06T13:43:36.307Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -213,7 +213,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-05T13:30:47.097Z",
+        "asOf": "2026-12-06T13:43:36.307Z",
         "schedule": {
           "cron": "0 10 * * 4",
           "timezone": "UTC"
@@ -229,21 +229,9 @@
   },
   "errors": [
     {
-      "monitor": "fee-docs",
-      "kind": "check_list_failed",
-      "note": "?status=failed&limit=100: Error: Error: GET /01a0a8a8-ae19-7138-8c9b-172a885a2037/checks?status=failed&limit=100&offset=0 → 502",
-      "checkId": "(poll)"
-    },
-    {
       "monitor": "product-pages",
       "kind": "unwatched",
       "note": "3 expected URL(s) are absent from the live definition.",
-      "checkId": "(poll)"
-    },
-    {
-      "monitor": "programme-offers",
-      "kind": "check_list_failed",
-      "note": "?status=failed&limit=100: Error: Error: GET /01a0ce3d-bddf-722d-9df6-2c4ea5876b48/checks?status=failed&limit=100&offset=0 → 502",
       "checkId": "(poll)"
     }
   ]
