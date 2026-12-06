@@ -22,6 +22,10 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-difc-icd-brookfield-place-festive-market-2026":
+    "Text-led event access reporting; no cleared event image or implied ticket or seat availability.",
+  "news-dubai-shopping-festival-bay-free-concert-registration":
+    "Text-led event access reporting; no cleared event image or implied ticket or seat availability.",
   "news-eurowings-dubai-premium-biz-seat-december-2026":
     "Text-led primary-source terms; no cleared subject-specific image or implied availability.",
   "news-rove-dubai-attraction-tickets-direct-rate-december-2026":
