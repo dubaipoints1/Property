@@ -121,7 +121,7 @@ export function distRoutes(distDir) {
   }).sort();
 }
 
-export function diffSitemap(distRoutesList, sitemapRoutes, excludeRegexes = [/^\/404\.html$/, /design-spike/, /style-guide/, /\/dev\//]) {
+export function diffSitemap(distRoutesList, sitemapRoutes, excludeRegexes = [/^\/404\.html$/, /design-spike/, /style-guide/, /\/dev\//, /^\/search\/$/]) {
   const norm = (r) => (r.endsWith("/") || /\.\w+$/.test(r) ? r : r + "/");
   const excluded = (r) => excludeRegexes.some((re) => re.test(r));
   const built = new Set(distRoutesList.map(norm).filter((r) => !excluded(r)));

@@ -15,7 +15,7 @@
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import { getCollection, getEntry } from "astro:content";
 import { getActiveCards, welcomeBonusDisplay } from "~/lib/cardsData";
-import { cardDifference } from "~/lib/cardDifference";
+import { cardDifference, CARD_DIFFERENCE_ALL_FACTS } from "~/lib/cardDifference";
 import {
   formatEarnRate,
   topEarnEntry,
@@ -217,9 +217,11 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
     <CardValueScenario id="compare-card-value" compact />
   </div>
 
-  <div class="dp-compare-differences" data-card-differences hidden>
-    <button type="button" class="dp-ui-action dp-ui-secondary" data-differences-toggle aria-pressed="false">Show differences only</button>
-    <p data-differences-status role="status" aria-live="polite">All facts are shown. Unknown or conditional facts stay visible.</p>
+  <div class="dp-compare-differences" data-card-differences>
+    <button type="button" class="dp-ui-action dp-ui-secondary" data-differences-toggle aria-pressed="false" aria-hidden="true" disabled>Show differences only</button>
+    <p data-differences-all-facts={CARD_DIFFERENCE_ALL_FACTS}>
+      <span data-differences-status role="status" aria-live="polite">{CARD_DIFFERENCE_ALL_FACTS}</span>
+    </p>
   </div>
   <noscript><p class="dp-compare-nojs">This static comparison shows the default cards. Choosing other cards and differences-only mode require JavaScript. <a href="/cards/">Browse every card and its review →</a></p></noscript>
 
@@ -344,9 +346,15 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
 <style>
   .dp-compare-differences, .dp-compare-nojs { width: min(var(--container-listing), 100%); padding: 0 32px; margin: 16px auto; }
   .dp-compare-differences { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-  .dp-compare-differences[hidden], [data-difference-section][hidden] { display: none !important; }
+  [data-difference-section][hidden] { display: none !important; }
+  /* Reserve the real button's wrapped width and height without exposing an inactive control. */
+  .dp-compare-differences [data-differences-toggle][aria-hidden="true"] { visibility: hidden; }
   .dp-compare-differences p, .dp-compare-nojs { font: 400 .8125rem/1.5 var(--font-ui); color: var(--ink-soft); }
-  .dp-compare-differences p { margin: 0; flex: 1 1 24ch; }
+  .dp-compare-differences p { margin: 0; flex: 1 1 24ch; display: grid; }
+  /* A shared sizing row keeps short initial messages, including a single-card URL, from pulling the grid up. */
+  .dp-compare-differences p::before { content: attr(data-differences-all-facts); visibility: hidden; }
+  .dp-compare-differences p::before, [data-differences-status] { grid-area: 1 / 1; }
+  @media (scripting: none) { .dp-compare-differences { display: none; } }
   .dp-compare-differences button:disabled { cursor: not-allowed; color: var(--ink-soft); }
   @media (max-width: 720px) { .dp-compare-differences, .dp-compare-nojs { padding-inline: 20px; } }
   .dp-compare-matchups {
