@@ -3,7 +3,7 @@ slug: emirates-islamic-switch-cashback
 cons:
 - You pick Lifestyle or Travel each month — you cannot earn the accelerated rate in both at once
 - Tight monthly caps — AED 100 on fuel, AED 200 each on supermarkets and dining — so heavy spenders hit the ceiling fast
-- AED 2,500 minimum posted spend is required each month before any cashback is earned
+- A minimum spend applies before any cashback is earned; the issuer has announced a higher threshold
 - Lounge, golf, cinema and valet perks each carry their own minimum-monthly-spend conditions
 - Cashback expires 24 months after credit and needs an AED 300 balance before you can redeem
 pros:
@@ -13,13 +13,13 @@ pros:
 - Generous perks for a no-first-year-fee card — 1,200+ lounges, 2 golf rounds and 2 BOGO cinema tickets a month
 - Confirm the exact income, residency and salary-transfer conditions for your application
 verifiedBy: "DubaiPoints Editorial — partial source review; unresolved terms are identified in the review"
-kicker: Emirates Islamic's switchable Sharia-compliant cashback card — 8% on fuel or 4% on travel, but only one category per month, with tight caps and an AED 2,500 minimum spend to earn.
+kicker: Emirates Islamic's switchable Sharia-compliant cashback card — 8% on fuel or 4% on travel, with separate modes, caps and a minimum spend that changes in January 2027.
 tier: solid
 applyIf: You want Sharia-compliant cashback on everyday domestic spend and will switch Lifestyle/Travel to match each month.
 skipIf: You spend heavily in one category — the AED 100–200 monthly caps will limit your cashback quickly.
 keyTakeaways:
 - Switchable — pick Lifestyle or Travel each month, and only the chosen category earns the accelerated cashback rate
-- Up to 8% on domestic fuel (AED 100/mo cap) or 4% on travel; AED 2,500 minimum monthly spend to earn anything
+- Up to 8% on domestic fuel (AED 100/mo cap) or 4% on travel; check the current minimum spend and the dated change below
 - No annual fee in year one; AED 313.95 from year two, waived above AED 30,000 of annual spend
 - Sharia-compliant Murabaha structure with multi-trip travel takaful and 1,200+ lounge access
 editorTake: >-
@@ -29,8 +29,8 @@ editorTake: >-
   headline is 8% on domestic fuel — capped at AED 100 of cashback a month, so the
   cap bites at roughly AED 1,250 of fuel spend — plus 4% on supermarkets, dining
   and education (AED 200 cap each). Travel mode swaps those for 4% on airlines,
-  hotels and dining. Everything else earns 1%, and you need AED 2,500 of posted
-  spend in a month before any cashback accrues. The perks stack is generous for a
+  hotels and dining. The minimum spend applies before you earn cashback; check
+  the dated change below when planning your spending. The perks stack is generous for a
   no-first-year-fee card — 1,200+ lounges, two golf rounds and two BOGO cinema
   tickets a month — but each carries its own minimum-spend condition, so read the
   quick guide before counting on them. For a UAE resident who wants Sharia-compliant
@@ -62,6 +62,10 @@ import AEDValueBreakdown from "~/components/cards/AEDValueBreakdown.astro";
 The Switch Cashback is Emirates Islamic's everyday Sharia-compliant cashback card,
 built around a monthly choice between two reward modes — Lifestyle or Travel.
 
+<HotTip label="Cashback rule changes on 10 January 2027">
+The [issuer's notice](https://www.emiratesislamic.ae/en/cards/credit-cards/switch-cashback-credit-card) says you will need at least AED 4,000 in retail spend per statement cycle to earn cashback from that date. Before the change, the published rule is AED 2,500 of posted spend per calendar month. The notice does not explain how the bank will handle a cycle that overlaps the date.
+</HotTip>
+
 <AtAGlance card="emirates-islamic-switch-cashback" />
 
 <CardDataIssues card="emirates-islamic-switch-cashback" />
@@ -73,12 +77,12 @@ built around a monthly choice between two reward modes — Lifestyle or Travel.
 <AEDValueBreakdown
   card="emirates-islamic-switch-cashback"
   items={[
-    { kind: "Earn", label: "Lifestyle-mode cashback", sub: "AED 600 fuel (8%) + AED 2,000 supermarkets + AED 1,500 dining (4%)/mo, AED 2,500 floor cleared", aed: 2260 },
+    { kind: "Earn", label: "Lifestyle-mode cashback", sub: "AED 600 fuel (8%) + AED 2,000 supermarkets + AED 1,500 dining (4%)/mo; clears the pre-10 January 2027 calendar-month floor", aed: 2260 },
     { kind: "Perk", label: "Airport lounge access", sub: "4 flown trips at AED 200 walk-in equivalent (own spend gate applies)", aed: 800 },
-    { kind: "Perk", label: "Cinema BOGO", sub: "One VOX/Reel pair/mo, ~AED 40 saved each × 12", aed: 480 },
+    { kind: "Perk", label: "Cinema BOGO", sub: "One VOX/Reel pair/mo at ~AED 40 saved each; additional qualifying spend needed for cinema", aed: 480 },
   ]}
   profile="for a resident who keeps Lifestyle mode selected, flies four trips and uses the cinema perk"
-  assumes="The Lifestyle-mode profile worked in the per-benefit section, held every month, plus four-trip lounge use and a monthly cinema pair. Figures only hold in months Lifestyle mode is active — Travel-mode months earn a different grid. The AED 500 welcome cashback is one-time and excluded. Golf and valet are AED 0 for non-users and excluded. Year one the AED 313.95 fee is waived (it waives from year two at AED 30,000 annual spend)."
+  assumes="Annualised illustration under the rules before 10 January 2027, not a forecast under the new statement-cycle rule. Assumes Lifestyle mode each month, plus four-trip lounge use and a monthly cinema pair. The illustrated shopping alone does not clear the cinema spend requirement; the total assumes additional qualifying spend. Travel-mode months earn a different grid. The AED 500 welcome cashback is one-time and excluded. Golf and valet are AED 0 for non-users and excluded. Year one the AED 313.95 fee is waived (it waives from year two at AED 30,000 annual spend)."
   note="Cashback pays in direct AED; perk values are AED-direct. See the per-benefit breakdown below."
 />
 
@@ -98,8 +102,8 @@ Only the chosen Lifestyle or Travel mode earns its accelerated categories in a g
 This is a **switchable** card, not a stacking one. Each calendar month you pick
 **Lifestyle** (8% fuel, 4% supermarkets/dining/education) **or** **Travel** (4%
 airlines/hotels/dining) in the EI+ app — you cannot earn both sets at once. Two
-hard limits apply: a **minimum AED 2,500 of posted spend** in the month before any
-cashback accrues, and **monthly caps** of AED 100 on fuel and AED 200 on each other
+limits apply: the **minimum spend** described above, and **monthly caps** of
+AED 100 on fuel and AED 200 on each other
 accelerated category. The 8% fuel rate therefore tops out at about AED 1,250 of
 fuel spend a month.
 </HotTip>
@@ -137,8 +141,10 @@ it still applies when you apply.
 
 Worked at AED 600 of fuel (8% = AED 48), AED 2,000 of supermarkets (4% =
 AED 80) and AED 1,500 of dining (4% = AED 60) a month — all inside the caps
-and clearing the AED 2,500 floor: AED 188/month.
-**Value to me: ~AED 2,260/year** on that profile. The capped ceiling on the
+and clearing the AED 2,500 calendar-month floor under the rules before
+10 January 2027: AED 188/month.
+**Value to me: ~AED 2,260 annualised** under those rules, not a forecast
+under the new statement-cycle rule. The capped ceiling on the
 accelerated categories is AED 700/month — **AED 8,400/year** — needing about
 AED 1,250 of fuel plus AED 5,000 each of supermarkets, dining and education
 every month. Remember the figure only holds in months you keep Lifestyle
@@ -164,6 +170,8 @@ on perks where the qualifying gate and your habits both have to line up.
 **AED 3,500–3,700 a year**, plus the one-time AED 500 welcome — against a
 fee of AED 0 in year one and AED 313.95 thereafter, waived at AED 30,000 of
 annual spend (the worked profile clears that comfortably at ~AED 49,000).
+This annualised illustration uses the cashback rules before 10 January
+2027 and assumes additional qualifying spend for the cinema benefit.
 
 ## Key conditions to know
 
@@ -171,7 +179,7 @@ annual spend (the worked profile clears that comfortably at ~AED 49,000).
   <dt>Switching modes</dt>
   <dd>Change between Lifestyle and Travel any time in the month via the EI+ app or eirewards.ae. The category active during the month sets that month's earning, and carries forward until you change it.</dd>
   <dt>Minimum spend</dt>
-  <dd>AED 2,500 of posted spend per calendar month is required before any cashback is earned. Cashback credits within three working days of the following month.</dd>
+  <dd>Before the announced change, the issuer requires AED 2,500 of posted spend per calendar month. Check the notice above for the new statement-cycle rule. The issuer's current description says it credits cashback within three working days of the following month.</dd>
   <dt>Redemption</dt>
   <dd>Cashback sits in an EI Rewards wallet, needs a minimum AED 300 balance to redeem, and expires 24 months after it is credited. Redeem as statement credit, vouchers, flights, hotels or miles transfers.</dd>
   <dt>Perks fine print</dt>
@@ -189,8 +197,8 @@ annual spend (the worked profile clears that comfortably at ~AED 49,000).
 - **Caps come fast.** AED 100/month on fuel and AED 200 on each other accelerated
   category mean the headline rates suit moderate, spread spend — not a single large
   category.
-- **Minimum-spend gate.** Under AED 2,500 of posted spend in a month and you earn
-  nothing that month.
+- **Minimum-spend gate.** No cashback below the applicable spend threshold.
+  Check the dated notice above rather than assuming the calendar-month rule still applies.
 - **Perks aren't unconditional.** Lounge, golf, cinema and valet each need a
   qualifying monthly spend — useful, but not automatic.
 
