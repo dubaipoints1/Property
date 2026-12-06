@@ -75,3 +75,17 @@ test("the page renders the log from data rather than hardcoded prose", () => {
     "a correction entry is hardcoded in the page markup again",
   );
 });
+
+test("grocery examples do not turn disputed caps into assumed cashback", () => {
+  const guide = readFileSync("src/content/guides/best-grocery-cards-uae-2026.mdx", "utf8");
+  assert.doesNotMatch(guide, /cap shared with entertainment|above AED 3,000 a month earns the 1%/i);
+  assert.match(guide, /how HSBC groups the caps is unresolved/);
+  assert.match(guide, /Other Retail at 0\.5%, not 2%/);
+});
+
+test("Switch examples distinguish old calendar months and the separate cinema gate", () => {
+  const review = readFileSync("src/content/cards/emirates-islamic-switch-cashback.mdx", "utf8");
+  assert.match(review, /pre-10 January 2027 calendar-month floor/);
+  assert.match(review, /not a forecast under the new statement-cycle rule/);
+  assert.match(review, /illustrated shopping alone does not clear the cinema spend requirement/);
+});
