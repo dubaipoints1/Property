@@ -1,24 +1,11 @@
 ---
-// Guides index — Phase F.3 (May 2026 mockup-fidelity rebuild).
-// Reference: Replit Canvas mockup, page 03 (Articles & Guides / "All Intel").
-//
-// Composition mirrors the mockup top-to-bottom:
-//   1. Page header — "All intel" h1 + subtitle + category tabs + search input
-//   2. 2-column layout (≥1024px): main feed (left 2fr) + sticky sidebar (right 1fr)
-//      Main feed:
-//        a. Featured guide — full-width hero card with FEATURED GUIDE eyebrow
-//        b. Grid of guide cards (2-column at ≥640px, 1-column below)
-//      Sidebar:
-//        a. Trending Now — numbered list of top 5 guides by updatedAt
-//        (the newsletter card was removed 14 Oct 2026)
-//
-// Dropped from prior layout (Chairman directive 2026-05-14):
-//   - .dp-featured-band 7-card mosaic (1 hero + 2 med + 4 small)
-//   - .dp-pullquote editorial-standard quote
-//   - .dp-feed numbered list
+// Editorial Utility: start with the cornerstone guide, then browse the
+// complete library by reader task. Links and disclosures are native HTML.
 
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import { collectionPageGraph, siteUrlFrom } from "~/lib/schema";
+import { groupGuides } from "~/lib/guideTopics";
+import GuideTopicList from "~/components/GuideTopicList.astro";
 import StockImage from "~/components/StockImage.astro";
 import { stagePhoto } from "~/lib/stage";
 import { getCollection } from "astro:content";
@@ -34,20 +21,10 @@ const fmt = (d: Date) =>
 // otherwise the freshest by updatedAt.
 const featured = guides.find((g) => g.id === "expat-starter") ?? guides[0];
 const others = guides.filter((g) => g.id !== featured?.id);
-// A compact thumbnail cannot reliably fit the required AI disclosure.
-// Show only manifest-tracked photographs here; full illustrations stay
-// with their visible disclosure on the article itself.
-const guidePhoto = (id: string) => stagePhoto(`guide-${id}`);
-
+const featuredPhoto = featured ? stagePhoto(`guide-${featured.id}`) : undefined;
+const groups = groupGuides(others);
 const recentlyUpdated = others.slice(0, 5);
-
-// Routes to the existing topic hubs and cornerstone guides, not filters.
-const tabs = [
-  { label: "Salary transfer", href: "/salary-transfer/" },
-  { label: "Account opening", href: "/banks/" },
-  { label: "Eligibility", href: "/guides/uae-credit-card-eligibility-2026/" },
-  { label: "Redemptions", href: "/airlines/" },
-];
+const visiblePerTopic = 3;
 const siteUrl = siteUrlFrom(Astro.site);
 const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE points, miles & banking guides", description: "Long-form, AED-first guides to UAE cards, salary transfer and miles.", crumbs: [{ name: "Guides", path: "/guides/" }] });
 ---
@@ -63,12 +40,12 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
     <div class="intel-pagehead-inner">
       <div class="crumb">DubaiPoints / Guides</div>
       <h1>UAE points and banking guides</h1>
-      <p>Practical guides to choosing a card, switching salary accounts and using points, with dated source links.</p>
+      <p>Choose a card, switch salary accounts, use points or plan a trip from the UAE.</p>
 
       <div class="intel-tools">
-        <nav class="intel-tabs" aria-label="Explore guide topics">
-          {tabs.map((t) => <a href={t.href} class="dp-ui-action dp-ui-secondary">{t.label}</a>)}
-        </nav>
+        {groups.length > 0 && <nav class="intel-tabs" aria-label="Jump to a guide topic">
+          {groups.map((group) => <a href={`#${group.id}`} class="dp-ui-action dp-ui-secondary">{group.navLabel}</a>)}
+        </nav>}
         <form class="intel-search" action="/search/" method="get" role="search" aria-label="Site search from guides">
           <label class="intel-search-label" for="intel-search-input">Search DubaiPoints</label>
           <input
@@ -94,7 +71,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
   <div class="intel-grid">
     <div class="intel-main">
       {featured && (
-        <a href={`/guides/${featured.id}/`} class:list={["intel-featured", { "has-art": guidePhoto(featured.id) }]} aria-labelledby="featured-guide-heading" data-guide-feature>
+        <a href={`/guides/${featured.id}/`} class:list={["intel-featured", { "has-art": featuredPhoto }]} aria-labelledby="featured-guide-heading" data-guide-feature>
           <div class="intel-featured-body">
             <span class="intel-featured-eyebrow">{featured.id === "expat-starter" ? "Start here" : "Featured guide"}</span>
             <h2 id="featured-guide-heading">{featured.data.title}</h2>
@@ -103,36 +80,42 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
               Updated {fmt(featured.data.updatedAt)}
             </time>
           </div>
-          {guidePhoto(featured.id) && (
+          {featuredPhoto && (
             <span class="dp-guide-feature-art" data-guide-feature-art>
               <StockImage slug={`guide-${featured.id}`} class="intel-featured-image" delivery="feature" sizes="(max-width: 619px) calc(100vw - 56px), 340px" loading="eager" />
-              <span class="dp-guide-photo-credit">Photo: {guidePhoto(featured.id)?.photographer}</span>
+              <span class="dp-guide-photo-credit">Photo: {featuredPhoto.photographer}</span>
             </span>
           )}
         </a>
       )}
 
-      {others.length > 0 && (
-        <ul class="intel-card-grid">
-          {others.map((g) => (
-            <li class="intel-card-item">
-              <a href={`/guides/${g.id}/`} class:list={["intel-card", { "has-art": guidePhoto(g.id) }]} aria-labelledby={`guide-${g.id}`}>
-                <div class="intel-card-body">
-                  <h2 id={`guide-${g.id}`}>{g.data.title}</h2>
-                  <p>{g.data.description}</p>
-                  <time class="intel-card-meta" datetime={g.data.updatedAt.toISOString().slice(0, 10)}>Updated {fmt(g.data.updatedAt)}</time>
-                </div>
-                {guidePhoto(g.id) && (
-                  <span class="dp-guide-card-art">
-                    <StockImage slug={`guide-${g.id}`} class="intel-card-image" delivery="feature" sizes="(max-width: 799px) calc(100vw - 32px), (max-width: 1059px) calc(50vw - 36px), 390px" />
-                    <span class="dp-guide-photo-credit">Photo: {guidePhoto(g.id)?.photographer}</span>
-                  </span>
-                )}
-              </a>
-            </li>
-          ))}
-        </ul>
-      )}
+      {groups.map((group) => {
+        const visible = group.guides.slice(0, visiblePerTopic);
+        const more = group.guides.slice(visiblePerTopic);
+        return (
+          <section id={group.id} class="dp-guide-topic" aria-labelledby={`${group.id}-heading`} tabindex="-1" data-guide-topic>
+            <header class="dp-guide-topic-header">
+              <h2 id={`${group.id}-heading`}>{group.title}</h2>
+              <p>{group.description}</p>
+            </header>
+            <GuideTopicList guides={visible} showLeadDescription />
+            {more.length > 0 && (
+              <details class="dp-guide-topic-more">
+                <summary class="dp-ui-action dp-ui-secondary" aria-describedby={`${group.id}-heading`}>
+                  <span class="dp-guide-topic-expand">Show {more.length} more {more.length === 1 ? "guide" : "guides"}</span>
+                  <span class="dp-guide-topic-collapse">Show fewer guides</span>
+                </summary>
+                <GuideTopicList guides={more} />
+              </details>
+            )}
+            {group.links.length > 0 && (
+              <ul class="dp-guide-topic-links" role="list">
+                {group.links.map((link) => <li><a href={link.href} class="dp-ui-action dp-ui-quiet">{link.label} <span aria-hidden="true">→</span></a></li>)}
+              </ul>
+            )}
+          </section>
+        );
+      })}
     </div>
 
     {recentlyUpdated.length > 0 && (
@@ -205,20 +188,11 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
     padding-inline: clamp(16px, 3vw, 32px);
   }
   .intel-main { min-width: 0; display: grid; gap: var(--dp-ui-gap); }
-  .intel-card-grid {
+  .intel-featured {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .intel-featured, .intel-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
+    align-items: center;
     gap: clamp(10px, 2vw, 20px);
-    height: 100%;
     padding: clamp(12px, 2vw, 20px);
     border: 1px solid var(--line);
     border-radius: 14px;
@@ -226,47 +200,78 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
     color: inherit;
     text-decoration: none;
   }
-  .intel-featured { align-items: center; }
-  .intel-card.has-art { grid-template-columns: minmax(0, 1fr); }
-  .intel-featured:hover, .intel-card:hover { border-color: var(--green); }
-  .intel-featured:focus-visible, .intel-card:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
-  .dp-guide-feature-art, .dp-guide-card-art {
+  .intel-featured:hover { border-color: var(--green); }
+  .intel-featured:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+  .dp-guide-feature-art {
     display: block;
     min-width: 0;
     border: 1px solid var(--line);
     border-radius: var(--dp-ui-radius);
     overflow: hidden;
   }
-  .dp-guide-card-art { order: -1; border: 0; border-radius: 0; }
-  .dp-guide-card-art :global(.intel-card-image) { border-radius: var(--dp-ui-radius); }
   .dp-guide-photo-credit { display: block; padding: 7px 2px 0; color: var(--ink-soft); font: 400 .6875rem/1.4 var(--font-ui); }
-  .dp-guide-feature-art :global(.intel-featured-image), .dp-guide-card-art :global(.intel-card-image) {
+  .dp-guide-feature-art :global(.intel-featured-image) {
     display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 1.6;
     object-fit: cover;
   }
-  .dp-guide-card-art :global(.dp-ai-label) { font-size: 10px; padding: 14px 4px 3px; }
-  .intel-featured-body, .intel-card-body { display: grid; min-width: 0; gap: 6px; }
+  .intel-featured-body { display: grid; min-width: 0; gap: 6px; }
   .intel-featured-eyebrow {
     color: var(--green);
     font: 700 .75rem/1.35 var(--font-ui);
     letter-spacing: .1em;
     text-transform: uppercase;
   }
-  .intel-featured h2, .intel-card h2 {
+  .intel-featured h2 {
     margin: 0;
     color: var(--ink);
-    font: 550 clamp(1.125rem, 2vw, 1.375rem)/1.16 var(--font-display);
+    font: 550 clamp(1.375rem, 3vw, 2.125rem)/1.16 var(--font-display);
     letter-spacing: -.02em;
     text-wrap: pretty;
   }
-  .intel-featured h2 { font-size: clamp(1.375rem, 3vw, 2.125rem); }
-  .intel-featured:hover h2, .intel-card:hover h2 { color: var(--green); text-decoration: underline; text-underline-offset: .14em; }
-  .intel-featured p, .intel-card p { margin: 0; color: var(--ink-soft); font-size: .875rem; line-height: 1.48; }
-  .intel-featured p { font-size: .9375rem; }
-  .intel-featured-meta, .intel-card-meta { color: var(--ink-soft); font: 600 .75rem/1.35 var(--font-ui); }
+  .intel-featured:hover h2 { color: var(--green); text-decoration: underline; text-underline-offset: .14em; }
+  .intel-featured p { margin: 0; color: var(--ink-soft); font-size: .9375rem; line-height: 1.48; }
+  .intel-featured-meta { color: var(--ink-soft); font: 600 .75rem/1.35 var(--font-ui); }
+
+  .dp-guide-topic {
+    min-inline-size: 0;
+    padding-block-start: clamp(12px, 2vw, 22px);
+    scroll-margin-block-start: calc(var(--dp-sticky-header-height) + 1rem);
+  }
+  .dp-guide-topic:focus { outline: none; }
+  .dp-guide-topic:focus-visible .dp-guide-topic-header h2 {
+    text-decoration: underline 2px var(--green);
+    text-underline-offset: .24em;
+  }
+  .dp-guide-topic-header { margin-block-end: 12px; }
+  .dp-guide-topic-header h2 {
+    margin: 0 0 5px;
+    color: var(--ink);
+    font: 550 clamp(1.5rem, 3vw, 2.125rem)/1.12 var(--font-display);
+    letter-spacing: -.02em;
+    text-wrap: balance;
+  }
+  .dp-guide-topic-header p { margin: 0; color: var(--ink-soft); font: 400 .9375rem/1.45 var(--font-ui); }
+  .dp-guide-topic-more { margin-block: 3px 0; }
+  .dp-guide-topic-more summary { width: fit-content; list-style: none; }
+  .dp-guide-topic-more summary::-webkit-details-marker { display: none; }
+  .dp-guide-topic-more summary::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    margin-inline-start: 3px;
+    border-inline-end: 1px solid;
+    border-block-end: 1px solid;
+    transform: rotate(45deg);
+  }
+  .dp-guide-topic-more[open] summary { margin-block-end: 8px; }
+  .dp-guide-topic-more[open] summary::after { transform: rotate(225deg); }
+  .dp-guide-topic-collapse, .dp-guide-topic-more[open] .dp-guide-topic-expand { display: none; }
+  .dp-guide-topic-more[open] .dp-guide-topic-collapse { display: inline; }
+  .dp-guide-topic-links { display: flex; flex-wrap: wrap; gap: 0 6px; margin: 4px 0 0; padding: 0; list-style: none; }
+  .dp-guide-topic-links a { padding-inline: 0 10px; }
 
   .intel-trending {
     padding: clamp(14px, 2vw, 22px);
@@ -297,15 +302,12 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
   @media (min-width: 620px) {
     .intel-featured.has-art { grid-template-columns: minmax(0, 1fr) minmax(0, 42%); }
   }
-  @media (min-width: 800px) {
-    .intel-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
   @media (min-width: 1060px) {
     .intel-grid { grid-template-columns: minmax(0, 2.75fr) minmax(0, 1fr); }
     .intel-aside { position: sticky; top: calc(var(--dp-sticky-header-height) + 16px); }
   }
   @media (max-width: 640px) {
-    .intel-tabs { gap: 6px; }
+    .intel-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex-basis: 100%; gap: 6px; }
     .intel-tabs .dp-ui-action { font-size: .8125rem; padding-inline: .7em; }
     .intel-search { flex: 1 1 100%; }
     .intel-search input { flex: 1; width: 0; }
