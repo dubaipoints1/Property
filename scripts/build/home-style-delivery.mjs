@@ -283,6 +283,10 @@ export function transformSalaryHistoryStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "salary-history", "Salary history");
 }
 
+export function transformSalaryIssuerStyles(html, readCss) {
+  return transformStylesWithNormalFontHints(html, readCss, "salary-issuer", "Salary issuer");
+}
+
 export function transformSalaryCalculatorStyles(html, readCss) {
   return transformStylesWithNormalFontHints(html, readCss, "salary-calculator", "Salary Calculator", "salary-calculator");
 }

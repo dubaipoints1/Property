@@ -1,6 +1,7 @@
 import type { CardData } from "./cardsData";
 
 export const DIFFERENCE_SECTIONS = ["fees", "eligibility", "top", "rates", "welcome", "programme"] as const;
+export const CARD_DIFFERENCE_ALL_FACTS = "All facts are shown. Differences-only hides known-identical sections; unknown or conditional facts stay visible.";
 export type DifferenceSection = typeof DIFFERENCE_SECTIONS[number];
 export type DifferenceDescriptor = { known: boolean; signature?: string };
 export type CardDifference = Record<DifferenceSection, DifferenceDescriptor>;

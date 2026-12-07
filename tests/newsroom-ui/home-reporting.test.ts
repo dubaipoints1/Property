@@ -76,16 +76,22 @@ test("News & Guides uses one credited photo, a native grid and distinct headings
   assert.equal((source.match(/id="latest"/g) ?? []).length, 1);
   assert.match(source, /<h2 id="home-editorial-title">News &amp; Guides<\/h2>/);
   assert.match(source, /aria-labelledby="home-editorial-title"/);
-  assert.match(source, /href="\/news\/">All news/);
+  assert.equal((source.match(/href="\/news\/"/g) ?? []).length, 1);
+  assert.match(source, /<header class="dp-home-editorial-head">\s*<h2[^>]*>News &amp; Guides<\/h2>\s*<a class="dp-home-editorial-archive" href="\/news\/">All news\s*<svg aria-hidden="true" focusable="false"/);
   assert.match(source, /href="\/guides\/">All guides/);
   assert.equal((source.match(/<HomeQuadrantPhoto /g) ?? []).length, 1);
   assert.match(source, /<HomeQuadrantPhoto slug=\{photo\.slug\} label=\{filePhoto \? "File photo" : undefined\}/);
   assert.match(source, /span>\{leadIsNewest \? "Latest news" : "Featured"\}/);
-  assert.match(source, /span>\{leadIsNewest \? "News" : "Latest news"\}/);
+  assert.match(source, /const latestBeforeFeature = leadIsNewest \? undefined : nextHeadline/);
+  assert.match(source, /const supportingNews = leadIsNewest \? nextHeadline : undefined/);
   assert.match(source, /data-home-editorial-latest=\{leadIsNewest \? "true" : undefined\}/);
-  assert.match(source, /data-home-editorial-latest=\{leadIsNewest \? undefined : "true"\}/);
+  assert.match(source, /data-home-editorial-latest="true"/);
+  const datedLatest = source.indexOf("{latestBeforeFeature && (");
+  const optionalFeature = source.indexOf("{lead && (");
+  assert.ok(datedLatest > 0 && datedLatest < optionalFeature, "latest news precedes an older feature in the DOM, not just visually");
   assert.match(source, /<h3><a href=[^\n]+>\{lead\.data\.title\}<\/a><\/h3>/);
-  assert.match(source, /<h3><a href=[^\n]+>\{nextHeadline\.data\.title\}<\/a><\/h3>/);
+  assert.match(source, /<h3><a href=[^\n]+>\{latestBeforeFeature\.data\.title\}<\/a><\/h3>/);
+  assert.match(source, /<h3><a href=[^\n]+>\{supportingNews\.data\.title\}<\/a><\/h3>/);
   assert.doesNotMatch(source, /data-editorial-track|scroll-snap|overflow-x|headlines\.map|\.description|line-clamp|autoplay|client:/);
 });
 
@@ -108,4 +114,9 @@ test("the optional lead photo remains credited and deferred until readers reach 
   assert.match(photo, /<template data-home-quadrant-image>/);
   assert.match(photo, /<noscript><StockImage\b[^>]*loading="lazy"/);
   assert.match(photo, /<figcaption>[\s\S]*?<ImageCredit slug=\{slug\}/);
+  const strip = readFileSync("src/components/HomeEditorialStrip.astro", "utf8");
+  assert.equal((strip.match(/href=\{`\/news\/\$\{lead\.id\}\//g) ?? []).length, 1);
+  assert.match(strip, /data-home-photo-link=\{photo \? "" : undefined\}/);
+  assert.match(strip, /\[data-home-photo-link\]::after \{[^}]*position: absolute; inset: 0/);
+  assert.match(strip, /:global\(figcaption\) \{ position: relative; z-index: 1/);
 });

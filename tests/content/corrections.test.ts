@@ -23,7 +23,11 @@ test("every entry states both what we published and what is true", () => {
     assert.ok(c.title.trim().length > 8, `${c.title}: needs a real title`);
     assert.ok(c.original.trim().length > 80, `${c.title}: original is too thin`);
     assert.ok(c.corrected.trim().length > 80, `${c.title}: correction is too thin`);
-    assert.ok(c.cardsAffected.length > 0, `${c.title}: names no affected page`);
+    assert.ok(c.cardsAffected.length > 0 || c.pagesAffected?.length, `${c.title}: names no affected page`);
+    for (const route of c.pagesAffected ?? []) {
+      assert.match(route, /^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/$/, `${c.title}: not a canonical route`);
+      assert.ok(`${c.original} ${c.corrected}`.includes(`href="${route}"`), `${c.title}: no link to ${route}`);
+    }
   }
 });
 
@@ -70,4 +74,21 @@ test("the page renders the log from data rather than hardcoded prose", () => {
     !/<h3>\d{1,2} \w+ 20\d\d/.test(page),
     "a correction entry is hardcoded in the page markup again",
   );
+});
+
+test("grocery examples do not turn disputed caps into assumed cashback", () => {
+  const guide = readFileSync("src/content/guides/best-grocery-cards-uae-2026.mdx", "utf8");
+  assert.doesNotMatch(guide, /cap shared with entertainment|above AED 3,000 a month earns the 1%/i);
+  assert.match(guide, /how HSBC groups the caps is unresolved/);
+  assert.match(guide, /Other Retail at 0\.5%, not 2%/);
+});
+
+test("Switch examples distinguish old calendar months and the separate cinema gate", () => {
+  const review = readFileSync("src/content/cards/emirates-islamic-switch-cashback.mdx", "utf8");
+  assert.match(review, /pre-10 January 2027 calendar-month floor/);
+  assert.match(review, /not a forecast under the new statement-cycle rule/);
+  assert.match(review, /illustrated shopping alone does not clear the cinema spend requirement/);
+  const total = review.split("**Total package:**")[1]?.split("## Key conditions")[0] ?? "";
+  assert.match(total, /before 10 January\s+2027/);
+  assert.match(total, /additional qualifying spend for the cinema benefit/);
 });

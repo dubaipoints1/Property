@@ -17,7 +17,7 @@ const fontHints=[normal,sans].map(hint).join("");
 
 test("measured CSS and original fallback are kept in order, with only the validated same-source italic appended",async()=>{
   const font=await guideMediaItalicFace();
-  const route=GUIDE_MEDIA_ROUTES[0];
+  const route=Object.keys(proof.guides)[0];
   const original=start(route)+'<link rel="stylesheet" href="/_astro/guide.css">'+fontHints+'<script>const original=1</script></head>'+body;
   const after=guideMediaTypography(original,()=>compiled,font,route);
   assert.equal(after.inlinedCount,2);
@@ -53,9 +53,9 @@ test("Expat Starter replaces one existing italic preload with its active subset,
   assert.throws(()=>guideMediaTypography(original.replace("</head>",'<link rel="stylesheet" href="/_astro/extra.css"></head>'),passthrough,font,route),/existing CSS\/fallback identity/);
 });
 
-test("the two new text-guide photo fixes do not enrol them in a second typography cohort",async()=>{
+test("the three exact text-guide photo fixes do not enrol them in a second typography cohort",async()=>{
   const font=await guideMediaItalicFace();
-  const routes=["/guides/dubai-brunch-on-credit-card-discounts/","/guides/expat-starter-avoid-mistakes/"] as const;
+  const routes=["/guides/dubai-shopping-festival-2026/","/guides/dubai-brunch-on-credit-card-discounts/","/guides/expat-starter-avoid-mistakes/"] as const;
   assert.deepEqual(Object.entries(viewportScope.routes).filter(([,spec])=>"typographyUnchanged" in spec).map(([route])=>route),routes);
   for(const route of routes) {
     assert.equal(viewportScope.routes[route].typographyUnchanged,true);

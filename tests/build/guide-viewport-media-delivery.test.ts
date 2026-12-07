@@ -5,6 +5,7 @@ import {parse} from "parse5";
 import {planGuideViewportMedia, GUIDE_MEDIA_ROUTES} from "../../scripts/build/guide-viewport-media-delivery.mjs";
 import {initialiseGuideViewportMedia} from "../../public/scripts/guide-viewport-media.mjs";
 import scope from "../../scripts/build/guide-viewport-media-routes.json" with {type:"json"};
+import textTypography from "../../scripts/build/guide-text-speed-routes.json" with {type:"json"};
 
 const stockRoute="/guides/best-grocery-cards-uae-2026/";
 const stock={slug:"guide-best-grocery-cards-uae-2026",source:"pexels",file:"images/stock/guide-best-grocery-cards-uae-2026.jpg",
@@ -116,10 +117,14 @@ test("filter-independent viewport reveal is once-only and keeps keyboard card ac
   assert.equal(outside.calls(),1);
 });
 
-test("scope is 23 measured guide leaves and is applied strictly after Pagefind and link audit",()=>{
-  assert.equal(GUIDE_MEDIA_ROUTES.length,23);
-  assert.equal(Object.values(scope.routes).filter(r=>"supporting" in r).length,17);
+test("scope is 24 measured guide leaves and is applied strictly after Pagefind and link audit",()=>{
+  assert.equal(GUIDE_MEDIA_ROUTES.length,24);
+  assert.equal(Object.values(scope.routes).filter(r=>"supporting" in r).length,18);
   assert.equal(Object.values(scope.routes).filter(r=>"compare" in r).length,8);
+  assert.deepEqual(scope.routes["/guides/dubai-shopping-festival-2026/"],{
+    supporting:"guide-dubai-shopping-festival-2026",typographyUnchanged:true,
+  });
+  assert.ok(textTypography.includes("/guides/dubai-shopping-festival-2026/"),"DSF keeps its existing text-guide font proof");
   assert.equal(scope.routes["/guides/uae-credit-card-eligibility-2026/"].supporting,"guide-uae-credit-card-eligibility-2026");
   assert.equal(scope.routes["/guides/best-no-annual-fee-cards-uae-2026/"].supporting,"guide-best-no-annual-fee-cards-uae-2026");
   assert.equal(scope.routes["/guides/dubai-brunch-on-credit-card-discounts/"].supporting,"guide-dubai-brunch-on-credit-card-discounts");

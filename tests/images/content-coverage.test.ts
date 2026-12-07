@@ -22,6 +22,34 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-ajman-almurabbaa-free-festival-separate-tarab-ticket-2026":
+    "Deliberately text-led: distinct government and ticket listings establish access; no festival or artist photography was cleared.",
+  "news-emirates-nbd-u-by-emaar-invited-gift-card-11-december-2026":
+    "Deliberately text-led: the targeted bank terms establish access; no private invitation or cardholder material is depicted.",
+  "news-dubai-parks-silver-pass-festive-blackout-dates-2026":
+    "Deliberately text-led: the published pass terms are the evidence, without implying event admission or photographed conditions.",
+  "news-hilton-emea-sale-dubai-card-guarantee-2027":
+    "Deliberately text-led: two property examples and regional terms establish scope without implying a priced room or checked stock.",
+  "guide-uae-hotel-card-incidental-hold-versus-charge":
+    "Deliberately text-led: public hotel policies establish the distinctions without simulating a hotel bill or bank statement.",
+  "news-gitex-dubai-summit-expo-venues-metro-2026":
+    "Deliberately text-led: organiser venue and Metro instructions are the evidence; no single event photo represents both sites.",
+  "news-difc-icd-brookfield-place-festive-market-2026":
+    "Text-led event access reporting; no cleared event image or implied ticket or seat availability.",
+  "news-dubai-shopping-festival-bay-free-concert-registration":
+    "Text-led event access reporting; no cleared event image or implied ticket or seat availability.",
+  "news-eurowings-dubai-premium-biz-seat-december-2026":
+    "Text-led primary-source terms; no cleared subject-specific image or implied availability.",
+  "news-rove-dubai-attraction-tickets-direct-rate-december-2026":
+    "Text-led primary-source terms; no cleared subject-specific image or implied availability.",
+  "guide-uae-car-hire-card-deposit-preauthorisation-check":
+    "Text-led primary-source terms; no cleared subject-specific image or implied availability.",
+  "news-al-hilal-sharaf-dg-december-card-direct-2026":
+    "Text-led, first-party terms; no cleared subject-specific imagery or depicted availability.",
+  "news-liwa-village-admission-separate-activities-december-2026":
+    "Text-led, first-party terms; no cleared subject-specific imagery or depicted availability.",
+  "guide-etihad-shuttle-dubai-al-ain-before-booking":
+    "Text-led, first-party terms; no cleared subject-specific imagery or depicted availability.",
   "news-dubai-eid-al-etihad-metro-and-public-parking-2026":
     "Text-led RTA timetable; no event attendance, live station state or parking availability is depicted.",
   "news-etihad-abu-dhabi-stopover-hotel-december-blackouts-2026":
@@ -286,6 +314,12 @@ const ALLOWED_MISSING: Record<string, string> = {
     "Deliberately text-led: The published airline dates and two airport transport arrangements are the evidence, not an unverified route or train image.",
   "guide-uae-grocery-cashback-merchant-category-checkout":
     "Deliberately text-led: Issuer merchant-classification terms support the guide without simulated statements, checkouts or card art.",
+  "news-motn-abu-dhabi-corniche-ticket-options-2026":
+    "Deliberately text-led: the dated Corniche listing and ticket categories are the evidence; no licensed current-venue photography was cleared.",
+  "news-emirates-christmas-festive-menu-check-your-flight-2026":
+    "Deliberately text-led: the airline's selected-flight and lounge menus are the evidence without suggesting a particular meal or seat was inspected.",
+  "guide-uae-hotel-paying-for-another-guest-card-check-in":
+    "Deliberately text-led: three named policy examples are compared without implying a stay, private reservation or authorisation form.",
   // Phase E.26 deals (20 October 2026): photos are seeded by
   // .github/workflows/seed-images-e26.yml after push. Remove each line once
   // the manifest carries it (the stale-entry test below will insist).

@@ -8,7 +8,7 @@
 //
 //   Dusk       compact, static proof and visual transition
 //   Editorial  one photo lead with dated news and guide links
-//   Tools      four task-led starting points and the deals index
+//   Tools      one list of task-led starting points
 //   Explore    existing strategy and directory behind a native disclosure
 //   Close      how we work and where to follow new offers
 //
@@ -68,10 +68,12 @@ const bankNameOf = (c: ActiveCard) =>
   allBanks.find((b) => b.id === c.bank)?.data.name ?? c.bank;
 
 const STARTING_POINTS = [
-  { href: "/guides/expat-starter/", title: "New to UAE rewards" },
   { href: "/cards/finder/", title: "Card Finder" },
-  { href: "/salary-transfer/", title: "Check salary offers" },
+  { href: "/cards/compare/", title: "Compare cards" },
+  { href: "/salary-transfer/", title: "Salary Tracker" },
+  { href: "/deals/", title: "Live deals" },
   { href: "/transfer-finder/", title: "Transfer points" },
+  { href: "/guides/expat-starter/", title: "New to UAE rewards" },
 ];
 
 // Source-qualified rows are useful discovery, not a universal rankable rate.
@@ -227,7 +229,7 @@ const DIRECTORY = [
   { href: "/cards/", count: `${cards.length} cards`, title: "Credit-card reviews", desc: "Cashback, miles and Islamic cards compared on fees, earn rates and eligibility." },
   { href: "/banks/", count: `${allBanks.length} banks`, title: "Bank guides", desc: "Every covered UAE issuer — fees, eligibility and card line-ups." },
   { href: "/airlines/", count: `${airlinePrograms.length} programmes`, title: "Miles & loyalty", desc: "Skywards, Etihad Guest, Qatar and the other airline programmes — tiers, partners and sweet spots." },
-  { href: "/salary-transfer/", count: `${comparableOfferCount} live offers`, title: "Salary-transfer tracker", desc: "Band-by-band cash and rate offers across UAE banks, every entry dated." },
+  { href: "/salary-transfer/", count: `${comparableOfferCount} comparable offers`, title: "Salary-transfer tracker", desc: "Band-by-band cash and rate offers across UAE banks, every entry dated." },
   { href: "/deals/", count: liveDealsAll.length > 0 ? `${liveDealsAll.length} live` : "Deals desk", title: "Lifestyle deals", desc: "Time-bound UAE dining, retail and travel offers — dated, sourced, archived when they end." },
   { href: "/guides/", count: `${allGuides.length} guides`, title: "Guides", desc: "The expat starter series, eligibility, AECB credit, transfer ratios and the groundwork." },
 ];
@@ -257,16 +259,13 @@ const DIRECTORY = [
 
   <!-- ── Starting points: reuse the existing #tools destination ────── -->
   <section class="hp-sec hp-sec-tools" id="tools" aria-labelledby="hp-tools-h">
-    <div class="hp-tools-head">
-      <h2 id="hp-tools-h">Quick tools</h2>
-      <a class="hp-tools-deals" href="/deals/">Live deals <span aria-hidden="true">→</span></a>
-    </div>
+    <h2 id="hp-tools-h">Quick tools</h2>
     <ul class="hp-tools" role="list">
       {STARTING_POINTS.map(t => (
         <li>
           <a href={t.href}>
             {t.title}
-            <span class="ar" aria-hidden="true">↗</span>
+            <span class="ar" aria-hidden="true">→</span>
           </a>
         </li>
       ))}
@@ -455,17 +454,15 @@ const DIRECTORY = [
   .hp-sec a { color: inherit; text-decoration: none; }
   .hp-sec a:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
 
-  /* Existing hero destination, with the four paths but no duplicate decks. */
+  /* Existing hero destination: native links, with related tasks together. */
   #tools { scroll-margin-block-start: calc(var(--dp-sticky-header-height) + 16px); }
   .hp-sec-tools { padding-block: 8px 16px; }
-  .hp-tools-head { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; margin-bottom: 8px; }
-  .hp-sec-tools h2 { font-size: clamp(25px, 3.2vw, 34px); }
+  .hp-sec-tools h2 { margin-block-end: 8px; font-size: clamp(25px, 3.2vw, 34px); }
   .hp-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
   .hp-tools li { min-inline-size: 0; border-top: 1px solid var(--line); }
-  .hp-tools a, .hp-tools-head .hp-tools-deals { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-block-size: var(--dp-ui-control); padding-block: 7px; font: 600 .875rem/1.35 var(--font-ui); }
-  .hp-tools a { inline-size: 100%; }
-  .hp-tools .ar, .hp-tools-head .hp-tools-deals { color: var(--green); }
-  .hp-tools a:hover, .hp-tools-head .hp-tools-deals:hover { text-decoration: underline; text-underline-offset: .16em; }
+  .hp-tools a { display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-block-size: var(--dp-ui-control); inline-size: 100%; padding-block: 7px; font: 600 .875rem/1.35 var(--font-ui); }
+  .hp-tools .ar { flex: none; color: var(--green); }
+  .hp-tools a:hover, .hp-tools a:focus-visible { text-decoration: underline; text-underline-offset: .16em; }
 
   /* Keep the manual picks shelf in the homepage stylesheet delivery path. */
   :global(.dp-home-picks) { inline-size: min(calc(100% - 40px), calc(var(--container-listing) - 64px)); margin: 0 auto 22px; padding-block-start: 10px; border-block-start: 1px solid var(--line); }
@@ -568,7 +565,7 @@ const DIRECTORY = [
     .hp-sec-tools { padding-block: 14px 20px; }
     .hp-more-tools { inline-size: min(calc(100% - 96px), calc(var(--container-listing) - 64px)); }
     .hp-sec-head { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 48px; margin-bottom: 52px; }
-    .hp-tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 24px; }
+    .hp-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
     .hp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 48px; }
     .hp-close { padding: 128px 48px 96px; }
     .hp-stats { grid-template-columns: repeat(4, 1fr); }
