@@ -94,11 +94,12 @@ jobs:
 
       - name: External links
         id: external
-        timeout-minutes: 20
+        timeout-minutes: 24
         run: |
           set +e
-          # Leave time inside the 30-minute job for the summary and artifacts.
-          node scripts/ci/check-external-links.mjs --dist dist --out audit-output/links --budget-ms 1080000
+          # 22 minutes of probes, with 2 minutes left in the step to write
+          # reports and room inside the overall job to summarise and upload.
+          node scripts/ci/check-external-links.mjs --dist dist --out audit-output/links --budget-ms 1320000
           code=$?
           echo "exit=$code" >> "$GITHUB_OUTPUT"
           echo "external sweep exit: $code"

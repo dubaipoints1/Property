@@ -606,7 +606,14 @@ test("scheduled audit leaves time for artifacts and does not default a missing r
   const workflow = readFileSync(".github/workflows/link-audit.yml","utf8");
   assert.match(workflow,/cron: "41 2 \* \* 1"/);
   assert.match(workflow,/timeout-minutes: 30/);
-  assert.match(workflow,/timeout-minutes: 20[\s\S]*?--budget-ms 1080000/);
+  const match = workflow.match(/- name: External links[\s\S]*?timeout-minutes: (\d+)[\s\S]*?--budget-ms (\d+)/);
+  assert.ok(match);
+  const [stepMinutes, budgetMs] = match.slice(1).map(Number);
+  assert.equal(stepMinutes,24);
+  assert.equal(budgetMs,22 * 60 * 1000);
+  assert.equal(stepMinutes - budgetMs / 60000,2);
+  const cli = readFileSync("scripts/ci/check-external-links.mjs","utf8");
+  assert.match(cli,/const DEFAULT_BUDGET_MS = 22 \* 60 \* 1000/);
   assert.match(workflow,/broken=unknown/);
   assert.match(workflow,/github.event_name == 'schedule' && steps.summary.outputs.report == 'true'/);
   assert.ok(workflow.indexOf("- name: Upload audit output") < workflow.indexOf("- name: Enforce audit health"));

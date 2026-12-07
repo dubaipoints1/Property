@@ -62,7 +62,7 @@
 //   node scripts/ci/check-external-links.mjs [--dist dist]
 //     [--out audit-output/links] [--concurrency 8] [--per-host 2]
 //     [--host-delay 250] [--head-timeout 5000] [--timeout 15000]
-//     [--retries 1] [--budget-ms 1080000]
+//     [--retries 1] [--budget-ms 1320000]
 //     [--exclude-host a,b] [--only-host h] [--limit n] [--ua "..."]
 //     [--strict]
 // Writes <out>/external-links.json + <out>/external-links.md.
@@ -93,7 +93,9 @@ export const STATE_ORDER = [
   "ok",
 ];
 
-const DEFAULT_BUDGET_MS = 18 * 60 * 1000;
+// Both the CLI and the hosted workflow reserve time for two bounded probes
+// per URL on the slowest host (see the dated audit-coverage brief).
+const DEFAULT_BUDGET_MS = 22 * 60 * 1000;
 
 // ---------------------------------------------------------------------------
 // HTML / URL helpers
