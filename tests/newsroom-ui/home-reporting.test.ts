@@ -76,7 +76,8 @@ test("News & Guides uses one credited photo, a native grid and distinct headings
   assert.equal((source.match(/id="latest"/g) ?? []).length, 1);
   assert.match(source, /<h2 id="home-editorial-title">News &amp; Guides<\/h2>/);
   assert.match(source, /aria-labelledby="home-editorial-title"/);
-  assert.match(source, /href="\/news\/">All news/);
+  assert.equal((source.match(/href="\/news\/"/g) ?? []).length, 1);
+  assert.match(source, /<header class="dp-home-editorial-head">\s*<h2[^>]*>News &amp; Guides<\/h2>\s*<a class="dp-home-editorial-archive" href="\/news\/">All news\s*<svg aria-hidden="true" focusable="false"/);
   assert.match(source, /href="\/guides\/">All guides/);
   assert.equal((source.match(/<HomeQuadrantPhoto /g) ?? []).length, 1);
   assert.match(source, /<HomeQuadrantPhoto slug=\{photo\.slug\} label=\{filePhoto \? "File photo" : undefined\}/);

@@ -46,6 +46,7 @@ test("footer brand, short navigation and standalone contact use real non-overlap
 
 test("the homepage stories, archives, quick tools and trust links retain house targets", () => {
   assert.match(rule(strip, "h3 a"), /display:\s*block;.*min-block-size:\s*var\(--dp-ui-control\)/);
+  houseTarget(rule(strip, ".dp-home-editorial-archive"), true);
   houseTarget(rule(strip, ".dp-home-editorial-links a"));
   assert.match(strip, /a:focus-visible(?:\s*,[^{}]*)?\s*\{[^}]*outline:/);
   houseTarget(rule(home, ".hp-tools a"));
