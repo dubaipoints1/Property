@@ -204,6 +204,8 @@ const ALLOWED_MISSING: Record<string, string> = {
   "bank-al-masraf": "Text-led issuer directory entry; no issuer logo or artwork was used.",
   "card-al-masraf-mastercard-platinum": "Text-led scoped issuer fee profile; no cleared card artwork.",
   "card-al-masraf-mastercard-world": "Text-led scoped issuer fee profile; no cleared card artwork.",
+  "card-dubai-first-cashback": "Text-led fee reference; the issuer banner verifies network identity but is not cleared standalone card artwork. No substitute image.",
+  "card-dubai-first-low-rate": "Text-led standard Low-Rate fee reference; the issuer banner verifies network identity but is not cleared standalone card artwork. Do not substitute a variant.",
   "card-cbi-mastercard-titanium": "Text-led scoped issuer fee profile; no cleared card artwork.",
   "card-cbi-rewards-platinum-mastercard": "Text-led scoped issuer fee profile; no cleared card artwork.",
   "card-cbi-rewards-world-mastercard": "Text-led scoped issuer fee profile; no cleared card artwork.",

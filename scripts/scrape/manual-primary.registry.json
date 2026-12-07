@@ -3507,6 +3507,66 @@
           "sha256": "d9291521684c1f5a4e02ff20d37719aabf11487b1217a89a2a92f70983bbbd6d"
         }
       ]
-    }
+    },
+      {
+        "slug": "dubai-first-cashback",
+        "bank": "fab",
+        "productUrl": "https://www.dubaifirst.com/en-ae/cashback-credit-card",
+        "kfsUrl": "https://www.dubaifirst.com/-/media/fab-uds/dubaifirst/overview/pdf/terms-and-conditions/dubai-first-credit-cards-kfs-sep2024.pdf?view=1",
+        "sourceFixtureIds": [
+          "cashback-heading",
+          "cashback-hero-art",
+          "cashback-network",
+          "cashback-shared-app",
+          "cashback-tariff-link",
+          "legal-owner",
+          "legal-kfs-link",
+          "kfs-primary",
+          "tariff-primary",
+          "tariff-vat-note"
+        ],
+        "parser": {
+          "module": "scripts/scrape/_dubai-first-primary-fee.ts",
+          "export": "parseDubaiFirstPrimaryFee",
+          "sha256": "604689dc1f681bfd6216059385ce2f1861479ce5ca7ef72ba884237356a0fb4d",
+          "dependencies": []
+        },
+        "fixtures": [
+          {
+            "path": "tests/scrape/fixtures/2026-12-05-dubai-first-primary-fees.json",
+            "sha256": "88e9a1a468fe578fc4990220da2cde135a9dc0d7353977fa4e6dfec814593c0f"
+          }
+        ]
+      },
+      {
+        "slug": "dubai-first-low-rate",
+        "bank": "fab",
+        "productUrl": "https://www.dubaifirst.com/en-ae/low-rate-credit-card",
+        "kfsUrl": "https://www.dubaifirst.com/-/media/fab-uds/dubaifirst/overview/pdf/terms-and-conditions/dubai-first-credit-cards-kfs-sep2024.pdf?view=1",
+        "sourceFixtureIds": [
+          "low-rate-heading",
+          "low-rate-hero-art",
+          "low-rate-network",
+          "low-rate-shared-app",
+          "low-rate-tariff-link",
+          "legal-owner",
+          "legal-kfs-link",
+          "kfs-primary",
+          "tariff-primary",
+          "tariff-vat-note"
+        ],
+        "parser": {
+          "module": "scripts/scrape/_dubai-first-primary-fee.ts",
+          "export": "parseDubaiFirstPrimaryFee",
+          "sha256": "604689dc1f681bfd6216059385ce2f1861479ce5ca7ef72ba884237356a0fb4d",
+          "dependencies": []
+        },
+        "fixtures": [
+          {
+            "path": "tests/scrape/fixtures/2026-12-05-dubai-first-primary-fees.json",
+            "sha256": "88e9a1a468fe578fc4990220da2cde135a9dc0d7353977fa4e6dfec814593c0f"
+          }
+        ]
+      }
   ]
 }
