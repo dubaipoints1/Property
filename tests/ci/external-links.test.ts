@@ -12,7 +12,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import { once } from "node:events";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -510,6 +511,105 @@ test("a GET that also times out is still a timeout", async () => {
 
   assert.equal(r.timedOut, true, "a host that answers neither verb is genuinely unreachable");
   assert.equal(classifyResponse(r).state, "timeout");
+});
+
+test("busy hosts do not pin a global slot while other links can start", async () => {
+  const links = ["https://slow.example/a", "https://slow.example/b", "https://slow.example/c",
+    "https://quick.example/a", "https://quick.example/b", "https://quick.example/c"].map(url => ({url}));
+  const calls: string[] = [];
+  let releaseSlow: (() => void) | undefined;
+  const results = await checkExternalLinks(links, {
+    concurrency: 2, perHost: 1, hostDelayMs: 0, headTimeoutMs: 1000, budgetMs: 500, onProgress: null,
+    fetchImpl: async (url: string) => {
+      calls.push(url);
+      if (url === "https://slow.example/a") {
+        await new Promise<void>(resolve => { releaseSlow = resolve; });
+      }
+      if (url === "https://quick.example/c") releaseSlow?.();
+      return new Response(null, { status: 200 });
+    },
+  });
+  assert.ok(calls.indexOf("https://quick.example/c") < calls.indexOf("https://slow.example/b"));
+  assert.ok(results.every((r: { state: string }) => r.state === "ok"));
+});
+
+test("a deferred retry gives first probes the slot, and a confirmed 404 still fails", async () => {
+  const calls: string[] = [];
+  let goodAttempts = 0;
+  const results = await checkExternalLinks([
+    {url:"https://a.example/blip"}, {url:"https://b.example/gone"},
+  ], {
+    concurrency: 1, hostDelayMs: 0, retryDelayMs: 10, onProgress: null,
+    fetchImpl: async (url: string, {method}: {method: string}) => {
+      calls.push(`${method} ${url}`);
+      if (url.endsWith("/blip")) return new Response(null, {status:++goodAttempts === 1 ? 503 : 200});
+      return new Response(null, {status:404});
+    },
+  });
+  assert.deepEqual(calls, ["HEAD https://a.example/blip", "HEAD https://b.example/gone",
+    "GET https://b.example/gone", "HEAD https://a.example/blip"]);
+  assert.deepEqual(results.map((r: {state:string}) => r.state), ["ok", "client-error"]);
+});
+
+test("deadline aborts hung probes instead of filing them as broken, and preserves completed evidence", async () => {
+  const responses = await checkExternalLinks([
+    {url:"https://example-a.test/removed", sources:["p.html"]},
+    {url:"https://example-b.test/first"},
+    {url:"https://example-b.test/second"},
+    {url:"https://example-c.test/retry"},
+  ], {
+    concurrency: 3, perHost: 1, hostDelayMs: 0, budgetMs: 60, headTimeoutMs: 1500,
+    retryDelayMs: 2000, onProgress: null,
+    fetchImpl: async (url: string) => {
+      if (url.endsWith("/removed")) return new Response(null,{status:404});
+      if (url.endsWith("/retry")) return new Response(null,{status:503});
+      // An uncooperative fetch must not prevent the scan deadline returning.
+      return new Promise(() => {});
+    },
+  });
+  const report = buildReport(responses);
+  assert.equal(report.meta.complete, false);
+  assert.deepEqual(report.meta.counts, {
+    total:4, attempted:3, checked:1, incomplete:3, broken:1, confirmedHttpErrors:1,
+    byState:{"client-error":1,incomplete:3}, internalAbsoluteChecked:0, internalAbsoluteBroken:0,
+  });
+  assert.match(report.links[1].detail,/before a probe completed/);
+  assert.equal(report.links[2].attempts,0);
+  assert.equal(report.links[3].lastObservation?.status,503);
+  const md = renderExternalLinksMd(report);
+  assert.match(md,/Coverage: \*\*INCOMPLETE\*\*/);
+  assert.match(md,/## Broken \(1\)/);
+  assert.match(md,/## Incomplete \(3\)/);
+  assert.match(md,/HEAD server-error: 503/);
+  assert.equal(isBroken("incomplete"), false);
+});
+
+test("CLI writes Markdown and JSON before returning the distinct partial exit code", () => {
+  const tmp = mkdtempSync(path.join(tmpdir(), "extlink-cli-"));
+  const dist = path.join(tmp,"dist");
+  const out = path.join(tmp,"out");
+  mkdirSync(dist);
+  writeFileSync(path.join(dist,"index.html"), '<a href="https://gone.test/">gone</a><a href="https://slow.test/">slow</a>');
+  const fixture = `data:text/javascript,${encodeURIComponent(`globalThis.fetch = url => String(url).includes("gone.test")
+    ? Promise.resolve(new Response(null,{status:404})) : new Promise(() => {});`)}`;
+  const run = spawnSync(process.execPath, ["--import",fixture,"scripts/ci/check-external-links.mjs",
+    "--dist",dist,"--out",out,"--budget-ms","100","--strict"],{encoding:"utf8",timeout:7000});
+  assert.equal(run.status,2,run.stderr);
+  const report = JSON.parse(readFileSync(path.join(out,"external-links.json"),"utf8"));
+  assert.equal(report.meta.counts.checked,1);
+  assert.equal(report.meta.counts.broken,1);
+  assert.equal(report.meta.counts.incomplete,1);
+  assert.match(readFileSync(path.join(out,"external-links.md"),"utf8"),/INCOMPLETE/);
+});
+
+test("scheduled audit leaves time for artifacts and does not default a missing report to zero breakage", () => {
+  const workflow = readFileSync(".github/workflows/link-audit.yml","utf8");
+  assert.match(workflow,/cron: "41 2 \* \* 1"/);
+  assert.match(workflow,/timeout-minutes: 30/);
+  assert.match(workflow,/timeout-minutes: 20[\s\S]*?--budget-ms 1080000/);
+  assert.match(workflow,/broken=unknown/);
+  assert.match(workflow,/github.event_name == 'schedule' && steps.summary.outputs.report == 'true'/);
+  assert.ok(workflow.indexOf("- name: Upload audit output") < workflow.indexOf("- name: Enforce audit health"));
 });
 
 test("oversized response headers are unverifiable, not broken", () => {

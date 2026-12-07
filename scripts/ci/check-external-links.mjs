@@ -22,7 +22,8 @@
 //
 // Classification is deliberately conservative about the word "broken".
 // A response only counts as broken when the target itself said so
-// (4xx / 5xx) or never answered (timeout / DNS / connection error). A
+// (4xx / 5xx) or did not answer a completed probe (timeout / DNS /
+// connection error). Only the 4xx/5xx are confirmed HTTP errors. A
 // 403/429/503 wearing a bot-wall fingerprint (Cloudflare challenge,
 // Akamai "Access Denied", DataDome, Incapsula, Distil) or the sandbox
 // proxy's "Host not in allowlist" is `unverifiable`, not broken: it
@@ -60,11 +61,13 @@
 // Usage:
 //   node scripts/ci/check-external-links.mjs [--dist dist]
 //     [--out audit-output/links] [--concurrency 8] [--per-host 2]
-//     [--host-delay 250] [--timeout 15000] [--retries 1]
+//     [--host-delay 250] [--head-timeout 5000] [--timeout 15000]
+//     [--retries 1] [--budget-ms 1080000]
 //     [--exclude-host a,b] [--only-host h] [--limit n] [--ua "..."]
 //     [--strict]
 // Writes <out>/external-links.json + <out>/external-links.md.
-// Exit 0 always, except 1 with --strict and broken > 0.
+// Exit 2 if the budget interrupted coverage, after writing both reports;
+// otherwise exit 1 with --strict and broken > 0, 0 on a completed sweep.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -86,8 +89,11 @@ export const STATE_ORDER = [
   "network",
   "redirect-cross-host",
   "unverifiable",
+  "incomplete",
   "ok",
 ];
+
+const DEFAULT_BUDGET_MS = 18 * 60 * 1000;
 
 // ---------------------------------------------------------------------------
 // HTML / URL helpers
@@ -391,21 +397,31 @@ export class HostScheduler {
     this._pump(host);
   }
 
+  delayUntilReady(host, now = Date.now()) {
+    const s = this._state(host);
+    return s.active >= this.perHost ? Infinity : Math.max(0, s.lastStart + this.delayMs - now);
+  }
+
+  tryAcquire(host, now = Date.now()) {
+    if (this.delayUntilReady(host, now) !== 0) return false;
+    const s = this._state(host);
+    s.active += 1;
+    s.lastStart = now;
+    return true;
+  }
+
   _pump(host) {
     const s = this._state(host);
     while (s.queue.length && s.active < this.perHost) {
-      const wait = s.lastStart + this.delayMs - Date.now();
-      if (wait > 0) {
+      if (!this.tryAcquire(host)) {
         if (!s.timer) {
           s.timer = setTimeout(() => {
             s.timer = null;
             this._pump(host);
-          }, wait);
+          }, this.delayUntilReady(host));
         }
         return;
       }
-      s.active += 1;
-      s.lastStart = Date.now();
       s.queue.shift()();
     }
   }
@@ -440,6 +456,22 @@ async function readSnippet(body, cap = BODY_CAP) {
   return new TextDecoder("utf-8", { fatal: false }).decode(buf.subarray(0, cap));
 }
 
+// Abort the caller's wait too: a fetch implementation or body stream can
+// settle late even after its signal fires. Always clear the listener.
+async function untilAborted(run, signal) {
+  signal.throwIfAborted();
+  let onAbort;
+  const aborted = new Promise((_, reject) => {
+    onAbort = () => reject(signal.reason);
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+  try {
+    return await Promise.race([run(), aborted]);
+  } finally {
+    signal.removeEventListener("abort", onAbort);
+  }
+}
+
 /**
  * HEAD first (cheap, polite); fall back to a GET that reads at most 8 KB
  * of body and then cancels when HEAD is refused (405/501), when the
@@ -450,37 +482,42 @@ async function readSnippet(body, cap = BODY_CAP) {
  * @returns {Promise<{status: number|null, finalUrl: string|null, headers: Record<string,string>,
  *   bodySnippet: string, method: "HEAD"|"GET", error: string|null, timedOut: boolean}>}
  */
-export async function fetchWithPolicy(url, { timeoutMs = 15000, ua = USER_AGENT, fetchImpl = fetch } = {}) {
+export async function fetchWithPolicy(url, {
+  timeoutMs = 15000, headTimeoutMs = Math.min(timeoutMs, 5000), ua = USER_AGENT, fetchImpl = fetch, signal,
+} = {}) {
   const attempt = async (method) => {
     const ac = new AbortController();
+    const requestSignal = signal ? AbortSignal.any([signal, ac.signal]) : ac.signal;
     let timedOut = false;
     const timer = setTimeout(() => {
       timedOut = true;
       ac.abort();
-    }, timeoutMs);
+    }, method === "HEAD" ? headTimeoutMs : timeoutMs);
     try {
-      const res = await fetchImpl(url, {
-        method,
-        redirect: "follow",
-        signal: ac.signal,
-        headers: {
-          "user-agent": ua,
-          accept: "text/html,application/xhtml+xml,application/pdf;q=0.9,*/*;q=0.8",
-          "accept-language": "en-AE,en;q=0.9",
-        },
-      });
-      let bodySnippet = "";
-      if (method === "GET" && res.body) bodySnippet = await readSnippet(res.body);
-      else if (res.body) await res.body.cancel().catch(() => {});
-      return {
-        status: res.status,
-        finalUrl: res.url || url,
-        headers: headersToObject(res.headers),
-        bodySnippet,
-        method,
-        error: null,
-        timedOut: false,
-      };
+      return await untilAborted(async () => {
+        const res = await fetchImpl(url, {
+          method,
+          redirect: "follow",
+          signal: requestSignal,
+          headers: {
+            "user-agent": ua,
+            accept: "text/html,application/xhtml+xml,application/pdf;q=0.9,*/*;q=0.8",
+            "accept-language": "en-AE,en;q=0.9",
+          },
+        });
+        let bodySnippet = "";
+        if (method === "GET" && res.body) bodySnippet = await readSnippet(res.body);
+        else if (res.body) await res.body.cancel().catch(() => {});
+        return {
+          status: res.status,
+          finalUrl: res.url || url,
+          headers: headersToObject(res.headers),
+          bodySnippet,
+          method,
+          error: null,
+          timedOut: false,
+        };
+      }, requestSignal);
     } catch (err) {
       return {
         status: null,
@@ -490,6 +527,7 @@ export async function fetchWithPolicy(url, { timeoutMs = 15000, ua = USER_AGENT,
         method,
         error: describeError(err),
         timedOut,
+        interrupted: Boolean(signal?.aborted),
       };
     } finally {
       clearTimeout(timer);
@@ -505,13 +543,15 @@ export async function fetchWithPolicy(url, { timeoutMs = 15000, ua = USER_AGENT,
   // especially — stall or black-hole a HEAD while answering GET normally.
   // So a HEAD timeout gets the same GET fallback a refused HEAD does; only
   // a GET that also fails to answer counts as a timeout.
-  if (head.timedOut || head.error || HEAD_FALLBACK_STATUSES.has(head.status)) {
+  if (!signal?.aborted && (head.timedOut || head.error || HEAD_FALLBACK_STATUSES.has(head.status))) {
     const get = await attempt("GET");
     // If the GET is the one that timed out, report the GET — otherwise a
     // HEAD-only stall would be indistinguishable from a real dead host.
     return get;
   }
-  return head;
+  return signal?.aborted && (head.timedOut || head.error || HEAD_FALLBACK_STATUSES.has(head.status))
+    ? { ...head, interrupted: true }
+    : head;
 }
 
 const RETRYABLE = new Set(["timeout", "network", "server-error"]);
@@ -538,12 +578,11 @@ export function interleaveByHost(links) {
   return out;
 }
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
 /**
- * Check a list of aggregated links with a worker pool bounded by
- * `concurrency` overall and a HostScheduler per host. Timeouts, network
- * errors and 5xx get `retries` more goes after `retryDelayMs`.
+ * Check a list of aggregated links with a dispatcher bounded by
+ * `concurrency` and the host scheduler. A global slot is only occupied
+ * when its host can start; queued hosts and retry delays never pin slots.
+ * Timeouts, network errors and 5xx go to the back for their bounded retries.
  * `egressProxy` (default false — the CLI passes detectEgressProxy())
  * is forwarded to classifyResponse as `proxied`.
  *
@@ -556,6 +595,8 @@ export async function checkExternalLinks(links, opts = {}) {
     perHost = 2,
     hostDelayMs = 250,
     timeoutMs = 15000,
+    headTimeoutMs = Math.min(timeoutMs, 5000),
+    budgetMs = DEFAULT_BUDGET_MS,
     retries = 1,
     retryDelayMs = 2000,
     ua = USER_AGENT,
@@ -565,59 +606,113 @@ export async function checkExternalLinks(links, opts = {}) {
   } = opts;
 
   const scheduler = new HostScheduler({ perHost, delayMs: hostDelayMs });
-  const queue = interleaveByHost(links);
-  const results = new Array(queue.length);
-  let next = 0;
+  const tasks = interleaveByHost(links).map((link) => ({
+    link,
+    host: link.host ?? hostOf(link.url) ?? "",
+    attempts: 0,
+    retryAt: 0,
+    lastObservation: null,
+    result: null,
+  }));
+  const queue = [...tasks];
+  const running = new Set();
+  const controller = new AbortController();
+  const { signal } = controller;
+  const timer = setTimeout(() => controller.abort(), budgetMs);
+  let wake;
+  let fatal;
   let done = 0;
 
-  const worker = async () => {
-    for (;;) {
-      const i = next;
-      next += 1;
-      if (i >= queue.length) return;
-      const link = queue[i];
-      const host = link.host ?? hostOf(link.url) ?? "";
-      let attempts = 0;
-      let outcome;
-      for (;;) {
-        attempts += 1;
-        await scheduler.acquire(host);
-        let raw;
-        try {
-          raw = await fetchWithPolicy(link.url, { timeoutMs, ua, fetchImpl });
-        } finally {
-          scheduler.release(host);
-        }
-        const cls = classifyResponse({ ...raw, originalUrl: link.url }, { proxied: egressProxy });
-        outcome = { raw, cls };
-        if (!RETRYABLE.has(cls.state) || attempts > retries) break;
-        await sleep(retryDelayMs);
-      }
-      const { raw, cls } = outcome;
-      results[i] = {
-        url: link.url,
-        host,
-        state: cls.state,
-        detail: cls.detail,
-        status: raw.status,
-        finalUrl: raw.finalUrl && raw.finalUrl !== link.url ? raw.finalUrl : null,
-        method: raw.method,
-        attempts,
-        sources: link.sources ?? [],
-        sourceCount: link.sourceCount ?? (link.sources ? link.sources.length : 0),
-      };
+  const row = ({ link, host, attempts }, verdict) => ({
+    url: link.url, host, attempts,
+    sources: link.sources ?? [],
+    sourceCount: link.sourceCount ?? (link.sources ? link.sources.length : 0),
+    ...verdict,
+  });
+
+  const run = async (task) => {
+    task.attempts += 1;
+    const raw = await fetchWithPolicy(task.link.url, { timeoutMs, headTimeoutMs, ua, fetchImpl, signal });
+    if (raw.interrupted) return;
+    const cls = classifyResponse({ ...raw, originalUrl: task.link.url }, { proxied: egressProxy });
+    const verdict = {
+      ...cls,
+      status: raw.status,
+      finalUrl: raw.finalUrl && raw.finalUrl !== task.link.url ? raw.finalUrl : null,
+      method: raw.method,
+    };
+    if (RETRYABLE.has(cls.state) && task.attempts <= retries) {
+      const { finalUrl: _redirect, ...observed } = verdict;
+      task.lastObservation = observed;
+      task.retryAt = Date.now() + retryDelayMs;
+      queue.push(task);
+    } else {
+      task.result = row(task, verdict);
       done += 1;
-      if (onProgress) onProgress({ done, total: queue.length, result: results[i] });
+      if (onProgress) onProgress({ done, total: tasks.length, result: task.result });
     }
   };
 
-  await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, queue.length || 1)) }, worker));
-  return reclassifyHostWideTimeouts(results);
+  const submit = (task) => {
+    const p = run(task).catch((err) => {
+      fatal = err;
+      controller.abort();
+    }).finally(() => {
+      scheduler.release(task.host);
+      running.delete(p);
+      wake?.();
+    });
+    running.add(p);
+  };
+
+  try {
+    while (!signal.aborted && (queue.length || running.size)) {
+      const now = Date.now();
+      let waitMs = Infinity;
+      for (let i = 0; i < queue.length && running.size < Math.max(1, concurrency);) {
+        const task = queue[i];
+        const wait = Math.max(task.retryAt - now, scheduler.delayUntilReady(task.host, now));
+        if (wait <= 0 && scheduler.tryAcquire(task.host, now)) {
+          queue.splice(i, 1);
+          submit(task);
+        } else {
+          waitMs = Math.min(waitMs, wait);
+          i += 1;
+        }
+      }
+      if (queue.length || running.size) {
+        let wakeTimer;
+        await new Promise((resolve) => {
+          wake = resolve;
+          signal.addEventListener("abort", resolve, { once: true });
+          if (running.size < Math.max(1, concurrency) && Number.isFinite(waitMs)) {
+            wakeTimer = setTimeout(resolve, waitMs);
+          }
+        });
+        signal.removeEventListener("abort", wake);
+        clearTimeout(wakeTimer);
+        wake = null;
+      }
+    }
+    await Promise.all(running);
+    if (fatal) throw fatal;
+  } finally {
+    clearTimeout(timer);
+  }
+
+  return reclassifyHostWideTimeouts(tasks.map((task) => task.result ?? row(task, {
+    state: "incomplete",
+    detail: !task.attempts ? "audit time budget ended before a probe started"
+      : task.lastObservation ? "audit time budget ended before retry policy completed"
+        : "audit time budget ended before a probe completed",
+    ...(task.lastObservation ? { lastObservation: task.lastObservation } : {}),
+  })));
 }
 
 /**
- * A host on which EVERY checked link timed out — two or more of them — is a
- * host declining to answer this client, not a host whose pages are all gone.
+ * A host on which EVERY selected link completed as a timeout — two or more
+ * of them — is a host declining to answer this client, not a host whose
+ * pages are all gone. A budget-aborted host does not qualify.
  * Report those links `unverifiable` rather than `timeout`.
  *
  * Why: the 14 and 21 September 2026 sweeps (issue #364) listed seven
@@ -732,11 +827,13 @@ export function buildReport(results, meta = {}) {
     finalUrl: r.finalUrl ?? null,
     method: r.method ?? null,
     attempts: r.attempts ?? 1,
+    ...(r.lastObservation ? { lastObservation: r.lastObservation } : {}),
     sources: [...(r.sources ?? [])],
     sourceCount: r.sourceCount ?? (r.sources ? r.sources.length : 0),
   }));
   const byState = {};
   for (const l of links) byState[l.state] = (byState[l.state] ?? 0) + 1;
+  const incomplete = byState.incomplete ?? 0;
   const internalAbsolute = meta.internalAbsolute ?? { checked: 0, broken: [] };
   return {
     schemaVersion: 1,
@@ -746,11 +843,16 @@ export function buildReport(results, meta = {}) {
       distDir: meta.distDir ?? null,
       ua: meta.ua ?? USER_AGENT,
       durationMs: Math.round(meta.durationMs ?? 0),
+      complete: incomplete === 0,
       egressProxy: Boolean(meta.egressProxy),
       options: meta.options ?? {},
       counts: {
         total: links.length,
+        checked: links.length - incomplete,
+        attempted: links.filter((l) => l.attempts > 0).length,
+        incomplete,
         broken: links.filter((l) => isBroken(l.state)).length,
+        confirmedHttpErrors: (byState["client-error"] ?? 0) + (byState["server-error"] ?? 0),
         byState,
         internalAbsoluteChecked: internalAbsolute.checked,
         internalAbsoluteBroken: internalAbsolute.broken.length,
@@ -772,10 +874,11 @@ function sourcesCell(l) {
   return more > 0 ? `${shown} +${more} more` : shown || "—";
 }
 
-/** Markdown companion to the JSON: broken → unverifiable by host → cross-host → internal-absolute → ok. */
+/** Markdown companion to the JSON: broken → incomplete → unverifiable by host → cross-host → internal-absolute → ok. */
 export function renderExternalLinksMd(report) {
   const { meta, links, internalAbsolute } = report;
   const broken = links.filter((l) => isBroken(l.state));
+  const incomplete = links.filter((l) => l.state === "incomplete");
   const unverifiable = links.filter((l) => l.state === "unverifiable");
   const redirected = links.filter((l) => l.state === "redirect-cross-host");
   const ok = links.filter((l) => l.state === "ok");
@@ -787,6 +890,9 @@ export function renderExternalLinksMd(report) {
       meta.durationMs / 1000
     ).toFixed(1)}s`,
   );
+  out.push("");
+  out.push(`Coverage: **${meta.complete ? "complete for the selected scope" : "INCOMPLETE"}** · ${meta.counts.checked}/${meta.counts.total} completed · ${meta.counts.attempted} attempted.`);
+  if (incomplete.length) out.push("Unfinished links are not broken or OK. Retained observations are listed separately below.");
   out.push("");
   const byState = Object.entries(meta.counts.byState ?? {}).sort(([a], [b]) => compareLinks({ state: a, url: "" }, { state: b, url: "" }));
   out.push(`Counts: ${byState.map(([s, n]) => `${s} ${n}`).join(" · ") || "none"}`);
@@ -800,15 +906,26 @@ export function renderExternalLinksMd(report) {
 
   out.push(`## Broken (${broken.length})`, "");
   if (broken.length) {
-    out.push("A 4xx/5xx from the target, or no answer at all. Each needs an editor: find the moved page, or archive the claim.", "");
+    out.push(`${meta.counts.confirmedHttpErrors} confirmed HTTP error(s); the rest are completed reachability failures, not proof a page has gone.`, "");
     out.push("| URL | State | Detail | Method | Sources |", "|---|---|---|---|---|");
     for (const l of broken) {
       out.push(`| ${mdCell(l.url)} | ${l.state} | ${mdCell(l.detail)} | ${l.method ?? "—"} | ${sourcesCell(l)} |`);
     }
   } else {
-    out.push("_None._");
+    out.push(incomplete.length ? "_None among completed probes; the audit is incomplete._" : "_None._");
   }
   out.push("");
+
+  if (incomplete.length) {
+    out.push(`## Incomplete (${incomplete.length})`, "");
+    out.push("| URL | Coverage gap | Attempts | Last completed observation | Sources |", "|---|---|---|---|---|");
+    for (const l of incomplete) {
+      const last = l.lastObservation;
+      const observation = last ? `${last.method} ${last.state}: ${last.detail}` : "—";
+      out.push(`| ${mdCell(l.url)} | ${mdCell(l.detail)} | ${l.attempts} | ${mdCell(observation)} | ${sourcesCell(l)} |`);
+    }
+    out.push("");
+  }
 
   out.push(`## Unverifiable (${unverifiable.length})`, "");
   if (unverifiable.length) {
@@ -886,8 +1003,10 @@ if (isMain) {
       concurrency: { type: "string", default: "8" },
       "per-host": { type: "string", default: "2" },
       "host-delay": { type: "string", default: "250" },
+      "head-timeout": { type: "string", default: "5000" },
       timeout: { type: "string", default: "15000" },
       retries: { type: "string", default: "1" },
+      "budget-ms": { type: "string", default: String(DEFAULT_BUDGET_MS) },
       "exclude-host": { type: "string", multiple: true },
       "only-host": { type: "string" },
       limit: { type: "string" },
@@ -912,6 +1031,8 @@ if (isMain) {
     perHost: Math.max(1, num("per-host", 2)),
     hostDelayMs: num("host-delay", 250),
     timeoutMs: Math.max(1, num("timeout", 15000)),
+    headTimeoutMs: Math.max(1, Math.min(num("head-timeout", 5000), num("timeout", 15000))),
+    budgetMs: Math.max(1, num("budget-ms", DEFAULT_BUDGET_MS)),
     retries: num("retries", 1),
     excludeHosts: splitList(values["exclude-host"]),
     onlyHost: values["only-host"] ? values["only-host"].toLowerCase() : null,
@@ -945,6 +1066,8 @@ if (isMain) {
     perHost: options.perHost,
     hostDelayMs: options.hostDelayMs,
     timeoutMs: options.timeoutMs,
+    headTimeoutMs: options.headTimeoutMs,
+    budgetMs: options.budgetMs,
     retries: options.retries,
     ua: values.ua,
     egressProxy,
@@ -972,7 +1095,7 @@ if (isMain) {
     .sort(([a], [b]) => compareLinks({ state: a, url: "" }, { state: b, url: "" }))
     .map(([s, n]) => `${s} ${n}`)
     .join(" · ");
-  console.error(`[external-links] ${counts.total} checked — ${byState || "nothing to check"}`);
+  console.error(`[external-links] ${counts.checked}/${counts.total} completed (${counts.attempted} attempted) — ${byState || "nothing to check"}`);
   if (counts.broken) {
     console.error(`[external-links] ${counts.broken} broken:`);
     for (const l of report.links.filter((x) => isBroken(x.state))) {
@@ -985,5 +1108,6 @@ if (isMain) {
   }
   console.error(`[external-links] wrote ${path.relative(process.cwd(), outDir)}/external-links.{json,md} in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 
-  if (values.strict && counts.broken > 0) process.exit(1);
+  if (!report.meta.complete) process.exitCode = 2;
+  else if (values.strict && counts.broken > 0) process.exitCode = 1;
 }
