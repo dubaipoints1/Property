@@ -39,6 +39,12 @@ const leadSizes = "(max-width: 759px) calc(100vw - 40px), (max-width: 1200px) 52
 <section id="latest" class="dp-home-editorial" aria-labelledby="home-editorial-title" data-home-editorial>
   <header class="dp-home-editorial-head">
     <h2 id="home-editorial-title">News &amp; Guides</h2>
+    <a class="dp-home-editorial-archive" href="/news/">All news
+      <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="11" />
+        <path d="M8 12h8m-3-3 3 3-3 3" />
+      </svg>
+    </a>
   </header>
   <div class:list={["dp-home-editorial-grid", { "has-lead": lead }]} data-editorial-grid>
     {latestBeforeFeature && (
@@ -84,10 +90,9 @@ const leadSizes = "(max-width: 759px) calc(100vw - 40px), (max-width: 1200px) 52
         </ul>
       )}
       {!lead && !guide && <p class="dp-home-editorial-empty">No news or guides have been published yet.</p>}
-      <nav class="dp-home-editorial-links" aria-label="News and guides archives">
-        <a href="/news/">All news <span aria-hidden="true">→</span></a>
+      <div class="dp-home-editorial-links">
         <a id="home-guides" href="/guides/">All guides <span aria-hidden="true">→</span></a>
-      </nav>
+      </div>
     </div>
   </div>
   {photo && <script is:inline type="module" src="/scripts/home-feature-photo.mjs"></script>}
@@ -101,7 +106,16 @@ const leadSizes = "(max-width: 759px) calc(100vw - 40px), (max-width: 1200px) 52
     color: var(--ink);
   }
   #latest, #home-guides { scroll-margin-block-start: calc(var(--dp-sticky-header-height) + 16px); }
-  .dp-home-editorial-head { margin-block-end: 12px; }
+  .dp-home-editorial-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 0 12px; margin-block-end: 12px;
+  }
+  .dp-home-editorial-archive {
+    display: inline-flex; align-items: center; gap: 8px;
+    min-block-size: var(--dp-ui-control); min-inline-size: var(--dp-ui-control);
+    color: var(--green); font: 650 .875rem/1.35 var(--font-ui); text-decoration: none;
+  }
+  .dp-home-editorial-archive svg { flex: none; }
   h2, h3 { margin: 0; }
   h2 { font: 550 clamp(1.625rem, 3vw, 2.375rem)/1.1 var(--font-display); letter-spacing: -.025em; }
   .dp-home-editorial-grid { display: grid; min-inline-size: 0; }
