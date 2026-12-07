@@ -302,6 +302,12 @@ const ALLOWED_MISSING: Record<string, string> = {
     "Deliberately text-led: The published airline dates and two airport transport arrangements are the evidence, not an unverified route or train image.",
   "guide-uae-grocery-cashback-merchant-category-checkout":
     "Deliberately text-led: Issuer merchant-classification terms support the guide without simulated statements, checkouts or card art.",
+  "news-motn-abu-dhabi-corniche-ticket-options-2026":
+    "Deliberately text-led: the dated Corniche listing and ticket categories are the evidence; no licensed current-venue photography was cleared.",
+  "news-emirates-christmas-festive-menu-check-your-flight-2026":
+    "Deliberately text-led: the airline's selected-flight and lounge menus are the evidence without suggesting a particular meal or seat was inspected.",
+  "guide-uae-hotel-paying-for-another-guest-card-check-in":
+    "Deliberately text-led: three named policy examples are compared without implying a stay, private reservation or authorisation form.",
   // Phase E.26 deals (20 October 2026): photos are seeded by
   // .github/workflows/seed-images-e26.yml after push. Remove each line once
   // the manifest carries it (the stale-entry test below will insist).
