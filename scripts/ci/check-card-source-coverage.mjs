@@ -38,6 +38,15 @@ function issuerProblem(value, bank) {
   if (problem) return problem;
   const url = new URL(value);
   if ((BANK_DOMAINS[bank] ?? []).some(domain => url.hostname === domain || url.hostname.endsWith(`.${domain}`))) return null;
+  // Dubai First's legal index identifies FAB as the trademark owner. Keep the manual scope pinned.
+  if (bank === 'fab' && url.origin === 'https://www.dubaifirst.com' && !url.hash && (
+    (!url.search && ['/en-ae/cashback-credit-card', '/en-ae/low-rate-credit-card',
+      '/en-ae/terms-and-conditions-consolidated'].includes(url.pathname)) ||
+    (url.search === '?view=1' && [
+      '/-/media/fab-uds/dubaifirst/overview/pdf/terms-and-conditions/dubai-first-credit-cards-kfs-sep2024.pdf',
+      '/-/media/fab-uds/dubaifirst/overview/pdf/terms-and-conditions/fees-and-charges.pdf',
+    ].includes(url.pathname))
+  )) return null;
   // Mashreqbank PSC publishes its distinct Islamic window here. Allow the exact issuer host only.
   if (bank === 'mashreq' && url.hostname === 'www.mashreqalislami.com') return null;
   // Wio's published documents use one Contentful tenant, not arbitrary CDN paths.
