@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
+import sharp from "sharp";
 
 test("issuer art has an exact product path and is not reused under a different card slug", () => {
   const cards = JSON.parse(readFileSync("src/data/cards.json", "utf8"));
@@ -19,5 +20,35 @@ test("issuer art has an exact product path and is not reused under a different c
     const digest = createHash("sha256").update(readFileSync(`public/${entry.file}`)).digest("hex");
     assert.ok(!images.has(digest), `${slug} would reuse identical visual bytes from ${images.get(digest)}`);
     images.set(digest, slug);
+  }
+});
+
+test("NBK UAE cards use the corresponding issuer catalogue faces and a responsive derivative", async () => {
+  const cards = JSON.parse(readFileSync("src/data/cards.json", "utf8"));
+  const sources = JSON.parse(readFileSync("data/card-art/sources.json", "utf8"));
+  const manifest = JSON.parse(readFileSync("data/card-art/manifest.json", "utf8"));
+  const directory = "https://www.nbk.com/uae/personal/cards/credit-cards.html";
+  for (const [tier, filename] of [
+    ["classic", "NBK-Classic-Credit-Card-Thumbnail.svg"],
+    ["gold", "NBK-Gold-Credit-Card-Thumbnail.jpg"],
+    ["platinum", "NBK-Visa-Platinum-Credit-Card-Thumbnail.jpg"],
+  ] as const) {
+    const slug = `nbk-visa-${tier}`;
+    const entry = manifest[slug];
+    assert.equal(cards[slug].bank, "nbk");
+    assert.equal(cards[slug].network, "Visa");
+    assert.equal(entry.page, directory);
+    assert.equal(entry.url, sources[slug].url);
+    assert.equal(new URL(entry.url).hostname, "www.nbk.com");
+    assert.ok(new URL(entry.url).pathname.split("/").includes(filename), slug);
+    assert.equal(sources[slug].crop, undefined, slug);
+    const art = await sharp(`public/${entry.file}`).metadata();
+    assert.equal(art.format, "webp");
+    assert.equal(art.width, entry.width);
+    assert.equal(art.height, entry.height);
+    const thumb = await sharp(`public/images/cards/thumb/${slug}.webp`).metadata();
+    assert.equal(thumb.format, "webp");
+    assert.equal(thumb.width, 360);
+    assert.ok(Math.abs(thumb.height - art.height * 360 / art.width) <= 1, slug);
   }
 });
