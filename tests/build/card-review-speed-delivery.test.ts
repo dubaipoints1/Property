@@ -90,6 +90,13 @@ test("review delivery rejects duplicate scope, traversal, stale marker, order dr
   assert.throws(() => transformCardReviewSpeed(scene("example-last"), noRead, policy, { ...face, reviews: {} }), /text proof missing/);
 });
 
+test("NBK UAE Visa Classic keeps related issuer faces deferred without changing its hero", async () => {
+  assert.ok(planned.deferRelatedArt.includes("nbk-visa-classic"), "the related Gold asset previously exceeded Classic's measured mobile budget");
+  const layout = await readFile(new URL("../../src/layouts/CardReviewLayout.astro", import.meta.url), "utf8");
+  assert.match(layout, /<figure slot="media" class="dp-card-summary-figure">\s*<span[^>]+>\s*<img[\s\S]*?loading="eager"[\s\S]*?<figcaption>Card image: \{bankName\}<\/figcaption>/);
+  assert.match(layout, /measuredRelatedArtDeferral && getCardArt\(c\.slug\)[\s\S]*?<template data-related-card-art>\s*<CardImage[\s\S]*?<noscript><CardImage/);
+});
+
 test("exact issued font has source equivalence, current corpus coverage and original fallbacks", async () => {
   const checked = await cardReviewItalicFace();
   const codepoints = new Set([...proof.invariants.codepoints, ...proof.fallbackCodepoints]);
