@@ -22,6 +22,8 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-gitex-dubai-summit-expo-venues-metro-2026":
+    "Deliberately text-led: organiser venue and Metro instructions are the evidence; no single event photo represents both sites.",
   "news-difc-icd-brookfield-place-festive-market-2026":
     "Text-led event access reporting; no cleared event image or implied ticket or seat availability.",
   "news-dubai-shopping-festival-bay-free-concert-registration":
