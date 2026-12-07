@@ -22,6 +22,16 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-ajman-almurabbaa-free-festival-separate-tarab-ticket-2026":
+    "Deliberately text-led: distinct government and ticket listings establish access; no festival or artist photography was cleared.",
+  "news-emirates-nbd-u-by-emaar-invited-gift-card-11-december-2026":
+    "Deliberately text-led: the targeted bank terms establish access; no private invitation or cardholder material is depicted.",
+  "news-dubai-parks-silver-pass-festive-blackout-dates-2026":
+    "Deliberately text-led: the published pass terms are the evidence, without implying event admission or photographed conditions.",
+  "news-hilton-emea-sale-dubai-card-guarantee-2027":
+    "Deliberately text-led: two property examples and regional terms establish scope without implying a priced room or checked stock.",
+  "guide-uae-hotel-card-incidental-hold-versus-charge":
+    "Deliberately text-led: public hotel policies establish the distinctions without simulating a hotel bill or bank statement.",
   "news-gitex-dubai-summit-expo-venues-metro-2026":
     "Deliberately text-led: organiser venue and Metro instructions are the evidence; no single event photo represents both sites.",
   "news-difc-icd-brookfield-place-festive-market-2026":
