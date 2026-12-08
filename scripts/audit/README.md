@@ -37,7 +37,7 @@ gitignored `audit-output/`; curated JSON for a filed audit is copied by hand to
 | `npm run audit:lighthouse` | Lighthouse 13 (mobile + desktop) over `scripts/audit/routes.sample.json`; `scores.md` + raw LHR per route; `--assert` enforces the Technical Lead budget (mobile ≥ 95, above-fold ≤ 200 KB). | `--routes /`, `--presets mobile`, `--runs 3`, `--html` |
 | `npm run audit:links:fragments` | `#anchor` hrefs resolve to an `id` on the target page; root-relative `<form action>` targets exist; warns on GET search forms that post to `/`. | `-- --json audit-output/links/fragments.json` |
 | `npm run audit:static` | `public/_redirects` validity (missing targets, chains, loops, shadowed pages), `public/_headers` presence + lint against the recommended baseline (printed as a recommendation only), sitemap vs `dist/` diff, robots.txt. | `-- --strict` |
-| `npm run audit:links:external` | Every outbound `<a href>` in `dist/` HEAD/GET-checked with per-host politeness and bot-wall classification. **Only meaningful in GitHub Actions** — the web sandbox's egress allowlist turns nearly every host into `unverifiable/egress-blocked`. | `-- --strict`, `--limit`, `--only-host` |
+| `npm run audit:links:external` | Every outbound `<a href>` in `dist/` is queued for HEAD/GET with per-host limits and bot-wall classification. Unfinished probes are reported separately when the run reaches its budget. **Only meaningful in GitHub Actions** — the web sandbox's egress allowlist turns nearly every host into `unverifiable/egress-blocked`. | `-- --strict`, `--limit`, `--only-host`, `--budget-ms`, `--head-timeout` |
 | `npm run audit:all` | render → lighthouse → fragments → static (local-only set). | |
 
 `.github/workflows/link-audit.yml` runs the external sweep and the fragment
