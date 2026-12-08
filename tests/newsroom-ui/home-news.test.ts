@@ -107,12 +107,15 @@ test("one static Photo Edition news section keeps its anchor and all reading ind
   assert.equal(find(grid[0], node => node.name === "article").length, 4);
   assert.equal(find(grid[0], node => has(node, "data-editorial-track")).length, 0);
   assert.doesNotMatch(strip, /overflow-x|scroll-snap-type|tabindex="0"/);
-  assert.doesNotMatch(strip, /is-pending|client:|autoplay|setInterval|scrollIntoView|<script\b|<video\b/);
+  assert.doesNotMatch(strip, /is-pending|client:|autoplay|setInterval|scrollIntoView|<video\b/);
+  assert.doesNotMatch(strip.slice(0, strip.indexOf("</section>")), /<script\b/,
+    "news remains visible without the below-the-fold image loader");
   const photo = readFileSync("src/components/HomeEditionPhoto.astro", "utf8");
   assert.match(photo, /<ImageCredit slug=\{slug\}/);
   assert.match(photo, /entry\?\.source === "pexels" \|\| entry\?\.source === "unsplash"/);
-  assert.match(photo, /loading=\{priority \? "eager" : "lazy"\}/);
-  assert.match(photo, /delivery="feature"/);
+  const picture = readFileSync("src/components/HomeEditionPicture.astro", "utf8");
+  assert.match(picture, /loading=\{priority \? "eager" : "lazy"\}/);
+  assert.match(picture, /delivery="feature"/);
   assert.match(strip, /const cardSrcset = cardArt && cardArtSrcset\(cardSlug, cardArt\)/);
   assert.match(strip, /candidate\.endsWith\(" 360w"\)/);
   assert.match(strip, /<source media="\(max-width: 480px\)" srcset=\{phoneCardThumb\}/);

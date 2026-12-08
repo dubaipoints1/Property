@@ -161,13 +161,14 @@ const tools = [
       </header>
       <div class="dp-photo-programme-grid">
         {programmes.filter(entry => entry.href !== lead?.href).map(entry => <article class="dp-photo-story dp-photo-small">
-          <HomeEditionPhoto slug={entry.slug} sizes={programmesSizes} caption={entry.caption} />
+          <HomeEditionPhoto slug={entry.slug} sizes={programmesSizes} caption={entry.caption} nearViewport />
           <div class="dp-photo-title">
             <p class="dp-photo-meta">{entry.type}</p>
             <h3><a href={entry.href}>{entry.name}</a></h3>
           </div>
         </article>)}
       </div>
+      <script is:inline type="module" src="/scripts/home-feature-photo.mjs"></script>
     </section>}
 
   </div>

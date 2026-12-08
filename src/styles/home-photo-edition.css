@@ -12,6 +12,7 @@
 .dp-photo-edition :is(a, button, [tabindex]):focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
 .dp-photo-edition :is(#latest, #tools, #home-guides, #home-card-picks) { scroll-margin-block-start: calc(var(--dp-sticky-header-height, 80px) + 16px); }
 .dp-photo-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dp-photo-frame .dp-photo-picture { display: block; width: 100%; height: 100%; }
 .dp-photo-image figcaption a { text-decoration: underline; text-underline-offset: .12em; }
 
 .dp-photo-edition .dp-home-picks-head {
