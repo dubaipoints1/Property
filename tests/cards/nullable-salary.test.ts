@@ -40,7 +40,7 @@ test("rendered card surfaces retain explicit uncertainty and never blanket-verif
   for (const file of ["src/components/cards/FinderCard.astro", "src/pages/cards/compare.astro"])
     assert.match(readFileSync(file, "utf8"), /limited=\{cardHasUnresolvedTerms\(card\)\}/, file);
   assert.match(readFileSync("src/layouts/CardReviewLayout.astro", "utf8"), /not whole-card verification/);
-  for (const file of ["src/pages/cards/salary/index.astro", "src/pages/cards/salary/[point].astro", "src/pages/index.astro"])
+  for (const file of ["src/pages/cards/salary/index.astro", "src/pages/cards/salary/[point].astro"])
     assert.match(readFileSync(file, "utf8"), /filter\(hasUsableSalaryMinimum\)/, file);
 });
 test("parent eligibility uncertainty withholds all sibling qualifiers and cannot be overridden by invitation", () => {

@@ -1,0 +1,174 @@
+---
+import { getCollection } from "astro:content";
+import HomeCardPicks from "~/components/HomeCardPicks.astro";
+import HomeEditionPhoto from "~/components/HomeEditionPhoto.astro";
+import { getCardArt } from "~/lib/cardArt";
+import { orderNews, selectHomeGuides } from "~/lib/homeNews";
+import { selectHomeReporting } from "~/lib/homeReporting";
+import { getStockEntry } from "~/lib/stockManifest";
+import { cardArtSrcset } from "~/lib/stockDerivatives";
+import "~/styles/home-photo-edition.css";
+
+const [allNews, allGuides] = await Promise.all([getCollection("news"), getCollection("guides")]);
+const now = new Date();
+const time = now.getTime();
+const inEdition = (article: (typeof allNews)[number]) => Number(article.data.publishedAt) <= time
+  && (!article.data.staleAfter || Number(article.data.staleAfter) > time);
+const articles = orderNews(allNews.filter(inEdition));
+const filePhotos: Readonly<Record<string, { slug: string; caption: string }>> = {
+  "gitex-dubai-summit-expo-venues-metro-2026": {
+    slug: "card-emirates-nbd-go4it-gold",
+    caption: "Dubai Metro interior (file photo)",
+  },
+  // The underlying photograph depicts the airline, not the meal or any specific flight.
+  "emirates-christmas-festive-menu-check-your-flight-2026": {
+    slug: "news-skywards-miles-expiry-birthday-month-rule-ends-2027",
+    caption: "File photo: Emirates A380",
+  },
+};
+const hasPhoto = (slug: string) => {
+  const entry = getStockEntry(slug);
+  return entry?.source === "pexels" || entry?.source === "unsplash";
+};
+const newsPhoto = (entry: (typeof articles)[number]) => {
+  const exactPhoto = filePhotos[entry.id];
+  if (exactPhoto && hasPhoto(exactPhoto.slug)) return exactPhoto;
+  const slug = `news-${entry.id}`;
+  return hasPhoto(slug) ? { slug, caption: undefined } : undefined;
+};
+const eligiblePhoto = (entry: (typeof articles)[number]) => Boolean(newsPhoto(entry));
+// The approved launch cover prioritises the GITEX wayfinding story only
+// while its publication, age and expiry gates still pass at build time.
+// Subsequent builds can pick any eligible story with a cleared photograph.
+const localCover = selectHomeReporting(articles.filter(entry => entry.id === "gitex-dubai-summit-expo-venues-metro-2026"), now, eligiblePhoto);
+const featurePicked = localCover.featured ? localCover : selectHomeReporting(articles, now, eligiblePhoto);
+const feature = featurePicked.featured ? featurePicked.lead : undefined;
+const featurePhoto = feature && newsPhoto(feature);
+const cardStory = articles.find(entry => entry.id === "emirates-nbd-u-by-emaar-invited-gift-card-11-december-2026");
+const cardSlug = "emirates-nbd-u-by-emaar-signature";
+const cardArt = getCardArt(cardSlug);
+const cardSrcset = cardArt && cardArtSrcset(cardSlug, cardArt);
+// At phone widths the original issuer art renders at at most ~180 CSS px.
+// Use its existing verified 360w derivative even on a 3x screen, rather than
+// downloading the full-size original for this small story tile.
+const phoneCardThumb = cardSrcset?.split(", ").find(candidate => candidate.endsWith(" 360w"));
+const card = cardArt && cardStory ? { story: cardStory, art: cardArt } : undefined;
+const guides = selectHomeGuides(allGuides.filter(entry => Number(entry.data.publishedAt) <= time && Number(entry.data.updatedAt) <= time));
+const hotelGuide = guides.find(entry => entry.id === "best-uae-cards-hotel-points-2026")
+  ?? allGuides.find(entry => entry.id === "best-uae-cards-hotel-points-2026" && Number(entry.data.publishedAt) <= time && Number(entry.data.updatedAt) <= time);
+const hotelGuideSlug = "guide-best-uae-cards-hotel-points-2026";
+const programmes = [
+  { slug: "programme-etihad-guest", href: "/airlines/etihad-guest/", name: "Etihad Guest", type: "Airline miles", caption: "File photo: Etihad 787 in Grand Prix livery" },
+  { slug: "programme-hilton-honors", href: "/hotels/hilton-honors/", name: "Hilton Honors", type: "Hotel points", caption: "File photo: Hilton hotel" },
+].filter(entry => hasPhoto(entry.slug));
+const lead = feature && featurePhoto
+  ? { title: feature.data.title, href: `/news/${feature.id}/`, date: feature.data.publishedAt, label: "Featured news", photo: featurePhoto.slug, caption: featurePhoto.caption }
+  : programmes[0] && { title: programmes[0].name, href: programmes[0].href, date: undefined, label: "Programme guide", photo: programmes[0].slug, caption: programmes[0].caption };
+const flightPicked = selectHomeReporting(articles.filter(entry => entry.id === "emirates-christmas-festive-menu-check-your-flight-2026"), now, eligiblePhoto);
+const flight = flightPicked.featured && flightPicked.lead?.id !== feature?.id ? flightPicked.lead : undefined;
+const flightPhoto = flight && filePhotos[flight.id];
+const newsRows = articles.filter(entry => entry.id !== feature?.id && entry.id !== card?.story.id && entry.id !== flight?.id).slice(0, 3);
+const dateLabel = (date: Date) => date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dubai" });
+const dateValue = (date: Date) => date.toISOString().slice(0, 10);
+const leadSizes = "(max-width: 740px) calc(100vw - 32px), (max-width: 1320px) 64vw, 772px";
+const smallSizes = "(max-width: 740px) calc(50vw - 23px), (max-width: 1320px) 17vw, 232px";
+const programmesSizes = "(max-width: 1320px) calc(50vw - 23px), 604px";
+const tools = [
+  { label: "Card Finder", href: "/cards/finder/" },
+  { label: "Compare", href: "/cards/compare/" },
+  { label: "Salary Tracker", href: "/salary-transfer/" },
+  { label: "Deals", href: "/deals/" },
+];
+---
+
+<div class="dp-photo-edition" data-home-photo-edition>
+  <div class="dp-photo-shell">
+    <header class="dp-photo-mast">
+      <div>
+        <p>Independent UAE rewards desk</p>
+        <h1>Cards, miles &amp; deals.</h1>
+      </div>
+      <a class="dp-photo-verify" href="/editorial-policy/">How we verify <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <section id="latest" class="dp-photo-latest" aria-labelledby="photo-latest-h">
+      <header class="dp-photo-section-head">
+        <h2 id="photo-latest-h">Latest News &amp; Guides</h2>
+        <a href="/news/">All news <span aria-hidden="true">↗</span></a>
+      </header>
+      <div class="dp-photo-newsgrid">
+        {lead && <article class="dp-photo-lead dp-photo-story">
+          <HomeEditionPhoto slug={lead.photo} sizes={leadSizes} caption={lead.caption} priority />
+          <div class="dp-photo-title">
+            <p class="dp-photo-meta">{lead.label}{lead.date && <time datetime={dateValue(lead.date)}>{dateLabel(lead.date)}</time>}</p>
+            <h3><a href={lead.href}>{lead.title}</a></h3>
+          </div>
+        </article>}
+
+        <div class="dp-photo-pair">
+          {card && <article class="dp-photo-story dp-photo-small">
+            <figure class="dp-photo-card-figure">
+              <picture class="dp-photo-card-art">
+                {phoneCardThumb && <source media="(max-width: 480px)" srcset={phoneCardThumb} sizes={smallSizes} />}
+                <img src={`/${card.art.file}`} srcset={cardSrcset} sizes={smallSizes} width={card.art.width} height={card.art.height} alt={card.art.alt ?? "Emirates NBD U by Emaar Visa Signature"} loading="lazy" decoding="async" />
+              </picture>
+              <figcaption>Card image: Emirates NBD · one card in the range</figcaption>
+            </figure>
+            <div class="dp-photo-title">
+              <p class="dp-photo-meta">Banking <time datetime={dateValue(card.story.data.publishedAt)}>{dateLabel(card.story.data.publishedAt)}</time></p>
+              <h3><a href={`/news/${card.story.id}/`}>U By Emaar: check for an invitation first</a></h3>
+            </div>
+          </article>}
+          {hotelGuide && hasPhoto(hotelGuideSlug) && <article class="dp-photo-story dp-photo-small">
+            <HomeEditionPhoto slug={hotelGuideSlug} sizes={smallSizes} caption="Hotel key card" />
+            <div class="dp-photo-title">
+              <p class="dp-photo-meta">Guide <time datetime={dateValue(hotelGuide.data.updatedAt)}>{dateLabel(hotelGuide.data.updatedAt)}</time></p>
+              <h3><a href={`/guides/${hotelGuide.id}/`}>Which UAE cards earn hotel points?</a></h3>
+            </div>
+          </article>}
+          {flight && flightPhoto && <article class="dp-photo-story dp-photo-small dp-photo-flight">
+            <HomeEditionPhoto slug={flightPhoto.slug} sizes={smallSizes} caption={flightPhoto.caption} />
+            <div class="dp-photo-title">
+              <p class="dp-photo-meta">Airline news <time datetime={dateValue(flight.data.publishedAt)}>{dateLabel(flight.data.publishedAt)}</time></p>
+              <h3><a href={`/news/${flight.id}/`}>{flight.data.title}</a></h3>
+            </div>
+          </article>}
+        </div>
+      </div>
+
+      {newsRows.length > 0 && <div class="dp-photo-news-strip">
+        <p>Also in news</p>
+        <ul role="list">
+          {newsRows.map(entry => <li><a href={`/news/${entry.id}/`}>
+            <time datetime={dateValue(entry.data.publishedAt)}>{dateLabel(entry.data.publishedAt)}</time>
+            {entry.data.title}
+          </a></li>)}
+        </ul>
+      </div>}
+      <a id="home-guides" class="dp-photo-all-guides" href="/guides/">All guides <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <nav id="tools" aria-label="Quick tools" class="dp-photo-tools">
+      {tools.map(tool => <a href={tool.href}>{tool.label} <span aria-hidden="true">↗</span></a>)}
+    </nav>
+
+    <HomeCardPicks />
+
+    {programmes.some(entry => entry.href !== lead?.href) && <section class="dp-photo-programmes" aria-labelledby="photo-programmes-h">
+      <header class="dp-photo-section-head">
+        <h2 id="photo-programmes-h">Flights &amp; hotel points</h2>
+        <a href="/airlines/">Points &amp; miles <span aria-hidden="true">↗</span></a>
+      </header>
+      <div class="dp-photo-programme-grid">
+        {programmes.filter(entry => entry.href !== lead?.href).map(entry => <article class="dp-photo-story dp-photo-small">
+          <HomeEditionPhoto slug={entry.slug} sizes={programmesSizes} caption={entry.caption} />
+          <div class="dp-photo-title">
+            <p class="dp-photo-meta">{entry.type}</p>
+            <h3><a href={entry.href}>{entry.name}</a></h3>
+          </div>
+        </article>)}
+      </div>
+    </section>}
+
+  </div>
+</div>

@@ -48,6 +48,6 @@ test("the smaller shared normal-face preloads match delivery CSS while original 
   assert.equal((baseLayout.match(/href=\{newsreaderNormalPreload\}/g) ?? []).length, 1, "one route-owned normal preload, not both faces");
   assert.ok(!baseLayout.includes(`/files/${latinFilename}?url`), "do not preload both original and subset");
   assert.equal([...baseLayout.matchAll(/rel="preload"[^>]+as="font"/g)].length, 3);
-  assert.match(baseLayout, /!runwayInterior && <link rel="preload" href=\{newsreaderItalicHomeSubset\}/);
+  assert.match(baseLayout, /!runwayInterior && !photoEdition && <link rel="preload" href=\{newsreaderItalicHomeSubset\}/);
   assert.ok(!baseLayout.includes("newsreader-latin-opsz-normal.woff2"));
 });

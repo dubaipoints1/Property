@@ -92,27 +92,33 @@ function find(root: Node, predicate: (node: Node) => boolean): Node[] {
 }
 const has = (node: Node, name: string) => node.attributes?.some(attribute => attribute.name === name) ?? false;
 
-test("one static editorial section keeps the hero anchor and content independent of image loading", async () => {
+test("one static Photo Edition news section keeps its anchor and all reading independent of image loading", async () => {
   const source = readFileSync("src/pages/index.astro", "utf8");
   const root = (await parse(source)).ast as unknown as Node;
-  const strip = readFileSync("src/components/HomeEditorialStrip.astro", "utf8");
+  const strip = readFileSync("src/components/HomePhotoEdition.astro", "utf8");
   const stripRoot = (await parse(strip)).ast as unknown as Node;
   const latest = find(stripRoot, node => node.attributes?.some(attribute => attribute.name === "id" && attribute.value === "latest") ?? false);
   assert.equal(latest.length, 1);
   assert.equal(has(latest[0], "data-hp-anim"), false, "reading is available immediately");
-  assert.equal(find(root, node => node.name === "HomeEditorialStrip").length, 1);
-  const grid = find(latest[0], node => node.name === "div" && has(node, "data-editorial-grid"));
+  assert.equal(find(root, node => node.name === "HomePhotoEdition").length, 1);
+  const grid = find(latest[0], node => node.name === "div" && node.attributes?.some(attribute => attribute.name === "class" && attribute.value === "dp-photo-newsgrid") === true);
   assert.equal(grid.length, 1);
-  assert.equal(find(grid[0], node => node.name === "article" && node.attributes?.some(attribute => attribute.name === "data-home-editorial-latest" && attribute.value === "true") === true).length, 1);
-  assert.equal(find(grid[0], node => node.name === "article" && has(node, "data-home-editorial-lead")).length, 1);
-  assert.equal(find(grid[0], node => node.name === "li" && has(node, "data-home-story")).length, 2);
+  assert.equal(find(grid[0], node => node.name === "HomeEditionPhoto" && has(node, "priority")).length, 1);
+  assert.equal(find(grid[0], node => node.name === "article").length, 4);
   assert.equal(find(grid[0], node => has(node, "data-editorial-track")).length, 0);
   assert.doesNotMatch(strip, /overflow-x|scroll-snap-type|tabindex="0"/);
-  assert.doesNotMatch(strip, /is-pending|client:|autoplay|setInterval|scrollIntoView/);
-  assert.match(strip,
-    /<script is:inline type="module" src="\/scripts\/home-feature-photo.mjs">/,
-    "only the optional artwork, never the reading or navigation, depends on the shared image loader");
-  assert.equal(find(root, node => node.name === "HomeJourneyHero").length, 1);
+  assert.doesNotMatch(strip, /is-pending|client:|autoplay|setInterval|scrollIntoView|<script\b|<video\b/);
+  const photo = readFileSync("src/components/HomeEditionPhoto.astro", "utf8");
+  assert.match(photo, /<ImageCredit slug=\{slug\}/);
+  assert.match(photo, /entry\?\.source === "pexels" \|\| entry\?\.source === "unsplash"/);
+  assert.match(photo, /loading=\{priority \? "eager" : "lazy"\}/);
+  assert.match(photo, /delivery="feature"/);
+  assert.match(strip, /const cardSrcset = cardArt && cardArtSrcset\(cardSlug, cardArt\)/);
+  assert.match(strip, /candidate\.endsWith\(" 360w"\)/);
+  assert.match(strip, /<source media="\(max-width: 480px\)" srcset=\{phoneCardThumb\}/);
+  assert.match(strip, /<img src=\{`\/\$\{card\.art\.file\}`\} srcset=\{cardSrcset\}/,
+    "the same responsive issuer image remains available at larger viewports");
+  assert.equal(find(root, node => node.name === "HomeJourneyHero").length, 0);
   assert.doesNotMatch(readFileSync("src/lib/homeNews.ts", "utf8"), /Date\.now|new Date\(/, "selection must not manufacture fresh dates");
 });
 
