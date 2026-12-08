@@ -17,11 +17,16 @@ test("whole-site review accounts for every distinct route and family without cla
   assert.ok(data.scope.limits.some((limit: string) => limit.includes("Safari")));
 });
 
-test("review evidence points at existing files and actual source lines", () => {
+test("review evidence points at current source lines or the exact archived homepage references", () => {
+  const archived = data.scope.homepagePhotoEditionHistoricalReferences;
+  assert.match(archived.commit, /^[a-f0-9]{40}$/);
   for (const finding of data.findings) for (const ref of finding.sources) {
     assert.ok(existsSync(new URL(ref.file, root)), `${finding.id}: ${ref.file}`);
-    assert.ok(ref.line > 0 && ref.line <= read(ref.file).split("\n").length, `${finding.id}: ${ref.file}:${ref.line}`);
+    const historical = ref.file === archived.file && archived.findings[finding.id]?.includes(ref.line);
+    const limit = historical ? archived.lines : read(ref.file).split("\n").length;
+    assert.ok(ref.line > 0 && ref.line <= limit, `${finding.id}: ${ref.file}:${ref.line}`);
   }
+  assert.match(read(archived.file), /<HomePhotoEdition \/>/, "archive exception applies only to the superseded root body");
 });
 
 test("full-homepage options remain private and keep direct reader destinations", () => {

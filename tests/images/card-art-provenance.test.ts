@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import sharp from "sharp";
@@ -30,7 +30,6 @@ test("NBK UAE cards use the corresponding issuer catalogue faces and a responsiv
   const directory = "https://www.nbk.com/uae/personal/cards/credit-cards.html";
   for (const [tier, filename] of [
     ["classic", "NBK-Classic-Credit-Card-Thumbnail.svg"],
-    ["gold", "NBK-Gold-Credit-Card-Thumbnail.jpg"],
     ["platinum", "NBK-Visa-Platinum-Credit-Card-Thumbnail.jpg"],
   ] as const) {
     const slug = `nbk-visa-${tier}`;
@@ -51,4 +50,10 @@ test("NBK UAE cards use the corresponding issuer catalogue faces and a responsiv
     assert.equal(thumb.width, 360);
     assert.ok(Math.abs(thumb.height - art.height * 360 / art.width) <= 1, slug);
   }
+  // An older directory snapshot and image in a shared DAM do not prove a
+  // current product-to-face association in the issuer's UAE catalogue.
+  assert.equal(manifest["nbk-visa-gold"], undefined);
+  assert.equal(sources["nbk-visa-gold"], undefined);
+  assert.ok(!existsSync("public/images/cards/nbk-visa-gold.webp"));
+  assert.ok(!existsSync("public/images/cards/thumb/nbk-visa-gold.webp"));
 });

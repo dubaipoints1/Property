@@ -62,6 +62,25 @@ test("never moves CSS across scripts, styles, comments, metadata or unknown link
   }
 });
 
+test("only Photo Edition folds an unqualified adjacent compiled style in place", () => {
+  const between = (node: string) => fixture(tags.replace("\n", node))
+    .replace("<h1>Complete content</h1>", "<div data-home-photo-edition><h1>Complete content</h1></div>");
+  const css = ".same{color:black}";
+  const html = between(`<style>${css}</style>`);
+  const result = transformHomeStyleBundle(html, lookup);
+  const [before, after, last] = assets.values();
+  assert.equal(result.css, [before, css, after, last].join("\n"));
+  assert.equal(result.combinedCount, 4);
+  assert.equal(result.sources[1].sha256, hash(css));
+  assert.deepEqual(extractInlineScripts(result.html), extractInlineScripts(html));
+  assert.doesNotMatch(result.html, /<style>/);
+  for (const node of [
+    '<style media="screen">.same{color:black}</style>',
+    '<style>.same{background:url(relative.png)}</style>',
+    '<style>.same{color:black}</style><script>window.middle=1;</script>',
+  ]) assert.throws(() => transformHomeStyleBundle(between(node), lookup));
+});
+
 async function temporary(run: (dist: string) => Promise<void>) {
   const folder = await mkdtemp(path.join(os.tmpdir(), "dp-css-bundle-"));
   try {

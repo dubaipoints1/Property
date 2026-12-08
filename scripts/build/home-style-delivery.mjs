@@ -597,6 +597,7 @@ export function transformHomeStyleBundle(html, readCss) {
     return { html, href, css, sha256: hash(css), cssBytes: byteLength(css), combinedCount: 0, sources: [] };
   }
   if (links.length < 2) throw Error("Expected multiple complete homepage stylesheets before bundling");
+  const photoEdition = /<div\b[^>]*\bdata-home-photo-edition(?=[\s=>])/.test(parts.after);
   const sources = [];
   let routeCount = 0;
   for (let index = 0; index < links.length; index++) {
@@ -613,8 +614,18 @@ export function transformHomeStyleBundle(html, readCss) {
     if (attrs.has("data-dp-css-sha256") && attrs.get("data-dp-css-sha256") !== hash(css)) throw Error("Route CSS fingerprint mismatch before bundling");
     if (index) {
       const previous = links[index - 1];
-      if (parts.head.slice(previous.index + previous[0].length, match.index).trim()) {
-        throw Error("Homepage stylesheets are not adjacent; never move CSS across another head node");
+      let gap = parts.head.slice(previous.index + previous[0].length, match.index).trim();
+      // Astro may emit a short, unqualified compiled style (such as image
+      // credit styles) between the Photo Edition links. Fold it in place so
+      // the cascade is identical; never cross a non-CSS or specialised node.
+      while (gap) {
+        const inline = photoEdition && /^<style>([\s\S]*?)<\/style>/.exec(gap);
+        if (!inline) throw Error("Homepage stylesheets are not adjacent; never move CSS across another head node");
+        const inlineCss = inline[1];
+        checkCss(inlineCss);
+        if (/@charset\b/i.test(inlineCss)) throw Error("CSS charset semantics require review before bundling");
+        sources.push({ href: `inline-style:${sources.length}`, css: inlineCss, bytes: byteLength(inlineCss), sha256: hash(inlineCss) });
+        gap = gap.slice(inline[0].length).trim();
       }
     }
     sources.push({ href, css, bytes: byteLength(css), sha256: hash(css) });
@@ -628,7 +639,7 @@ export function transformHomeStyleBundle(html, readCss) {
   const last = links.at(-1);
   const head = parts.head.slice(0, first.index) + tag + parts.head.slice(last.index + last[0].length);
   return { html: parts.before + head + parts.after, href, css, sha256,
-    cssBytes: byteLength(css), combinedCount: links.length,
+    cssBytes: byteLength(css), combinedCount: sources.length,
     sources: sources.map(({ css: _css, ...source }) => source) };
 }
 

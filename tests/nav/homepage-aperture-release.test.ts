@@ -1,4 +1,5 @@
-// Production contracts and a mocked DOM controller run. These do not certify
+// Retained Journey Aperture component and mocked controller contracts.
+// The Photo Edition no longer mounts this component on the homepage. These do not certify
 // native scrollbar event delivery, video decoding, contrast or physical Safari.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -9,18 +10,18 @@ const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta
 const component = read("src/components/HomeJourneyHero.astro");
 const controller = read("src/scripts/homeJourney.ts");
 
-test("selected production hero reuses existing media, real links and one controller", () => {
+test("the retained Journey Aperture owns its media and links without running on the Photo Edition", () => {
   const index = read("src/pages/index.astro");
-  assert.equal((index.match(/<HomeJourneyHero\s*\/>/g) ?? []).length, 1);
-  assert.doesNotMatch(index, /data-reel(?:\s|=|>)/);
+  assert.doesNotMatch(index, /HomeJourneyHero|homeJourney|data-reel/);
+  assert.equal((index.match(/<HomePhotoEdition\s*\/>/g) ?? []).length, 1);
+  const edition = read("src/components/HomePhotoEdition.astro");
+  assert.doesNotMatch(edition, /HomeJourneyHero|homeJourney|<video\b|autoplay/);
   assert.match(component, /getStockEntry\("hero-card-desk"\)/);
   for (const file of ["hero-journey-scrub-720.mp4", "hero-journey-scrub.mp4", "hero-journey-scrub-2560.mp4"]) assert.ok(component.includes(file));
   assert.match(component, /href="#tools"/);
-  assert.equal((index.match(/id="tools"/g) ?? []).length, 1);
+  assert.equal((edition.match(/id="tools"/g) ?? []).length, 1);
   assert.match(component, /href="#latest"/);
-  assert.equal((index.match(/<HomeEditorialStrip\b[^>]*\/>/g) ?? []).length, 1);
-  assert.equal((read("src/components/HomeEditorialStrip.astro").match(/id="latest"/g) ?? []).length, 1);
-  assert.doesNotMatch(index, /id="latest"/);
+  assert.equal((edition.match(/id="latest"/g) ?? []).length, 1);
   assert.match(component, /Fly further\./);
   assert.match(component, /Pay less\./);
   assert.match(component, /initialiseHomeJourney\(\)/);

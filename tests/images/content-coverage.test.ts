@@ -22,6 +22,12 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-adcb-hayyak-touchpoints-code-card-issuance-december-2026": "Exact issuer offer rules with no bank onboarding screen or depicted approval.",
+  "news-beach-canteen-nessnass-free-sunday-sunset-sessions-2026": "Free event and venue distinction; no cleared recent event photo or misrepresented entrance.",
+  "news-qantas-december-status-rollover-emirates-flight-number": "Text-led partner eligibility and rollout; no photograph implies tier credit or an eligible flight.",
+  "news-qatar-airways-canberra-via-melbourne-dubai-2026": "Published itinerary comparison with no claimed flown service or live inventory image.",
+  "news-sharjah-desert-theatre-december-2026-venue-and-times": "Official place, hours and caveats; no event photograph or confirmed attendee admission.",
+  "guide-uae-marriott-card-free-night-award-expiry-rebooking": "Award-expiry and booking checks, without implying an inspected property, room or reservation.",
   "news-ajman-almurabbaa-free-festival-separate-tarab-ticket-2026":
     "Deliberately text-led: distinct government and ticket listings establish access; no festival or artist photography was cleared.",
   "news-emirates-nbd-u-by-emaar-invited-gift-card-11-december-2026":
@@ -216,6 +222,7 @@ const ALLOWED_MISSING: Record<string, string> = {
   ...Object.fromEntries(["mastercard-titanium", "mastercard-platinum", "mastercard-world", "islamic-mastercard-titanium"].map(
     suffix => [`card-united-arab-bank-${suffix}`, "Text-led scoped issuer profile; no issuer card artwork is republished."],
   )),
+  "card-nbk-visa-gold": "Issuer artwork on hold: NBK's current UAE catalogue does not match a Gold row to the older image.",
   "card-nbq-visa-gold": "Text-led, scoped issuer profile; no issuer card artwork is republished.",
   "card-nbq-visa-platinum": "Text-led, scoped issuer profile; no issuer card artwork is republished.",
   ...Object.fromEntries(["skywards-signature", "barca-cashback", "rta", "amazon-world", "amazon-platinum", "flex-elite", "cashback-plus"].map(
