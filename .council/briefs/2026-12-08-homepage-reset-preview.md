@@ -16,4 +16,10 @@ Composition references only: [21st Editorial Image Hero](https://21st.dev/@felip
 
 ## Preview versus release
 
+### Photo Edition revision
+
+Mostafa rejected the generic skyline and asked for a livelier homepage with more subject-specific pictures. The `front-page` preview now opens with a compact masthead and an illustrated news lead rather than a slogan and scenery. Composition reference: [Editorial Collage Hero](https://dev.21st.dev/%40felipemenezes098/components/hero-04), with images of different weight and no copied code, gallery animation or demo artwork.
+
+Photography is explicitly matched: AirTeo's real Dubai Metro station interior for the GITEX wayfinding story (reference photo, not a venue or specific station); Nik Oak's Emirates A380 for airline news (file photo, not the meal or a named flight); the verified U by Emaar Visa Signature issuer image for the invitation story (one card in the range, not the gift card); the hotel guide's actual key-card image; the Etihad Guest and Hilton Honors programme photographs for those programmes, not campaign properties. Credit and licence records remain in the existing manifests. Headlines with no suitable approved photo remain text-led. Eligible photography cannot promote unpublished or expired news, and feature news has the existing seven-day maximum. No new assets, tracking, autoplay, terms or global layout changes.
+
 The comparison URLs only render in development, a non-hosted opt-in review build, or the exact `codex/dec08-homepage-reset` Cloudflare preview branch. They are excluded from the sitemap (`/dev/`), carry noindex/nofollow/noarchive and excluded from Pagefind; do not add to production nav or install new dependencies. No production redirects or observability changes. Do not merge this preview PR. Once Mostafa selects an exact rendered direction, prepare a separate homepage-only release branch with one route and no comparison switcher; verify live targets/anchors, Lighthouse and bytes, keyboard and reduced motion, iPhone Safari and exact T3 Council/hosted release checks.

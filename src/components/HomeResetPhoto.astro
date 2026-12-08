@@ -4,8 +4,8 @@ import StockImage from "~/components/StockImage.astro";
 import { getStockEntry } from "~/lib/stockManifest";
 import { stockAvifSrcset } from "~/lib/stockDerivatives";
 
-interface Props { slug: string; sizes: string; priority?: boolean; class?: string }
-const { slug, sizes, priority = false, class: className } = Astro.props;
+interface Props { slug: string; sizes: string; priority?: boolean; class?: string; caption?: string }
+const { slug, sizes, priority = false, class: className, caption } = Astro.props;
 const entry = getStockEntry(slug);
 const photo = entry?.source === "pexels" || entry?.source === "unsplash" ? entry : undefined;
 const avif = photo && import.meta.env.PROD ? stockAvifSrcset(photo, "feature") : undefined;
@@ -16,5 +16,5 @@ const avif = photo && import.meta.env.PROD ? stockAvifSrcset(photo, "feature") :
     {avif && <source type="image/avif" srcset={avif} sizes={sizes} />}
     <StockImage slug={slug} delivery="feature" sizes={sizes} loading={priority ? "eager" : "lazy"} />
   </picture>
-  <figcaption><ImageCredit slug={slug} /></figcaption>
+  <figcaption>{caption && <span>{caption} · </span>}<ImageCredit slug={slug} /></figcaption>
 </figure>}

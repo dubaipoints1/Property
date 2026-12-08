@@ -2,6 +2,7 @@
 import type { GetStaticPaths } from "astro";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import HomeResetPreview from "~/components/HomeResetPreview.astro";
+import HomePhotoEdition from "~/components/HomePhotoEdition.astro";
 
 export const getStaticPaths = (() => {
   // These routes must not exist in a main, fork-preview or ordinary build.
@@ -19,5 +20,5 @@ const { direction } = Astro.props;
 
 <BaseLayout title="DubaiPoints homepage preview" description="Unlisted design preview for DubaiPoints." fullWidth excludeFromSearch>
   <meta slot="head" name="robots" content="noindex,nofollow,noarchive" />
-  <HomeResetPreview direction={direction} />
+  {direction === "front-page" ? <HomePhotoEdition /> : <HomeResetPreview direction={direction} />}
 </BaseLayout>
