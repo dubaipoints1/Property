@@ -32,6 +32,14 @@
       "previous": [{"file": "src/pages/index.astro", "lines": [391, 401, 558]}],
       "reason": "The card picks preview shifts the existing below-hero motion source addresses without changing that behaviour or the audit finding."
     },
+    "homepagePhotoEditionHistoricalReferences": {
+      "asOf": "2026-12-08",
+      "commit": "e3861fb391f2bc8d52873425171b083307113068",
+      "file": "src/pages/index.astro",
+      "lines": 603,
+      "findings": { "F01": [99, 180], "F05": [373, 499], "F11": [394, 404, 600], "F12": [342] },
+      "reason": "The previous homepage body is superseded. These precise source addresses remain historical at the pinned prior homepage; this record changes no original finding or measured outcome."
+    },
     "productionSha": "651fb0506cc03f5821e0d28659043c57eee76062",
     "previewBase": "https://b56c0664.dubaipoints.pages.dev",
     "routeCount": 322,
