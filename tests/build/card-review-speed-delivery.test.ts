@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { cardReviewItalicFace, inlineCardReviewSpeed, reviewSpeedPlan, transformCardReviewSpeed } from "../../scripts/build/card-review-speed-delivery.mjs";
+import { cardReviewItalicFace, inlineCardReviewSpeed, NBK_MOBILE_FONT_SLUGS, nbkReviewNormalFaces, reviewSpeedPlan, transformCardReviewSpeed } from "../../scripts/build/card-review-speed-delivery.mjs";
 import planned from "../../scripts/build/card-review-speed-routes.json" with { type: "json" };
 import proof from "../../src/assets/fonts/card-review-italic.manifest.json" with { type: "json" };
 import { extractInlineScripts } from "../../scripts/build/csp-hashes.mjs";
@@ -88,6 +88,68 @@ test("review delivery rejects duplicate scope, traversal, stale marker, order dr
   assert.throws(() => transformCardReviewSpeed(scene("example-last", { extra: incorrectMarker }), noRead, policy, face), /declaration identity or order mismatch/);
   assert.throws(() => transformCardReviewSpeed(scene("example-last", { extra: face.html + "<!--later-->" }), noRead, policy, face), /declaration identity or order mismatch/);
   assert.throws(() => transformCardReviewSpeed(scene("example-last"), noRead, policy, { ...face, reviews: {} }), /text proof missing/);
+});
+
+test("NBK UAE Visa Classic and Platinum defer related issuer faces without changing their own art", async () => {
+  assert.ok(planned.deferRelatedArt.includes("nbk-visa-classic"), "keep the verified Classic deferral");
+  assert.ok(planned.deferRelatedArt.includes("nbk-visa-platinum"), "the related Classic face adds 28.5 KiB to the first load before allowing for high-DPR main art");
+  assert.ok(!planned.deferRelatedArt.includes("nbk-visa-gold"), "do not change the held Gold review");
+  const layout = await readFile(new URL("../../src/layouts/CardReviewLayout.astro", import.meta.url), "utf8");
+  assert.match(layout, /<figure slot="media" class="dp-card-summary-figure">\s*<span[^>]+>\s*<img[\s\S]*?loading="eager"[\s\S]*?<figcaption>Card image: \{bankName\}<\/figcaption>/);
+  assert.match(layout, /measuredRelatedArtDeferral && getCardArt\(c\.slug\)[\s\S]*?<template data-related-card-art>\s*<CardImage[\s\S]*?<noscript><CardImage/);
+});
+
+test("only the two reviewed NBK routes use the same three variable faces with no late mobile swap", async () => {
+  const slugs = ["nbk-visa-classic", "nbk-visa-platinum"];
+  assert.deepEqual(NBK_MOBILE_FONT_SLUGS, slugs);
+  const [italic, normals] = await Promise.all([cardReviewItalicFace(), nbkReviewNormalFaces()]);
+  const declaration = normals.map(({ family, weights }, i) =>
+    `@font-face{font-family:${family};font-style:normal;font-display:swap;font-weight:${weights};src:url(${hints[i]})format("woff2-variations");unicode-range:U+20-7E}`).join("");
+  const compiledStyles = `<style>${declaration}</style>`;
+  const preloads = hints.map(href => `<link rel="preload" href="${href}" as="font" type="font/woff2" crossorigin>`).join("");
+  const plan = reviewSpeedPlan(planned);
+  const noRead = () => { throw Error("unexpected CSS read"); };
+  for (const slug of slugs) {
+    const policy = plan[`/cards/${slug}/`];
+    const input = scene(slug, { extra: preloads + compiledStyles });
+    const output = transformCardReviewSpeed(input, noRead, policy, italic, normals);
+    const inline = output.html.match(/<style data-dp-nbk-review-mobile-fonts>([^<>]+)<\/style>/)?.[1];
+    assert.ok(inline);
+    assert.ok(inline.startsWith("@media(max-width:719.98px){"));
+    assert.equal((inline.match(/font-display:optional/g) ?? []).length,3);
+    assert.match(inline,/--font-display:"NBK Site Serif",Georgia[^;]+;--font-ui:"NBK Site Sans",system-ui/);
+    assert.doesNotMatch(inline,/data:font\/|font-display:swap|"Newsreader Variable"|"Geist Variable"/);
+    const faces = [...inline.matchAll(/@font-face\{[^{}]*\}/g)].map(m=>m[0]);
+    assert.equal(faces.length,3);
+    const restored: string[] = [];
+    for (const [{ bytes, pin, family, alias }, href, i] of normals.map((f, i) => [f, hints[i], i] as const)) {
+      assert.equal(createHash("sha256").update(bytes).digest("hex"), pin);
+      assert.ok(faces[i].includes(`url("${href}")`));
+      restored.push(faces[i].replace(`url("${href}")`, `url(${href})`)
+        .replace(`font-family:"${alias}";`,`font-family:${family};`).replace("font-display:optional","font-display:swap"));
+    }
+    assert.equal(restored.join(""), declaration, "normal font bytes, weights and Unicode descriptors are unchanged");
+    assert.ok(faces[2].includes(`url("/_astro/${italic.asset}")`));
+    assert.match(faces[2],/font-family:"NBK Site Serif";font-style:italic;font-weight:200 800/);
+    assert.ok(output.html.includes(italic.html), "original wide italic delivery remains");
+    assert.equal(output.html.split("<body>")[1], input.split("<body>")[1]);
+    assert.deepEqual(extractInlineScripts(output.html), extractInlineScripts(input));
+    assert.ok(!output.html.includes('as="font"'), "no duplicate speculative font preload, even in WebKit");
+    assert.equal(output.inlinedCount, 2);
+    const idempotent = transformCardReviewSpeed(output.html, noRead, policy, italic, normals);
+    assert.equal(idempotent.inlinedCount, 0);
+    assert.equal(idempotent.html, output.html);
+    assert.throws(() => transformCardReviewSpeed(scene(slug, { extra: compiledStyles }), noRead, policy, italic, normals), /preload identity mismatch/);
+    assert.throws(() => transformCardReviewSpeed(input, noRead, policy, italic, [{ ...normals[0], bytes: fixtureFont }, normals[1]]), /font identity mismatch/);
+  }
+  const untouched = transformCardReviewSpeed(scene("example-last", { extra: preloads + compiledStyles }), noRead,
+    reviewSpeedPlan(scope)["/cards/example-last/"], face, normals);
+  assert.ok(untouched.html.includes(preloads));
+  assert.ok(!untouched.html.includes("data-dp-nbk-review-mobile-fonts"));
+  const held = transformCardReviewSpeed(scene("nbk-visa-gold", { extra: preloads + compiledStyles }), noRead,
+    plan["/cards/nbk-visa-gold/"], italic, normals);
+  assert.ok(held.html.includes(preloads));
+  assert.ok(!held.html.includes("data-dp-nbk-review-mobile-fonts"));
 });
 
 test("exact issued font has source equivalence, current corpus coverage and original fallbacks", async () => {

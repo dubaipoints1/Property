@@ -222,9 +222,7 @@ const ALLOWED_MISSING: Record<string, string> = {
   ...Object.fromEntries(["mastercard-titanium", "mastercard-platinum", "mastercard-world", "islamic-mastercard-titanium"].map(
     suffix => [`card-united-arab-bank-${suffix}`, "Text-led scoped issuer profile; no issuer card artwork is republished."],
   )),
-  "card-nbk-visa-classic": "Text-led, scoped issuer profile; no issuer card artwork is republished.",
-  "card-nbk-visa-gold": "Text-led, scoped issuer profile; no issuer card artwork is republished.",
-  "card-nbk-visa-platinum": "Text-led, scoped issuer profile; no issuer card artwork is republished.",
+  "card-nbk-visa-gold": "Issuer artwork on hold: NBK's current UAE catalogue does not match a Gold row to the older image.",
   "card-nbq-visa-gold": "Text-led, scoped issuer profile; no issuer card artwork is republished.",
   "card-nbq-visa-platinum": "Text-led, scoped issuer profile; no issuer card artwork is republished.",
   ...Object.fromEntries(["skywards-signature", "barca-cashback", "rta", "amazon-world", "amazon-platinum", "flex-elite", "cashback-plus"].map(
