@@ -4,60 +4,47 @@ import { existsSync, readFileSync } from "node:fs";
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 const home = read("src/pages/index.astro");
+const edition = read("src/components/HomePhotoEdition.astro");
+const css = read("src/styles/home-photo-edition.css");
 
-test("the existing tools anchor groups Finder, Compare and Salary without replacing original routes", () => {
-  const paths = home.match(/const STARTING_POINTS = \[([\s\S]*?)\n\];/)?.[1];
+test("the existing tools anchor groups Finder, Compare, Salary and Deals; more routes are still reachable", () => {
+  const paths = edition.match(/const tools = \[([\s\S]*?)\n\];/)?.[1];
   assert.ok(paths);
   assert.deepEqual(Array.from(paths.matchAll(/href: "([^"]+)"/g), match => match[1]), [
-    "/cards/finder/",
-    "/cards/compare/",
-    "/salary-transfer/",
-    "/deals/",
-    "/transfer-finder/",
-    "/guides/expat-starter/",
+    "/cards/finder/", "/cards/compare/", "/salary-transfer/", "/deals/",
   ]);
   for (const path of [
-    "src/content/guides/expat-starter.mdx",
-    "src/pages/cards/finder/index.astro",
-    "src/pages/cards/compare.astro",
-    "src/pages/salary-transfer/index.astro",
-    "src/pages/deals/index.astro",
-    "src/pages/transfer-finder.astro",
+    "src/content/guides/expat-starter.mdx", "src/pages/cards/finder/index.astro", "src/pages/cards/compare.astro",
+    "src/pages/salary-transfer/index.astro", "src/pages/deals/index.astro", "src/pages/transfer-finder.astro",
   ]) assert.ok(existsSync(new URL(`../../${path}`, import.meta.url)), path);
 
-  const section = home.match(/<section\b[^>]*\bid="tools"[^>]*>[\s\S]*?<\/section>/)?.[0];
-  assert.ok(section);
-  assert.match(section, /aria-labelledby="hp-tools-h"/);
-  assert.match(section, /<h2 id="hp-tools-h">/);
-  assert.match(section, /STARTING_POINTS\.map/);
-  assert.match(section, /<a href=\{t\.href\}>/);
-  assert.match(home, /#tools\s*\{\s*scroll-margin-block-start:\s*calc\(var\(--dp-sticky-header-height\) \+ 16px\)/);
-  assert.doesNotMatch(section, /data-hp-anim|<\s*(?:form|input|button|script|img|video)\b|client:|\bon\w+=/i);
+  const nav = edition.match(/<nav\b[^>]*\bid="tools"[^>]*>[\s\S]*?<\/nav>/)?.[0];
+  assert.ok(nav);
+  assert.match(nav, /aria-label="Quick tools"/);
+  assert.match(nav, /tools\.map/);
+  assert.match(nav, /<a href=\{tool\.href\}>/);
+  assert.match(css, /#latest, #tools, #home-guides, #home-card-picks\) \{ scroll-margin-block-start: calc\(var\(--dp-sticky-header-height, 80px\) \+ 16px\)/);
+  assert.doesNotMatch(nav, /<\s*(?:form|input|button|script|img|video)\b|client:|\bon\w+=/i);
+  const footer = read("src/components/Footer.astro");
+  for (const route of ["/cards/compare/", "/calculator/", "/salary-transfer/calculator/", "/transfer-finder/"]) {
+    assert.ok(footer.includes(`href: "${route}"`), `${route} remains reachable as a dedicated tool`);
+  }
+  assert.match(read("src/components/Header.astro"), /href: "\/guides\/expat-starter\/"/);
 });
 
-test("one editorial strip follows the unchanged hero and proof before quick tools", () => {
-  const landmarks = ["<HomeJourneyHero />", 'class="hp-dusk"', "<HomeEditorialStrip guides={allGuides} />", 'id="tools"', '<details class="hp-more-tools">', 'id="hp-dir-h"'];
+test("the root renders only the approved photo-led sequence, not the old hero or preview routes", () => {
+  assert.equal((home.match(/<HomePhotoEdition \/>/g) ?? []).length, 1);
+  assert.match(home, /title="DubaiPoints — UAE miles, deals and banking, AED-first"/);
+  assert.match(home, /description="Independent UAE-resident-led guides to credit cards, salary-transfer bonuses, miles redemptions and lifestyle deals\. AED-first, sourced and dated\."/);
+  assert.doesNotMatch(home + edition, /(?:<HomeJourneyHero|<video\b|autoplay|\/preview\/|excludeFromSearch|noindex|data-home-reset|Compare homepage directions)/);
+  const landmarks = ["class=\"dp-photo-mast\"", 'id="latest"', 'id="tools"', "<HomeCardPicks />", 'aria-labelledby="photo-programmes-h"'];
   const positions = landmarks.map(marker => {
-    const first = home.indexOf(marker);
+    const first = edition.indexOf(marker);
     assert.notEqual(first, -1, marker);
-    assert.equal(first, home.lastIndexOf(marker), `${marker} must be unique`);
+    assert.equal(first, edition.lastIndexOf(marker), `${marker} must be unique`);
     return first;
   });
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
-  assert.doesNotMatch(home, /<Home(?:Quadrants|Reporting|GuideQuadrant|SalaryQuadrant|CardExamples)\b/);
-  const hero = read("src/components/HomeJourneyHero.astro");
-  const strip = read("src/components/HomeEditorialStrip.astro");
-  assert.match(strip, /<(?:div|section)\b[^>]*\bid="latest"[^>]*data-home-editorial/);
-  assert.match(strip, /#latest,\s*#home-guides\s*\{\s*scroll-margin-block-start:\s*calc\(var\(--dp-sticky-header-height\) \+ 16px\)/);
-  assert.match(home, /href: "\/deals\/", title: "Live deals"/);
-  for (const id of ["tools", "latest"]) assert.ok(hero.includes(`href="#${id}"`));
-  const footer = read("src/components/Footer.astro");
-  for (const route of ["/cards/compare/", "/calculator/", "/salary-transfer/calculator/"]) {
-    assert.ok(footer.includes(`href: "${route}"`), `${route} remains reachable as a dedicated tool`);
-  }
-});
-
-test("the optional home directory labels its comparable salary subset precisely", () => {
-  assert.match(home, /href: "\/salary-transfer\/", count: `\$\{comparableOfferCount\} comparable offers`/);
-  assert.doesNotMatch(home, /\$\{comparableOfferCount\} live offers/);
+  assert.match(edition, /id="home-guides"[^>]*href="\/guides\/"/);
+  assert.match(edition, /href="\/editorial-policy\/">How we verify/);
 });

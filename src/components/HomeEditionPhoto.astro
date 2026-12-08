@@ -1,0 +1,18 @@
+---
+import ImageCredit from "~/components/ImageCredit.astro";
+import HomeEditionPicture from "~/components/HomeEditionPicture.astro";
+import { getStockEntry } from "~/lib/stockManifest";
+
+interface Props { slug: string; sizes: string; priority?: boolean; nearViewport?: boolean; class?: string; caption?: string }
+const { slug, sizes, priority = false, nearViewport = false, class: className, caption } = Astro.props;
+const entry = getStockEntry(slug);
+const photo = entry?.source === "pexels" || entry?.source === "unsplash" ? entry : undefined;
+---
+
+{photo && <figure class:list={["dp-photo-image", className]}>
+  {nearViewport && !priority ? <div class="dp-photo-frame" data-home-edition-deferred>
+    <template data-home-edition-picture><HomeEditionPicture photo={photo} sizes={sizes} priority={false} class="dp-photo-picture" /></template>
+    <noscript><HomeEditionPicture photo={photo} sizes={sizes} priority={false} class="dp-photo-picture" /></noscript>
+  </div> : <HomeEditionPicture photo={photo} sizes={sizes} priority={priority} class="dp-photo-frame" />}
+  <figcaption>{caption && <span>{caption} · </span>}<ImageCredit slug={slug} /></figcaption>
+</figure>}

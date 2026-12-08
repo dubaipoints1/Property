@@ -5,14 +5,15 @@ import test from "node:test";
 
 const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
 
-test("only the homepage prioritises its unchanged above-fold italic variable face", () => {
+test("retain the italic subset without preloading it on the upright Photo Edition", () => {
   const layout = read("src/layouts/BaseLayout.astro");
   const module = read("src/lib/fontDelivery.ts");
   const css = read("src/styles/home-global.css");
   assert.match(module, /import newsreaderItalicHomeSubset from "\.\.\/assets\/fonts\/newsreader-latin-wght-italic-home\.woff2\?url"/);
   assert.match(css, /font-style: italic;[\s\S]*?font-display: swap;[\s\S]*?font-weight: 200 800;[\s\S]*?src: url\("\.\.\/assets\/fonts\/newsreader-latin-wght-italic-home\.woff2"\)/);
   assert.equal((layout.match(/href=\{newsreaderItalicHomeSubset\}/g) ?? []).length, 1);
-  assert.match(layout, /!runwayInterior && <link rel="preload" href=\{newsreaderItalicHomeSubset\} as="font" type="font\/woff2" crossorigin/);
+  assert.match(layout, /!runwayInterior && !photoEdition && <link rel="preload" href=\{newsreaderItalicHomeSubset\} as="font" type="font\/woff2" crossorigin/);
+  assert.match(read("src/pages/index.astro"), /fullWidth\s+photoEdition/);
   assert.match(layout, /const newsreaderNormalPreload = runwayInterior \? newsreaderLatinSubset : newsreaderNormalHomeSubset;/);
   assert.match(layout, /!systemTypography && \([\s\S]*?href=\{newsreaderNormalPreload\}[\s\S]*?href=\{geistLatinSubset\}[\s\S]*?href=\{newsreaderItalicHomeSubset\}/);
   assert.ok(read("src/styles/font-delivery.css").includes("newsreader-latin-wght-italic-site.woff2"), "interior/shared fallback is retained");
