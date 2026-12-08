@@ -1,0 +1,145 @@
+---
+import { getCollection } from "astro:content";
+import HomeCardPicks from "~/components/HomeCardPicks.astro";
+import HomeResetPhoto from "~/components/HomeResetPhoto.astro";
+import { orderNews, selectHomeGuides } from "~/lib/homeNews";
+import { selectHomeReporting } from "~/lib/homeReporting";
+import { getStockEntry } from "~/lib/stockManifest";
+import "~/styles/home-reset-preview.css";
+
+type Direction = "front-page" | "city-edition" | "decision-desk";
+interface Props { direction: Direction }
+const { direction } = Astro.props;
+const isCity = direction === "city-edition";
+const isDesk = direction === "decision-desk";
+const name: Record<Direction, string> = {
+  "front-page": "The Front Page", "city-edition": "The City Edition", "decision-desk": "The Decision Desk",
+};
+const now = new Date();
+const [allNews, allGuides] = await Promise.all([getCollection("news"), getCollection("guides")]);
+const today = now.getTime();
+const news = orderNews(allNews.filter(entry => entry.data.publishedAt.getTime() <= today));
+const guides = selectHomeGuides(allGuides.filter(entry =>
+  entry.data.publishedAt.getTime() <= today && entry.data.updatedAt.getTime() <= today,
+));
+const photoFor = (id: string) => {
+  const entry = getStockEntry(`news-${id}`);
+  return entry?.source === "pexels" || entry?.source === "unsplash" ? entry.slug : undefined;
+};
+const illustrated = selectHomeReporting(news, now, entry => Boolean(photoFor(entry.id)));
+const photoLead = illustrated.featured ? illustrated.lead : undefined;
+const starter = allGuides.find(entry => entry.id === "expat-starter" && entry.data.publishedAt.getTime() <= today);
+const lead = photoLead
+  ? { title: photoLead.data.title, url: `/news/${photoLead.id}/`, photo: photoFor(photoLead.id), tag: photoLead.id === news[0]?.id ? "Latest news" : "Featured news", date: photoLead.data.publishedAt }
+  : starter
+    ? { title: "New to UAE rewards? Start here.", url: "/guides/expat-starter/", photo: "guide-expat-starter", tag: "Expat Starter", date: undefined }
+    : undefined;
+const leadSizes = "(max-width: 800px) calc(100vw - 36px), (max-width: 1240px) 52vw, 640px";
+const storyLinks = news.filter(entry => `/news/${entry.id}/` !== lead?.url).slice(0, 2).map((entry, i) => ({
+  url: `/news/${entry.id}/`, title: entry.data.title, date: entry.data.publishedAt,
+  label: i === 0 && entry.id === news[0]?.id ? "Latest news" : "News",
+}));
+const guide = guides.find(entry => `/guides/${entry.id}/` !== lead?.url);
+const stories = [...storyLinks, ...(guide ? [{
+  url: `/guides/${guide.id}/`, title: guide.data.title, date: guide.data.updatedAt, label: "Guide · Updated",
+}] : [])];
+const dateLabel = (date: Date) => date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dubai" });
+const tools = [
+  { title: "Find a credit card", href: "/cards/finder/", desc: "Shortlist by salary and spending" },
+  { title: "Compare cards", href: "/cards/compare/", desc: "Fees and benefits side by side" },
+  { title: "Track salary offers", href: "/salary-transfer/", desc: "See which bank offers may fit" },
+  { title: "Browse live deals", href: "/deals/", desc: "Check dates and conditions" },
+];
+---
+
+<div class:list={["dp-reset", `dp-reset--${direction}`]} data-home-reset={direction}>
+  <div class="dp-reset-shell">
+    <header class="dp-reset-mast">
+      <p>Independent UAE rewards desk</p>
+      <a href="/editorial-policy/">How we verify <span aria-hidden="true">↗</span></a>
+    </header>
+
+    {isCity && (
+      <section class="dp-reset-city" aria-labelledby="reset-title">
+        <HomeResetPhoto slug="hero-dubai-night" sizes="(max-width: 1100px) 100vw, 1200px" priority />
+        <div class="dp-reset-city-copy">
+          <p class="dp-reset-eyebrow">A smarter way to earn and travel</p>
+          <h1 id="reset-title">Fly further.<br />Pay less.</h1>
+          <div class="dp-reset-actions">
+            <a class="dp-reset-primary" href="/cards/finder/">Find a card <span aria-hidden="true">↗</span></a>
+            <a class="dp-reset-textlink" href="#latest">See the latest <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <div class:list={["dp-reset-lead-layout", { "dp-reset-city-layout": isCity }]}>
+      {!isCity && <section class="dp-reset-intro" aria-labelledby="reset-title">
+        <p class="dp-reset-eyebrow">{isDesk ? "Start with a decision" : "Cards · Loyalty · Travel"}</p>
+        {isDesk
+          ? <h1 id="reset-title">Find the<br />right reward.</h1>
+          : <h1 id="reset-title">Make more of<br />your UAE rewards.</h1>}
+        {!isDesk && <p class="dp-reset-deck">Credit cards, salary offers and points. Checked against the source, explained in plain English.</p>}
+        {isDesk ? (
+          <nav id="tools" aria-label="Quick tools" class="dp-reset-desk-tools">
+            {tools.map(tool => <a href={tool.href}>
+              <span><strong>{tool.title}</strong><small>{tool.desc}</small></span><span aria-hidden="true">↗</span>
+            </a>)}
+          </nav>
+        ) : <div class="dp-reset-actions">
+          <a class="dp-reset-primary" href="/cards/finder/">Find a card <span aria-hidden="true">↗</span></a>
+          <a class="dp-reset-textlink" href="#latest">News &amp; guides <span aria-hidden="true">↓</span></a>
+        </div>}
+      </section>}
+
+      {lead && <article class="dp-reset-feature" aria-label={lead.tag}>
+        {lead.photo && <HomeResetPhoto slug={lead.photo} sizes={leadSizes} priority={!isCity} />}
+        <div class="dp-reset-feature-copy">
+          <p class="dp-reset-eyebrow">{lead.tag}{lead.date && <> · <time datetime={lead.date.toISOString().slice(0,10)}>{dateLabel(lead.date)}</time></>}</p>
+          <h2><a href={lead.url}>{lead.title}</a></h2>
+        </div>
+      </article>}
+
+      <section class="dp-reset-news" id="latest" aria-labelledby="reset-news-title">
+        <div class="dp-reset-news-head">
+          <h2 id="reset-news-title">Latest News &amp; Guides</h2>
+          <a href="/news/" aria-label="All DubaiPoints news">All news <span aria-hidden="true">↗</span></a>
+        </div>
+        {stories.length > 0 && <ul role="list">
+          {stories.map(story => <li>
+            <a href={story.url}>
+              <span class="dp-reset-story-meta">
+                <span>{story.label}</span><time datetime={story.date.toISOString().slice(0,10)}>{dateLabel(story.date)}</time>
+              </span>
+              <strong>{story.title}</strong>
+            </a>
+          </li>)}
+        </ul>}
+        <a class="dp-reset-all-guides" href="/guides/">All guides <span aria-hidden="true">↗</span></a>
+      </section>
+    </div>
+
+    {!isDesk && <nav id="tools" aria-label="Quick tools" class="dp-reset-toolstrip">
+      {tools.map(tool => <a href={tool.href}><span>{tool.title}</span><span aria-hidden="true">↗</span></a>)}
+    </nav>}
+
+    <HomeCardPicks />
+
+    <nav class="dp-reset-bottom" aria-label="More ways to explore">
+      <a href="/guides/expat-starter/">New to UAE rewards <span aria-hidden="true">↗</span></a>
+      <a href="/transfer-finder/">Transfer points <span aria-hidden="true">↗</span></a>
+      <a href="/airlines/">Airline programmes <span aria-hidden="true">↗</span></a>
+      <a href="/hotels/">Hotel programmes <span aria-hidden="true">↗</span></a>
+    </nav>
+    <div class="dp-reset-endnote">
+      <p>No paid placements. Check terms with the provider before applying.</p>
+      <a href="/how-we-make-money/">How we make money <span aria-hidden="true">↗</span></a>
+    </div>
+
+    <nav class="dp-reset-options" aria-label="Compare homepage directions">
+      <strong>Design preview</strong>
+      {(Object.keys(name) as Direction[]).map(option => <a href={`/preview/dev/home-reset/${option}/`}
+        aria-current={option === direction ? "page" : undefined}>{name[option]}</a>)}
+    </nav>
+  </div>
+</div>
