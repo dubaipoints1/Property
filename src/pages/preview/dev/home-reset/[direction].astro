@@ -1,0 +1,24 @@
+---
+import type { GetStaticPaths } from "astro";
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import HomeResetPreview from "~/components/HomeResetPreview.astro";
+import HomePhotoEdition from "~/components/HomePhotoEdition.astro";
+
+export const getStaticPaths = (() => {
+  // These routes must not exist in a main, fork-preview or ordinary build.
+  const reviewBranch = process.env.CF_PAGES === "1" &&
+    process.env.CF_PAGES_BRANCH === "codex/dec08-homepage-reset";
+  const localReview = process.env.CF_PAGES !== "1" &&
+    !process.env.CF_PAGES_BRANCH && process.env.DP_HOME_RESET_PREVIEW === "1";
+  return import.meta.env.DEV || reviewBranch || localReview
+    ? (["front-page", "city-edition", "decision-desk"] as const).map(direction => ({ params: { direction }, props: { direction } }))
+    : [];
+}) satisfies GetStaticPaths;
+
+const { direction } = Astro.props;
+---
+
+<BaseLayout title="DubaiPoints homepage preview" description="Unlisted design preview for DubaiPoints." fullWidth excludeFromSearch>
+  <meta slot="head" name="robots" content="noindex,nofollow,noarchive" />
+  {direction === "front-page" ? <HomePhotoEdition /> : <HomeResetPreview direction={direction} />}
+</BaseLayout>
