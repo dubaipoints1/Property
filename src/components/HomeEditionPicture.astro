@@ -1,0 +1,19 @@
+---
+import StockImage from "~/components/StockImage.astro";
+import type { StockEntry } from "~/lib/stockManifest";
+import { stockAvifSrcset } from "~/lib/stockDerivatives";
+
+interface Props { photo: StockEntry; sizes: string; priority: boolean; class: string }
+const { photo, sizes, priority, class: className } = Astro.props;
+const avif = import.meta.env.PROD ? stockAvifSrcset(photo, "feature") : undefined;
+// On a narrow phone the cover is only ~360–450 CSS px wide. Keep the
+// existing same-photo 400/800 candidates without altering tablet/desktop,
+// the original, the crop, or the fallback for browsers without AVIF.
+const phoneAvif = priority ? avif?.split(", ").filter(candidate => / (?:400|800)w$/.test(candidate)).join(", ") : undefined;
+---
+
+<picture class={className}>
+  {phoneAvif && <source type="image/avif" media="(max-width: 480px)" srcset={phoneAvif} sizes={sizes} />}
+  {avif && <source type="image/avif" srcset={avif} sizes={sizes} />}
+  <StockImage slug={photo.slug} delivery="feature" sizes={sizes} loading={priority ? "eager" : "lazy"} />
+</picture>

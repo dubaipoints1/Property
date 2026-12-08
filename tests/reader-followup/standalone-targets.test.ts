@@ -11,6 +11,7 @@ const header = read("src/components/Header.astro");
 const footer = read("src/components/Footer.astro");
 const home = read("src/pages/index.astro");
 const strip = read("src/components/HomeEditorialStrip.astro");
+const photo = read("src/styles/home-photo-edition.css");
 const global = read("src/styles/global.css");
 const homeGlobal = read("src/styles/home-global.css");
 
@@ -44,16 +45,15 @@ test("footer brand, short navigation and standalone contact use real non-overlap
   assert.match(footer, /\.dp-footer a:focus-visible\s*\{[^}]*outline:/);
 });
 
-test("the homepage stories, archives, quick tools and trust links retain house targets", () => {
+test("the retained editorial strip and the new Photo Edition keep house-sized links", () => {
   assert.match(rule(strip, "h3 a"), /display:\s*block;.*min-block-size:\s*var\(--dp-ui-control\)/);
   houseTarget(rule(strip, ".dp-home-editorial-archive"), true);
   houseTarget(rule(strip, ".dp-home-editorial-links a"));
   assert.match(strip, /a:focus-visible(?:\s*,[^{}]*)?\s*\{[^}]*outline:/);
-  houseTarget(rule(home, ".hp-tools a"));
-  assert.match(rule(home, ".hp-tools a"), /inline-size:\s*100%\s*;/);
-  houseTarget(rule(home, ".hp-close-links a"));
-  assert.doesNotMatch(home, /#latest \.hp-more, \.hp-guide-section \.hp-more\s*\{/,
-    "do not restore the partial exception that left older controls undersized");
+  assert.match(rule(photo, ".dp-photo-title h3 a"), /display:\s*inline-block;[^}]*min-height:\s*44px/);
+  assert.match(rule(photo, ":is(.dp-photo-verify, .dp-photo-section-head a, .dp-photo-all-guides)"), /display:\s*inline-flex;[^}]*min-height:\s*44px/);
+  assert.match(rule(photo, ".dp-photo-tools a"), /display:\s*flex;[^}]*min-height:\s*47px/);
+  assert.match(rule(photo, ":is(a, button, [tabindex]):focus-visible"), /outline: 2px solid var\(--green\)/);
 });
 
 test("goal labels, not invisible radio rectangles, own the touch area in both stylesheet deliveries", () => {
@@ -64,7 +64,7 @@ test("goal labels, not invisible radio rectangles, own the touch area in both st
   assert.match(radio, /opacity:\s*0\s*;/);
   assert.doesNotMatch(radio, /display:\s*none|visibility:\s*hidden/);
   for (const goal of ["travel", "cashback", "welcome", "first"]) {
-    assert.match(home, new RegExp(`<input type="radio" name="dps-goal" id="dps-${goal}" class="dps-radio"`));
+    assert.doesNotMatch(home, /name="dps-goal"/, "the Photo Edition no longer mounts the strategy panel");
     assert.ok(global.includes(`#dps-${goal}:focus-visible ~ .dps-pills label[for="dps-${goal}"]`));
     assert.ok(global.includes(`#dps-${goal}:checked ~ .dps-panel.is-${goal}`));
   }

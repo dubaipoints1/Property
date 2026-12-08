@@ -199,7 +199,7 @@ test("font delivery retains fallback faces and replaces only the home normal pre
   assert.equal(fontPreloads.length, 3);
   assert.equal(fontPreloads.filter(link => /href=\{(?:newsreaderNormalPreload|geistLatinSubset)\}/.test(link)).length, 2);
   assert.doesNotMatch(layout, /<link rel="preload" href=\{newsreaderLatinSubset\}/, "the shared normal face must not also be fetched on home");
-  assert.match(layout, /\{!runwayInterior && <link rel="preload" href=\{newsreaderItalicHomeSubset\} as="font" type="font\/woff2" crossorigin \/>\}/);
+  assert.match(layout, /\{!runwayInterior && !photoEdition && <link rel="preload" href=\{newsreaderItalicHomeSubset\} as="font" type="font\/woff2" crossorigin \/>\}/);
   assert.match(module, /newsreader-latin-wght-italic-home\.woff2\?url/);
   assert.doesNotMatch(module, /newsreader-latin-wght-italic-site\.woff2\?url/);
   assert.doesNotMatch(layout, /@fontsource-variable\/.+woff2\?url/);
