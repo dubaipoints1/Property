@@ -250,6 +250,8 @@ const ALLOWED_MISSING: Record<string, string> = {
     "Deliberately text-led: the public campaign terms establish both bonus windows; no private email, checkout or unrelated photograph is published.",
   "news-dxb-winter-festival-south-gate-ticket-2026":
     "Deliberately text-led: this ticket and entrance comparison rests on the organisers' public terms; no cleared event-specific image is republished.",
+  "news-riverland-pinoy-fest-date-ticket-check-2026":
+    "Deliberately text-led: the venue's dated ticket listing is the evidence; no event photograph or generic park image is republished.",
   "news-emirates-durban-seasonal-return-flight-check":
     "Deliberately text-led: the announced January timetable is the evidence; no aircraft photograph implies that a flight or seat was verified.",
   "news-standard-chartered-targeted-cashback-november-2026":
