@@ -246,6 +246,8 @@ const ALLOWED_MISSING: Record<string, string> = {
     "Deliberately text-led: this is a timetable report, not a flight review. No licensed photograph for these routes or original on-location imagery was verified for this item.",
   "news-skywards-my-family-pooling-pause":
     "Deliberately text-led: the official account-transition notice is the evidence; an aircraft photo would not illustrate the pooling or transfer rules.",
+  "news-emirates-skywards-buy-miles-bonus-december-2026":
+    "Deliberately text-led: the public campaign terms establish both bonus windows; no private email, checkout or unrelated photograph is published.",
   "news-standard-chartered-targeted-cashback-november-2026":
     "Deliberately text-led: the invitation terms and payment exclusions are the evidence; a card image would not establish customer eligibility.",
   "news-emirates-premium-economy-europe-segment-check":
