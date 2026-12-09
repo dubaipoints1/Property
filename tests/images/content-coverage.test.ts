@@ -248,6 +248,10 @@ const ALLOWED_MISSING: Record<string, string> = {
     "Deliberately text-led: the official account-transition notice is the evidence; an aircraft photo would not illustrate the pooling or transfer rules.",
   "news-emirates-skywards-buy-miles-bonus-december-2026":
     "Deliberately text-led: the public campaign terms establish both bonus windows; no private email, checkout or unrelated photograph is published.",
+  "news-dxb-winter-festival-south-gate-ticket-2026":
+    "Deliberately text-led: this ticket and entrance comparison rests on the organisers' public terms; no cleared event-specific image is republished.",
+  "news-emirates-durban-seasonal-return-flight-check":
+    "Deliberately text-led: the announced January timetable is the evidence; no aircraft photograph implies that a flight or seat was verified.",
   "news-standard-chartered-targeted-cashback-november-2026":
     "Deliberately text-led: the invitation terms and payment exclusions are the evidence; a card image would not establish customer eligibility.",
   "news-emirates-premium-economy-europe-segment-check":
