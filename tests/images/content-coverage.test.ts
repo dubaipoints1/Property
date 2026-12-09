@@ -22,6 +22,16 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-dawahi-festival-sharjah-al-qarayen-park-5-december-2026":
+    "Text-led organiser dates, hours and venue; no licensed event photo or individual attraction availability asserted.",
+  "news-qatar-privilege-club-indigo-earn-avios-uae":
+    "Text-led loyalty eligibility reporting; a pictured aircraft would not prove an eligible itinerary or fare.",
+  "news-accor-ennismore-uae-first-stay-points-december-2026":
+    "Text-led terms covering multiple properties; no single hotel photograph represents the whole offer or room availability.",
+  "news-abu-dhabi-family-forum-al-bahia-square-december-2026":
+    "Text-led organiser notice; no cleared event image or admission, session or booking guarantee.",
+  "guide-etihad-cash-upgrade-bid-original-ticket-terms":
+    "Text-led cash bid and fare-rule guide; no verified cabin, ticket, account or upgrade inventory depicted.",
   "news-adcb-hayyak-touchpoints-code-card-issuance-december-2026": "Exact issuer offer rules with no bank onboarding screen or depicted approval.",
   "news-beach-canteen-nessnass-free-sunday-sunset-sessions-2026": "Free event and venue distinction; no cleared recent event photo or misrepresented entrance.",
   "news-qantas-december-status-rollover-emirates-flight-number": "Text-led partner eligibility and rollout; no photograph implies tier credit or an eligible flight.",
