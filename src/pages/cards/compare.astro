@@ -126,16 +126,21 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
   systemTypography
 >
   <div class="dp-pagehead dp-compare-picker-head">
-    <div class="crumb">DubaiPoints / Cards / Compare</div>
-    <h1>Compare cards</h1>
-    <p>
-      Compare fees, rewards and eligibility side by side. Share the comparison using the page link.
-    </p>
+    <div class="dp-compare-intro">
+      <div>
+        <div class="crumb">DubaiPoints / Cards / Compare</div>
+        <h1>Compare cards</h1>
+        <p class="dp-compare-deck">
+          Start with fees and eligibility. Then compare rewards and see what could change your result.
+        </p>
+      </div>
+      <a href="/cards/finder/" class="dp-ui-action dp-ui-quiet dp-compare-finder">Find cards for your salary <span aria-hidden="true">↗</span></a>
+    </div>
     <p id="dp-compare-request-status" class="dp-compare-request-status" role="status"></p>
 
     <details class="dp-compare-picker">
       <summary>
-        <span class="dp-compare-picker-title">Choose cards to compare</span>
+        <span class="dp-compare-picker-title">Edit selected cards</span>
         <span class="dp-compare-picker-hint">
           Up to {MAX_CARDS} cards
         </span>
@@ -175,11 +180,7 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
       </form>
     </details>
 
-    <div class="dp-tools-stats">
-      <span>
-        <span class="lbl">Cards covered:</span>
-        <strong>{allCards.length}</strong>
-      </span>
+    <div class="dp-tools-stats dp-compare-status-strip">
       <span>
         <span class="lbl">Showing:</span>
         <strong>
@@ -188,10 +189,7 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
         </strong>
       </span>
       <span>
-        <span class="lbl">Methodology:</span>
-        <strong>
-          <a href="/editorial-policy/" style="color: var(--link);">Read →</a>
-        </strong>
+        <a href="/editorial-policy/">How we verify <span aria-hidden="true">↗</span></a>
       </span>
     </div>
   </div>
@@ -218,7 +216,10 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
   </div>
 
   <div class="dp-compare-differences" data-card-differences>
-    <button type="button" class="dp-ui-action dp-ui-secondary" data-differences-toggle aria-pressed="false" aria-hidden="true" disabled>Show differences only</button>
+    <div class="dp-compare-results-line">
+      <h2>Card facts</h2>
+      <button type="button" class="dp-ui-action dp-ui-secondary" data-differences-toggle aria-pressed="false" aria-hidden="true" disabled>Show differences only</button>
+    </div>
     <p data-differences-all-facts={CARD_DIFFERENCE_ALL_FACTS}>
       <span data-differences-status role="status" aria-live="polite">{CARD_DIFFERENCE_ALL_FACTS}</span>
     </p>
@@ -326,7 +327,7 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
 
   <div class="dp-tools-actions" style="margin-top: 32px;">
     <span style="font-size: 13px; color: var(--ink-soft);">
-      Up to <strong>{MAX_CARDS}</strong> cards per comparison. Data is
+      <strong>{allCards.length}</strong> cards covered. Compare up to <strong>{MAX_CARDS}</strong> at a time. Data is
       audited quarterly; each card's last-verified date sits in its footer.
     </span>
     <span><a href="/cards/">All cards →</a></span>
@@ -345,12 +346,26 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
 
 <style>
   .dp-compare-differences, .dp-compare-nojs { width: min(var(--container-listing), 100%); padding: 0 32px; margin: 16px auto; }
-  .dp-compare-differences { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  .dp-compare-differences { display: grid; gap: 5px; }
+  .dp-compare-results-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    flex-wrap: wrap;
+    border-block-start: 1px solid var(--line);
+    padding-block-start: 8px;
+  }
+  .dp-compare-results-line h2 {
+    margin: 0;
+    font: 500 clamp(1.375rem, 2.5vw, 1.8rem)/1.12 var(--font-display);
+    color: var(--ink);
+  }
   [data-difference-section][hidden] { display: none !important; }
   /* Reserve the real button's wrapped width and height without exposing an inactive control. */
   .dp-compare-differences [data-differences-toggle][aria-hidden="true"] { visibility: hidden; }
   .dp-compare-differences p, .dp-compare-nojs { font: 400 .8125rem/1.5 var(--font-ui); color: var(--ink-soft); }
-  .dp-compare-differences p { margin: 0; flex: 1 1 24ch; display: grid; }
+  .dp-compare-differences p { margin: 0; display: grid; }
   /* A shared sizing row keeps short initial messages, including a single-card URL, from pulling the grid up. */
   .dp-compare-differences p::before { content: attr(data-differences-all-facts); visibility: hidden; }
   .dp-compare-differences p::before, [data-differences-status] { grid-area: 1 / 1; }
@@ -427,12 +442,30 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
   .dp-compare-picker-head {
     max-inline-size: var(--container-listing);
     margin-inline: auto;
-    padding-block: clamp(22px, 4vw, 48px) 18px;
+    padding-block: clamp(16px, 3vw, 34px) 10px;
     background: none;
     border-block-end-color: var(--line);
   }
-  .dp-compare-picker-head h1 { margin-block-end: 8px; }
-  .dp-compare-picker-head .dp-tools-stats { margin-block-start: 12px; gap: 4px 16px; }
+  .dp-compare-intro {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 8px 22px;
+    flex-wrap: wrap;
+  }
+  .dp-compare-intro .crumb { margin-block-end: 7px; }
+  .dp-compare-picker-head h1 { margin-block-end: 5px; }
+  .dp-compare-picker-head .dp-compare-deck { margin: 0; max-inline-size: 56ch; }
+  .dp-compare-finder { gap: .45em; }
+  .dp-compare-picker-head .dp-compare-status-strip {
+    margin-block-start: 6px;
+    min-block-size: var(--dp-ui-control, 44px);
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 12px;
+    flex-wrap: wrap;
+  }
+  .dp-compare-status-strip a { display: inline-flex; min-block-size: var(--dp-ui-control, 44px); align-items: center; gap: .4em; }
   .dp-compare-picker-head .dp-tools-stats a { text-decoration: underline; text-underline-offset: .16em; }
   .dp-compare-picker-head .dp-compare-request-status {
     margin: 0;
@@ -441,9 +474,8 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
   }
   .dp-compare-picker-head .dp-compare-request-status:not(:empty) { margin-block-start: 12px; }
   .dp-compare-picker {
-    margin-block-start: 16px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    margin-block-start: 12px;
+    border-block: 1px solid var(--line);
     background: var(--paper);
   }
   .dp-compare-picker summary {
@@ -452,7 +484,7 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
     justify-content: space-between;
     gap: 16px;
     min-block-size: var(--dp-ui-control, 44px);
-    padding: 8px 16px;
+    padding: 7px 12px;
     cursor: pointer;
     list-style: none;
   }
@@ -468,7 +500,7 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
   .dp-compare-picker[open] > summary::after {
     transform: rotate(180deg);
   }
-  .dp-compare-picker summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 8px; }
+  .dp-compare-picker summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
   .dp-compare-picker-title {
     font-family: var(--font-display);
     font-weight: 500;
@@ -582,7 +614,7 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
   .dp-compare-col {
     background: var(--paper);
     border: 1px solid var(--line);
-    border-radius: 8px;
+    border-radius: var(--dp-ui-radius-small, 6px);
     display: grid;
     align-content: start;
     font-family: var(--font-ui);
@@ -602,10 +634,12 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
     gap: 12px;
     border: 0;
     padding-block-start: 16px;
-    background: var(--shade-1);
-    border-start-start-radius: 7px;
-    border-start-end-radius: 7px;
+    background: var(--paper);
+    border-block-start: 2px solid var(--green);
+    border-start-start-radius: calc(var(--dp-ui-radius-small, 6px) - 1px);
+    border-start-end-radius: calc(var(--dp-ui-radius-small, 6px) - 1px);
   }
+  .dp-compare-col > .dp-compare-fee { background: var(--shade-1); }
   .dp-compare-col-head :global(.dp-compare-card-art) { order: -1; }
   .dp-compare-identity {
     display: grid;
@@ -666,6 +700,9 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
   }
   @media (max-width: 720px) {
     .dp-compare-picker-head { padding-inline: 20px; }
+    .dp-compare-intro { align-items: flex-start; }
+    .dp-compare-finder { margin-inline-start: -8px; }
+    .dp-compare-differences [data-differences-toggle] { padding-inline: 9px; }
     .dp-compare-value-context {
       padding-inline: 20px;
     }
@@ -754,7 +791,7 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
       scroll-padding-inline: 3px;
     }
     .dp-compare-grid[data-visible-count="1"] { grid-auto-columns: 100%; }
-    .dp-compare-col > .dp-compare-col-head { display: grid; gap: 8px; }
+    .dp-compare-col > .dp-compare-col-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
     .dp-compare-col-head .bank { letter-spacing: .09em; }
     .dp-compare-grid :global(.dp-card-value-pair) { grid-template-columns: minmax(0, 1fr); }
     .dp-compare-overflow-hint:has(+ .dp-compare-grid:is([data-visible-count="3"], [data-visible-count="4"])) {
