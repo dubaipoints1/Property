@@ -22,6 +22,16 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-dubai-basketball-ilirija-aed15-student-pass-december-2026":
+    "Text-led published ticket categories and access rules; no cleared match image or verified seats.",
+  "news-accor-qatar-airways-linking-bonus-qualifying-stay-december-2026":
+    "Text-led two-programme campaign terms, without a cleared image claiming eligibility or stock.",
+  "news-rove-at-the-park-dubai-one-park-ticket-stay-december-2026":
+    "Text-led official package conditions; no room, park admission, or photographed stay represented.",
+  "news-expo-city-terra-winter-camp-standard-prices-december-2026":
+    "Text-led official timetable and pricing; no cleared camp photography or participant identity shown.",
+  "guide-adcb-touchpoints-flex-digital-jaywan-uae":
+    "Text-led issuer guidance; no banking screen, digital card artwork or account details depicted.",
   "news-dawahi-festival-sharjah-al-qarayen-park-5-december-2026":
     "Text-led organiser dates, hours and venue; no licensed event photo or individual attraction availability asserted.",
   "news-qatar-privilege-club-indigo-earn-avios-uae":
