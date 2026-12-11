@@ -1,5 +1,6 @@
 ---
-slug: etihad-guest-world-of-hyatt-link-transfer-december-2026
+slug: etihad-hyatt-mile-transfer
+draft-slug: etihad-guest-world-of-hyatt-link-transfer-december-2026
 tier: T3
 vertical: travel-experiences
 assigned-editor: hotel-news-editor
@@ -19,4 +20,4 @@ target-publish: 2026-12-12
 
 **Primary references.** [1](https://newsroom.hyatt.com/wheelsuptowakeup) · [2](https://www.etihad.com/en-ae/etihadguest/spend-miles/transfer-your-points/link-account/hyatt).
 
-**Release guard.** No cards data, tracking, homepage design or monitoring changes. Final T3 role, technical and executed protected-release evidence sits in the release PR.
+**Release guard.** The unpublished draft slug has been shortened before first release under the editorial taxonomy; the original private ID remains pinned and no public redirect is needed. No cards data, tracking, homepage design or monitoring changes. Final T3 role, technical and executed protected-release evidence sits in the release PR.

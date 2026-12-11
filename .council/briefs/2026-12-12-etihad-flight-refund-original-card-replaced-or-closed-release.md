@@ -1,5 +1,6 @@
 ---
-slug: etihad-flight-refund-original-card-replaced-or-closed
+slug: etihad-refund-replaced-card
+draft-slug: etihad-flight-refund-original-card-replaced-or-closed
 tier: T3
 vertical: business-realestate
 assigned-editor: business-realestate-editor
@@ -19,4 +20,4 @@ target-publish: 2026-12-12
 
 **Primary references.** [1](https://www.etihad.com/en/legal/conditions-of-carriage) · [2](https://www.etihad.com/en/help/faq/manage) · [3](https://www.emiratesnbd.com/en/help-and-support/dispute-a-transaction) · [4](https://www.emiratesnbd.com/en/help-and-support/cancelling-your-credit-card).
 
-**Release guard.** No cards data, tracking, homepage design or monitoring changes. Final T3 role, technical and executed protected-release evidence sits in the release PR.
+**Release guard.** The unpublished draft slug has been shortened before first release under the editorial taxonomy; the original private ID remains pinned and no public redirect is needed. No cards data, tracking, homepage design or monitoring changes. Final T3 role, technical and executed protected-release evidence sits in the release PR.

@@ -1,5 +1,6 @@
 ---
-slug: millennium-dubai-hala-shopping-second-family-room-2026-2027
+slug: millennium-second-room-offer
+draft-slug: millennium-dubai-hala-shopping-second-family-room-2026-2027
 tier: T3
 vertical: travel-experiences
 assigned-editor: hotel-news-editor
@@ -19,4 +20,4 @@ target-publish: 2026-12-12
 
 **Primary references.** [1](https://www.millenniumhotels.com/en/offers/middle-east/hala-shopping-2026/) · [2](https://www.millenniumhotels.com/en/offers/offer-regions/middle-east/uae/).
 
-**Release guard.** No cards data, tracking, homepage design or monitoring changes. Final T3 role, technical and executed protected-release evidence sits in the release PR.
+**Release guard.** The unpublished draft slug has been shortened before first release under the editorial taxonomy; the original private ID remains pinned and no public redirect is needed. No cards data, tracking, homepage design or monitoring changes. Final T3 role, technical and executed protected-release evidence sits in the release PR.

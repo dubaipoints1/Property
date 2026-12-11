@@ -22,13 +22,13 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
-  "news-arabian-days-abu-dhabi-free-festival-ticket-main-stage-december-2026": "Text-led organiser ticketing and timelines; no unlicensed festival photograph or availability implied.",
-  "news-etihad-guest-world-of-hyatt-link-transfer-december-2026": "Text-led cross-programme change without a property, account or award inventory depiction.",
-  "news-emirates-dxb-terminal-3-family-check-in-december-2026": "Text-led Emirates notice; no unrelated terminal image implying location of the desks.",
-  "news-adib-sharaf-dg-visa-covered-card-december-2026": "Text-led bank eligibility and checkout terms; no retailer screen, card or stock depicted.",
-  "news-qatar-privilege-club-first-flight-avios-enrol-december-2026": "Text-led enrolment terms, not a photographed flight or guaranteed qualification.",
-  "news-millennium-dubai-hala-shopping-second-family-room-2026-2027": "Text-led same-family booking terms; no hotel room or availability depicted.",
-  "guide-etihad-flight-refund-original-card-replaced-or-closed": "Text-led public refund procedures; no private statement, ticket or transaction depicted.",
+  "news-arabian-days-tickets": "Text-led organiser ticketing and timelines; no unlicensed festival photograph or availability implied.",
+  "news-etihad-hyatt-mile-transfer": "Text-led cross-programme change without a property, account or award inventory depiction.",
+  "news-emirates-family-check-in": "Text-led Emirates notice; no unrelated terminal image implying location of the desks.",
+  "news-adib-sharaf-dg-discount": "Text-led bank eligibility and checkout terms; no retailer screen, card or stock depicted.",
+  "news-qatar-first-flight-avios": "Text-led enrolment terms, not a photographed flight or guaranteed qualification.",
+  "news-millennium-second-room-offer": "Text-led same-family booking terms; no hotel room or availability depicted.",
+  "guide-etihad-refund-replaced-card": "Text-led public refund procedures; no private statement, ticket or transaction depicted.",
   "news-dubai-basketball-ilirija-aed15-student-pass-december-2026":
     "Text-led published ticket categories and access rules; no cleared match image or verified seats.",
   "news-accor-qatar-airways-linking-bonus-qualifying-stay-december-2026":

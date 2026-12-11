@@ -1,5 +1,6 @@
 ---
-slug: arabian-days-abu-dhabi-free-festival-ticket-main-stage-december-2026
+slug: arabian-days-tickets
+draft-slug: arabian-days-abu-dhabi-free-festival-ticket-main-stage-december-2026
 tier: T3
 vertical: travel-experiences
 assigned-editor: travel-experiences-editor
@@ -19,4 +20,4 @@ target-publish: 2026-12-12
 
 **Primary references.** [1](https://arabiandaysfest.com/en/visit) · [2](https://arabiandaysfest.com/en/programme) · [3](https://visitabudhabi.ae/en/events/arabian-days-festival) · [4](https://arabian-days.platinumlist.net/).
 
-**Release guard.** No cards data, tracking, homepage design or monitoring changes. Final T3 role, technical and executed protected-release evidence sits in the release PR.
+**Release guard.** The unpublished draft slug has been shortened before first release under the editorial taxonomy; the original private ID remains pinned and no public redirect is needed. No cards data, tracking, homepage design or monitoring changes. Final T3 role, technical and executed protected-release evidence sits in the release PR.

@@ -1,5 +1,6 @@
 ---
-slug: qatar-privilege-club-first-flight-avios-enrol-december-2026
+slug: qatar-first-flight-avios
+draft-slug: qatar-privilege-club-first-flight-avios-enrol-december-2026
 tier: T3
 vertical: travel-experiences
 assigned-editor: airline-news-editor
@@ -19,4 +20,4 @@ target-publish: 2026-12-12
 
 **Primary references.** [1](https://www.qatarairways.com/en-ae/offers/ibcd-offer.html).
 
-**Release guard.** No cards data, tracking, homepage design or monitoring changes. Final T3 role, technical and executed protected-release evidence sits in the release PR.
+**Release guard.** The unpublished draft slug has been shortened before first release under the editorial taxonomy; the original private ID remains pinned and no public redirect is needed. No cards data, tracking, homepage design or monitoring changes. Final T3 role, technical and executed protected-release evidence sits in the release PR.

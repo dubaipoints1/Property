@@ -1,5 +1,6 @@
 ---
-slug: adib-sharaf-dg-visa-covered-card-december-2026
+slug: adib-sharaf-dg-discount
+draft-slug: adib-sharaf-dg-visa-covered-card-december-2026
 tier: T3
 vertical: business-realestate
 assigned-editor: business-realestate-editor
@@ -19,4 +20,4 @@ target-publish: 2026-12-12
 
 **Primary references.** [1](https://www.adib.ae/en/offers/sharaf-dg-offer) · [2](https://www.adib.ae/-/media/project/adib/adibsite/docs/offer/2026/dec/sharaf-dg-offer-tcs.pdf#page=1).
 
-**Release guard.** No cards data, tracking, homepage design or monitoring changes. Final T3 role, technical and executed protected-release evidence sits in the release PR.
+**Release guard.** The unpublished draft slug has been shortened before first release under the editorial taxonomy; the original private ID remains pinned and no public redirect is needed. No cards data, tracking, homepage design or monitoring changes. Final T3 role, technical and executed protected-release evidence sits in the release PR.
