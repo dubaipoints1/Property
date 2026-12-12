@@ -22,6 +22,13 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-souk-al-freej-dates": "Official venue and schedule coverage; no cleared visitor or event image.",
+  "news-enbd-visa-winter-cashback": "Text-led card offer terms; no private invitation, card image or award depicted.",
+  "news-city-walk-collectors-hub": "Text-led venue timetable distinction; no cleared car-show or market imagery.",
+  "news-rakbank-jaywan-mastercard": "No image is used to represent an unissued credit card.",
+  "news-canopy-dubai-the-greens": "No cleared current hotel photography or room inventory represented.",
+  "news-zabeel-saray-pool-access": "No cleared pool photograph that could imply the planned facility is open.",
+  "guide-emirates-inflight-wifi": "Text-led configuration and eligibility guide; no unverified cabin or onboard screen shown.",
   "news-arabian-days-tickets": "Text-led organiser ticketing and timelines; no unlicensed festival photograph or availability implied.",
   "news-etihad-hyatt-mile-transfer": "Text-led cross-programme change without a property, account or award inventory depiction.",
   "news-emirates-family-check-in": "Text-led Emirates notice; no unrelated terminal image implying location of the desks.",
