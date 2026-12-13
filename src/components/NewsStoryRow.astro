@@ -11,12 +11,12 @@ const date = publishedAt.toLocaleDateString("en-GB", { day: "numeric", month: "s
 ---
 
 <li class="dp-news-row" data-news-row>
-  <a href={`/news/${post.id}/`} aria-labelledby={`headline-${post.id}`}>
+  <a href={`/news/${post.id}/`} aria-labelledby={`headline-${post.id}`} aria-describedby={review ? `review-${post.id}` : undefined}>
     <div class="dp-news-row-copy">
       <div class="dp-news-row-meta">
         <span>{label}</span>
         <time datetime={publishedAt.toISOString().slice(0, 10)}>{date}</time>
-        {review && <span>{review.label}</span>}
+        {review && <span id={`review-${post.id}`}>{review.label}</span>}
       </div>
       <h3 id={`headline-${post.id}`}>{title}</h3>
       <p>{review?.note ?? description}</p>
