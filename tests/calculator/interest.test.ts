@@ -46,6 +46,13 @@ test("a fixed payment clears a balance in the closed-form number of months", () 
   assert.ok(Math.abs(r.schedule[12]!.closing) < 0.005);
 });
 
+test("a reducing balance past the forecast boundary is not a non-reducing payment", () => {
+  const long = { balanceAED: 40000, monthlyRatePct: 0, rule: { kind: "fixed" as const, amountAED: 50 } };
+  assert.equal(payoff(long).stopReason, "limit");
+  assert.equal(payoff({ ...long, maxMonths: 800 }).clears, true);
+  assert.equal(payoff({ ...long, monthlyRatePct: 1 }).stopReason, "not-reducing");
+});
+
 test("a payment that does not beat the interest never clears, and says so", () => {
   const r = payoff({ balanceAED: 10000, monthlyRatePct: 3, rule: { kind: "fixed", amountAED: 300 } });
   assert.equal(r.clears, false);

@@ -46,6 +46,7 @@ export interface PayoffRow {
 export interface PayoffResult {
   /** False when the payment never exceeds the interest, or maxMonths is hit. */
   clears: boolean;
+  stopReason?: "not-reducing" | "limit";
   months: number;
   totalInterest: number;
   totalPaid: number;
@@ -101,6 +102,7 @@ export function payoff(input: PayoffInput): PayoffResult {
       schedule.push({ month, opening, interest, payment, closing: owed - payment });
       return {
         clears: false,
+        stopReason: "not-reducing",
         months: month,
         totalInterest: totalInterest + interest,
         totalPaid: totalPaid + payment,
@@ -120,7 +122,7 @@ export function payoff(input: PayoffInput): PayoffResult {
     }
   }
 
-  return { clears: false, months: maxMonths, totalInterest, totalPaid, firstPayment, schedule };
+  return { clears: false, stopReason: "limit", months: maxMonths, totalInterest, totalPaid, firstPayment, schedule };
 }
 
 // ── Defaults derived from L2 ─────────────────────────────────────────────

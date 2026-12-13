@@ -13,7 +13,7 @@ const routes = [
     <label for="dp-search-query" class="sr-only">Search DubaiPoints</label>
     <div class="dp-search-field">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
-      <input id="dp-search-query" class="pagefind-ui__search-input" data-dp-search-input type="search" name="q" maxlength="160" autocomplete="off" enterkeyhint="search" placeholder="Try Skywards, cashback or salary transfer" aria-label="Search DubaiPoints" aria-describedby="search-tip" />
+      <input id="dp-search-query" class="pagefind-ui__search-input" data-dp-search-input type="search" maxlength="160" autocomplete="off" enterkeyhint="search" placeholder="Try Skywards, cashback or salary transfer" aria-label="Search DubaiPoints" aria-describedby="search-tip" />
       <button class="dp-search-clear" type="button" data-search-clear hidden aria-label="Clear search">Clear</button>
       <button class="dp-search-submit" type="submit">Search</button>
     </div>
@@ -219,7 +219,7 @@ const routes = [
       if (indexLoader.canRetry()) void run();
       // Never forward free text when a new document is needed.
       else if (!searchShortcut(input.value)) window.location.assign("/search/");
-      else form.submit();
+      else window.location.assign(searchLocation(input.value));
     });
     more.addEventListener("click", async () => {
       const ticket = version;
