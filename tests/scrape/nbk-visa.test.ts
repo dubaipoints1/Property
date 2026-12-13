@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { NBK_VARIANTS, NBK_KFS, parseNbkVisa } from "../../scripts/scrape/_nbk-visa.ts";
-import { getActiveCards } from "../../src/lib/cardsData.ts";
+import { getAllCards } from "../../src/lib/cardsData.ts";
 import { annualFeeLabel } from "../../src/lib/cardsDataFormat.ts";
 import { buildFeeIndex, feeIndexAnnualFeeLabel, firstYearAnnualFeeLabel } from "../../src/lib/feeIndex.ts";
 import { finderEvidence } from "../../src/lib/finderEvidence.ts";
@@ -14,7 +14,9 @@ const read = () => JSON.parse(readFileSync(new URL("./fixtures/2026-11-nbk-visa.
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 
 test("three distinct NBK UAE Visa tiers replay named issuer fee rows, a first-year annual waiver and renewal VAT basis", () => {
-  const cards = getActiveCards(), idx = buildFeeIndex(cards);
+  // Include Gold in the historical parser replay, not the public fee index.
+  const cards = getAllCards(), idx = buildFeeIndex(cards);
+  const canonical = JSON.parse(readFileSync(new URL("../../src/data/cards.json", import.meta.url), "utf8"));
   for (const [slug, amount] of [["nbk-visa-classic",150],["nbk-visa-gold",300],["nbk-visa-platinum",450]] as const) {
     assert.ok(Object.hasOwn(NBK_VARIANTS,slug));
     const source = parseNbkVisa(read(),slug);
@@ -22,7 +24,8 @@ test("three distinct NBK UAE Visa tiers replay named issuer fee rows, a first-ye
     assert.equal(source.kfsUrl,NBK_KFS); assert.equal(source.vatPolicy,"exclusive");
     assert.equal(source.annualFeeWaiver.year_one_waived,true);
     const card = cards.find(c=>c.slug===slug)!; assert.ok(card,slug);
-    assert.deepEqual(card._fieldEvidence,source.evidence);
+    assert.deepEqual(canonical[slug]._fieldEvidence,source.evidence);
+    if (slug !== "nbk-visa-gold") assert.deepEqual(card._fieldEvidence,source.evidence);
     assert.equal(card.annualFee.amount,source.annualFee);
     assert.equal(annualFeeLabel(card).qual,"year 2+");
     assert.match(annualFeeLabel(card).amount,/\+ VAT$/);

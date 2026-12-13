@@ -671,14 +671,41 @@ const validated = AllCardsSchema.parse(cardsJson);
 
 // ── Helpers ──────────────────────────────────────────────────────────────
 
+function publicCardProfile(slug: string, card: CardData): CardData {
+  const profile = publicCardFacts(card);
+  if (slug !== "nbk-visa-gold") return profile;
+
+  // 13 Dec 2026: the UAE Gold page returns 404 and both UAE catalogues
+  // omit it. The family KFS still names Gold. Keep the 18 Nov capture
+  // intact for replay, but don't offer applications or link to the old
+  // page from either the footer or the per-field source notes.
+  profile.applicationAvailability = "unconfirmed";
+  delete profile.applyUrl;
+  profile.sources = [
+    ...(profile.kfsUrl ? [profile.kfsUrl] : []),
+    "https://www.nbk.com/uae/personal/cards/credit-cards.html",
+  ];
+  profile._fieldEvidence = Object.fromEntries(
+    Object.entries(profile._fieldEvidence ?? {})
+      .map(([key, pins]) => [key, pins.filter(pin => profile.sources.includes(pin.sourceUrl))] as const)
+      .filter(([, pins]) => pins.length > 0),
+  );
+  profile._dataIssues = {
+    ...profile._dataIssues,
+    reviewScope: "The fee and account information below reflects the earlier Gold terms, not a current offer.",
+    eligibility: "The earlier terms required an NBK account. No standalone minimum salary was verified.",
+  };
+  return profile;
+}
+
 export function getCardData(slug: string): CardData | undefined {
   const card = validated[slug];
-  return card ? publicCardFacts(card) : undefined;
+  return card ? publicCardProfile(slug, card) : undefined;
 }
 
 export function getAllCards(): Array<CardData & { slug: string }> {
   return Object.entries(validated)
-    .map(([slug, data]) => ({ slug, ...publicCardFacts(data) }))
+    .map(([slug, data]) => ({ slug, ...publicCardProfile(slug, data) }))
     .sort((a, b) => {
       const left = a.eligibility.minSalary, right = b.eligibility.minSalary;
       if (left === null) return right === null ? a.name.localeCompare(b.name) : 1;

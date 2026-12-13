@@ -390,6 +390,8 @@ const schema = {
               : minSalary === null ? "Pending" : formatAED(minSalary)}
           </dd>
           {publishedIncome !== undefined && <dd class="detail">Other eligibility conditions pending</dd>}
+          {(slug === "emirates-nbd-marriott-bonvoy-world" || slug === "emirates-nbd-voyager-world") &&
+            <dd class="detail">The bank’s page and image text give different minimums. Confirm the salary requirement before applying.</dd>}
           {showDecisionLinks && <dd class="detail"><a class="dp-card-eligibility-link" href="#review-eligibility">See eligibility details</a></dd>}
         </div>
         <div>

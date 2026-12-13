@@ -7,7 +7,7 @@ import { finderEvidence } from "../../src/lib/finderEvidence.ts";
 import { cardHasKnownFeature } from "../../src/lib/cardsDataFormat.ts";
 import { cardFinderState, cardJourneyParams } from "../../src/lib/readerJourneyState";
 import { eligibleForSalaryFilter } from "../../src/lib/cardSelection";
-import { finderEligibilityPrompt } from "../../src/scripts/cardFinder.mjs";
+import { finderEligibilityPrompt, finderReferenceMinimum } from "../../src/scripts/cardFinder.mjs";
 import { cardFeeNeedsReview, compareKnownAnnualFees } from "../../src/lib/cardFeeProvenance";
 
 /**
@@ -78,6 +78,7 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
       minSalary: card.eligibility.minSalary,
       eligibleForSalaryFilter: eligibleForSalaryFilter(card._provenance, card.eligibility.minSalary),
       eligibilityPrompt: finderEligibilityPrompt(card),
+      referenceMinimum: finderReferenceMinimum(card),
       salaryTransferRequired: card.eligibility.salaryTransferRequired,
       invitationOnly: card.eligibility.invitationOnly === true,
       discontinued: card.discontinuedForNewApplicants !== undefined,
@@ -114,6 +115,9 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
   };
   const compare = { href: "", hidden: false, textContent: "" };
   const count = { textContent: "" };
+  const refs = cards.filter(c => c.referenceMinimum).map(c => ({ hidden: true, dataset: {referenceCard:c.slug} }));
+  const refCount = { textContent: "" };
+  const reference = { hidden: true, open: false, querySelector: () => refCount, querySelectorAll: () => refs };
   const more = { hidden: true, textContent: "", click: () => {}, addEventListener(name: string, callback: () => void) { if (name === "click") this.click = callback; } };
   const elements: Record<string, object> = {
     "finder-card-index": { textContent: JSON.stringify(cards) },
@@ -130,6 +134,7 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
     },
     "finder-grid": grid,
     "finder-count": count,
+    "finder-reference": reference,
     "finder-load-more": more,
     "finder-mode": {},
     "finder-empty": {},
@@ -147,8 +152,52 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
     compareKnownAnnualFees,
     HTMLDetailsElement: class {},
   });
-  return { cards, get tiles() { return tiles.filter((tile) => !tile.hidden); }, compare, count, more, focused: () => focused };
+  return { cards, get tiles() { return tiles.filter((tile) => !tile.hidden); }, compare, count, more, focused: () => focused,
+    reference, refCount, visibleRefs: () => refs.filter(r => !r.hidden).map(r => r.dataset.referenceCard) };
 }
+
+test("unreviewed slugs and unrelated or mismatched evidence cannot supply a salary reference", () => {
+  const reviewed = getActiveCards().filter(c => finderReferenceMinimum(c));
+  for (const card of reviewed) {
+    assert.equal(finderReferenceMinimum({ ...card, slug: "new-unreviewed-card" }), undefined);
+    if (card.bank !== "hsbc") continue;
+    const evidence = card._fieldEvidence!.eligibility!;
+    const salary = evidence.find(e => e.unit === "AED")!;
+    for (const pins of [evidence.filter(e => e.unit === "years"), [{ ...salary, productScope: "other" }],
+      [{ ...salary, sourceUrl: "https://example.com/" }], [salary, salary]]) {
+      assert.equal(finderReferenceMinimum({ ...card, _fieldEvidence: { eligibility: pins } }), undefined);
+    }
+    assert.equal(finderReferenceMinimum({ ...card, eligibility: { ...card.eligibility, minSalary: card.eligibility.minSalary! + 1 } }), undefined);
+  }
+});
+
+test("reference-only salary thresholds never enter counts, tiles or auto-Compare", () => {
+  const held = getActiveCards().filter(c => finderEligibilityPrompt(c));
+  const refs = held.filter(c => finderReferenceMinimum(c) !== undefined);
+  assert.equal(held.length, 31);
+  assert.equal(refs.length, 27);
+  assert.deepEqual(held.filter(c => !refs.includes(c)).map(c => c.slug).sort(), [
+    "emirates-nbd-duo", "emirates-nbd-marriott-bonvoy-world", "emirates-nbd-u-by-emaar-infinite-emiratis", "emirates-nbd-voyager-world",
+  ]);
+  const all = renderFinder("?salary=999999", held);
+  assert.equal(all.tiles.length, 0);
+  assert.ok(all.compare.hidden);
+  assert.equal(all.count.textContent, "No cards meet your filters");
+  assert.equal(all.refCount.textContent, "27");
+  assert.equal(all.visibleRefs().length, 27);
+  assert.ok(renderFinder("", held).reference.hidden);
+  for (const card of refs) {
+    const threshold = card.eligibility.minSalary!;
+    assert.ok(renderFinder("?salary=" + (threshold-1), [card]).reference.hidden);
+    assert.deepEqual(renderFinder("?salary=" + threshold, [card]).visibleRefs(), [card.slug]);
+    for (const field of ["eligibility", "eligibility.minSalary", "eligibility.invitationOnly"]) {
+      assert.equal(finderReferenceMinimum({...card, _provenance: {...card._provenance, [field]: "needs-review"}}), undefined);
+    }
+    assert.equal(finderReferenceMinimum({...card, eligibility:{...card.eligibility, invitationOnly:true}}), undefined);
+  }
+  const filtered = renderFinder("?salary=999999&prefer=miles&network=Visa&fee=free", held);
+  assert.deepEqual(filtered.visibleRefs(), filtered.cards.filter(c=>c.referenceMinimum && c.annualFee===0 && c.network.split(" + ").includes("Visa") && c.evidence.rewardPreference==="miles").map(c=>c.slug));
+});
 
 test("the bare URL preserves server order, distinguishes count from preview and excludes invitations", () => {
   const result = renderFinder("");

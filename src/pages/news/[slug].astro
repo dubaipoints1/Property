@@ -2,6 +2,7 @@
 import { getCollection, render } from "astro:content";
 import ArticleLayout from "~/layouts/ArticleLayout.astro";
 import { isNewsSourceReviewDue } from "~/lib/newsSourceReview.mjs";
+import { newsRecheckFor } from "~/data/newsRechecks";
 
 export async function getStaticPaths() {
   const posts = await getCollection("news");
@@ -14,6 +15,7 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const sourceReviewDue = isNewsSourceReviewDue(post.data, Date.now());
+const review = newsRecheckFor(post.id, post.data);
 
 const toc = headings
   .filter((h) => h.depth === 2)
@@ -26,7 +28,7 @@ const formatCategory = (c: string) =>
 <ArticleLayout
   title={`${post.data.title} | DubaiPoints`}
   heading={post.data.title}
-  description={post.data.description}
+  description={review?.note ?? post.data.description}
   crumb={`DubaiPoints / News / ${formatCategory(post.data.category)}`}
   eyebrow={formatCategory(post.data.category).toUpperCase()}
   publishedAt={post.data.publishedAt}
@@ -41,8 +43,14 @@ const formatCategory = (c: string) =>
 >
   {sourceReviewDue && (
     <aside slot="before-hero" class="dp-news-review-note" role="note" aria-label="Check current details" data-news-source-review data-pagefind-ignore>
-      <strong>Check current details.</strong>
-      <span> This report may contain older dates, terms or availability. Check the current source before relying on them.</span>
+      {review ? (
+        <>
+          <strong>{review.label} · checked {review.checked}</strong>
+          {review.kind === "ended" && <span> · Original report for reference only. Dates and instructions applied to that edition.</span>}
+        </>
+      ) : (
+        <><strong>Check current details.</strong> <span>This report may contain older dates, terms or availability. Check the current source before relying on them.</span></>
+      )}
     </aside>
   )}
   <Content />

@@ -16,7 +16,7 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
 import { getEntry } from "astro:content";
 import { getActiveCards } from "~/lib/cardsData";
 import { finderEvidence } from "~/lib/finderEvidence";
-import { finderEligibilityPrompt } from "~/scripts/cardFinder.mjs";
+import { finderEligibilityPrompt, finderReferenceMinimum } from "~/scripts/cardFinder.mjs";
 import FinderCard from "~/components/cards/FinderCard.astro";
 import CardJourney from "~/components/cards/CardJourney.astro";
 import CardValueLines from "~/components/cards/CardValueLines.astro";
@@ -63,6 +63,7 @@ const cardIndex = cardsWithBanks.map(({ card, evidence, eligibilityPrompt }) => 
   annualFee: evidence.comparableAnnualFee,
   minSalary: eligibleForSalaryFilter(card._provenance, card.eligibility.minSalary) ? card.eligibility.minSalary : null,
   eligibleForSalaryFilter: eligibleForSalaryFilter(card._provenance, card.eligibility.minSalary),
+  referenceMinimum: finderReferenceMinimum(card),
   eligibilityPrompt,
   salaryTransferRequired: card._provenance?.eligibility === "needs-review" || card._provenance?.["eligibility.salaryTransferRequired"] === "needs-review" ? null : card.eligibility.salaryTransferRequired,
   invitationOnly: card._provenance?.eligibility !== "needs-review" && card._provenance?.["eligibility.invitationOnly"] !== "needs-review" && card.eligibility.invitationOnly === true,
@@ -73,6 +74,8 @@ const cardIndex = cardsWithBanks.map(({ card, evidence, eligibilityPrompt }) => 
   evidence,
 }));
 const salaryCoverage = cardIndex.filter(card => card.eligibleForSalaryFilter).length;
+const references = cardIndex.filter(card => card.referenceMinimum !== undefined && !card.eligibleForSalaryFilter)
+  .sort((a, b) => a.name.localeCompare(b.name, "en"));
 
 const SPEND_OPTIONS: Array<{ value: string; label: string }> = [
   { value: "dining", label: "Dining" },
@@ -219,6 +222,7 @@ const lastRefreshed = new Date(
           />
           <p class="hint" id="finder-salary-hint">
             Only {salaryCoverage} of {allCards.length} cards have enough eligibility information for this filter.
+            Up to {references.length} other cards can appear separately if their minimum and your other filters fit. A condition still needs checking.
             Leave blank to include the others. Meeting a minimum does not guarantee approval.
           </p>
         </fieldset>
@@ -359,6 +363,17 @@ const lastRefreshed = new Date(
         </p>
       </div>
 
+      <details class="dp-finder-coverage dp-finder-reference" id="finder-reference" hidden>
+        <summary>Salary minimum only · <span data-reference-count>0</span> to check with the bank</summary>
+        <p>These cards are outside your shortlist. The published monthly minimum fits the salary you entered, but you need to check another condition before applying.</p>
+        <ul role="list">
+          {references.map(card => <li data-reference-card={card.slug} hidden>
+            <a href={`/cards/${card.slug}/`}>{card.name}</a>
+            <span>{card.evidence.salaryLabel} a month · {card.eligibilityPrompt}.</span>
+          </li>)}
+        </ul>
+      </details>
+
       <div class="dp-finder-next" id="finder-next">
         <a
           id="finder-compare"
@@ -463,6 +478,11 @@ const lastRefreshed = new Date(
   .dp-finder-coverage > summary:focus-visible, .dp-finder-ranking-details > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
   .dp-finder-coverage[open] { padding-block-end: 8px; }
   .dp-finder-coverage .dp-tools-stats { margin-block-start: 8px; }
+  .dp-finder-reference { border-block: 1px solid var(--line); font: 500 .875rem/1.5 var(--font-ui); }
+  .dp-finder-reference ul { padding: 0; margin: 0; list-style: none; }
+  .dp-finder-reference li { border-block-start: 1px solid var(--line); padding-block-end: .6rem; }
+  .dp-finder-reference a { display: block; padding-block: .75rem; font-weight: 650; color: var(--green); text-decoration: underline; }
+  .dp-finder-reference li span { color: var(--ink-soft); }
   .dp-finder-ranking-details { margin-block-start: 4px; }
   .dp-finder-value-context { padding: 0 16px 16px; }
   .dp-finder-more > summary {
