@@ -117,14 +117,20 @@ test("filter-independent viewport reveal is once-only and keeps keyboard card ac
   assert.equal(outside.calls(),1);
 });
 
-test("scope is 24 measured guide leaves and is applied strictly after Pagefind and link audit",()=>{
-  assert.equal(GUIDE_MEDIA_ROUTES.length,24);
-  assert.equal(Object.values(scope.routes).filter(r=>"supporting" in r).length,18);
+test("scope is 25 measured guide leaves and is applied strictly after Pagefind and link audit",()=>{
+  assert.equal(GUIDE_MEDIA_ROUTES.length,25);
+  assert.equal(Object.values(scope.routes).filter(r=>"supporting" in r).length,19);
   assert.equal(Object.values(scope.routes).filter(r=>"compare" in r).length,8);
   assert.deepEqual(scope.routes["/guides/dubai-shopping-festival-2026/"],{
     supporting:"guide-dubai-shopping-festival-2026",typographyUnchanged:true,
   });
   assert.ok(textTypography.includes("/guides/dubai-shopping-festival-2026/"),"DSF keeps its existing text-guide font proof");
+  assert.deepEqual(scope.routes["/guides/uae-airport-lounges-card-access-2026/"],{
+    supporting:"guide-uae-airport-lounges-card-access-2026",
+    related:["hsbc-live-plus","citi-cashback"],
+    typographyUnchanged:true,
+  });
+  assert.ok(textTypography.includes("/guides/uae-airport-lounges-card-access-2026/"),"The lounge guide keeps its existing text-guide font proof");
   assert.equal(scope.routes["/guides/uae-credit-card-eligibility-2026/"].supporting,"guide-uae-credit-card-eligibility-2026");
   assert.equal(scope.routes["/guides/best-no-annual-fee-cards-uae-2026/"].supporting,"guide-best-no-annual-fee-cards-uae-2026");
   assert.equal(scope.routes["/guides/dubai-brunch-on-credit-card-discounts/"].supporting,"guide-dubai-brunch-on-credit-card-discounts");

@@ -53,9 +53,9 @@ test("Expat Starter replaces one existing italic preload with its active subset,
   assert.throws(()=>guideMediaTypography(original.replace("</head>",'<link rel="stylesheet" href="/_astro/extra.css"></head>'),passthrough,font,route),/existing CSS\/fallback identity/);
 });
 
-test("the three exact text-guide photo fixes do not enrol them in a second typography cohort",async()=>{
+test("the four exact text-guide photo fixes do not enrol them in a second typography cohort",async()=>{
   const font=await guideMediaItalicFace();
-  const routes=["/guides/dubai-shopping-festival-2026/","/guides/dubai-brunch-on-credit-card-discounts/","/guides/expat-starter-avoid-mistakes/"] as const;
+  const routes=["/guides/dubai-shopping-festival-2026/","/guides/dubai-brunch-on-credit-card-discounts/","/guides/expat-starter-avoid-mistakes/","/guides/uae-airport-lounges-card-access-2026/"] as const;
   assert.deepEqual(Object.entries(viewportScope.routes).filter(([,spec])=>"typographyUnchanged" in spec).map(([route])=>route),routes);
   for(const route of routes) {
     assert.equal(viewportScope.routes[route].typographyUnchanged,true);
