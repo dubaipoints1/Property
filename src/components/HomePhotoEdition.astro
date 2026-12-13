@@ -105,46 +105,47 @@ const tools = [
           </div>
         </article>}
 
-        <div class="dp-photo-pair">
-          {card && <article class="dp-photo-story dp-photo-small">
-            <figure class="dp-photo-card-figure">
-              <picture class="dp-photo-card-art">
-                {phoneCardThumb && <source media="(max-width: 480px)" srcset={phoneCardThumb} sizes={smallSizes} />}
-                <img src={`/${card.art.file}`} srcset={cardSrcset} sizes={smallSizes} width={card.art.width} height={card.art.height} alt={card.art.alt ?? "Emirates NBD U by Emaar Visa Signature"} loading="lazy" decoding="async" />
-              </picture>
-              <figcaption>Card image: Emirates NBD · one card in the range</figcaption>
-            </figure>
-            <div class="dp-photo-title">
-              <p class="dp-photo-meta">Banking <time datetime={dateValue(card.story.data.publishedAt)}>{dateLabel(card.story.data.publishedAt)}</time></p>
-              <h3><a href={`/news/${card.story.id}/`}>U By Emaar: check for an invitation first</a></h3>
-            </div>
-          </article>}
-          {hotelGuide && hasPhoto(hotelGuideSlug) && <article class="dp-photo-story dp-photo-small">
-            <HomeEditionPhoto slug={hotelGuideSlug} sizes={smallSizes} caption="Hotel key card" />
-            <div class="dp-photo-title">
-              <p class="dp-photo-meta">Guide <time datetime={dateValue(hotelGuide.data.updatedAt)}>{dateLabel(hotelGuide.data.updatedAt)}</time></p>
-              <h3><a href={`/guides/${hotelGuide.id}/`}>Which UAE cards earn hotel points?</a></h3>
-            </div>
-          </article>}
-          {flight && flightPhoto && <article class="dp-photo-story dp-photo-small dp-photo-flight">
-            <HomeEditionPhoto slug={flightPhoto.slug} sizes={smallSizes} caption={flightPhoto.caption} />
-            <div class="dp-photo-title">
-              <p class="dp-photo-meta">Airline news <time datetime={dateValue(flight.data.publishedAt)}>{dateLabel(flight.data.publishedAt)}</time></p>
-              <h3><a href={`/news/${flight.id}/`}>{flight.data.title}</a></h3>
-            </div>
-          </article>}
+        <div class="dp-photo-side">
+          {newsRows.length > 0 && <div class="dp-photo-news-strip">
+            <p>Latest news</p>
+            <ul role="list">
+              {newsRows.map(entry => <li><a href={`/news/${entry.id}/`}>
+                <time datetime={dateValue(entry.data.publishedAt)}>{dateLabel(entry.data.publishedAt)}</time>
+                {entry.data.title}
+              </a></li>)}
+            </ul>
+          </div>}
+          <div class="dp-photo-pair">
+            {card && <article class="dp-photo-story dp-photo-small">
+              <figure class="dp-photo-card-figure">
+                <picture class="dp-photo-card-art">
+                  {phoneCardThumb && <source media="(max-width: 480px)" srcset={phoneCardThumb} sizes={smallSizes} />}
+                  <img src={`/${card.art.file}`} srcset={cardSrcset} sizes={smallSizes} width={card.art.width} height={card.art.height} alt={card.art.alt ?? "Emirates NBD U by Emaar Visa Signature"} loading="lazy" decoding="async" />
+                </picture>
+                <figcaption>Card image: Emirates NBD · one card in the range</figcaption>
+              </figure>
+              <div class="dp-photo-title">
+                <p class="dp-photo-meta">Banking <time datetime={dateValue(card.story.data.publishedAt)}>{dateLabel(card.story.data.publishedAt)}</time></p>
+                <h3><a href={`/news/${card.story.id}/`}>U By Emaar: check for an invitation first</a></h3>
+              </div>
+            </article>}
+            {hotelGuide && hasPhoto(hotelGuideSlug) && <article class="dp-photo-story dp-photo-small">
+              <HomeEditionPhoto slug={hotelGuideSlug} sizes={smallSizes} caption="Hotel key card" />
+              <div class="dp-photo-title">
+                <p class="dp-photo-meta">Guide <time datetime={dateValue(hotelGuide.data.updatedAt)}>{dateLabel(hotelGuide.data.updatedAt)}</time></p>
+                <h3><a href={`/guides/${hotelGuide.id}/`}>Which UAE cards earn hotel points?</a></h3>
+              </div>
+            </article>}
+            {flight && flightPhoto && <article class="dp-photo-story dp-photo-small dp-photo-flight">
+              <HomeEditionPhoto slug={flightPhoto.slug} sizes={smallSizes} caption={flightPhoto.caption} />
+              <div class="dp-photo-title">
+                <p class="dp-photo-meta">Airline news <time datetime={dateValue(flight.data.publishedAt)}>{dateLabel(flight.data.publishedAt)}</time></p>
+                <h3><a href={`/news/${flight.id}/`}>{flight.data.title}</a></h3>
+              </div>
+            </article>}
+          </div>
         </div>
       </div>
-
-      {newsRows.length > 0 && <div class="dp-photo-news-strip">
-        <p>Also in news</p>
-        <ul role="list">
-          {newsRows.map(entry => <li><a href={`/news/${entry.id}/`}>
-            <time datetime={dateValue(entry.data.publishedAt)}>{dateLabel(entry.data.publishedAt)}</time>
-            {entry.data.title}
-          </a></li>)}
-        </ul>
-      </div>}
       <a id="home-guides" class="dp-photo-all-guides" href="/guides/">All guides <span aria-hidden="true">↗</span></a>
     </section>
 
