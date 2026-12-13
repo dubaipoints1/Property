@@ -14,6 +14,8 @@ interface TimelineEntry {
   publishedEnd?: boolean;
   headline: string;
   reference?: { note: string; href: string };
+  currentHref?: string;
+  qualification?: string;
   bands: { range: string; reward: string }[];
   archived: boolean;
 }
@@ -49,10 +51,12 @@ const schema = breadcrumbGraph(siteUrl, [{ name: "Salary-transfer tracker", path
     {entries.length === 0 && (
       <div class="dp-hist-empty">
         <p>
-          <strong>Nothing tracked yet.</strong> {reviewPending
-            ? `We have not recorded a salary-transfer offer from ${bankName}. That does not mean the bank has not run one.`
-            : `We haven't recorded a salary transfer offer from ${bankName} since tracking began — either the bank hasn't run one, or it predates our archive.`}
+          <strong>No offer recorded.</strong> {reviewPending
+            ? `We have not completed a current salary-transfer offer review for ${bankName}.`
+            : `We have not recorded a salary-transfer offer from ${bankName}. That does not mean the bank has not run one.`}
         </p>
+        <p><a href={`/salary-transfer/${Astro.params.bank}/`}>Check {bankName} salary coverage →</a></p>
+        <p><a href={`/banks/${Astro.params.bank}/`}>View the bank profile →</a></p>
         <p>
           <a href="/salary-transfer/">See the banks with live offers →</a>
         </p>
@@ -73,6 +77,7 @@ const schema = breadcrumbGraph(siteUrl, [{ name: "Salary-transfer tracker", path
                 {!e.archived && <span class="live-tag"> · live</span>}
               </span>
             </header>
+            {e.qualification && <p class="bands">{e.qualification}</p>}
             {e.reference ? (
               <div class="bands">
                 <p><strong>Not ranked.</strong> {e.reference.note}</p>
@@ -85,6 +90,9 @@ const schema = breadcrumbGraph(siteUrl, [{ name: "Salary-transfer tracker", path
                 </li>
               ))}
             </ul>}
+            {!e.archived && !e.reference && e.currentHref && (
+              <a class="dp-hist-link" href={e.currentHref}>See eligibility and bank terms →</a>
+            )}
           </div>
         </li>
       ))}
@@ -120,13 +128,14 @@ const schema = breadcrumbGraph(siteUrl, [{ name: "Salary-transfer tracker", path
     gap: 10px;
   }
   .dp-hist-empty p { margin: 0; }
-  .dp-hist-empty a {
+  .dp-hist-empty a, .dp-hist-link {
     color: var(--green);
     font-weight: 600;
     text-decoration: none;
   }
-  .dp-hist-empty a:hover { text-decoration: underline; }
-  .dp-hist-empty a:focus-visible {
+  .dp-hist-link { display: inline-block; margin-top: 8px; font-size: 14px; }
+  .dp-hist-empty a:hover, .dp-hist-link:hover { text-decoration: underline; }
+  .dp-hist-empty a:focus-visible, .dp-hist-link:focus-visible {
     outline: 2px solid var(--green);
     outline-offset: 2px;
   }

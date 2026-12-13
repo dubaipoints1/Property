@@ -91,7 +91,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/banks/", name: "UAE banks 
           <div class="intel-featured-body">
             <span class="intel-featured-eyebrow">Most-covered issuer · UAE bank</span>
             <h2>{featured.data.name}</h2>
-            <p>Cards, rewards currency and salary-transfer offer for {featured.data.name}, checked against the relevant primary issuer sources.</p>
+            <p>Explore {featured.data.name} cards, rewards and salary-transfer coverage.</p>
             <span class="intel-featured-meta">
               {cardCountByBank.get(featured.id) ?? 0} card{(cardCountByBank.get(featured.id) ?? 0) === 1 ? "" : "s"} reviewed · Open the bank hub →
             </span>
@@ -115,7 +115,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/banks/", name: "UAE banks 
                   <div class="intel-card-body">
                     <span class="intel-card-cat">UAE bank</span>
                     <h3>{b.data.name}</h3>
-                    <p>{count > 0 ? `${count} card${count === 1 ? "" : "s"} reviewed` : hasFeeSourceHub(b.id) ? "Card fee source profiles" : "Salary-transfer offer + bank hub"}</p>
+                    <p>{count > 0 ? `${count} card${count === 1 ? "" : "s"} reviewed` : hasFeeSourceHub(b.id) ? "Card fee source profiles" : "Bank profile and salary coverage"}</p>
                     <span class="intel-card-meta">Open hub →</span>
                   </div>
                 </a>

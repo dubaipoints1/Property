@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { boundedSalaryAmount, hasSalaryJourney, salaryJourneyHref, salaryJourneyParams, salaryJourneyReturnHref, salaryJourneyState, type SalaryJourneyState } from "../../lib/readerJourneyState";
 import { TRACKER_SALARY_BANDS } from "../../lib/salaryTransferTrackerBands";
+import { publicConditionsHref, requestedBankOffer } from "../salaryOfferPresentation";
 import {
   type AdditionalProduct,
   type CalculatorInput,
@@ -49,9 +50,17 @@ export default function SalaryTransferCalculator({ offers, timelines }: Props) {
   const [shariaOnly, setShariaOnly] = useState(false);
   const [cashOnly, setCashOnly] = useState(false);
   const [journey, setJourney] = useState<SalaryJourneyState | null>(null);
+  const [directOffer, setDirectOffer] = useState<string | null>(null);
   const [needsExactSalary, setNeedsExactSalary] = useState(false);
   useEffect(() => {
     const params = new URLSearchParams(location.search);
+    const requestedId = requestedBankOffer(params, offers);
+    if (requestedId !== null) {
+      setDirectOffer(requestedId);
+      setMonthlySalary(0);
+      setNeedsExactSalary(true);
+      return;
+    }
     const state = salaryJourneyState(params);
     if (!hasSalaryJourney(params)) return;
     setJourney(state); setCashOnly(state.cash); setShariaOnly(state.sharia);
@@ -88,6 +97,7 @@ export default function SalaryTransferCalculator({ offers, timelines }: Props) {
   ]);
 
   const top = results.find((r) => r.status === "eligible");
+  const requested = currentOffers.find((o) => o.id === (directOffer ?? journey?.offer) && !o.comparisonNote);
   const rowList = useFlip<HTMLDivElement>([results.map((r) => r.offer.id).join("|")]);
 
   const toggleProduct = (p: AdditionalProduct) => {
@@ -104,6 +114,12 @@ export default function SalaryTransferCalculator({ offers, timelines }: Props) {
       {journey?.band && <p class="dpsc-hint">From your tracker: {TRACKER_SALARY_BANDS.find(b => b.slug === journey.band)?.label}. Enter your exact monthly salary; the tracker band is not an exact salary.</p>}
       <form class="dpsc-form" onSubmit={(e) => e.preventDefault()}>
         <div>
+          {requested && <p class="dpsc-focus">
+            <strong>{requested.name}</strong>{" "}
+            {needsExactSalary ? "Enter your salary to check this offer alongside the others."
+              : <a href={`#result-${requested.id}`}>See this offer’s result →</a>}
+          </p>}
+          {!requested && directOffer !== null && <p class="dpsc-focus">No individual offer selected. Compare the listed offers using your salary.</p>}
           <label class="dpsc-label" for="dpsc-salary">
             Monthly salary
           </label>
@@ -122,7 +138,7 @@ export default function SalaryTransferCalculator({ offers, timelines }: Props) {
             class="dpsc-input dp-ui-field"
           />
           <p class="dpsc-hint">Salary thresholds vary by offer. Enter your exact monthly salary.</p>
-          <p class="dpsc-hint">Your choices are included in offer links. Share a link only if you want to share those choices.</p>
+          {directOffer === null && <p class="dpsc-hint">Your choices are included in offer links. Share a link only if you want to share those choices.</p>}
         </div>
 
         <details class="dpsc-options">
@@ -214,6 +230,8 @@ export default function SalaryTransferCalculator({ offers, timelines }: Props) {
           {results.map((r) => (
             <article
               key={r.offer.id}
+              id={requested?.id === r.offer.id ? `result-${r.offer.id}` : undefined}
+              tabIndex={requested?.id === r.offer.id ? -1 : undefined}
               data-flip={r.offer.id}
               class={`dpsc-row ${STATUS_CLASS[r.status]}`}
             >
@@ -259,7 +277,9 @@ export default function SalaryTransferCalculator({ offers, timelines }: Props) {
                   ))}
                 </ul>
               )}
-              <p><a data-salary-offer={r.offer.id} href={salaryJourneyHref(`/salary-transfer/${r.offer.bankSlug}/${r.offer.comparisonNote ? `#${r.offer.id}` : ""}`, { ...context, offer: r.offer.id })}>Read offer conditions →</a></p>
+              <p><a data-salary-offer={r.offer.id} href={directOffer !== null
+                ? publicConditionsHref(r.offer)
+                : salaryJourneyHref(`/salary-transfer/${r.offer.bankSlug}/${r.offer.comparisonNote ? `#${r.offer.id}` : ""}`, { ...context, offer: r.offer.id })}>Read offer conditions →</a></p>
             </article>
           ))}
         </div>

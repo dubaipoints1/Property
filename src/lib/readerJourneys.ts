@@ -1,6 +1,7 @@
 // Navigation, not recommendations: use only explicit collection references
 // and a small editorial route map. No prose extraction, financial scoring,
 // inferred eligibility, browser storage or network calls.
+import { editorialJourney } from "./editorialJourneys";
 
 export interface ReaderAction {
   href: string;
@@ -93,9 +94,11 @@ export function resolveReaderJourney(context: ReaderContext, catalogue: ReaderCa
   const programmeMap = new Map(catalogue.programmes.map((p) => [p.id, p]));
   const bankMap = new Map(catalogue.banks.map((b) => [b.id, b]));
   const guideMap = new Map(catalogue.guides.map((g) => [g.id, g]));
+  const route = editorialJourney(context.section, context.id);
   const cards = unique(context.cards).filter((id) => cardMap.has(id));
-  const programmes = unique(context.programmes).filter((id) => programmeMap.has(id));
-  const banks = unique([...(context.banks ?? []), ...cards.map((id) => cardMap.get(id)!.bank)])
+  const programmes = unique([...(route?.programmes ?? []), ...(context.programmes ?? [])])
+    .filter((id) => programmeMap.has(id));
+  const banks = unique([...(route?.bank ? [route.bank] : []), ...(context.banks ?? []), ...cards.map((id) => cardMap.get(id)!.bank)])
     .filter((id) => bankMap.has(id));
   const currentPath = pathFor(context);
   const curated = context.section === "guides" ? GUIDE_JOURNEYS[context.id] : undefined;
@@ -106,6 +109,7 @@ export function resolveReaderJourney(context: ReaderContext, catalogue: ReaderCa
     actions.push(action);
   };
   curated?.actions.forEach(add);
+  if (route?.action) add(route.action);
   if (context.category === "salary-transfer") {
     add({ href: "/salary-transfer/", label: "Compare salary-transfer offers", kind: "tool" });
     add({ href: "/salary-transfer/calculator/", label: "Calculate a salary-transfer reward", kind: "tool" });
@@ -126,7 +130,7 @@ export function resolveReaderJourney(context: ReaderContext, catalogue: ReaderCa
   }
   // The named bank is a useful continuation for an offer or bank story,
   // but not a new claim about a card's value or current offer availability.
-  if (!curated && context.section !== "guides") {
+  if (!curated && (context.section !== "guides" || route?.bank)) {
     for (const id of banks.slice(0, 2)) {
       add({ href: `/banks/${id}/`, label: `Explore ${bankMap.get(id)!.name} coverage`, kind: "bank" });
     }
@@ -142,7 +146,10 @@ export function resolveReaderJourney(context: ReaderContext, catalogue: ReaderCa
     relatedGuides.push(guide);
   };
   curated?.guides?.forEach((id) => addGuide(guideMap.get(id)));
-  catalogue.guides.map((guide) => {
+  route?.guides?.forEach((id) => addGuide(guideMap.get(id)));
+  // Keep hand-picked routes focused. A banking offer should not gain an
+  // unrelated credit-card comparison just because they share an issuer.
+  if (!route) catalogue.guides.map((guide) => {
     const guideBanks = unique(guide.cards.map((id) => cardMap.get(id)?.bank).filter((b): b is string => Boolean(b)));
     return { guide, score: shares(programmes, guide.programmes) * 3 + shares(cards, guide.cards) * 2 + shares(banks, guideBanks) };
   }).filter(({ score }) => score > 0)

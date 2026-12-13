@@ -150,7 +150,7 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
               <NewsListingVisual id={featured.id} featured />
               <div class="intel-featured-body">
                 <span class="intel-featured-top">
-                  <span class="intel-featured-eyebrow">{featureIsLatest ? "Latest reporting" : "Featured story"} · {formatCategory(featured.data.category)}</span>
+                  <span class="intel-featured-eyebrow">{featureIsLatest ? "Latest news" : "Featured story"} · {formatCategory(featured.data.category)}</span>
                   <time class="intel-date" datetime={featured.data.publishedAt.toISOString()}>{fmt(featured.data.publishedAt)}</time>
                 </span>
                 <h2>{featured.data.title}</h2>
@@ -161,7 +161,7 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
 
           {latest.length > 0 && (
             <section class="dp-news-latest" aria-labelledby="news-latest-heading" data-news-latest>
-              <h2 class="dp-news-section-heading" id="news-latest-heading">{featureIsLatest ? "More recent reporting" : "Latest reporting"}</h2>
+              <h2 class="dp-news-section-heading" id="news-latest-heading">{featureIsLatest ? "Also in the news" : "Latest news"}</h2>
               <ol>{latest.map((post) => <NewsStoryRow post={post} />)}</ol>
             </section>
           )}
@@ -174,8 +174,8 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
           )}
           {olderCount > 0 && oldest && newestOlder && (
             <section class="dp-news-history" aria-labelledby="news-history-heading" data-news-history>
-              <div class="dp-news-history-heading"><h2 id="news-history-heading">Earlier reporting</h2><span>{olderCount} {olderCount === 1 ? "story" : "stories"}</span></div>
-              <p class="dp-news-history-intro">The reporting continues beyond this edition. These stories were published from <time datetime={oldest.data.publishedAt.toISOString().slice(0, 10)}>{fmt(oldest.data.publishedAt)}</time> to <time datetime={newestOlder.data.publishedAt.toISOString().slice(0, 10)}>{fmt(newestOlder.data.publishedAt)}</time>; dates are original publication dates.</p>
+              <div class="dp-news-history-heading"><h2 id="news-history-heading">Earlier news</h2><span>{olderCount} {olderCount === 1 ? "story" : "stories"}</span></div>
+              <p class="dp-news-history-intro">Stories from <time datetime={oldest.data.publishedAt.toISOString().slice(0, 10)}>{fmt(oldest.data.publishedAt)}</time> to <time datetime={newestOlder.data.publishedAt.toISOString().slice(0, 10)}>{fmt(newestOlder.data.publishedAt)}</time>; dates are original publication dates.</p>
               <ol class="dp-news-history-preview" data-news-earlier>
                 {earlier.map((post) => (
                   <li><a href={`/news/${post.id}/`}><span class="dp-news-history-meta"><span>{newsDeskLabel(post.data.beat)} · {formatCategory(post.data.category)}</span><time datetime={post.data.publishedAt.toISOString().slice(0, 10)}>{fmt(post.data.publishedAt)}</time></span><h3>{post.data.title}</h3></a></li>

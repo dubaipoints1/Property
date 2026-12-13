@@ -45,11 +45,12 @@ export async function yasDealNormalFace(route = YAS_DEAL_ROUTE) {
 
 function displayCorpus(html) {
   const texts = new Set();
-  const terms = [], headings = [];
+  const terms = [], headings = [], titles = [];
   function visit(n,inherited) {
     if (hidden(n)) return;
     if (attr(n,"data-deal-terms") !== undefined) terms.push(n);
     if (attr(n,"id") === termsId) headings.push(n);
+    if (n.tagName === "h1") titles.push(displayText(n));
     const own = (attr(n,"class") ?? "").split(/\s+/);
     const classes = new Set([...inherited,...own]);
     if (/^(?:h[1-6]|blockquote)$/.test(n.tagName ?? "") || own.includes("dp-footer-wordmark") ||
@@ -60,7 +61,7 @@ function displayCorpus(html) {
     for (const child of n.childNodes ?? []) visit(child,classes);
   }
   visit(parse(html),new Set());
-  return { texts: [...texts].sort(), terms, headings };
+  return { texts: [...texts].sort(), terms, headings, titles };
 }
 
 function assertDisplayText(actual,expected) {
@@ -80,10 +81,11 @@ function exactDealHead(html,route) {
   return { head, tokens };
 }
 
-// Expiry changes exactly the verified terms heading. It does not establish
+// Expiry changes the verified terms heading and adds one exact H1 prefix.
+// Validate the original words against the original live corpus. This does not establish
 // shaping equivalence for the archived text, so keep the shared upright face.
 export function useSharedNormalForArchivedDeal(html,face) {
-  const { texts, terms, headings } = displayCorpus(html);
+  const { texts, terms, headings, titles } = displayCorpus(html);
   if (!texts.includes(archivedHeading)) return false;
   const [section] = terms;
   const [heading] = headings;
@@ -93,7 +95,20 @@ export function useSharedNormalForArchivedDeal(html,face) {
       !face.displayTexts.includes(liveHeading) || face.displayTexts.includes(archivedHeading)) {
     throw Error("Yas Deal normal archived terms identity mismatch");
   }
-  assertDisplayText(texts,face.displayTexts.map(line => line === liveHeading ? archivedHeading : line).sort());
+  const prefix = "Archived offer: ";
+  if (titles.length !== 1 || !titles[0].startsWith(prefix)) {
+    throw Error("Archived deal title mismatch");
+  }
+  const original = titles[0].slice(prefix.length);
+  // These two compact manifests contain one campaign title and four shared
+  // headings. A swap of the H1 and an H2 preserves the sorted text corpus.
+  const sharedHeadings = new Set(["DubaiPoints", liveHeading, "Related explainers", "Where to go next"]);
+  const campaignTitles = face.displayTexts.filter(line => !sharedHeadings.has(line));
+  if (!original || campaignTitles.length !== 1 || original !== campaignTitles[0]) {
+    throw Error("Archived deal title drift");
+  }
+  assertDisplayText(texts,face.displayTexts.map(line =>
+    line === liveHeading ? archivedHeading : line === original ? prefix + line : line).sort());
   const { tokens } = exactDealHead(html,face.route);
   if (tokens.some(isCompactDeclaration)) throw Error("Yas Deal normal archive retained a compact declaration");
   return true;

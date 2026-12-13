@@ -16,6 +16,7 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
 import { getEntry } from "astro:content";
 import { getActiveCards } from "~/lib/cardsData";
 import { finderEvidence } from "~/lib/finderEvidence";
+import { finderEligibilityPrompt } from "~/scripts/cardFinder.mjs";
 import FinderCard from "~/components/cards/FinderCard.astro";
 import CardJourney from "~/components/cards/CardJourney.astro";
 import CardValueLines from "~/components/cards/CardValueLines.astro";
@@ -35,7 +36,7 @@ const allCards = getActiveCards();
 const cardsWithBanks = await Promise.all(
   allCards.map(async (card) => {
     const bank = await getEntry("banks", card.bank);
-    return { card, bankName: bank?.data.name ?? card.bank, evidence: finderEvidence(card) };
+    return { card, bankName: bank?.data.name ?? card.bank, evidence: finderEvidence(card), eligibilityPrompt: finderEligibilityPrompt(card) };
   }),
 );
 
@@ -54,7 +55,7 @@ const includeInviteOnlyInit = appliedInit.includeInviteOnly;
 const includeLegacyInit = appliedInit.includeLegacy;
 
 // Serialise card data for the client-side ranker.
-const cardIndex = cardsWithBanks.map(({ card, evidence }) => ({
+const cardIndex = cardsWithBanks.map(({ card, evidence, eligibilityPrompt }) => ({
   slug: card.slug,
   name: card.name,
   bank: card.bank,
@@ -62,6 +63,7 @@ const cardIndex = cardsWithBanks.map(({ card, evidence }) => ({
   annualFee: evidence.comparableAnnualFee,
   minSalary: eligibleForSalaryFilter(card._provenance, card.eligibility.minSalary) ? card.eligibility.minSalary : null,
   eligibleForSalaryFilter: eligibleForSalaryFilter(card._provenance, card.eligibility.minSalary),
+  eligibilityPrompt,
   salaryTransferRequired: card._provenance?.eligibility === "needs-review" || card._provenance?.["eligibility.salaryTransferRequired"] === "needs-review" ? null : card.eligibility.salaryTransferRequired,
   invitationOnly: card._provenance?.eligibility !== "needs-review" && card._provenance?.["eligibility.invitationOnly"] !== "needs-review" && card.eligibility.invitationOnly === true,
   discontinued: card.discontinuedForNewApplicants !== undefined,
@@ -371,7 +373,7 @@ const lastRefreshed = new Date(
       </div>
 
       <div class="dp-finder-grid" id="finder-grid">
-        {initialOrder.map(({ card, bankName, evidence }) => (
+        {initialOrder.map(({ card, bankName, evidence, eligibilityPrompt }) => (
           <div
             class="dp-finder-tile"
             data-slug={card.slug}
@@ -379,7 +381,7 @@ const lastRefreshed = new Date(
           >
             <FinderCard card={card} bankName={bankName} showNoscriptArt={defaultRank.has(card.slug)}>
               <div slot="match-summary" class="dp-finder-match-summary">
-                <p class="dp-finder-match-preference" data-finder-match hidden></p>
+                <p class="dp-finder-match-preference" data-finder-match hidden={!eligibilityPrompt}>{eligibilityPrompt}</p>
                 <p data-finder-ranking>General spending: {evidence.earnLabels.everythingElse ?? "rate needs confirmation"}.</p>
               </div>
               <Fragment slot="match-explanation">

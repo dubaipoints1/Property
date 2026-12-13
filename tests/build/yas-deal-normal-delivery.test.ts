@@ -37,9 +37,17 @@ for (const [route,proof] of [[YAS_DEAL_ROUTE,yas],[MANN_DEAL_ROUTE,mann]] as con
   const header=head(route);
   const terms='<section aria-labelledby="deal-terms-heading" data-deal-terms><h2 id="deal-terms-heading">Archived offer</h2><p>Original terms only.</p></section>';
   const otherHeadings=proof.displayTexts.filter(line=>line!=="Offer at a glance").map(line=>`<h2>${line}</h2>`).join("");
-  const body=`<body>${otherHeadings}${terms}<a href="/deals/">See current deals</a></body></html>`;
+  const plain=`<body>${otherHeadings}${terms}<a href="/deals/">See current deals</a></body></html>`;
   const render=(html: string)=>transformDealTrust(html,()=>css,italic,face);
+  const original = proof.displayTexts.find(line => /Yas park|Mann Marzi/.test(line))!;
+  assert.ok(original);
+  const body = plain.replace(`<h2>${original}</h2>`, `<h1>Archived offer: ${original}</h1>`);
   const out=render(header+body);
+  assert.throws(()=>render(header+plain),/title mismatch/);
+  const swapped = plain.replace("<h2>Related explainers</h2>", "<h1>Archived offer: Related explainers</h1>");
+  assert.throws(()=>render(header+swapped),/title drift/);
+  assert.throws(()=>render(header+body.replace(`Archived offer: ${original}`, "Archived offer: Different promotion")),/title drift/);
+  assert.throws(()=>render(header+body.replace("Archived offer: ","")),/title mismatch/);
   assert.ok(out.html.endsWith(body));
   assert.ok(out.html.includes(italic+"</head>"));
   assert.ok(out.html.includes(`<link rel="preload" href="${shared}" as="font"`));

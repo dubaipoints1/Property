@@ -7,9 +7,8 @@
 // Differences vs the other surfaces:
 //   - Deals are time-limited. Show the recorded end date, not a relative
 //     countdown that ages between static deployments.
-//   - Live deals only. Expired entries stay in the collection marked
-//     `archived: true` (their /deals/<slug>/ pages render an expired
-//     state); scripts/ci/check-deal-expiry.mjs enforces the sweep.
+//   - Only live deals enter the directory. Keep dated archive links
+//     separate from its promotion cards, filters and counts.
 //   - Tabs use the DEAL_CATEGORY enum from content.config.ts.
 //   - Empty-state band when zero live deals — points readers at the
 //     news desk + RSS feed.
@@ -28,6 +27,22 @@ import { isDealLiveAt } from "~/lib/dealWindow.mjs";
 const todayMs = Date.now();
 
 const liveDeals = await getLiveDeals(todayMs);
+
+// An archive can include withdrawn records before their recorded expiry.
+// Show publication dates, never imply the campaign ran to that date.
+const archive = await Promise.all(
+  (await getCollection("deals", (d) => d.data.archived && d.data.publishedAt.getTime() <= todayMs))
+    .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime() || a.id.localeCompare(b.id))
+    .map(async (d) => {
+      const issuer = await resolveDealIssuer(d);
+      return {
+        id: d.id,
+        label: [d.data.merchant, issuer.name].filter(Boolean).join(" · "),
+        date: d.data.publishedAt.toISOString().slice(0, 10),
+        dateLabel: d.data.publishedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }),
+      };
+    }),
+);
 
 const dealsWithBank = await Promise.all(
   liveDeals.map(async (d) => {
@@ -258,6 +273,8 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
           </div>
         </form>
         <a href="/salary-transfer/">Browse the salary-transfer tracker →</a>
+        <a href="/news/airlines/">Latest airline news →</a>
+        <a href="/news/hotels/">Latest hotel news →</a>
       </section>
       {dealGuides.length > 0 && (
         <nav class="intel-trending" aria-label="Using bank offers">
@@ -287,6 +304,23 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
       )}
     </aside>
   </div>
+
+  {archive.length > 0 && (
+    <details class="dp-deal-archive" data-pagefind-ignore>
+      <summary>Archived deals ({archive.length})</summary>
+      <p>These are historical records, not current offers. The dates link to the original reports and show when we published them.</p>
+      <ul>
+        {archive.map((record) => (
+          <li>
+            <span>{record.label}</span>
+            <a href={`/deals/${record.id}/`} aria-label={`${record.dateLabel} · archived record for ${record.label}`}>
+              <time datetime={record.date}>{record.dateLabel}</time>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )}
 </BaseLayout>
 
 <script>
@@ -405,6 +439,18 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
     border-radius: 14px;
   }
   .deals-related > a { color: var(--green); font-size: 14px; }
+  .dp-deal-archive {
+    max-width: 1280px;
+    margin: 0 auto var(--dp-ui-section);
+    padding-inline: clamp(16px, 4vw, 48px);
+    font: 400 .875rem/1.5 var(--font-ui);
+    color: var(--ink-soft);
+  }
+  .dp-deal-archive summary { border-top: 1px solid var(--line); padding-block: 14px; font-weight: 650; color: var(--ink); cursor: pointer; }
+  .dp-deal-archive ul { margin: 12px 0 0; padding: 0; max-width: 50rem; }
+  .dp-deal-archive li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding-block: 4px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+  .dp-deal-archive a { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); text-decoration: underline; text-underline-offset: .2em; }
+  .dp-deal-archive :focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
   .intel-search { display: grid; gap: 6px; color: var(--ink); font-family: var(--font-ui); font-size: 13px; font-weight: 600; }
   .intel-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   .intel-grid {

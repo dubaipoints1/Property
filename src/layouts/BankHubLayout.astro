@@ -23,6 +23,7 @@ interface Props {
   hasFeeSourceProfiles?: boolean;
   /** Live salary-transfer top bonus in AED (or undefined when none). */
   topBonusAed?: number;
+  hasSalaryOffers?: boolean;
   /** Date this hub was last verified by the editorial team. */
   lastVerified?: Date;
   customerService?: {
@@ -40,6 +41,7 @@ const {
   cardCount,
   hasFeeSourceProfiles,
   topBonusAed,
+  hasSalaryOffers,
   lastVerified,
   customerService,
 } = Astro.props;
@@ -97,6 +99,7 @@ const schema = {
     <h1>{bankName}</h1>
     <p class="dp-utility-deck">{hasFeeSourceProfiles
       ? `Read ${bankName}’s published card fees. New applications are unconfirmed.`
+      : !cardCount ? `Check our ${bankName} coverage and find other UAE cards to compare.`
       : `Compare ${bankName} cards and rewards, and check whether there is a tracked salary-transfer offer.`}</p>
     <div class="dp-utility-actions">
       {hasFeeSourceProfiles ? (
@@ -106,8 +109,8 @@ const schema = {
       ) : (
         <a class="dp-ui-action dp-ui-primary" href="/cards/">Browse UAE cards</a>
       )}
-      {topBonusAed != null ? (
-        <a class="dp-ui-action dp-ui-secondary" href="#bank-salary-transfer">See salary-transfer offer</a>
+      {hasSalaryOffers ? (
+        <a class="dp-ui-action dp-ui-secondary" href="#bank-salary-transfer">See salary-transfer terms</a>
       ) : (
         <a class="dp-ui-action dp-ui-secondary" href="/salary-transfer/">Open salary tracker</a>
       )}
@@ -154,7 +157,7 @@ const schema = {
     </section>
 
     <section class="dp-bank-callout" id="bank-salary-transfer">
-      <h2 class="label">Current salary transfer offer</h2>
+      <h2 class="label">{hasSalaryOffers ? "Salary transfer terms" : "Salary transfer coverage"}</h2>
       <slot name="salary-transfer" />
     </section>
 
@@ -201,6 +204,7 @@ const schema = {
   }
   .dp-hub-mark.is-plated { background: var(--navy-pin); border-color: var(--navy-pin); }
   .dp-hub-mark img { block-size: 40px; inline-size: auto; max-inline-size: 100%; object-fit: contain; }
+  #bank-salary-transfer, #bank-cards { scroll-margin-block-start: calc(var(--dp-sticky-header-height, 120px) + 12px); }
   .dp-bank-facts.dp-metric-strip { margin: 0; padding-block: 8px 0; border-block-end: 0; }
   .dp-bank-facts.dp-metric-strip .l { margin: 0 0 4px; letter-spacing: .05em; color: var(--ink-soft); }
   .dp-bank-facts.dp-metric-strip .v { margin: 0; font-size: clamp(1.125rem, 2vw, 1.45rem); }

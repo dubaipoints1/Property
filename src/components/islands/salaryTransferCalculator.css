@@ -1,4 +1,8 @@
 .dpsc .dpsc-form { gap: 12px; }
+.dpsc .dpsc-focus { margin: 0 0 12px; font: 400 14px/1.5 var(--font-ui); }
+.dpsc .dpsc-focus a { color: var(--green); text-decoration: underline; }
+.dpsc .dpsc-row[id] { scroll-margin-block-start: calc(var(--dp-sticky-header-height, 120px) + 12px); }
+.dpsc .dpsc-row:target { outline: 2px solid var(--green); outline-offset: 2px; }
 .dpsc-rows[hidden] { display: none; }
 .dpsc-options {
   border: 1px solid var(--line);

@@ -216,6 +216,7 @@ export function welcomeBonusDisplay(
     | undefined,
 ): string {
   if (v === undefined || v === null) return "";
+  if (v === "Welcome offer pending source review.") return "Unconfirmed. Check with the bank before applying.";
   if (typeof v === "string") return v;
   if (isStructuredWelcomeBonus(v)) {
     return singleWelcomeBonusDisplay(v);
@@ -251,6 +252,7 @@ export function welcomeBonusHeadline(
     | undefined,
 ): string {
   if (v === undefined || v === null) return "";
+  if (v === "Welcome offer pending source review.") return "Unconfirmed. Check with the bank before applying.";
   if (typeof v === "string") return v;
   if (isStructuredWelcomeBonus(v)) {
     if (v.headline) return v.headline;
