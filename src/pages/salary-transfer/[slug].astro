@@ -71,6 +71,9 @@ if (props.kind === "band") {
   );
 }
 const siteUrl = siteUrlFrom(Astro.site);
+const dibXtra = props.kind === "bank" && props.bankId === "dib"
+  ? bankOffers.find((offer) => offer.id === "dib-xtra-2026")
+  : undefined;
 ---
 
 {
@@ -119,6 +122,12 @@ const siteUrl = siteUrlFrom(Astro.site);
             <BankLogo slug={props.bankId} name={props.bankName} size="md" decorative />
             <h1 class="dp-article-title">{props.bankName}</h1>
           </div>
+          {dibXtra && (
+            <div class="dp-prose" data-dib-eligibility>
+              <p><strong>Before switching:</strong> Salary transfer alone does not qualify for the XTRA joining bonus. You need an eligible Covered Card or finance facility. If you already hold one, confirm with Dubai Islamic Bank (DIB) that it counts before switching: the bank’s published terms give conflicting guidance.</p>
+              <p><a href={dibXtra.sourceUrl}>Read the DIB campaign terms</a> · <a href="/salary-transfer/">Compare listed salary offers</a></p>
+            </div>
+          )}
           <p class="dp-article-meta">
             <a href={`/salary-transfer/history/${props.bankId}/`}>
               View {props.bankName} offer history →
