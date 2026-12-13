@@ -44,6 +44,8 @@ for (const [route,proof] of [[YAS_DEAL_ROUTE,yas],[MANN_DEAL_ROUTE,mann]] as con
   const body = plain.replace(`<h2>${original}</h2>`, `<h1>Archived offer: ${original}</h1>`);
   const out=render(header+body);
   assert.throws(()=>render(header+plain),/title mismatch/);
+  const swapped = plain.replace("<h2>Related explainers</h2>", "<h1>Archived offer: Related explainers</h1>");
+  assert.throws(()=>render(header+swapped),/title drift/);
   assert.throws(()=>render(header+body.replace(`Archived offer: ${original}`, "Archived offer: Different promotion")),/title drift/);
   assert.throws(()=>render(header+body.replace("Archived offer: ","")),/title mismatch/);
   assert.ok(out.html.endsWith(body));
