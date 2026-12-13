@@ -13,9 +13,7 @@ const posts = (await getCollection("news", (p) => p.data.beat === "banking"))
 <NewsIndexLayout
   title="UAE banking & card news | DubaiPoints"
   description="UAE banking news for points collectors: card launches, salary-transfer cycles, cashback rate cuts and fee changes across the issuers we track, with original denominations and source links."
-  crumb="DubaiPoints / News / Banking"
-  heading="The banking desk."
-  deck="Card launches, salary-transfer cycles, rate cuts and fee changes across the UAE issuers we track, with the source basis linked and published denominations retained."
+  heading="Banking news"
   posts={posts}
   activeDesk="banking"
 >

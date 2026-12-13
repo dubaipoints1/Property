@@ -36,6 +36,22 @@ export function selectHomeGuides<T extends UpdatedEntry>(entries: readonly T[]):
   return orderedUnique(entries, entry => entry.data.updatedAt).slice(0, HOME_GUIDE_LIMIT);
 }
 
+type NewsItem = PublishedEntry & { data: { staleAfter?: Date } };
+
+// Select stories before looking up any photos. A passed review date stops
+// promotion; it does not prove the offer ended or remove the original story.
+export function currentReporting<T extends NewsItem>(entries: readonly T[], at: Date) {
+  return orderNews(entries).filter(({ data }) => data.publishedAt <= at
+    && (!data.staleAfter || data.staleAfter > at));
+}
+
+export function editionGuide<T extends PublishedEntry & UpdatedEntry>(
+  entries: readonly T[], at: Date, illustrated: (entry: T) => boolean,
+) {
+  const recent = selectHomeGuides(entries.filter(({ data }) => data.publishedAt <= at && data.updatedAt <= at));
+  return recent.find(illustrated) ?? recent[0];
+}
+
 export function partitionNewsEdition<T extends PublishedEntry>(entries: readonly T[]) {
   const ordered = orderNews(entries);
   return {

@@ -17,9 +17,7 @@ const posts = (await getCollection("news", (p) => p.data.beat === "hotel"))
 <NewsIndexLayout
   title="UAE hotel & loyalty news | DubaiPoints"
   description="Hotel-loyalty news for UAE residents: Marriott Bonvoy and hotel-programme changes, promotions and UAE property openings, with original denominations and source links."
-  crumb="DubaiPoints / News / Hotels"
-  heading="The hotel desk."
-  deck="Hotel-programme moves — Bonvoy promotions, devaluations and the UAE hotel scene — filtered for what actually changes a stay priced in AED."
+  heading="Hotel news"
   posts={posts}
   activeDesk="hotel"
 >

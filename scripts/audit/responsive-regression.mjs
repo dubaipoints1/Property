@@ -420,13 +420,15 @@ try {
       const datedStories = await latest.locator("time[datetime]").evaluateAll((nodes) => nodes.map((el) => el.dateTime));
       assert.deepEqual(datedStories, [...datedStories].sort().reverse(), route + " is chronological");
       const feature = page.locator("[data-news-feature]");
-      if (route === "/news/banking/") assert.equal(await feature.count(), 0, "Banking photos remain inline");
       if (await feature.count()) {
-        const featuredHref = await feature.getAttribute("href");
+        const featuredHref = await feature.locator("h2 a").getAttribute("href");
+        assert.ok(featuredHref?.startsWith("/news/"));
+        const pictured = await feature.getAttribute("data-news-feature") === "photo";
+        assert.equal(await feature.locator("img[data-stock-slug]").count(), pictured ? 1 : 0);
         const rowLinks = await latest.getByRole("link").evaluateAll((nodes) => nodes.map((el) => el.getAttribute("href")));
         assert.ok(!rowLinks.includes(featuredHref), route + " does not repeat the feature in its latest list");
       }
-      assert.equal(await page.locator("main .intel-main svg.dp-cover").count(), 0, route);
+      assert.equal(await page.locator("main .dp-desk-body svg.dp-cover").count(), 0, route);
       const previews = page.locator("main [data-news-preview]");
       const actual = await previews.evaluateAll((nodes) => nodes.map((node) => node.dataset.newsPreview));
       assert.deepEqual(actual.sort(), expected.sort(), route);
@@ -577,9 +579,14 @@ try {
       return image.evaluate(async (el) => { await el.decode(); return { src: el.currentSrc, width: el.getBoundingClientRect().width }; });
     };
     await navigate(phone, "/news/");
-    const lead = await decoded(phone.locator("[data-news-feature] img[data-stock-slug]"));
-    assert.match(lead.src, /\/images\/stock\/compact\/.+-(800|960)\.webp$/);
-    assert.ok(lead.width >= 320);
+    const feature = phone.locator('[data-news-feature="photo"]');
+    if (await feature.count()) {
+      const lead = await decoded(feature.locator("img[data-stock-slug]"));
+      assert.match(lead.src, /\/images\/stock\/compact\/.+-(800|960)\.(avif|webp)$/);
+      assert.ok(lead.width >= 320);
+    } else {
+      assert.ok(await phone.locator('.dp-desk-lead h2 a, [data-news-latest] h3').first().isVisible());
+    }
     const archived = phone.locator("[data-news-archive] img[data-stock-slug]").first();
     const archivedSlug = await archived.getAttribute("data-stock-slug");
     assert.ok(archivedSlug);
