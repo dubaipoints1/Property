@@ -25,6 +25,8 @@ Emirates NBD’s [World](https://www.emiratesnbd.com/en/cards/credit-cards/marri
 
 Rechecked [Citi’s dnata section](https://www.citibank.ae/credit-cards/promotions), [Emirates Holidays](https://www.emiratesislamic.ae/en/offers/emirates-holidays-offer), [DIB talabat](https://www.dib.ae/offers/offer-detail/talabat), the [Yas bank terms](https://cdn.emiratesnbd.com/en/assets/file/miral-bts-aug24-tnc.pdf) and all four linked park pages on 13 December. Keep the earlier park cutoff. No checkout, extension, programme valuation or bank eligibility inferred.
 
+The [Citi KFS p.2](https://www.citibank.ae/content/dam/cgcpc/ae/prelogin/www-citibank-ae/doc/pdf/kfs-cards.pdf) and [Standard Chartered item 3](https://www.sc.com/ae/important-information/credit-card-important-information-etb-etp-non-staff/) add charges to the percentage component. Their minimum rules are held from presets and defaults; retain only the existing monthly rates and label any assumed minimum. Annualised comparisons are calculated, not quoted.
+
 ## Boundaries
 
 Do not advance whole-card dates, activate collectors, change settings, record new analytics or present a source hold as a confirmed absence. No new articles. A green workflow alone is not Council approval.

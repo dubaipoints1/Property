@@ -271,7 +271,8 @@ test("actual search surface uses one Pagefind API, accessible states and text-on
   assert.match(source, /createPagefindIndexLoader\(\(indexUrl: string\) => import\(\/\* @vite-ignore \*\/ indexUrl\)\)/);
   assert.match(source, /createSearchSession\(indexLoader.load\)/);
   assert.match(source, /retry\.textContent = indexLoader\.canRetry\(\) \? "Try search again" : "Reload search"/);
-  assert.match(source, /if \(indexLoader\.canRetry\(\)\) void run\(\);[\s\S]*?else form\.submit\(\)/);
+  assert.match(source, /if \(indexLoader\.canRetry\(\)\) void run\(\);[\s\S]*?else if \(!searchShortcut\(input\.value\)\) window\.location\.assign\("\/search\/"\);[\s\S]*?else window\.location\.assign\(searchLocation\(input\.value\)\)/);
+  assert.doesNotMatch(source, /form\.submit\(|<input[^>]*\bname="q"/);
   assert.match(source, /node\.textContent = text/);
   assert.match(source, /element\("details", "dp-search-section-matches"\)/);
   assert.match(source, /Jump to \$\{item.subResults.length\} matching/);

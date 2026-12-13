@@ -113,6 +113,14 @@ test("defaults are the median rate and the modal rule, with the counts the page 
   assert.equal(median([1, 2, 3, 4]), 2.5);
 });
 
+test("rules with additional finance charges cannot become simple percentage presets", () => {
+  for (const slug of ["citi-cashback", "sc-platinum-x"]) {
+    const card = getActiveCards().find(c => c.slug === slug)!;
+    assert.equal(card.minPayment, "Pending source review");
+    assert.equal(parseMinPaymentRule(card.minPayment), null);
+  }
+});
+
 test("the live defaults exist and are plausible UAE card rates", () => {
   const rate = defaultMonthlyRate(getActiveCards());
   assert.ok(rate && rate.sampleSize >= 10, "at least ten cards publish a monthly rate");

@@ -76,8 +76,9 @@ const withRule = all.filter((c) => parseMinPaymentRule(c.minPayment) !== null).l
         These are estimates from the rate and rule you set. Your statement's
         figures decide: banks round differently, charge interest from the
         transaction date once a balance is carried, and add late-payment and
-        cash-advance charges this tool leaves out. Paying in full by the due
-        date costs nothing at all.
+        cash-advance charges this tool leaves out. Check the rate and minimum
+        on your statement. Some issuers add charges to the minimum, which
+        this illustration cannot model.
       </p>
     </div>
 
@@ -104,8 +105,9 @@ const withRule = all.filter((c) => parseMinPaymentRule(c.minPayment) !== null).l
           <>
             The default minimum-payment rule, <strong>{minDefault.percent}% of the
             balance or AED {minDefault.floorAED.toLocaleString("en-GB")}, whichever is
-            higher</strong>, is the most common rule among the {withRule} cards that
-            publish one: {minDefault.percentMatches} of {minDefault.percentTotal} state
+            higher</strong>, combines the most common percentage and floor
+            in our sample of {withRule} usable rules. Of these,
+            {minDefault.percentMatches} of {minDefault.percentTotal} state
             that percentage and {minDefault.floorMatches} of {minDefault.floorTotal} that
             floor. The rule is read from each card's wording by a fixed pattern,
             never by a language model; a wording the pattern cannot read is left
@@ -126,7 +128,8 @@ const withRule = all.filter((c) => parseMinPaymentRule(c.minPayment) !== null).l
         clearing rather than run for fifty years.
       </p>
       <p>
-        The annual figure banks quote is the monthly rate times twelve. The
+        We multiply the monthly rate by twelve for a simple comparison.
+        This is not the bank’s quoted annual rate. The
         compounded figure, (1 + r)<sup>12</sup> − 1, is what the same rate
         costs over a year if nothing is paid; both are shown.
       </p>
@@ -137,8 +140,8 @@ const withRule = all.filter((c) => parseMinPaymentRule(c.minPayment) !== null).l
           <tr>
             <th>Card</th>
             <th class="num">Monthly</th>
-            <th class="num">Annual, as quoted</th>
-            <th>Published minimum payment</th>
+            <th class="num">Monthly rate × 12</th>
+            <th>Minimum used for this card</th>
           </tr>
         </thead>
         <tbody>
@@ -147,7 +150,7 @@ const withRule = all.filter((c) => parseMinPaymentRule(c.minPayment) !== null).l
               <td><a href={`/cards/${c.slug}/`}>{c.name}</a> <small>{c.bank}</small></td>
               <td class="num">{c.monthly.toFixed(2)}%</td>
               <td class="num">{nominalAnnualPct(c.monthly).toFixed(1)}%</td>
-              <td>{c.minPaymentText ?? "—"}</td>
+              <td>{c.minPayment ? c.minPaymentText : "Example only: check your statement"}</td>
             </tr>
           ))}
         </tbody>

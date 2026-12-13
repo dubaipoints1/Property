@@ -162,7 +162,7 @@ export default function InterestPayoffCalculator({ cards, rateDefault, minDefaul
           <div class="dp-ipc-inline">
             <input id="ipc-rate" class="dp-ui-field" type="number" min={0} max={20} step={0.01} value={rate} onInput={(e) => setRate(Math.max(0, num(e)))} />
             <span class="dp-ipc-hint">
-              = {nominalAnnualPct(rate).toFixed(1)}% a year as quoted; {effectiveAnnualPct(rate).toFixed(1)}% compounded
+              = {nominalAnnualPct(rate).toFixed(1)}% (monthly × 12); {effectiveAnnualPct(rate).toFixed(1)}% compounded
             </span>
           </div>
         </div>
@@ -184,7 +184,8 @@ export default function InterestPayoffCalculator({ cards, rateDefault, minDefaul
         <header class="dp-calc-results-head">
           <h2>{result.clears ? "What it costs" : result.stopReason === "limit" ? "Beyond the forecast period" : "This payment does not reduce the balance"}</h2>
           {edited ? <p class="dp-ipc-hint">Using your edited figures.</p>
-            : selected && !selected.minPayment && mode === "minimum" && <p class="dp-ipc-hint">Illustration using the site default, not a confirmed minimum for this card.</p>}
+            : selected && !selected.minPayment && <p class="dp-ipc-hint">The minimum-payment example uses the site default, not a confirmed rule for this card. Check your statement.</p>}
+          {!edited && selected?.minPayment?.floorAED === null && <p class="dp-ipc-hint">No cash minimum confirmed. The minimum-payment example uses no floor. Check your statement.</p>}
           <p class="dp-ipc-basis">{rate}% monthly interest · {mode === "minimum" ? `${minPct}% of balance or ${fmtAED(minFloor)}, whichever is higher` : `${fmtAED(fixed)} fixed monthly payment`}</p>
           <p class="dp-calc-results-sub">
             {result.clears
