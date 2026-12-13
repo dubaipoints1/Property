@@ -3,6 +3,11 @@ import { orderNews } from "./homeNews";
 type ReportingEntry = { id: string; data: { publishedAt: Date; staleAfter?: Date } };
 const FEATURE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1_000;
 
+export function withinFeatureWindow(publishedAt: Date, at: Date) {
+  const age = at.getTime() - publishedAt.getTime();
+  return age >= 0 && age <= FEATURE_MAX_AGE_MS;
+}
+
 export function selectHomeReporting<T extends ReportingEntry>(
   entries: readonly T[],
   buildAt: Date,
@@ -16,7 +21,7 @@ export function selectHomeReporting<T extends ReportingEntry>(
   const ordered = orderNews(entries).filter(entry => entry.data.publishedAt.getTime() <= buildTime);
   // An illustrated feature may lead the shelf, not the publication order.
   // Never promote an old or expired article just to show a photograph.
-  const featured = ordered.find(entry => buildTime - entry.data.publishedAt.getTime() <= FEATURE_MAX_AGE_MS
+  const featured = ordered.find(entry => withinFeatureWindow(entry.data.publishedAt, buildAt)
     && (!entry.data.staleAfter || buildTime < entry.data.staleAfter.getTime())
     && hasPhoto(entry));
   const lead = featured ?? ordered[0];

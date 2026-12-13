@@ -2,58 +2,60 @@
 import { newsRecheckFor } from "~/data/newsRechecks";
 // NewsIndexLayout — shared shell for /news/ and the per-desk indexes
 // (/news/banking/, /news/airlines/, /news/hotels/).
-//
-// Editorial Utility: a chronological briefing plus one recent photo
-// feature when the desk owns a suitable manifest-tracked photograph.
-
 import type { CollectionEntry } from "astro:content";
-import { collectionPageGraph, breadcrumbGraph, siteUrlFrom } from "~/lib/schema";
+import { collectionPageGraph, siteUrlFrom } from "~/lib/schema";
 import BaseLayout from "~/layouts/BaseLayout.astro";
-import NewsListingVisual from "~/components/NewsListingVisual.astro";
+import HomeEditionPhoto from "~/components/HomeEditionPhoto.astro";
 import NewsStoryRow from "~/components/NewsStoryRow.astro";
-import { stagePhoto } from "~/lib/stage";
+import { hasPhoto, listingPhoto } from "~/lib/editionPhotos";
+import { withinFeatureWindow } from "~/lib/homeReporting";
 import { getCollection } from "astro:content";
-import { partitionNewsEdition, newsDeskLabel } from "~/lib/homeNews";
+import { partitionNewsEdition, newsDeskLabel, newsCategoryLabel as formatCategory, currentReporting } from "~/lib/homeNews";
 
 interface Props {
   /** <title> for the page. */
   title: string;
   /** Meta description. */
   description: string;
-  /** Breadcrumb line, e.g. "DubaiPoints / News / Airlines". */
-  crumb: string;
   /** Page H1. */
   heading: string;
-  /** Deck paragraph under the H1. */
-  deck: string;
   /** Pre-filtered, pre-sorted (newest first) news entries to render. */
   posts: CollectionEntry<"news">[];
   /** Which desk tab is active. */
   activeDesk: "all" | "banking" | "airline" | "hotel";
 }
 
-const { title, description, crumb, heading, deck, posts, activeDesk } =
+const { title, description, heading, posts, activeDesk } =
   Astro.props;
 
-const guides = (await getCollection("guides")).sort(
+const now = new Date();
+const guides = (await getCollection("guides")).filter(item => item.data.publishedAt <= now && item.data.updatedAt <= now).sort(
   (a, b) => b.data.updatedAt.getTime() - a.data.updatedAt.getTime(),
 );
 
 const fmt = (d: Date) =>
   d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
-const edition = partitionNewsEdition(posts);
-// Lead with a photograph (owner direction, 16 November 2026): the newest
-// story in this edition that owns a manifest-tracked photo leads the page,
-// so the desk never opens as a wall of headlines. Every other story keeps
-// its chronological place, and each row still carries its own date.
+const edition = partitionNewsEdition(posts.filter(post => post.data.publishedAt <= now));
 const first = edition.current[0];
-const featured = edition.current.find((p) => !p.data.textLed && stagePhoto(`news-${p.id}`));
-const featureIsLatest = Boolean(featured) && featured === first;
-const featureReview = featured && newsRecheckFor(featured.id, featured.data);
-const rest = edition.current.filter((p) => p !== featured);
-const latest = featured ? rest.slice(0, 2) : rest;
-const more = featured ? rest.slice(2) : [];
+// Never promote old copy just to fill a picture slot. If the first story
+// is due a recheck, leave it in the chronological list with its review label.
+const featured = first && withinFeatureWindow(first.data.publishedAt, now)
+  ? currentReporting([first], now)[0] : undefined;
+const photo = featured && listingPhoto(featured.id);
+// A photo on a separate guide is never presented as evidence of a news event.
+const topic = featured?.data.beat;
+const guide = !photo && featured && guides.find(item => {
+  const refs = item.data.relatedPrograms.map(ref => ref.id);
+  const matches = topic === "banking" ? item.data.relatedCards.length > 0 && !refs.length
+    : topic === "hotel" ? refs.some(id => ["marriott-bonvoy", "hilton-honors", "accor-all", "world-of-hyatt", "ihg-one-rewards"].includes(id))
+    : topic === "airline" ? refs.some(id => ["skywards", "etihad-guest", "air-arabia-airrewards", "qatar-privilege-club", "saudia-alfursan"].includes(id))
+    : true;
+  return matches && hasPhoto(`guide-${item.id}`);
+});
+const rest = edition.current.filter(post => post !== featured);
+const latest = featured ? rest.slice(0, 3) : rest;
+const more = featured ? rest.slice(3) : [];
 const { earlier, archive } = edition;
 const olderCount = earlier.length + archive.length;
 const oldest = archive.at(-1) ?? earlier.at(-1);
@@ -66,11 +68,6 @@ const tabs: Array<{ label: string; href: string; key: Props["activeDesk"] }> = [
   { label: "Airlines", href: "/news/airlines/", key: "airline" },
   { label: "Hotels", href: "/news/hotels/", key: "hotel" },
 ];
-
-const formatCategory = (c: string) =>
-  c.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-
-const searchInputId = `news-search-input-${activeDesk}`;
 
 // Per-desk RSS: each desk index advertises its own feed, so a reader who
 // only wants one beat can subscribe to exactly that (2026-07-27 council
@@ -98,72 +95,56 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
     title={feedLabel}
     href={feedHref}
   />
-  <header class="intel-pagehead" id="news-edition-top">
-    <div class="intel-pagehead-inner">
-      <div class="crumb">{crumb}</div>
-      <h1>{heading}</h1>
-      <p>{deck}</p>
-
-      <div class="intel-tools">
-        <nav class="intel-tabs" aria-label="News desks">
-          {tabs.map((t) => <a href={t.href} class="dp-ui-filter" aria-current={t.key === activeDesk ? "page" : undefined}>{t.label}</a>)}
-        </nav>
-        <div class="intel-tools-end">
-          <a class="intel-feed dp-ui-action dp-ui-secondary" href={feedHref} aria-label="RSS feed for this desk">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
-              <circle cx="6.2" cy="17.8" r="2.2"/>
-              <path d="M4 10.2v3.1c3.7 0 6.7 3 6.7 6.7h3.1c0-5.4-4.4-9.8-9.8-9.8z"/>
-              <path d="M4 4v3.1c7.1 0 12.9 5.8 12.9 12.9H20C20 11.2 12.8 4 4 4z"/>
-            </svg>
-            <span class="intel-feed-text">RSS</span>
-          </a>
-          <form class="intel-search" action="/search/" method="get" role="search" aria-label="Site search from the news desk">
-            <label class="intel-search-label" for={searchInputId}>Search DubaiPoints</label>
-            <input
-              id={searchInputId}
-              class="dp-ui-field"
-              type="search"
-              name="q"
-              placeholder="Search DubaiPoints"
-              autocomplete="off"
-            />
-            <button class="dp-ui-action dp-ui-secondary intel-search-submit" type="submit" aria-label="Search">
-              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <circle cx="9" cy="9" r="6"/>
-                <line x1="13.5" y1="13.5" x2="17.5" y2="17.5" stroke-linecap="round"/>
-              </svg>
-            </button>
-          </form>
-        </div>
+  <div class="dp-desk">
+    <header id="news-edition-top">
+      <div class="dp-desk-heading">
+        <h1>{heading}</h1>
+        <a class="dp-desk-feed" href={feedHref} aria-label="RSS feed for this desk">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true">
+            <circle cx="6.2" cy="17.8" r="2.2"/>
+            <path d="M4 10.2v3.1c3.7 0 6.7 3 6.7 6.7h3.1c0-5.4-4.4-9.8-9.8-9.8z"/>
+            <path d="M4 4v3.1c7.1 0 12.9 5.8 12.9 12.9H20C20 11.2 12.8 4 4 4z"/>
+          </svg>
+          RSS
+        </a>
       </div>
-    </div>
-  </header>
+      <nav class="dp-desk-tabs" aria-label="News desks">
+        {tabs.map(t => <a href={t.href} aria-current={t.key === activeDesk ? "page" : undefined}>{t.label}</a>)}
+      </nav>
+    </header>
 
-  <div class="intel-grid">
-    <div class:list={["intel-main", { "has-feature": Boolean(featured), "feature-is-latest": Boolean(featured) }]}>
-      {posts.length === 0 ? (
+    <div class:list={["dp-desk-body", { "with-feature": (photo || guide) && latest.length }]}>
+      {edition.total === 0 ? (
         <section class="news-empty">
           <slot name="empty" />
         </section>
       ) : (
         <>
           {featured && (
-            <a href={`/news/${featured.id}/`} class="intel-featured" data-news-feature>
-              <NewsListingVisual id={featured.id} featured />
-              <div class="intel-featured-body">
-                <span class="intel-featured-top">
-                  <span class="intel-featured-eyebrow">{featureReview?.label ?? (featureIsLatest ? "Latest news" : "Featured story")} · {formatCategory(featured.data.category)}</span>
-                  <time class="intel-date" datetime={featured.data.publishedAt.toISOString()}>{fmt(featured.data.publishedAt)}</time>
-                </span>
-                <h2>{featured.data.title}</h2>
-                <p>{featureReview?.note ?? featured.data.description}</p>
-              </div>
-            </a>
+            <div>
+              <article class="dp-desk-lead" data-news-feature={photo ? "photo" : "text"}>
+                {photo && <HomeEditionPhoto slug={photo.slug} caption={photo.caption} priority
+                  sizes="(max-width: 819px) calc(100vw - 32px), (max-width: 1280px) 56vw, 704px" />}
+                <div class="dp-desk-meta">
+                  <span>{featured.data.category === "news" && featured.data.beat ? newsDeskLabel(featured.data.beat) : formatCategory(featured.data.category)}</span>
+                  <time datetime={featured.data.publishedAt.toISOString()}>{fmt(featured.data.publishedAt)}</time>
+                </div>
+                <h2><a href={`/news/${featured.id}/`}>{featured.data.title}</a></h2>
+                {!photo && <p>{featured.data.description}</p>}
+              </article>
+              {guide && <aside class="dp-desk-guide">
+                <HomeEditionPhoto slug={`guide-${guide.id}`} sizes="(max-width: 600px) 30vw, 156px" />
+                <div>
+                  <div class="dp-desk-meta"><span>Guide</span><time datetime={guide.data.updatedAt.toISOString()}>{fmt(guide.data.updatedAt)}</time></div>
+                  <h2><a href={`/guides/${guide.id}/`}>{guide.data.title}</a></h2>
+                </div>
+              </aside>}
+            </div>
           )}
 
           {latest.length > 0 && (
             <section class="dp-news-latest" aria-labelledby="news-latest-heading" data-news-latest>
-              <h2 class="dp-news-section-heading" id="news-latest-heading">{featureIsLatest ? "Also in the news" : "Latest news"}</h2>
+              <h2 class="dp-news-section-heading" id="news-latest-heading">{featured ? "Also in the news" : "Latest news"}</h2>
               <ol>{latest.map((post) => <NewsStoryRow post={post} />)}</ol>
             </section>
           )}
@@ -195,7 +176,7 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
       )}
     </div>
 
-    {posts.length === 0 && guides.length > 0 && (
+    {edition.total === 0 && guides.length > 0 && (
     <aside class="intel-aside">
         <nav class="intel-trending" aria-label="From the guides desk">
           <div class="dp-rail-heading">From the guides desk</div>
@@ -214,106 +195,58 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
 
 <style>
   #news-latest-heading { scroll-margin-block-start: calc(var(--dp-sticky-header-height, 102px) + 16px); }
-  .intel-pagehead {
-    padding: clamp(24px, 4vw, 44px) clamp(16px, 3vw, 32px) clamp(16px, 3vw, 28px);
-    border-bottom: 1px solid var(--line);
-    background: var(--paper);
-  }
-  .intel-pagehead-inner { max-width: var(--container-listing); margin-inline: auto; }
-  .intel-pagehead .crumb {
-    margin-block-end: 10px;
-    color: var(--green);
-    font: 700 .6875rem/1.4 var(--font-ui);
-    letter-spacing: .14em;
-    text-transform: uppercase;
-  }
-  .intel-pagehead h1 {
-    margin: 0 0 8px;
+  .dp-desk {
+    width: min(calc(100% - clamp(32px, 7vw, 88px)), 1200px);
+    margin-inline: auto;
+    padding-block: clamp(12px, 2.4vw, 28px) 48px;
     color: var(--ink);
-    font: 550 clamp(2rem, 5vw, 3.5rem)/1.06 var(--font-display);
-    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
   }
-  .intel-pagehead p {
-    max-width: 65ch;
-    margin: 0 0 clamp(14px, 2.5vw, 24px);
-    color: var(--ink-soft);
-    font-size: .9375rem;
-    line-height: 1.5;
+  #news-edition-top { scroll-margin-block-start: calc(var(--dp-sticky-header-height, 102px) + 12px); }
+  .dp-desk-heading, .dp-desk-tabs, .dp-desk-feed, .dp-desk-tabs a { display: flex; align-items: center; }
+  .dp-desk-heading { gap: 12px; justify-content: space-between; }
+  .dp-desk h1 { margin: 0; font: 560 clamp(2rem, 5vw, 3.6rem)/1.08 var(--font-display); letter-spacing: -.04em; }
+  .dp-desk-feed, .dp-desk-tabs a {
+    min-height: 44px; min-width: 44px; justify-content: center; gap: 5px; color: var(--ink-soft);
+    text-decoration: none; font: 610 clamp(.8rem, 3.55vw, .94rem)/1.25 var(--font-ui);
   }
-  .intel-tools,
-  .intel-tabs,
-  .intel-tools-end { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .intel-tools { justify-content: space-between; gap: 10px 18px; }
-  .intel-search { display: flex; gap: 6px; min-width: 0; }
-  .intel-search-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+  .dp-desk-feed { font-size: .76rem; }
+  .dp-desk-tabs { gap: 0 clamp(12px, 4.5vw, 36px); flex-wrap: wrap; border-bottom: 1px solid var(--line); }
+  .dp-desk-tabs a { position: relative; }
+  .dp-desk-tabs a[aria-current] { color: var(--green); font-weight: 730; }
+  .dp-desk-tabs a[aria-current]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--green); }
+  .dp-desk header a:hover, :is(.dp-desk-guide, .dp-desk-lead) h2 a:hover { color: var(--green); text-decoration: underline; text-underline-offset: .18em; }
+  .dp-desk header a:focus-visible, .dp-desk-lead:has(h2 a:focus-visible) { outline: 2px solid var(--green); outline-offset: 3px; }
+  .dp-desk-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: clamp(14px, 2.5vw, 28px); }
+  .dp-desk-guide {
+    display: grid; align-items: center; gap: 16px; grid-template-columns: min(32%, 156px) minmax(0, 1fr);
+    padding-top: 18px; margin-top: 20px; border-top: 1px solid var(--line);
   }
-  .intel-search input { width: min(26vw, 260px); }
-  .intel-search-submit { min-inline-size: var(--dp-ui-control); }
-
-  .intel-grid {
-    max-width: var(--container-listing);
-    margin: clamp(18px, 3vw, 36px) auto var(--dp-ui-section);
-    padding-inline: clamp(16px, 3vw, 32px);
-  }
-  .intel-main { min-width: 0; display: grid; gap: var(--dp-ui-gap); }
-  .dp-news-latest,
-  .dp-news-more { min-width: 0; }
+  .dp-desk-guide h2 { margin: 6px 0 0; font: 550 clamp(1.15rem, 2vw, 1.55rem)/1.12 var(--font-display); }
+  .dp-desk-guide, .dp-desk-lead { position: relative; isolation: isolate; }
+  .dp-desk-lead[data-news-feature="text"] h2 { max-width: 35ch; }
+  .dp-desk-body:not(.with-feature) { max-width: 880px; }
+  :is(.dp-desk-guide, .dp-desk-lead) :global(figure) { margin: 0 0 12px; }
+  :is(.dp-desk-guide, .dp-desk-lead) :global(.dp-photo-frame) { display: block; aspect-ratio: 1.8; overflow: clip; background: var(--shade-1); }
+  :is(.dp-desk-guide, .dp-desk-lead) :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  :is(.dp-desk-guide, .dp-desk-lead) :global(figcaption) { position: relative; z-index: 2; color: var(--ink-soft); padding-top: 5px; font: 450 .7rem/1.4 var(--font-ui); }
+  :is(.dp-desk-guide, .dp-desk-lead) :global(figcaption p) { display: inline; color: inherit; font: inherit; margin: 0; }
+  :is(.dp-desk-guide, .dp-desk-lead) :global(figcaption a) { text-decoration: underline; color: inherit; }
+  .dp-desk .dp-desk-guide :global(.dp-photo-frame) { aspect-ratio: 1.25; }
+  .dp-desk .dp-desk-guide :global(figure) { margin: 0; }
+  .dp-desk-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--green); font: 680 .76rem/1.4 var(--font-ui); }
+  .dp-desk-meta time { color: var(--ink-soft); font-weight: 500; }
+  .dp-desk-lead h2 { margin: 6px 0 0; font: 560 clamp(1.8rem, 3.7vw, 3rem)/1.05 var(--font-display); letter-spacing: -.03em; text-wrap: pretty; }
+  :is(.dp-desk-guide, .dp-desk-lead) h2 a { color: inherit; text-decoration: none; }
+  :is(.dp-desk-guide, .dp-desk-lead) h2 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+  .dp-desk-lead > p { margin: 12px 0 0; color: var(--ink-soft); line-height: 1.5; max-width: 58ch; }
+  .dp-news-more, .dp-news-history { grid-column: 1 / -1; }
   .dp-news-latest ol, .dp-news-more ol { list-style: none; margin: 0; padding: 0; }
-  .dp-news-section-heading {
-    margin: 0;
-    padding-bottom: 9px;
-    border-bottom: 1px solid var(--line);
-    color: var(--green);
-    font: 700 .875rem/1.35 var(--font-ui);
-    letter-spacing: .09em;
-    text-transform: uppercase;
+  .dp-news-section-heading { color: var(--green); font: 680 .74rem/1.4 var(--font-ui); text-transform: uppercase; letter-spacing: .09em; margin: 0; padding-top: 14px; border-top: 1px solid var(--line); }
+  @media (min-width: 820px) {
+    .dp-desk-body.with-feature { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 28px clamp(24px, 3vw, 42px); }
+    .with-feature .dp-news-latest .dp-news-section-heading { padding: 0; border: none; }
   }
-  .intel-featured {
-    display: block;
-    align-self: start;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    color: inherit;
-    background: var(--paper);
-    text-decoration: none;
-  }
-  .intel-featured:hover { border-color: var(--green); }
-  .intel-featured:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
-  .intel-featured :global(.intel-featured-image) {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 2 / 1;
-    object-fit: cover;
-    border-bottom: 1px solid var(--line);
-  }
-  .intel-featured-body { display: grid; gap: 7px; padding: clamp(14px, 2.4vw, 24px); }
-  .intel-featured-top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    color: var(--ink-soft);
-    font: 650 .75rem/1.35 var(--font-ui);
-  }
-  .intel-featured-eyebrow { color: var(--green); }
-  .intel-featured h2 {
-    margin: 0;
-    color: var(--ink);
-    font: 550 clamp(1.375rem, 3vw, 2.125rem)/1.12 var(--font-display);
-    letter-spacing: -.025em;
-    text-wrap: pretty;
-  }
-  .intel-featured:hover h2 { color: var(--green); text-decoration: underline; text-underline-offset: .15em; }
-  .intel-featured p { margin: 0; color: var(--ink-soft); font-size: .9375rem; line-height: 1.5; }
   .dp-news-history { border-block-start: 2px solid var(--line); padding-block-start: clamp(22px, 3vw, 32px); }
   .dp-news-history-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 20px; }
   .dp-news-history-heading h2 { margin: 0; color: var(--ink); font: 550 clamp(1.5rem, 3vw, 2rem)/1.1 var(--font-display); }
@@ -335,33 +268,6 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
   .dp-news-archive[open] > summary .dp-news-archive-closed { display: none; }
   .dp-news-archive-range { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; padding-block: 16px 6px; border-block-start: 1px solid var(--line-soft); margin-block-start: 14px; }
   .dp-news-archive-range p { margin: 0; max-inline-size: 48ch; color: var(--ink-soft); font-size: .8125rem; line-height: 1.5; }
-  @media (min-width: 820px) {
-    .intel-main.has-feature { grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr); align-items: start; }
-    .intel-main.feature-is-latest { grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); }
-    .dp-news-more, .dp-news-history { grid-column: 1 / -1; }
-  }
-  @media (max-width: 640px) {
-    .intel-tabs { gap: 6px; }
-    .intel-tabs .dp-ui-filter { font-size: .8125rem; padding-inline: .7em; }
-    .intel-tools-end { width: 100%; flex-wrap: nowrap; }
-    .intel-search { flex: 1; }
-    .intel-search input { flex: 1; width: 0; }
-    .intel-featured p {
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-      overflow: hidden;
-    }
-  }
-
-  /* Empty desks supply their own copy through the named slot. */
-  .news-empty,
-  .intel-aside {
-    padding: clamp(16px, 3vw, 30px);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--paper);
-  }
   .news-empty { display: grid; gap: 12px; }
   .news-empty :global(.news-empty-eyebrow) { color: var(--green); font: 700 .75rem/1.35 var(--font-ui); }
   .news-empty :global(h2) { margin: 0; font: 550 clamp(1.5rem, 3vw, 2.25rem)/1.15 var(--font-display); }

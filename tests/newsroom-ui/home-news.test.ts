@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { parse } from "@astrojs/compiler";
 import {
   selectHomeNews, selectHomeGuides, orderNews, partitionNewsEdition,
-  newsDeskLabel, newsCategoryLabel,
+  newsDeskLabel, newsCategoryLabel, currentReporting, editionGuide,
 } from "../../src/lib/homeNews.ts";
 
 const news = (id: string, day: number, updatedDay = day, photo = false) => ({
@@ -104,7 +104,7 @@ test("one static Photo Edition news section keeps its anchor and all reading ind
   const grid = find(latest[0], node => node.name === "div" && node.attributes?.some(attribute => attribute.name === "class" && attribute.value === "dp-photo-newsgrid") === true);
   assert.equal(grid.length, 1);
   assert.equal(find(grid[0], node => node.name === "HomeEditionPhoto" && has(node, "priority")).length, 1);
-  assert.equal(find(grid[0], node => node.name === "article").length, 4);
+  assert.equal(find(grid[0], node => node.name === "article").length, 3);
   assert.equal(find(grid[0], node => has(node, "data-editorial-track")).length, 0);
   assert.doesNotMatch(strip, /overflow-x|scroll-snap-type|tabindex="0"/);
   assert.doesNotMatch(strip, /is-pending|client:|autoplay|setInterval|scrollIntoView|<video\b/);
@@ -116,11 +116,10 @@ test("one static Photo Edition news section keeps its anchor and all reading ind
   const picture = readFileSync("src/components/HomeEditionPicture.astro", "utf8");
   assert.match(picture, /loading=\{priority \? "eager" : "lazy"\}/);
   assert.match(picture, /delivery="feature"/);
-  assert.match(strip, /const cardSrcset = cardArt && cardArtSrcset\(cardSlug, cardArt\)/);
-  assert.match(strip, /candidate\.endsWith\(" 360w"\)/);
-  assert.match(strip, /<source media="\(max-width: 480px\)" srcset=\{phoneCardThumb\}/);
-  assert.match(strip, /<img src=\{`\/\$\{card\.art\.file\}`\} srcset=\{cardSrcset\}/,
-    "the same responsive issuer image remains available at larger viewports");
+  assert.match(strip, /currentReporting\(allNews, now\)/);
+  assert.match(strip, /editionGuide\(allGuides, now,/);
+  assert.match(strip, /newsRows\.map\(/);
+  assert.doesNotMatch(strip, /dp-photo-pair|emirates-nbd-u-by-emaar|localCover|flightPicked/);
   assert.equal(find(root, node => node.name === "HomeJourneyHero").length, 0);
   assert.doesNotMatch(readFileSync("src/lib/homeNews.ts", "utf8"), /Date\.now|new Date\(/, "selection must not manufacture fresh dates");
 });
@@ -145,4 +144,22 @@ test("archive source exposes original-date preview before native closed details 
   assert.doesNotMatch(source, /<script|onclick=|on:click|client:/, "archive uses native keyboard/no-JS behaviour");
   const visual = readFileSync("src/components/NewsListingVisual.astro", "utf8");
   assert.match(visual, /loading=\{featured \? "eager" : "lazy"\}/);
+});
+
+test("lead selection ignores imagery and excludes future and review-due posts without losing the archive", () => {
+  const now = news("today", 10).data.publishedAt;
+  const posts = [news("old-photo", 6, 10, true), news("today", 10), news("scheduled", 11),
+    { id: "due", data: { ...news("due", 9).data, staleAfter: now } }];
+  assert.deepEqual(currentReporting(posts, now).map(p => p.id), ["today", "old-photo"]);
+  assert.equal(currentReporting(posts, news("past", 2).data.publishedAt).length, 0);
+  assert.equal(partitionNewsEdition(posts).total, 4);
+});
+
+test("guide slot follows real updates, including a lone text-only guide and empty editions", () => {
+  const now = news("today", 10).data.publishedAt;
+  const entries = [guide("next", 11), guide("new", 10), guide("old", 4)];
+  assert.equal(editionGuide(entries, now, () => true)?.id, "new");
+  assert.equal(editionGuide(entries, now, g => g.id === "old")?.id, "old");
+  assert.equal(editionGuide([entries[1]], now, () => false)?.id, "new");
+  assert.equal(editionGuide([], now, () => true), undefined);
 });
