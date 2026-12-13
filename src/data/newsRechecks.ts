@@ -1,0 +1,240 @@
+import { isNewsSourceReviewDue } from "../lib/newsSourceReview.mjs";
+
+// Dated, individual editorial judgements. Do not infer expiry from a review date.
+// Evidence: .council/research/2026-12/2026-12-13-news-rechecks.md
+export const reviewLabels = {
+  ended: "Ended",
+  record: "Background",
+  dates: "Date check",
+  schedule: "Timetable check",
+  correction: "Correction",
+  unconfirmed: "Terms not confirmed",
+} as const;
+
+type Review = { deadline: string; kind: keyof typeof reviewLabels; note: string };
+export const newsRechecks: Readonly<Record<string, Review>> = {
+  "air-arabia-sharjah-amman-city-airport-four-weekly-15-november": {
+    deadline: "2026-11-30", kind: "schedule",
+    note: "Air Arabia announced flights to Amman City (ADJ), not Queen Alia (AMM). Check the airport code and departure time on your ticket before arranging a pickup.",
+  },
+  "uae-card-change-log-citi-cash-back-application-route": {
+    deadline: "2026-12-04", kind: "record",
+    note: "This is a November comparison, not a current quote. Check the offer on your application page separately from the spending test for waiving the renewal fee.",
+  },
+  "abu-dhabi-maritime-heritage-festival-2026-times-tickets": {
+    deadline: "2026-11-29", kind: "ended",
+    note: "The Corniche festival ended on 29 November. Its shuttle and ticket arrangements were for that edition only.",
+  },
+  "accor-black-friday-overseas-hotels-no-uae-2026": {
+    deadline: "2026-12-01", kind: "ended",
+    note: "Our original report put the booking deadline at 1 December. UAE hotels were not included. A later stay date does not reopen the sale.",
+  },
+  "adib-talabat-eid-al-etihad-app-card-checkout-2026": {
+    deadline: "2026-12-06", kind: "ended",
+    note: "Abu Dhabi Islamic Bank marks this talabat offer as expired. Do not increase your basket to try to trigger the old code.",
+  },
+  "aeroplan-points-expiry-resumes-november-2026": {
+    deadline: "2026-11-29", kind: "correction",
+    note: "We previously said 30 November. Air Canada dates its inactivity policy to 29 November. Check your own account before moving points.",
+  },
+  "air-arabia-egypt-cairo-al-ain-december-flights": {
+    deadline: "2026-12-02", kind: "schedule",
+    note: "For a departure just after midnight, check which evening you need to leave for the airport. The launch timetable does not guarantee seats.",
+  },
+  "ajman-almurabbaa-free-festival-separate-tarab-ticket-2026": {
+    deadline: "2026-12-11", kind: "dates",
+    note: "The concert was on 11 December. The organiser listed free festival entry through 14 December, separately from the concert ticket.",
+  },
+  "al-ain-thuraya-festival-exhibition-museum-oasis-passes-2026": {
+    deadline: "2026-12-06", kind: "ended",
+    note: "The festival ended on 6 December. Its combined pass does not establish what a museum or oasis ticket includes on another date.",
+  },
+  "al-hilal-15000-salary-campaign-quietly-ended": {
+    deadline: "2026-11-30", kind: "ended",
+    note: "The bank’s campaign terms ended on 4 August. The page remaining online does not make a new salary transfer eligible.",
+  },
+  "al-hilal-sharaf-dg-december-card-direct-2026": {
+    deadline: "2026-12-12", kind: "dates",
+    note: "Al Hilal lists a window from 5 December to 31 January. Check card and product restrictions before paying, especially if you used an earlier offer.",
+  },
+  "all-accor-hotel-sale-uae-15-percent-prepaid-book-by-1-december": {
+    deadline: "2026-12-11", kind: "ended",
+    note: "Accor closed Stay For More bookings on 11 December. The later stay deadline applies to reservations already made.",
+  },
+  "atlantis-the-palm-black-friday-room-park-tickets-2026": {
+    deadline: "2026-11-29", kind: "correction",
+    note: "We originally reported a 29 November deadline. The resort now lists 4 December as the last booking day. Both dates have passed.",
+  },
+  "avani-ibn-battuta-black-friday-room-upgrade-2026": {
+    deadline: "2026-12-01", kind: "ended",
+    note: "Our original report put the upgrade deadline at 1 December. The hotel’s separate Stay Longer rate does not establish a free upgrade.",
+  },
+  "cash-or-miles-emirates-three-quotes": {
+    deadline: "2026-12-05", kind: "record",
+    note: "The fares in this example are hypothetical. Compare cash, Cash+Miles and a Classic Reward for the same flight, including the charges due in cash.",
+  },
+  "dib-emirates-islamic-agreement-cardholders-2026": {
+    deadline: "2026-12-04", kind: "record",
+    note: "The banks announced an agreement, not a change to your card. Use your issuer’s payment instructions unless it tells you otherwise.",
+  },
+  "difc-icd-brookfield-place-festive-market-2026": {
+    deadline: "2026-12-12", kind: "ended",
+    note: "The market ended on 12 December. The outdoor screening and age restrictions were specific to that programme.",
+  },
+  "dubai-3-day-super-sale-eid-extension-november-2026": {
+    deadline: "2026-12-03", kind: "ended",
+    note: "Visit Dubai lists 3 December as the end of the extension. Check the shop’s current price, not the November campaign discount.",
+  },
+  "dubai-eid-al-etihad-2026-city-walk-bluewaters": {
+    deadline: "2026-12-03", kind: "ended",
+    note: "These were Eid events, not a recurring waterfront timetable. Check the event calendar for your actual date.",
+  },
+  "dubai-eid-al-etihad-metro-and-public-parking-2026": {
+    deadline: "2026-12-04", kind: "ended",
+    note: "The parking waiver ended on 4 December. Extended Metro hours covered operating days through 5 December.",
+  },
+  "dubai-shopping-festival-bay-free-concert-registration": {
+    deadline: "2026-12-12", kind: "dates",
+    note: "The Sharmoofers date has passed. Visit Dubai listed Mohamed Chaker separately for 19 December. A listing does not guarantee a place.",
+  },
+  "emirates-eid-al-etihad-onboard-dubai-lounges-december-2026": {
+    deadline: "2026-12-03", kind: "ended",
+    note: "The Eid menus covered specific flights and lounge dates in early December. Check the menu for your own flight.",
+  },
+  "emirates-nbd-u-by-emaar-invited-gift-card-11-december-2026": {
+    deadline: "2026-12-11", kind: "ended",
+    note: "The offer’s application window closed on 11 December. If you applied in time, the card’s issue date starts the separate purchase window.",
+  },
+  "emirates-skywards-double-miles-hotels-car-rental-accor-bonus-30-november": {
+    deadline: "2026-11-30", kind: "ended",
+    note: "Holiday bookings closed on 26 November and hotel and car bookings on 30 November. January is a completion deadline, not extra time to book.",
+  },
+  "emirates-thanksgiving-dubai-us-check-flight-menu": {
+    deadline: "2026-11-30", kind: "ended",
+    note: "The Thanksgiving menu ended on 30 November. The US route alone does not entitle you to that menu on another date.",
+  },
+  "etihad-abu-dhabi-red-sea-twice-weekly-from-25-october": {
+    deadline: "2026-11-30", kind: "schedule",
+    note: "The launch announcement described a change in frequency. Check both flight dates before committing to a hotel or a transfer.",
+  },
+  "etihad-guest-maldivian-award-flights-november-2026": {
+    deadline: "2026-12-12", kind: "record",
+    note: "Etihad confirmed partner redemptions beyond Malé. Check availability for each leg and whether the flights are on one ticket before transferring miles.",
+  },
+  "etihad-guest-november-promo-seats-2026": {
+    deadline: "2026-11-27", kind: "ended",
+    note: "November’s Promo Seats booking window closed on 27 November. A new sale on the same page does not extend the original travel dates.",
+  },
+  "etihad-white-friday-2026-compare-final-fare": {
+    deadline: "2026-11-29", kind: "ended",
+    note: "The White Friday sale ended on 29 November. Price a new trip using the final fare, including bags and seats.",
+  },
+  "eurowings-dubai-premium-biz-seat-december-2026": {
+    deadline: "2026-12-12", kind: "record",
+    note: "A BIZclass fare alone does not secure a Premium BIZ seat. Check the seat map and charge for the specific Dubai flight.",
+  },
+  "fairmont-dubai-black-friday-full-prepayment-2026": {
+    deadline: "2026-12-01", kind: "ended",
+    note: "Fairmont closed this prepaid rate to new bookings on 1 December. If you booked it, check the cancellation and deposit terms in your confirmation.",
+  },
+  "fly-jinnah-al-ain-islamabad-lahore-december-2026": {
+    deadline: "2026-12-04", kind: "schedule",
+    note: "These are the announced launch times. Check the arrival date on the Lahore leg before booking a transfer.",
+  },
+  "flydubai-december-europe-returns": {
+    deadline: "2026-12-10", kind: "schedule",
+    note: "The Salzburg route page and launch announcement show different weekly frequencies. Check the timetable for both legs before paying for a hotel.",
+  },
+  "flydubai-dubai-budapest-daily-from-25-october": {
+    deadline: "2026-11-30", kind: "schedule",
+    note: "Use the route page for the service pattern. The launch fare and any baggage arrangements do not establish the price or allowance for a new ticket.",
+  },
+  "gitex-dubai-summit-expo-venues-metro-2026": {
+    deadline: "2026-12-11", kind: "ended",
+    note: "The 2026 event has finished. Check the venue on your new pass before using this year’s station or shuttle advice.",
+  },
+  "global-village-taylor-swift-tribute-november-25-2026": {
+    deadline: "2026-11-25", kind: "ended",
+    note: "Both advertised performances were on 25 November. A park admission ticket does not guarantee another performance.",
+  },
+  "guggenheim-abu-dhabi-opening-ticket-time-december-2026": {
+    deadline: "2026-12-11", kind: "dates",
+    note: "The inauguration and public admission were separate. Check the date and entry time on your museum ticket before travelling.",
+  },
+  "hatta-art-creator-camp-december-family-sessions": {
+    deadline: "2026-12-03", kind: "ended",
+    note: "The advertised sessions ended on 3 December. The event listing is not confirmation of another children’s camp.",
+  },
+  "hilton-lxr-mangroves-abu-dhabi-cash-or-points": {
+    deadline: "2026-12-12", kind: "record",
+    note: "A Hilton listing does not guarantee a reward night. Check cash and points availability for the same room and dates.",
+  },
+  "kempinski-downtown-dubai-black-friday-flexible-2026": {
+    deadline: "2026-12-02", kind: "ended",
+    note: "The booking window ended on 2 December. A later stay date does not mean the flexible sale rate is still available.",
+  },
+  "legoland-dubai-hotel-uae-national-day-theme-park-tickets-2026": {
+    deadline: "2026-12-02", kind: "unconfirmed",
+    note: "The National Day package ended on 2 December. We could not reconcile the guest eligibility wording, so we have withdrawn that detail.",
+  },
+  "liwa-village-admission-separate-activities-december-2026": {
+    deadline: "2026-12-11", kind: "dates",
+    note: "The organiser lists 11 December to 2 January. Check online admission before travelling and budget separately for any paid activities.",
+  },
+  "marriott-bonvoy-upgrade-list-app-beta-not-yet-uae": {
+    deadline: "2026-11-30", kind: "unconfirmed",
+    note: "October reports described a trial and plans to expand it. We could not confirm a UAE rollout. Do not rely on an upgrade appearing in the app.",
+  },
+  "mercato-eid-al-etihad-workshop-timetable-2026": {
+    deadline: "2026-12-03", kind: "ended",
+    note: "The workshop timetable covered 1 to 3 December only. Check the mall’s current programme for a new visit.",
+  },
+  "millennium-celebrate-uae-three-night-staycation-2026": {
+    deadline: "2026-12-06", kind: "ended",
+    note: "The stay window ended on 6 December. The campaign page does not establish a free night on a new reservation.",
+  },
+  "motn-2026-al-ain-al-dhafra-opening-hours": {
+    deadline: "2026-12-02", kind: "ended",
+    note: "The Al Ain and Al Dhafra programmes ended on 2 December. The Corniche programme has separate dates and admission arrangements.",
+  },
+  "ms-foodhall-dubai-festival-city-blue-rewards": {
+    deadline: "2026-12-11", kind: "record",
+    note: "Brand cashback and mall receipt points are different benefits. Check the specific Foodhall checkout before counting on either.",
+  },
+  "radisson-black-friday-prepaid-hotel-uae-2026": {
+    deadline: "2026-12-02", kind: "ended",
+    note: "Radisson closed bookings on 2 December. The later stay period does not reopen the prepaid promotion.",
+  },
+  "rakbank-flight-hotel-cashback-invitation-december-2026": {
+    deadline: "2026-12-12", kind: "ended",
+    note: "The invitation and booking window closed on 12 December. Do not send a new enrolment text. Keep your original invitation and receipts if you took part.",
+  },
+  "samsung-uae-wio-card-checkout-november-2026": {
+    deadline: "2026-11-30", kind: "ended",
+    note: "The Wio card campaign ended on 30 November. Check the current checkout price without assuming that the discount still applies.",
+  },
+  "sharjah-eid-al-etihad-museums-fort-maritime-kalba-2026": {
+    deadline: "2026-12-03", kind: "ended",
+    note: "The museum programme has ended. The Al Khan and Kalba venues listed free admission on 2 and 3 December, separately from their event times.",
+  },
+  "sheikh-zayed-festival-eid-al-etihad-al-wathba-2026": {
+    deadline: "2026-12-05", kind: "ended",
+    note: "The extended Eid programme ended on 5 December. That was not the end date of the wider festival.",
+  },
+  "skywards-miles-mall-online-shopping-bonus-ends-6-december-2026": {
+    deadline: "2026-12-06", kind: "ended",
+    note: "The shopping bonus ended on 6 December. A different Visa offer on the same page does not renew it.",
+  },
+};
+
+export function newsRecheckFor(
+  slug: string,
+  data: { publishedAt: Date; updatedAt?: Date; staleAfter?: Date },
+  now = Date.now(),
+) {
+  const review = newsRechecks[slug];
+  if (!review || !isNewsSourceReviewDue(data, now)
+      || data.staleAfter?.toISOString().slice(0, 10) !== review.deadline
+      || now < Date.parse("2026-12-13T00:00:00+04:00")) return undefined;
+  return { ...review, label: reviewLabels[review.kind], checked: "13 December 2026" };
+}

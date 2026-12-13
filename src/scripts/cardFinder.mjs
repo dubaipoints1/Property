@@ -8,8 +8,65 @@ export function finderEligibilityPrompt(card) {
   const held = Object.keys(card._provenance ?? {}).filter(key =>
     key.startsWith("eligibility.") && card._provenance[key] === "needs-review");
   if (held.length !== 1) return;
+  if (held[0] === "eligibility.salaryTransferRequired") {
+    if (card.slug === "emirates-nbd-duo") return "Abu Dhabi residents only. Check the salary transfer terms";
+    if (card.slug === "emirates-nbd-u-by-emaar-infinite-emiratis") return "Emirati variant. Check the salary transfer terms";
+    if (card.slug === "emirates-nbd-marriott-bonvoy-world" || card.slug === "emirates-nbd-voyager-world") {
+      return "Bank page and image text disagree. Confirm the minimum and salary transfer terms";
+    }
+  }
   if (held[0] === "eligibility.salaryTransferRequired") return "Check whether salary transfer is required";
   if (held[0] === "eligibility.employmentTypes") return "Check which employment types qualify";
+}
+
+// Snapshot of the reviewed products, not a bank-wide inference.
+const reviewedNbd = new Set([
+  "emirates-nbd-darna-select-visa",
+  "emirates-nbd-dnata-platinum",
+  "emirates-nbd-go4it-gold",
+  "emirates-nbd-lulu-247-titanium",
+  "emirates-nbd-noon-one",
+  "emirates-nbd-u-by-emaar-family",
+  "emirates-nbd-webshopper",
+  "emirates-nbd-darna-visa-signature",
+  "emirates-nbd-diners-club",
+  "emirates-nbd-etihad-guest-inspire",
+  "emirates-nbd-go4it-platinum",
+  "emirates-nbd-lulu-247-platinum",
+  "emirates-nbd-mastercard-platinum",
+  "emirates-nbd-share-visa-signature",
+  "emirates-nbd-skywards-signature",
+  "emirates-nbd-visa-flexi",
+  "emirates-nbd-visa-platinum",
+  "emirates-nbd-dnata-world",
+  "emirates-nbd-marriott-bonvoy-world-elite",
+  "emirates-nbd-darna-visa-infinite",
+  "emirates-nbd-etihad-guest-elevate",
+  "emirates-nbd-share-visa-infinite",
+  "emirates-nbd-skywards-infinite",
+  "emirates-nbd-u-by-emaar-infinite",
+  "emirates-nbd-visa-infinite",
+]);
+
+// Only the reviewed cohorts. Neither a conflicting source nor a restricted
+// variant is a generic salary reference. Never infer qualification from this.
+export function finderReferenceMinimum(card) {
+  const amount = card.eligibility.minSalary;
+  if (card.eligibility.invitationOnly || !Number.isFinite(amount) || amount <= 0) return;
+  if (!finderEligibilityPrompt(card)) return;
+  if (card.bank === "emirates-nbd" && reviewedNbd.has(card.slug)
+    && card._provenance?.["eligibility.salaryTransferRequired"] === "needs-review"
+    && ["editor-confirmed", "editor-corrected"].includes(card._provenance?.eligibility)) return amount;
+  const scope = card.slug === "hsbc-cash-plus" ? "HSBC Cash+ Credit Card"
+    : card.slug === "hsbc-skywards-infinite" ? "HSBC Emirates Skywards Infinite Credit Card" : undefined;
+  if (card.bank !== "hsbc" || !scope || card._provenance?.eligibility !== "scraped"
+    || card._provenance?.["eligibility.employmentTypes"] !== "needs-review") return;
+  const evidence = card._fieldEvidence?.eligibility?.filter(pin =>
+    pin.parserId === "hsbc/kfs-named-salary/v1" && pin.productScope === scope && pin.unit === "AED"
+    && pin.sourceUrl === "https://www.hsbc.ae/content/dam/hsbc/ae/docs/en/cards/kfs-credit-cards.pdf");
+  if (evidence?.length === 1 && evidence[0].rawText?.includes(
+    "minimum monthly salary of AED " + amount.toLocaleString("en-US") + "."
+  )) return amount;
 }
 
 // Filter before ordering. Only matching cards enter the automatic comparison.
@@ -71,15 +128,24 @@ export function finderEligibilityPrompt(card) {
       var p = readParams();
       var hasSalary = !isNaN(p.salary) && p.salary > 0;
 
+      var reference = document.getElementById("finder-reference");
+      var thresholds = new Set();
       var ranked = CARDS.filter(function (c) {
         if (!matchesPreference(c, p.prefer)) return false;
-        if (hasSalary && (!c.eligibleForSalaryFilter || !Number.isFinite(c.minSalary))) return false;
-        if (hasSalary && c.minSalary > p.salary) return false;
         if (p.network !== "any" && !c.network.split(" + ").includes(p.network)) return false;
         if (!feeMatches(c.annualFee, p.fee)) return false;
         // Invitation-only products enter the shortlist only on opt-in.
         if (!p.includeInviteOnly && c.invitationOnly) return false;
         if (c.discontinued) return false;
+        if (hasSalary && (!c.eligibleForSalaryFilter || !Number.isFinite(c.minSalary))) {
+          // Reference only. Never enter the grid, counts or automatic Compare.
+          if (c.eligibilityPrompt && !c.invitationOnly && !c.evidence.salaryPending
+            && Number.isFinite(c.referenceMinimum) && c.referenceMinimum > 0 && c.referenceMinimum <= p.salary) {
+            thresholds.add(c.slug);
+          }
+          return false;
+        }
+        if (hasSalary && c.minSalary > p.salary) return false;
         return true;
       })
         .map(function (c) {
@@ -99,6 +165,14 @@ export function finderEligibilityPrompt(card) {
           return a.coverage - b.coverage || compareKnownAnnualFees(a.annualFee, b.annualFee);
         });
 
+      if (reference && !expand) {
+        reference.open = false;
+        reference.hidden = thresholds.size === 0;
+        reference.querySelector("[data-reference-count]").textContent = String(thresholds.size);
+        reference.querySelectorAll("[data-reference-card]").forEach(function (row) {
+          row.hidden = !thresholds.has(row.dataset.referenceCard);
+        });
+      }
       var start = expand ? shown : 0;
       var top = ranked.slice(0, start + batchSize);
       var topSlugs = top.map(function (r) {
