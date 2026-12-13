@@ -100,7 +100,11 @@ export function useSharedNormalForArchivedDeal(html,face) {
     throw Error("Archived deal title mismatch");
   }
   const original = titles[0].slice(prefix.length);
-  if (!original || !face.displayTexts.includes(original) || original === liveHeading) {
+  // These two compact manifests contain one campaign title and four shared
+  // headings. A swap of the H1 and an H2 preserves the sorted text corpus.
+  const sharedHeadings = new Set(["DubaiPoints", liveHeading, "Related explainers", "Where to go next"]);
+  const campaignTitles = face.displayTexts.filter(line => !sharedHeadings.has(line));
+  if (!original || campaignTitles.length !== 1 || original !== campaignTitles[0]) {
     throw Error("Archived deal title drift");
   }
   assertDisplayText(texts,face.displayTexts.map(line =>
