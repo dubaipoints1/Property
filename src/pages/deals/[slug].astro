@@ -40,6 +40,7 @@ const verifiedStr = deal.data.lastVerified.toLocaleDateString("en-GB", {
   year: "numeric",
 });
 const isCurrentAtBuild = isLive(deal);
+const displayTitle = isCurrentAtBuild ? deal.data.title : `Archived offer: ${deal.data.title}`;
 const offerSource = deal.data.offerSource ?? deal.data.promoCodeSource;
 const promoSource = deal.data.promoCodeSource;
 const deck = isCurrentAtBuild
@@ -48,9 +49,9 @@ const deck = isCurrentAtBuild
 ---
 
 <ArticleLayout
-  title={`${deal.data.title} | DubaiPoints`}
-  heading={deal.data.title}
-  description={`${deal.data.title} — ${issuer.name} ${formatCategory(deal.data.category).toLowerCase()} deal, recorded to expire ${expiresStr}. AED-first verdict from DubaiPoints.`}
+  title={`${displayTitle} | DubaiPoints`}
+  heading={displayTitle}
+  description={isCurrentAtBuild ? `${deal.data.title} — ${issuer.name} ${formatCategory(deal.data.category).toLowerCase()} deal, recorded to expire ${expiresStr}. AED-first verdict from DubaiPoints.` : `${displayTitle}. Historical record only, not a current promotion. Recorded expiry: ${expiresStr}.`}
   crumb={`DubaiPoints / Deals / ${formatCategory(deal.data.category)}`}
   eyebrow={`DEAL · ${formatCategory(deal.data.category).toUpperCase()}`}
   deck={deck}

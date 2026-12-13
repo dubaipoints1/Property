@@ -7,6 +7,7 @@ import { finderEvidence } from "../../src/lib/finderEvidence.ts";
 import { cardHasKnownFeature } from "../../src/lib/cardsDataFormat.ts";
 import { cardFinderState, cardJourneyParams } from "../../src/lib/readerJourneyState";
 import { eligibleForSalaryFilter } from "../../src/lib/cardSelection";
+import { finderEligibilityPrompt } from "../../src/scripts/cardFinder.mjs";
 import { cardFeeNeedsReview, compareKnownAnnualFees } from "../../src/lib/cardFeeProvenance";
 
 /**
@@ -76,6 +77,7 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
       annualFee: evidence.comparableAnnualFee,
       minSalary: card.eligibility.minSalary,
       eligibleForSalaryFilter: eligibleForSalaryFilter(card._provenance, card.eligibility.minSalary),
+      eligibilityPrompt: finderEligibilityPrompt(card),
       salaryTransferRequired: card.eligibility.salaryTransferRequired,
       invitationOnly: card.eligibility.invitationOnly === true,
       discontinued: card.discontinuedForNewApplicants !== undefined,
@@ -135,7 +137,7 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
   };
   assert.match(SOURCE, /import \{ initialiseCardFinder \} from "~\/scripts\/cardFinder\.mjs"/);
   const script = readFileSync("src/scripts/cardFinder.mjs", "utf8")
-    .replace(/^import[^\n]+\n/gm, "").replace("export function initialiseCardFinder", "function initialiseCardFinder") + "\ninitialiseCardFinder();";
+    .replace(/^import[^\n]+\n/gm, "").replaceAll("export function ", "function ") + "\ninitialiseCardFinder();";
   runInNewContext(script, {
     document: { getElementById: (id: string) => elements[id], createElement: () => ({ textContent: "" }) },
     window: { location: { search } },
@@ -405,6 +407,23 @@ test("pre-tax and conditional annual fees cannot enter a bucket or tie-break; an
   assert.match(finderEvidence(renewal).feeNotes[0], /^Standard renewal fee from year two: AED\s150 \+ VAT; annual fee waived in year one\.$/);
   const heldWaiver = { ...renewal, _provenance: { ...renewal._provenance, "annualFeeWaiver.year_one_waived": "needs-review" as const } };
   assert.match(finderEvidence(heldWaiver).feeNotes[0], /first-year terms pending/);
+});
+
+test("Finder names only a single evidenced eligibility hold and never admits it to salary results", () => {
+  const base = getActiveCards().find(c => c.slug === "citi-cashback")!;
+  const held = (...fields: string[]) => ({ ...base, _provenance: Object.fromEntries(fields.map(key => [key, "needs-review" as const])) });
+  const transfer = held("eligibility.salaryTransferRequired");
+  const jobs = held("eligibility.employmentTypes");
+  assert.equal(renderFinder("", [transfer]).tiles[0].note.textContent, "Check whether salary transfer is required");
+  assert.equal(renderFinder("", [jobs]).tiles[0].note.textContent, "Check which employment types qualify");
+  assert.equal(renderFinder("?salary=1000000", [transfer, jobs]).tiles.length, 0);
+  for (const card of [
+    held("eligibility.salaryTransferRequired", "eligibility.employmentTypes"),
+    held("eligibility", "eligibility.employmentTypes"),
+    held("eligibility.minSalary", "eligibility.salaryTransferRequired"),
+    { ...jobs, eligibility: { ...jobs.eligibility, minSalary: null } },
+  ]) assert.equal(renderFinder("", [card]).tiles[0].note.textContent, "Eligibility confirmation pending");
+  assert.equal(finderEligibilityPrompt({ ...jobs, _provenance: {} }), undefined);
 });
 
 test("unknown required eligibility flags never qualify under an active salary filter", () => {

@@ -1,6 +1,7 @@
 ---
 import NextStepLinks from "~/components/NextStepLinks.astro";
 import SalaryJourney from "~/components/SalaryJourney.astro";
+import { bankCalculatorHref } from "~/components/salaryOfferPresentation";
 import BankLogo from "~/components/BankLogo.astro";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import { breadcrumbGraph, siteUrlFrom } from "~/lib/schema";
@@ -164,7 +165,7 @@ const dibXtra = props.kind === "bank" && props.bankId === "dib"
           const examples = getSalaryOfferRules(o)?.trackerExamples;
           const timeline = getSalaryTransferTimeline(o);
           return (
-            <section class="dp-offer-card" id={o.comparisonNote ? o.id : undefined}>
+            <section class="dp-offer-card" id={o.id}>
               <header class="dp-offer-head">
                 <h2>{o.name}</h2>
                 <span class="dp-offer-verified">
@@ -173,6 +174,11 @@ const dibXtra = props.kind === "bank" && props.bankId === "dib"
               </header>
 
               {o.comparisonNote && <p><strong>Not ranked.</strong> {o.comparisonNote} This route is not included in the calculator’s estimates.</p>}
+              {!o.comparisonNote && !sourceNote && (
+                <p class="dp-article-meta" data-direct-calculator>
+                  <a href={bankCalculatorHref([o])}>Check this offer in the salary calculator →</a>
+                </p>
+              )}
               <SalaryTransferTimeline offer={o} timeline={timeline} showHistory={false} />
               {timeline?.endDate === "published" && <p>These terms are a saved record. Check the published campaign dates above before planning a new switch.</p>}
 
@@ -233,14 +239,14 @@ const dibXtra = props.kind === "bank" && props.bankId === "dib"
               meta: `${liveOfferCount} salary-transfer offers, filtered by your salary band`,
             },
             {
-              href: "/salary-transfer/calculator/",
-              title: "Work out your reward",
+              href: bankCalculatorHref(bankOffers),
+              title: "Compare salary rewards",
               meta: "Source-backed estimates for your salary and product choices",
             },
             {
               href: `/banks/${props.bankId}/`,
-              title: `${props.bankName} cards and accounts`,
-              meta: "Fees, earn rates and our reviews of this bank's cards",
+              title: `${props.bankName} profile`,
+              meta: "Check the bank details and our card coverage",
             },
           ]}
         />
@@ -273,6 +279,8 @@ const dibXtra = props.kind === "bank" && props.bankId === "dib"
     margin-bottom: 24px;
   }
   .dp-offer-card[id] { scroll-margin-block-start: calc(var(--dp-sticky-header-height) + 12px); }
+  [data-direct-calculator][hidden] { display: none; }
+  [data-direct-calculator] a { font: 600 14px/1.5 var(--font-ui); color: var(--green); text-decoration: underline; }
   .dp-offer-head {
     display: flex; flex-wrap: wrap;
     align-items: baseline; justify-content: space-between;

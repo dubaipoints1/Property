@@ -1,0 +1,13 @@
+# 13 December 2026 — December offer rechecks
+
+Directed audit remediation. Public issuer documents reviewed on 2026-12-13 by the research and independent fact-check passes. Eligibility and reader-facing wording only. No inferred payout dates, newly typed financial amounts or card-data change. Original publication dates retained. Six source dates advanced only after the complete applicable terms were read. Inline and permanent corrections for those six. One withdrawal, not an issuer cancellation.
+
+- [adib-lulu-thursdays-20pct.mdx](https://www.adib.ae/-/media/project/adib/adibsite/docs/offer/2026/aug/lulu-thursdays-offer-tcs.pdf) — ADIB: customer rather than card limit, LuLu channel, wallet and combination restrictions.
+- [dib-choix-intercontinental-20pct.mdx](https://www.dib.ae/offers/offer-detail/choix--intercontinental-dubai-festival-city) — DIB: dining restrictions, excluded holiday dates, reservation and takeaway conflict.
+- [emirates-islamic-noon-gift-card-welcome-31-december.mdx](https://www.emiratesislamic.ae/en/offers/credit-card-noon-gift-card-offer) — Emirates Islamic: digital application, issue deadline and conflicting delivery clause. No payout promise.
+- [fab-800carguru-7pct-cashback.mdx](https://www.bankfab.com/en-ae/personal/credit-cards/offers/800-car-guru-offer) — FAB: source now lands on a generic directory. Withdrawn from live results. No expiry inference or verification-date refresh.
+- [fab-salary-cashback-2026.mdx](https://www.bankfab.com/-/media/fab-uds/personal/promotions/2026/20-percent-cashback-on-salary-transfers/terms-and-conditions-en.pdf) — FAB: campaign window and product scope; monthly qualification, unpaid cashback and closure. Correct both listing and guide.
+- [hsbc-careem-plus-12-months-free.mdx](https://www.hsbc.ae/credit-cards/special-offers/careem-get-a-complimentary-12-month-careem-plus-subscription-with-hsbc-simply-add-and-use-your-hsbc-credit-card-on-the-careem-app-15-11-2024/) — HSBC: applicable cities, restaurant delivery exclusions and subscription conditions.
+- [mashreq-cinepolis-50pct-tickets.mdx](https://www.mashreq.com/-/jssmedia/pdfs/campaigns/Mashreq-Cinepolis-Cinemas-eng.ashx) — Mashreq: Oasis Mall venue, class, card and channel restrictions, availability, movie-benefit and billing qualifications.
+
+Related sources: [ADIB landing page](https://www.adib.ae/en/offers/lulu-offer-aug2026) versus the linked conditions; [Platinum Plus](https://www.mashreq.com/en/uae/neo/cards/credit-cards/platinum-plus-credit-card/) versus the specific cinema terms. FAB historical basis: .council/research/2026-10/offers-2026-10-26-fab.md and .council/research/2026-11/2026-11-29-deals-and-salary-refresh.md. Use the FAB campaign document for the salary guide as well.

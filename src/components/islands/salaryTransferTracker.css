@@ -33,6 +33,8 @@
 .dpst-responsive .is-viewport-mark:not(.is-loaded) img { display: none; }
 .dpst-responsive .is-viewport-mark:not(.is-loaded) .dpst-issuer-fallback { display: inline-flex; }
 .dpst-responsive .dpst-bank-copy { min-inline-size: 0; overflow-wrap: anywhere; }
+.dpst-responsive .dpst-history { display: inline-block; min-block-size: 24px; font: 600 12px/2 var(--font-ui); color: var(--dpst-accent); text-decoration: underline; }
+.dpst-responsive .dpst-history:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .dpst-responsive .dpst-salary { display: grid; gap: 3px; }
 .dpst-responsive .dpst-salary small,
 .dpst-responsive .dpst-reward-note,

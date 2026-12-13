@@ -38,7 +38,7 @@ const rows = await Promise.all(
           ? isAdibSmilesSignature ? detail("No single confirmed rate", "adib-smiles-fx-terms", "View fee terms") : "Not yet verified"
           : fx,
         earn.hasRates ? detail(earn.text, CARD_REWARD_RATES_ID, "View rates") : earn.text,
-        bonus === "Welcome offer pending source review."
+        c.welcomeBonus === "Welcome offer pending source review."
           ? isAdibSmilesSignature ? detail("Varies by card funding", "adib-smiles-welcome-terms", "View offer terms") : "Not yet verified"
           : bonus || "No offer recorded",
       ],

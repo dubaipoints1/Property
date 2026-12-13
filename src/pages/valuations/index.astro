@@ -16,6 +16,7 @@
 // all ten rows as well.
 
 import BaseLayout from "~/layouts/BaseLayout.astro";
+import { programmeHref } from "~/lib/programmes";
 import { programmeValuations, baselinesConfirmed, formatBaseline, programmesByValue } from "~/lib/valuations";
 import PointsToAEDConverter from "~/components/islands/PointsToAEDConverter";
 
@@ -85,7 +86,7 @@ const fmt = (d: Date) =>
               <div class="bank-cell">
                 <div class="bank-mark">{p.mark}</div>
                 <div>
-                  <div class="bank-name">{p.name}</div>
+                  <div class="bank-name">{p.slug ? <a href={programmeHref(p.slug)}>{p.name}</a> : p.name}</div>
                   <div class="bank-tier">{p.currencyName}</div>
                 </div>
               </div>
@@ -117,6 +118,6 @@ const fmt = (d: Date) =>
 
   <div class="dp-tools-actions">
     <span><a href="/valuations/methodology/">Methodology</a> · UAE-relevant programmes, editor-curated</span>
-    <span><a href="/airlines/">Programme guides →</a></span>
+    <span><a href="/airlines/">Airline guides</a> · <a href="/hotels/">Hotel guides</a></span>
   </div>
 </BaseLayout>

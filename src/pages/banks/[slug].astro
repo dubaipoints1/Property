@@ -9,7 +9,8 @@ import { formatAED } from "~/lib/salaryTransfer";
 import { getSalaryTransferTimeline } from "~/lib/salaryTransferTimeline";
 import { getSalaryOfferRules, salaryOfferComparisonNote, salaryOfferSourceNote } from "~/lib/salaryTransferRules";
 import { SALARY_OFFER_REVIEW_PENDING_BANKS } from "~/lib/salaryTransferCoverage";
-import { getCardsByBank } from "~/lib/cardsData";
+import { salaryQualification } from "~/components/salaryOfferPresentation";
+import { getCardData, getCardsByBank } from "~/lib/cardsData";
 import { getCardArt } from "~/lib/cardArt";
 import { FEE_SOURCE_HUBS } from "~/lib/cardFeeSourceHubs";
 import { annualFeeLabel, topEarnEntry, formatEarnRate } from "~/lib/cardsDataFormat";
@@ -23,6 +24,8 @@ const { bank } = Astro.props;
 const { Content } = await render(bank);
 const offers = await getOffersForBank(bank.id);
 const allCards = getCardsByBank(bank.id);
+// Existing holders only. Never include a closed profile in the active grid.
+const holderRecord = bank.id === "emirates-nbd" ? getCardData("emirates-nbd-manchester-united") : undefined;
 const feeSourceHub = Object.hasOwn(FEE_SOURCE_HUBS, bank.id) ? FEE_SOURCE_HUBS[bank.id] : undefined;
 const hasFeeSourceProfiles = feeSourceHub !== undefined;
 // Chrome's native lazy-load margin can fetch a full screen of this long
@@ -41,6 +44,11 @@ const relatedGuides = await Promise.all(
 const sourcedTopBonus = offers.filter((o) => !salaryOfferSourceNote(o))
   .flatMap((o) => o.salaryBands.filter((b) => !salaryOfferComparisonNote(o, b)).map((b) => b.rewardAmount));
 const topBonusAed = sourcedTopBonus.length ? Math.max(...sourcedTopBonus) : undefined;
+// Show bundles and monthly illustrations only next to their conditions.
+const needsContext = offers.some((o) => {
+  const rules = getSalaryOfferRules(o);
+  return !o.comparisonNote && (salaryQualification(o) || rules?.trackerExamples || rules?.restrictedCohort || rules?.needsConfirmation);
+});
 
 const fullyCheckedCards = allCards.filter(c => !cardHasUnresolvedTerms(c));
 const latestVerified = fullyCheckedCards.length === 0
@@ -78,7 +86,8 @@ const cardTiles = allCards.map((c) => {
   slug={bank.id}
   cardCount={hasFeeSourceProfiles ? undefined : allCards.length}
   hasFeeSourceProfiles={hasFeeSourceProfiles}
-  topBonusAed={topBonusAed}
+  topBonusAed={needsContext ? undefined : topBonusAed}
+  hasSalaryOffers={offers.length > 0}
   lastVerified={latestVerified}
   customerService={bank.data.customerService}
 >
@@ -86,22 +95,25 @@ const cardTiles = allCards.map((c) => {
     {
       offers.length === 0 ? (
         <p class="dp-bank-salary-empty">
-          {(bank.id === "united-arab-bank" || bank.id === "nbq" || hasFeeSourceProfiles) && SALARY_OFFER_REVIEW_PENDING_BANKS.includes(bank.id)
+          {SALARY_OFFER_REVIEW_PENDING_BANKS.includes(bank.id)
             ? `We have not completed a current salary-transfer offer review for ${bank.data.name}.`
-            : `No live salary transfer offer tracked for ${bank.data.name}.`}
+            : `No live salary transfer offer tracked for ${bank.data.name}.`}{" "}
+          <a href={`/salary-transfer/${bank.id}/`}>Check salary coverage →</a>
         </p>
       ) : (
         offers.map((o) => {
           const highestBand = o.salaryBands.reduce((best, band) => band.rewardAmount > best.rewardAmount ? band : best);
           const comparisonNote = salaryOfferComparisonNote(o, highestBand);
+          const qualification = salaryQualification(o);
           const commitmentNote = getSalaryOfferRules(o)?.commitmentNote ?? `${o.tenureMonths} months`;
           return (
           <div class="dp-bank-salary-card">
             <p class="dp-bank-salary-name">{o.name}</p>
             <p class="dp-bank-salary-meta">
               {salaryOfferSourceNote(o) ?? (o.comparisonNote ? <>Eligibility to check · {o.comparisonNote}</> : <>
-                Up to{" "}
+                {getSalaryOfferRules(o)?.trackerExamples ? "Highest example" : "Up to"}{" "}
                 <strong>{formatAED(highestBand.rewardAmount)}</strong>{" "}
+                {qualification && <>· {qualification}{" "}</>}
                 {comparisonNote && <>· {comparisonNote}{" "}</>}
                 · {commitmentNote} · {getSalaryTransferTimeline(o)?.endDate === "published" ? (
                   <>ends <time datetime={o.validUntil.slice(0, 10)}>{new Date(o.validUntil).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}</time></>
@@ -109,7 +121,7 @@ const cardTiles = allCards.map((c) => {
               </>)}
             </p>
             <p class="dp-bank-salary-cta">
-              <a href={`/salary-transfer/${bank.id}/${o.comparisonNote ? `#${o.id}` : ""}`}>Full offer details →</a>
+              <a href={`/salary-transfer/${bank.id}/${o.comparisonNote || offers.length > 1 ? `#${o.id}` : ""}`}>Full offer details →</a>
             </p>
           </div>
           );
@@ -195,6 +207,11 @@ const cardTiles = allCards.map((c) => {
   </div>
 
   <div slot="articles">
+    {holderRecord?.discontinuedForNewApplicants && holderRecord.bank === bank.id && (
+      <p data-pagefind-ignore>
+        Existing cardholders: <a href="/cards/emirates-nbd-manchester-united/">{holderRecord.name} archive</a> · closed to new applications.
+      </p>
+    )}
     {relatedGuides.length > 0 ? (
       <ul class="dp-bank-articles">
         {relatedGuides.map((g) => (
@@ -202,7 +219,7 @@ const cardTiles = allCards.map((c) => {
         ))}
       </ul>
     ) : (
-      <p class="dp-bank-currencies dp-muted">No articles yet.</p>
+      <p class="dp-bank-currencies"><a href="/guides/">Browse guides to UAE banking, rewards and travel →</a></p>
     )}
   </div>
 

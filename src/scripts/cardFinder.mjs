@@ -1,6 +1,17 @@
 import { cardFinderState, cardJourneyParams } from "../lib/readerJourneyState";
 import { compareKnownAnnualFees } from "../lib/cardFeeProvenance";
 
+// Build-time copy only: name a single unresolved condition, never infer
+// a restriction from the absence of evidence or expose held field values.
+export function finderEligibilityPrompt(card) {
+  if (!Number.isFinite(card.eligibility.minSalary) || card._provenance?.eligibility === "needs-review") return;
+  const held = Object.keys(card._provenance ?? {}).filter(key =>
+    key.startsWith("eligibility.") && card._provenance[key] === "needs-review");
+  if (held.length !== 1) return;
+  if (held[0] === "eligibility.salaryTransferRequired") return "Check whether salary transfer is required";
+  if (held[0] === "eligibility.employmentTypes") return "Check which employment types qualify";
+}
+
 // Filter before ordering. Only matching cards enter the automatic comparison.
   export function initialiseCardFinder() {
     var idxEl = document.getElementById("finder-card-index");
@@ -105,7 +116,7 @@ import { compareKnownAnnualFees } from "../lib/cardFeeProvenance";
         var note = tile.querySelector("[data-finder-match]");
         var labels = [];
         if (r.invitationOnly) labels.push("Invitation only");
-        if (r.card.eligibleForSalaryFilter === false) labels.push("Eligibility confirmation pending");
+        if (r.card.eligibleForSalaryFilter === false) labels.push(r.card.eligibilityPrompt || "Eligibility confirmation pending");
         if (p.prefer !== "none") {
           labels.push("Matches your preference: " + preferenceLabel);
         }

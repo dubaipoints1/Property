@@ -4,7 +4,8 @@ import { getCollection } from "astro:content";
 import { getOffersForBank, getHistoryForBank } from "~/lib/offerAdapter";
 import { formatAED } from "~/lib/salaryTransfer";
 import { getSalaryTransferTimeline } from "~/lib/salaryTransferTimeline";
-import { salaryOfferSourceNote } from "~/lib/salaryTransferRules";
+import { getSalaryOfferRules, salaryOfferComparisonNote, salaryOfferSourceNote } from "~/lib/salaryTransferRules";
+import { salaryQualification } from "~/components/salaryOfferPresentation";
 import { SALARY_OFFER_REVIEW_PENDING_BANKS } from "~/lib/salaryTransferCoverage";
 
 export async function getStaticPaths() {
@@ -29,10 +30,12 @@ const entries = [
     validUntil: new Date(o.validUntil),
     publishedEnd: getSalaryTransferTimeline(o)?.endDate === "published",
     headline: salaryOfferSourceNote(o) ? `${o.name} — ${salaryOfferSourceNote(o)}` : o.name,
+    currentHref: `/salary-transfer/${bankId}/${live.length > 1 ? `#${o.id}` : ""}`,
+    qualification: salaryQualification(o),
     reference: o.comparisonNote ? { note: o.comparisonNote, href: `/salary-transfer/${bankId}/#${o.id}` } : undefined,
-    bands: o.comparisonNote ? [] : o.salaryBands.map((b) => ({
-      range: bandToString(b),
-      reward: `${formatAED(b.rewardAmount)} ${b.rewardType.replace("_", " ")}`,
+    bands: o.comparisonNote || salaryOfferSourceNote(o) ? [] : o.salaryBands.map((b) => ({
+      range: getSalaryOfferRules(o)?.trackerExamples ? `Example salary ${formatAED(b.minSalary)}` : bandToString(b),
+      reward: [`${formatAED(b.rewardAmount)} ${b.rewardType.replace("_", " ")}`, salaryOfferComparisonNote(o, b)].filter(Boolean).join(" · "),
     })),
     archived: false,
   })),
@@ -51,7 +54,9 @@ const entries = [
 
 <SalaryTransferHistoryLayout
   title={`${bankName} salary transfer offer history | DubaiPoints`}
-  description={`Compare the ${bankName} salary transfer offers DubaiPoints has tracked, with reward bands and campaign dates where published.`}
+  description={entries.length
+    ? `Compare the ${bankName} salary transfer offers DubaiPoints has tracked, with reward bands and campaign dates where published.`
+    : `No salary-transfer offer from ${bankName} is recorded here. Check current bank coverage or compare listed salary offers.`}
   bankName={bankName}
   entries={entries}
   reviewPending={SALARY_OFFER_REVIEW_PENDING_BANKS.includes(bankId)}

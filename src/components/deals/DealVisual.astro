@@ -7,6 +7,7 @@
 // so every grid keeps its proportions.
 
 import StockImage from "../StockImage.astro";
+import { logoDimensions } from "../../lib/dealLogoDimensions";
 import { bankMark, isWhiteLogo } from "../../lib/logos";
 import { compactLogoSrcset, dealHeroArtPolicy, dealHeroLogo, stockAvifSrcset } from "../../lib/stockDerivatives";
 import { getStockEntry } from "../../lib/stockManifest";
@@ -26,6 +27,8 @@ interface Props {
 
 const { dealId, title, logo, merchant, bankSlug, bankName, coverSize = "med", class: className, loading = "lazy", sizes } = Astro.props;
 const bank = bankSlug ? bankMark(bankSlug) : undefined;
+const merchantSize = logo ? await logoDimensions(`/logos/partners/${logo}`) : undefined;
+const bankSize = logo && bank ? await logoDimensions(bank.src) : undefined;
 const platedLogo = logo ? isWhiteLogo(logo) : false;
 const heroPolicy = import.meta.env.PROD && coverSize === "hero" && Astro.url.pathname === `/deals/${dealId}/`
   ? dealHeroArtPolicy(dealId) : undefined;
@@ -47,12 +50,13 @@ const avif = stock?.source === "pexels" ? stockAvifSrcset(stock, "feature") : un
     {heroLogo?.lossless ? (
       <picture style="display:contents">
         <source type="image/webp" media={heroLogo.losslessMedia} srcset={heroLogo.lossless} sizes={logoSizes} />
-        <img class="dp-deal-logo-mark" src={`/logos/partners/${logo}`} srcset={logoSrcset}
+        <img class="dp-deal-logo-mark" {...merchantSize} src={`/logos/partners/${logo}`} srcset={logoSrcset}
           sizes={logoSizes} alt={`${merchant ?? "Merchant"} logo`} loading={loading} decoding="async" />
       </picture>
     ) : (
       <img
         class="dp-deal-logo-mark"
+        {...merchantSize}
         src={`/logos/partners/${logo}`}
         srcset={logoSrcset}
         sizes={logoSizes}
@@ -65,7 +69,7 @@ const avif = stock?.source === "pexels" ? stockAvifSrcset(stock, "feature") : un
     {bank && (
       <span class:list={["dp-deal-logo-bank", { "is-plated": bank.plated }]}>
         <span class="dp-deal-logo-with">with</span>
-        <img src={bank.src} srcset={bankSrcset} sizes={heroBank?.sizes ?? (bankSrcset ? "90px" : undefined)} alt={bankName ?? ""} loading={loading} decoding="async" />
+        <img src={bank.src} {...bankSize} srcset={bankSrcset} sizes={heroBank?.sizes ?? (bankSrcset ? "90px" : undefined)} alt={bankName ?? ""} loading={loading} decoding="async" />
       </span>
     )}
   </span>

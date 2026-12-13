@@ -188,6 +188,8 @@ function BankIdentity({ offer, journey, deferMark }: { offer: SalaryTransferOffe
           {offer.bankName}
         </a>
         <span class="dpst-bank-tier">{offer.comparisonNote ? offerTitle(offer.bankName, offer.name) : offer.name}</span>
+        <a class="dpst-history" href={`/salary-transfer/history/${offer.bankSlug}/`}
+          aria-label={`Offer history for ${offer.bankName}`} onClick={(event) => event.stopPropagation()}>Offer history</a>
       </span>
     </div>
   );
@@ -264,8 +266,8 @@ export default function SalaryTransferTracker({ offers, scope, cardPaths, timeli
             : accountAmount !== undefined && accountAmount < reward.rewardAmount
               ? "Includes optional card reward"
               : undefined
-          : noCard && path?.financeAlternative
-            ? "Qualifying finance required without a card"
+          : path?.financeAlternative
+            ? noCard ? "Qualifying finance required without a card" : "Eligible Covered Card or finance required"
             : undefined;
         const offerRules = getSalaryOfferRules(offer);
         const example = offerRules?.trackerExamples;
@@ -306,7 +308,7 @@ export default function SalaryTransferTracker({ offers, scope, cardPaths, timeli
     const cardExample = path?.example;
     return (
     <>
-      <SalaryTransferTimeline offer={o} timeline={timelines[o.id]} heading="h2" />
+      <SalaryTransferTimeline offer={o} timeline={timelines[o.id]} heading="h2" showHistory={false} />
       <div class="dpst-fineblock">
         <div class="dpst-finehead">Commitment</div>
         <div class="dpst-fineitem">
