@@ -22,6 +22,12 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-etihad-december-promo-seats": "Text-led promotion terms; no cleared image identifying bookable promo inventory.",
+  "news-gha-discovery-dollar-purchase": "Text-led invitation and redemption terms; no private member email or misleading generic hotel image.",
+  "guide-hilton-confirmed-connecting-rooms": "Text-led booking flow; no cleared image of the actual connecting room or confirmation.",
+  "guide-skywards-miles-dubai-duty-free": "Text-led account and outlet requirements; no cleared photograph of a participating till or member information.",
+  "guide-enbd-visa-split-payment-protection": "Text-led payment eligibility across multiple card tiers; no single-card image presented as the rule.",
+  "guide-samsung-uae-etihad-guestpay": "Text-led checkout guidance; no unverified checkout screen or product photographed as eligible.",
   "news-souk-al-freej-dates": "Official venue and schedule coverage; no cleared visitor or event image.",
   "news-enbd-visa-winter-cashback": "Text-led card offer terms; no private invitation, card image or award depicted.",
   "news-city-walk-collectors-hub": "Text-led venue timetable distinction; no cleared car-show or market imagery.",
