@@ -39,6 +39,26 @@ export interface Correction {
 
 export const corrections: readonly Correction[] = [
   {
+    date: new Date("2026-12-13"),
+    title: "Rent in 12 fees and credit reporting",
+    cardsAffected: [],
+    pagesAffected: ["/guides/pay-rent-credit-card-uae-2026/"],
+    original:
+      'the <a href="/guides/pay-rent-credit-card-uae-2026/">rent guide</a> quoted an older fee range and said using Rent in 12 did not affect a tenant’s credit score.',
+    corrected:
+      'Property Finder’s current tenant help says late or missed instalments can affect the credit record. The guide now directs readers to the exact in-app quote and explains that early-exit costs depend on the contract and when the landlord was paid.',
+  },
+  {
+    date: new Date("2026-12-13"),
+    title: "Visa Airport Companion and Sharjah lounge access",
+    cardsAffected: [],
+    pagesAffected: ["/guides/uae-airport-lounges-card-access-2026/"],
+    original:
+      'the <a href="/guides/uae-airport-lounges-card-access-2026/">lounge guide</a> said none of the listed cards used DragonPass and described only Sharjah Airport’s paid listings.',
+    corrected:
+      'Visa Airport Companion operates in partnership with DragonPass, and DragonPass publicly lists The Lounge at Sharjah. Neither fact guarantees admission for a specific card. The guide now explains how to check an individual membership and separates that from the airport’s paid route.',
+  },
+  {
     date: new Date("2026-12-06"),
     title: "Yas Island Emirates NBD ticket-offer deadline",
     cardsAffected: [],
