@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { getCardData } from "../../src/lib/cardsData";
+import { getActiveCards, getCardData } from "../../src/lib/cardsData";
+import { finderEvidence } from "../../src/lib/finderEvidence";
 import { cardFeeAmountLabel } from "../../src/lib/cardFeeFacts";
 import { formatAED } from "../../src/lib/cardsDataFormat";
 import { cardJourneyHref, cardReviewFinderHref } from "../../src/lib/readerJourneyState";
@@ -10,16 +11,34 @@ const review = readFileSync("src/layouts/CardReviewLayout.astro", "utf8");
 const slugs = ["liv-cashback", "citi-cashback", "emirates-nbd-skywards-signature"];
 
 test("review Finder links share the below-review destination, without assuming salary or spend", () => {
-  for (const [unit, prefer] of [["Cashback", "cashback"], ["Skywards Miles", "miles"], ["Avios", "miles"], ["", "points"]]) {
-    const href = cardReviewFinderHref(unit);
+  const expected = new Map([["adib-skywards-visa-signature","miles"], ["emirates-islamic-cashback","cashback"], ["adib-smiles-visa-signature","points"]]);
+  for (const card of getActiveCards()) {
+    const prefer = finderEvidence(card).rewardPreference;
+    if (expected.has(card.slug)) {
+      assert.equal(prefer, expected.get(card.slug), card.slug);
+      expected.delete(card.slug);
+    }
+    const href = cardReviewFinderHref(prefer);
     const target = new URL(href, "https://dubaipoints.ae");
     assert.equal(target.pathname, "/cards/finder/");
-    assert.deepEqual([...target.searchParams], [["prefer", prefer]]);
+    assert.deepEqual([...target.searchParams], prefer ? [["prefer", prefer]] : [], card.slug);
     const returning = new URL(cardJourneyHref(href, new URLSearchParams("salary=16000&via=finder")), target.origin);
     assert.equal(returning.searchParams.get("salary"), "16000", "Preserve the reader's own state when supplied");
   }
-  assert.match(review, /<a[^\n]+Compare cards[^\n]+\n\s*\{showDecisionLinks && <a[^\n]+cardReviewFinderHref\(earnUnit\)[^\n]+Find cards for your salary/);
-  assert.match(readFileSync("src/components/cards/NextSteps.astro", "utf8"), /const finderHref = cardReviewFinderHref\(earnUnit\)/);
+  assert.equal(expected.size, 0);
+  assert.equal(cardReviewFinderHref(null), "/cards/finder/");
+  assert.match(review, /const activeCards = getActiveCards\(\);[\s\S]+const activeCard = activeCards\.find\(\(card\) => card\.slug === slug\)/);
+  assert.match(review, /const compareOtherCards = !activeCard;/);
+  assert.match(review, /cardReviewFinderHref\(activeCard \? finderEvidence\(activeCard\).rewardPreference : null\)/);
+  assert.match(review, /<a[^\n]+Compare cards[^\n]+\n\s*\{!compareOtherCards && <a[^\n]+href=\{finderHref\}[^\n]+Find cards for your salary/);
+  assert.match(review, /<NextSteps[\s\S]*finderHref=\{finderHref\}/);
+  assert.match(readFileSync("src/components/cards/NextSteps.astro", "utf8"), /href: finderHref,/);
+});
+
+test("only active cards with an interest preset offer a direct calculator link", () => {
+  assert.match(review, /const hasInterestPreset = !!activeCard && cardsWithRate\(\[activeCard\]\)\.length > 0/);
+  assert.match(review, /<NextSteps[\s\S]*hasInterestPreset=\{hasInterestPreset\}/);
+  assert.match(readFileSync("src/components/cards/NextSteps.astro", "utf8"), /hasInterestPreset\s+\? \[\{\s*href: .\/calculator\/interest\/\?card=\$\{slug\}/);
 });
 
 test("Dubai First's two exact fee references link to issuer sources, not to their own Finder or Compare journey", () => {

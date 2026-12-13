@@ -130,6 +130,19 @@ export interface ParsedMinPayment {
   floorAED: number | null;
 }
 
+/** A preset replaces all three fields. Never inherit the previous card's rule. */
+export function repaymentPreset(
+  card: { monthly: number; minPayment: ParsedMinPayment | null } | null,
+  rateDefault: RateDefault | null,
+  minDefault: MinPaymentDefault | null,
+) {
+  return {
+    rate: card?.monthly ?? rateDefault?.monthlyRatePct ?? 3.5,
+    percent: card?.minPayment?.percent ?? minDefault?.percent ?? 5,
+    floor: card?.minPayment ? card.minPayment.floorAED ?? 0 : minDefault?.floorAED ?? 100,
+  };
+}
+
 /**
  * Read a card's published minimum-payment rule. Deterministic on purpose:
  * one percentage and, if present, one AED floor. Anything the pattern cannot

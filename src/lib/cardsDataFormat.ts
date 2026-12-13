@@ -188,7 +188,7 @@ export function loyaltyTag(
     l.includes("etihad") ||
     l.includes("avios") ||
     l.includes("alfursan") ||
-    l.includes("miles")
+    /\bmiles\b/.test(l) // Smiles is a points programme, not airline miles.
   )
     return "miles";
   return "points";

@@ -6,12 +6,34 @@ import {
   parseMinPaymentRule,
   defaultMinPayment,
   defaultMonthlyRate,
+  repaymentPreset,
+  cardsWithRate,
   effectiveAnnualPct,
   nominalAnnualPct,
   median,
 } from "../../src/lib/interestPayoff.ts";
 import { getActiveCards } from "../../src/lib/cardsData.ts";
 import { readFileSync } from "node:fs";
+
+test("each card starts from its own terms or fresh defaults, including a floorless rule", () => {
+  const cards = getActiveCards();
+  const rate = defaultMonthlyRate(cards)!;
+  const min = defaultMinPayment(cards)!;
+  const start = repaymentPreset(null, rate, min);
+  assert.deepEqual(start, { rate: rate.monthlyRatePct, percent: min.percent, floor: min.floorAED });
+  for (const card of cardsWithRate(cards)) {
+    const monthly = card.interestRate!.monthly;
+    const rule = parseMinPaymentRule(card.minPayment);
+    const result = repaymentPreset({ monthly, minPayment: rule }, rate, min);
+    assert.deepEqual(result, {
+      rate: monthly,
+      percent: rule ? rule.percent : min.percent,
+      floor: rule ? rule.floorAED ?? 0 : min.floorAED,
+    }, card.slug);
+  }
+  assert.deepEqual(repaymentPreset({ monthly: 0, minPayment: { percent: 2, floorAED: null } }, rate, min),
+    { rate: 0, percent: 2, floor: 0 });
+});
 
 test("a fixed payment clears a balance in the closed-form number of months", () => {
   // n = -ln(1 - rB/P) / ln(1 + r) = 12.07 for B 10,000, r 3%, P 1,000 → 13 months.

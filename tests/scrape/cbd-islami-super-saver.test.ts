@@ -110,7 +110,8 @@ test("KFS cohort terms are visible but not a fee-index sample, Finder rank, Comp
   // The actual static output is also probed in release QA.
   const layout = readFileSync("src/layouts/CardReviewLayout.astro", "utf8");
   assert.match(layout, /&& !\(cardData\?\.refreshMode === "manual-primary" && recurringFee\.qual\)/);
-  assert.match(layout, /const compareOtherCards = kfsCohortReference \|\|/);
+  assert.match(layout, /const applicationUnavailable = availabilityUnconfirmed \|\|/);
+  assert.match(layout, /const compareOtherCards = !activeCard;/);
   assert.match(layout, /compareOtherCards \? "\/cards\/compare\/" : compareHref/);
   assert.match(layout, /rivals=\{compareOtherCards \? \[\] : relatedCards\.map/);
   assert.equal(card.refreshMode, "manual-primary");

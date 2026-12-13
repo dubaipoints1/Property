@@ -10,9 +10,10 @@
  * Pure maths lives in src/lib/interestPayoff.ts and is tested there. This
  * file is only the form and the read-out.
  */
-import { useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 import {
   payoff,
+  repaymentPreset,
   effectiveAnnualPct,
   nominalAnnualPct,
   type PaymentRule,
@@ -48,15 +49,18 @@ function monthsLabel(n: number): string {
 }
 
 export default function InterestPayoffCalculator({ cards, rateDefault, minDefault }: Props) {
+  const defaults = repaymentPreset(null, rateDefault, minDefault);
   const [balance, setBalance] = useState(10000);
-  const [rate, setRate] = useState(rateDefault?.monthlyRatePct ?? 3.5);
+  const [rate, setRate] = useState(defaults.rate);
   const [mode, setMode] = useState<"minimum" | "fixed">("minimum");
-  const [minPct, setMinPct] = useState(minDefault?.percent ?? 5);
-  const [minFloor, setMinFloor] = useState(minDefault?.floorAED ?? 100);
+  const [minPct, setMinPct] = useState(defaults.percent);
+  const [minFloor, setMinFloor] = useState(defaults.floor);
   const [fixed, setFixed] = useState(1000);
   const [cardSlug, setCardSlug] = useState("");
 
   const selected = cards.find((c) => c.slug === cardSlug) ?? null;
+  const preset = repaymentPreset(selected, rateDefault, minDefault);
+  const edited = rate !== preset.rate || minPct !== preset.percent || minFloor !== preset.floor;
 
   const rule: PaymentRule =
     mode === "minimum"
@@ -84,15 +88,18 @@ export default function InterestPayoffCalculator({ cards, rateDefault, minDefaul
   }, [mode, balance, rate, result.firstPayment, minPct, minFloor]);
 
   const pickCard = (slug: string) => {
-    setCardSlug(slug);
-    const c = cards.find((k) => k.slug === slug);
-    if (!c) return;
-    setRate(c.monthly);
-    if (c.minPayment) {
-      setMinPct(c.minPayment.percent);
-      setMinFloor(c.minPayment.floorAED ?? 0);
-    }
+    const card = cards.find((c) => c.slug === slug) ?? null;
+    const next = repaymentPreset(card, rateDefault, minDefault);
+    setCardSlug(card?.slug ?? "");
+    setRate(next.rate);
+    setMinPct(next.percent);
+    setMinFloor(next.floor);
   };
+
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get("card");
+    if (slug && cards.some((c) => c.slug === slug)) pickCard(slug);
+  }, []);
 
   // Schedule rows worth showing: the first six months, then each
   // anniversary, then the final month.
@@ -129,12 +136,12 @@ export default function InterestPayoffCalculator({ cards, rateDefault, minDefaul
         )}
 
         <details class="dp-ipc-options">
-          <summary>Adjust interest rate and minimum payment</summary>
+          <summary>Adjust interest rate and minimum payment{selected ? ` · ${selected.name}` : ""}</summary>
           <div class="dp-ipc-options-fields">
         <div class="dp-ipc-field">
           <label htmlFor="ipc-card">Start from a card's published rate</label>
           <select id="ipc-card" class="dp-ui-field dp-ipc-select" value={cardSlug} onChange={(e) => pickCard((e.target as HTMLSelectElement).value)}>
-            <option value="">Use the default ({rate}% a month)</option>
+            <option value="">Use the default ({defaults.rate}% a month)</option>
             {cards.map((c) => (
               <option key={c.slug} value={c.slug}>
                 {c.name} — {c.monthly}%/mo
@@ -143,9 +150,9 @@ export default function InterestPayoffCalculator({ cards, rateDefault, minDefaul
           </select>
           {selected && (
             <p class="dp-ipc-hint">
-              {selected.minPaymentText
+              {selected.minPayment && selected.minPaymentText
                 ? <>Published minimum: “{selected.minPaymentText}”.</>
-                : <>This card publishes no minimum-payment rule in our data; the default rule below is kept.</>}
+                : <>We could not confirm a minimum for this card. The example starts with the site default. Check your statement.</>}
             </p>
           )}
         </div>
@@ -176,6 +183,8 @@ export default function InterestPayoffCalculator({ cards, rateDefault, minDefaul
       <section class="dp-calc-results" aria-live="polite">
         <header class="dp-calc-results-head">
           <h2>{result.clears ? "What it costs" : "This never clears"}</h2>
+          {edited ? <p class="dp-ipc-hint">Using your edited figures.</p>
+            : selected && !selected.minPayment && mode === "minimum" && <p class="dp-ipc-hint">Illustration using the site default, not a confirmed minimum for this card.</p>}
           <p class="dp-ipc-basis">{rate}% monthly interest · {mode === "minimum" ? `${minPct}% of balance or ${fmtAED(minFloor)}, whichever is higher` : `${fmtAED(fixed)} fixed monthly payment`}</p>
           <p class="dp-calc-results-sub">
             {result.clears

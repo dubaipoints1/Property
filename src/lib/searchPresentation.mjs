@@ -1,5 +1,5 @@
 /**
- * Presentation only: Pagefind remains the sole source of search results.
+ * Pagefind supplies results. Exact public navigation shortcuts are separate.
  * API contract: https://pagefind.app/docs/api/ (search + result.data()).
  * No financial values, index, analytics events or query storage live here.
  */
@@ -15,6 +15,42 @@ export const SEARCH_GROUPS = [
 
 export function normaliseSearchQuery(value = "") {
   return String(value).trim().replace(/\s+/g, " ").slice(0, 160);
+}
+
+// These are destinations, not promoted cards or stand-in search results.
+// Use exact names only: never store arbitrary input (e.g. salary) in history.
+const destinations = [
+  ["/cards/finder/", "Card Finder", "find a card", "credit card finder", "find cards"],
+  ["/cards/compare/", "Compare cards", "compare", "compare credit cards", "card comparison"],
+  ["/salary-transfer/", "Salary tracker", "salary transfer", "salary transfers", "salary transfer offers", "salary transfer tracker", "salary offers"],
+  ["/salary-transfer/dib/", "Dubai Islamic Bank salary offers", "dib xtra", "dib salary", "dib salary transfer"],
+  ["/salary-transfer/calculator/", "Salary transfer calculator", "salary calculator"],
+  ["/calculator/", "Card rewards calculator", "spend calculator", "rewards calculator", "card calculator"],
+  ["/calculator/interest/", "Credit card interest calculator", "interest calculator", "payoff calculator", "repayment calculator"],
+  ["/calculator/cash-or-miles/", "Cash or miles", "cash vs miles", "cash or miles calculator"],
+  ["/transfer-finder/", "Transfer Finder", "points transfer", "transfer points"],
+  ["/valuations/", "Points valuations", "valuations", "points value"],
+  ["/cards/fees/", "Credit card fees", "card fees", "fee index"],
+  ["/cards/cashback/", "Cashback cards", "cashback", "cash back", "cashback credit cards"],
+  ["/cards/miles/", "Miles cards", "air miles cards", "miles credit cards"],
+  ["/airlines/skywards/", "Emirates Skywards", "skywards"],
+  ["/airlines/etihad-guest/", "Etihad Guest", "etihad miles"],
+  ["/guides/pay-rent-credit-card-uae-2026/", "Pay rent by credit card", "rent", "pay rent", "pay rent with a credit card"],
+  ["/guides/uae-airport-lounges-card-access-2026/", "Airport lounge access", "lounge", "lounges", "airport lounge", "airport lounges", "lounge access"],
+  ["/guides/expat-starter/", "Expat starter", "new to the uae", "expat starter guide"],
+];
+
+export function searchShortcut(value) {
+  const query = normaliseSearchQuery(value).toLowerCase().replaceAll("-", " ");
+  const found = destinations.find(([, ...names]) => names.some((name) => name.toLowerCase() === query));
+  return found ? { href: found[0], title: found[1] } : null;
+}
+
+/** Only public navigation names are shareable. Drop any previous query
+ * when submitting free text so reloading doesn't revive the last search. */
+export function searchLocation(value) {
+  const query = normaliseSearchQuery(value);
+  return searchShortcut(query) ? "/search/?" + new URLSearchParams({ q: query }) : "/search/";
 }
 
 /** Only link to the publication, including when testing a local index. */
@@ -77,8 +113,8 @@ export function searchSubResults(record) {
 }
 
 /** Keep Pagefind relevance order within each section; never re-rank cards. */
-export function groupSearchResults(records) {
-  const seen = new Set();
+export function groupSearchResults(records, shortcutHref = "") {
+  const seen = new Set([shortcutHref]);
   /** @type {Array<{id: string, label: string, results: Array<{href: string, title: string, excerpt: string, subResults: Array<{href: string, title: string, excerpt: string}>}>}>} */
   const groups = SEARCH_GROUPS.map((group) => ({ ...group, results: [] }));
   for (const record of records) {

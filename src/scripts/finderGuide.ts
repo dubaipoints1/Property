@@ -11,7 +11,7 @@ export function initialiseFinderGuide() {
   const next = guide.querySelector<HTMLButtonElement>("[data-guide-next]")!;
   const skip = guide.querySelector<HTMLButtonElement>("[data-guide-skip]")!;
   const steps = ["goal", "eligibility", "refine"];
-  const text = ["1 of 3 · Choose a reward preference. The full controls remain available.", "2 of 3 · Salary is optional. Published minimums do not guarantee approval.", "3 of 3 · Refine network, fees or spending, then apply the same form. The separate monthly estimate does not change eligibility or rate order."];
+  const text = ["1 of 3 · Choose a reward preference. The full controls remain available.", "2 of 3 · Salary is optional. Published minimums do not guarantee approval.", "3 of 3 · Refine network, fees or spending, then apply the same form. The separate monthly estimate does not change eligibility or the order of results."];
   const originalNext = guide.nextSibling;
   const originalParent = guide.parentNode;
   const statusId = "finder-guide-step-status";

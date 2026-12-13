@@ -8,12 +8,9 @@
 // on page load. All cards render at build time with data-*
 // attributes; the script reorders + hides DOM nodes.
 //
-// Filter on published minimum salary, network, fee and availability.
-// Rank reward/benefit matches first, then published spend-category rate
-// (or general rate if no category rate is listed), then lower annual fee.
-// This is a shortlist heuristic, not a common AED valuation or approval.
-//
-// Top 6 cards displayed as SpecCard variant="full".
+// Rewards and benefits are filters, not ranking bonuses. Show six at
+// a time, with evidenced spending coverage and lower comparable fees
+// first. Raw earning rates in unlike currencies are not comparable.
 
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import { getEntry } from "astro:content";
@@ -73,6 +70,7 @@ const cardIndex = cardsWithBanks.map(({ card, evidence }) => ({
   hasStatus: cardHasKnownFeature(card, "status_match"),
   evidence,
 }));
+const salaryCoverage = cardIndex.filter(card => card.eligibleForSalaryFilter).length;
 
 const SPEND_OPTIONS: Array<{ value: string; label: string }> = [
   { value: "dining", label: "Dining" },
@@ -84,7 +82,7 @@ const SPEND_OPTIONS: Array<{ value: string; label: string }> = [
 ];
 const PREFER_OPTIONS: Array<{ value: string; label: string }> = [
   { value: "cashback", label: "AED cashback" },
-  { value: "miles", label: "Airline miles" },
+  { value: "miles", label: "Airline and travel miles" },
   { value: "points", label: "Other points and credits" },
   { value: "lounges", label: "Airport lounges" },
   { value: "status", label: "Hotel / airline status" },
@@ -111,11 +109,9 @@ const FEE_OPTIONS: Array<{ value: string; label: string }> = [
 //
 // So the six the script will choose on a bare /cards/finder/ are marked
 // here and the rest start hidden. With no query string the default filter
-// keeps publicly available cards open to new applicants and the default score
-// reduces to the "everything else" earn rate — spend "general" reads that
-// rate and prefer "none" adds no bonus — with annual fee as the
-// tie-break, exactly as score() and apply() do in the inline script
-// below. Change one, change the other; the assertion in
+// keeps publicly available cards open to new applicants. Put cards with
+// a general rate first, then sort each group by annual fee. Change the
+// server and client together; the assertion in
 // tests/cards/finder-default-six.test.ts fails if they drift.
 const defaultCandidates = cardsWithBanks.filter(
   ({ card }) => card.discontinuedForNewApplicants === undefined && card.eligibility.invitationOnly !== true,
@@ -123,12 +119,11 @@ const defaultCandidates = cardsWithBanks.filter(
 const defaultTopSlugs = defaultCandidates
   .map(({ card, evidence }) => ({
     slug: card.slug,
-    score: evidence.fallbackPending ? null : evidence.rankRates.everythingElse ?? null,
+    hasGeneralRate: !evidence.fallbackPending,
     annualFee: evidence.comparableAnnualFee,
   }))
-  .sort((a, b) => a.score === null || b.score === null
-    ? a.score === b.score ? compareKnownAnnualFees(a.annualFee, b.annualFee) : a.score === null ? 1 : -1
-    : b.score !== a.score ? b.score - a.score : compareKnownAnnualFees(a.annualFee, b.annualFee))
+  .sort((a, b) => Number(b.hasGeneralRate) - Number(a.hasGeneralRate)
+    || compareKnownAnnualFees(a.annualFee, b.annualFee))
   .slice(0, 6)
   .map((c) => c.slug);
 
@@ -148,7 +143,7 @@ const lastRefreshed = new Date(
 
 <BaseLayout
   title="Find your UAE credit card | DubaiPoints"
-  description={`Tell us your AED salary, primary spend category, and what you're optimising for. We'll rank the ${allCards.length} UAE cards in our database against your profile.`}
+  description={`Shortlist UAE credit cards by rewards, spending, fees and network. Salary filtering covers ${salaryCoverage} of ${allCards.length} cards with enough eligibility information.`}
   fullWidth
   systemTypography
 >
@@ -160,7 +155,7 @@ const lastRefreshed = new Date(
         stats-strip pattern used on the compare page so the two tool
         pages read as one publication. */}
     <details class="dp-finder-coverage">
-      <summary>{allCards.length} cards · coverage and methodology</summary>
+      <summary>{allCards.length} cards · {salaryCoverage} with salary filtering</summary>
     <div class="dp-tools-stats">
       <span>
         <span class="lbl">Cards covered</span>
@@ -221,8 +216,8 @@ const lastRefreshed = new Date(
             value={salaryInit}
           />
           <p class="hint" id="finder-salary-hint">
-            Leave blank to skip the salary filter. Published minimums
-            are not a guarantee of approval.
+            Only {salaryCoverage} of {allCards.length} cards have enough eligibility information for this filter.
+            Leave blank to include the others. Meeting a minimum does not guarantee approval.
           </p>
         </fieldset>
 
@@ -234,7 +229,7 @@ const lastRefreshed = new Date(
         </fieldset>
 
         <div class="dp-finder-actions">
-          <button type="submit" class="dp-ui-action dp-ui-primary">Rank cards</button>
+          <button type="submit" class="dp-ui-action dp-ui-primary">Find matches</button>
           <a href="/cards/finder/" class="dp-ui-action dp-ui-quiet" data-clear-card-filters data-card-journey-reset>Clear filters</a>
         </div>
 
@@ -336,15 +331,15 @@ const lastRefreshed = new Date(
       <div class="dp-finder-results-head">
         <h2>Matching cards</h2>
         <noscript><p class="count">JavaScript is off. These are the default cards, not personalised results from the URL. You can open the filters and browse the full <a href="/cards/">card directory</a> or individual reviews.</p></noscript>
-        <p class="count" id="finder-count">
+        <p class="count" id="finder-count" role="status" aria-atomic="true">
           Showing {defaultTopSlugs.length} of {defaultCandidates.length} cards that meet your filters
         </p>
-        <p class="count">Rate order, not approval or an AED-return ranking.</p>
+        <p class="count">A shortlist, not a bank approval or a ranking by return.</p>
         <details class="dp-finder-ranking-details">
           <summary>How these cards are ordered</summary>
         <p class="count" id="finder-mode">
-          Ordered by published earn rate for general spending, then lower annual fee.
-          Rates use different units. The order is not based on the AED examples and is not an approval decision.
+          Cards with a published general rate come first, then lower comparable annual fees within each group.
+          We do not compare unlike rewards or use the AED examples to order cards.
         </p>
         </details>
       </div>
@@ -354,8 +349,8 @@ const lastRefreshed = new Date(
 
       <div class="dp-finder-empty" id="finder-empty" hidden>
         <p>
-          No cards match these filters. Check your salary entry or try
-          setting the network or annual fee to "Any".
+          We can’t confirm a match. Try removing a filter or choosing “No preference”.
+          Leaving salary blank includes cards with incomplete eligibility details.
         </p>
         <p>
           <a href="/cards/finder/" class="dp-ui-action dp-ui-secondary reset" data-clear-card-filters data-card-journey-reset>Reset filters →</a>
@@ -414,6 +409,7 @@ const lastRefreshed = new Date(
           </div>
         ))}
       </div>
+      <button type="button" class="dp-ui-action dp-ui-secondary" id="finder-load-more" aria-controls="finder-grid" hidden>Show more matches</button>
     </div>
 
     <footer class="dp-finder-foot">
@@ -701,6 +697,9 @@ const lastRefreshed = new Date(
     gap: 16px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   }
+  #finder-load-more { margin-block-start: 16px; }
+  #finder-load-more[hidden] { display: none; }
+  .dp-finder-tile :global(h3 a) { scroll-margin-block-start: calc(var(--dp-sticky-header-height, 110px) + 96px); }
   /* Brief result descriptions are UI copy. Keep their hierarchy without
      downloading a second display face for the initial shortlist. */
   .dp-finder-grid :global(.dp-spec-card .tagline) {

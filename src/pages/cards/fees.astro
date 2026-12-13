@@ -30,7 +30,7 @@ const bankName = (slug: string) => bankNames.get(slug) ?? slug;
 
 const aed = (n: number) => `AED ${Math.round(n).toLocaleString("en-GB")}`;
 const pct = (n: number) => `${Math.round(n * 100)}%`;
-const fx = (n: number | null) => n === null ? "Pending" : (n === 0 ? "0%" : `${n}%`);
+const fx = (n: number | null) => n === null ? "Pending" : `${n.toLocaleString("en-GB", { maximumFractionDigits: 3 })}%`;
 ---
 
 <BaseLayout
@@ -62,7 +62,7 @@ const fx = (n: number | null) => n === null ? "Pending" : (n === 0 ? "0%" : `${n
       <div class="dp-stat"><dt>Highest fee</dt><dd>{idx.highest ? <>{aed(idx.highest.annualFee)} <small><a href={`/cards/${idx.highest.slug}/`}>{idx.highest.name}</a></small></> : "—"}</dd></div>
       <div class="dp-stat"><dt>Cheapest paid card</dt><dd>{idx.lowestPaid ? <>{aed(idx.lowestPaid.annualFee)} <small><a href={`/cards/${idx.lowestPaid.slug}/`}>{idx.lowestPaid.name}</a></small></> : "—"}</dd></div>
       <div class="dp-stat"><dt>No listed issuer FX fee</dt><dd>{idx.fxZero} of {idx.fxSampleSize} exact-fee records</dd></div>
-      <div class="dp-stat"><dt>Median exact issuer FX fee</dt><dd>{fx(idx.medianFx)} <small>(largest listed {fx(idx.maxFx)})</small></dd></div>
+      <div class="dp-stat"><dt>Median exact issuer FX fee</dt><dd>{fx(idx.medianFx)} <small>{idx.fxSampleSize} comparable records · largest listed {fx(idx.maxFx)}</small></dd></div>
     </dl>
 
     <section class="dp-fees-section">

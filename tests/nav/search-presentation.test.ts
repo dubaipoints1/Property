@@ -1,7 +1,39 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { createPagefindIndexLoader, createSearchSession, groupSearchResults, normaliseSearchQuery, searchGroupForUrl, searchResultHref, searchResultText, searchSubResults } from "../../src/lib/searchPresentation.mjs";
+import { createPagefindIndexLoader, createSearchSession, groupSearchResults, normaliseSearchQuery, searchGroupForUrl, searchResultHref, searchResultText, searchSubResults, searchShortcut, searchLocation } from "../../src/lib/searchPresentation.mjs";
+
+test("exact task and topic requests have a direct route independent of Pagefind ranking", () => {
+  const routes = new Map([
+    ["  card   Finder ", "/cards/finder/"],
+    ["compare cards", "/cards/compare/"],
+    ["Salary-transfer", "/salary-transfer/"],
+    ["salary transfer calculator", "/salary-transfer/calculator/"],
+    ["DIB XTRA", "/salary-transfer/dib/"],
+    ["interest calculator", "/calculator/interest/"],
+    ["transfer finder", "/transfer-finder/"],
+    ["airport lounge", "/guides/uae-airport-lounges-card-access-2026/"],
+    ["rent", "/guides/pay-rent-credit-card-uae-2026/"],
+  ]);
+  for (const [query, path] of routes) {
+    assert.equal(searchShortcut(query)?.href, path);
+    const location = new URL(searchLocation(query), "https://dubaipoints.ae");
+    assert.equal(location.pathname, "/search/");
+    assert.equal(location.searchParams.get("q"), normaliseSearchQuery(query));
+  }
+  const hits = groupSearchResults([
+    {url: "https://dubaipoints.ae/cards/finder/", meta:{ title: "Finder" }},
+    {url: "/cards/fees/", meta:{ title: "Fees" }},
+  ], "/cards/finder/");
+  assert.deepEqual(hits.flatMap(group => group.results.map(result => result.href)), ["/cards/fees/"]);
+});
+
+test("only exact public shortcuts are shareable, never personal input or quoted phrases", () => {
+  for (const query of ["", "name@example.org", "salary transfer 12000", "rent&salary=20000", "Card Finder for Alex", '"salary transfer"', "unknown"]) {
+    assert.equal(searchShortcut(query), null);
+    assert.equal(searchLocation(query), "/search/");
+  }
+});
 
 test("search normalises whitespace, preserves exact-phrase quotes, and bounds queries", () => {
   assert.equal(normaliseSearchQuery('  "salary   transfer"  '), '"salary transfer"');
@@ -253,6 +285,10 @@ test("actual search surface uses one Pagefind API, accessible states and text-on
   assert.match(source, /data-search-error hidden role="alert"/);
   assert.match(source, /data-search-empty hidden/);
   assert.match(source, /<noscript>/);
+  assert.ok(source.indexOf("data-search-shortcut") < source.indexOf("data-search-results"));
+  assert.match(source, /const next = searchLocation\(input.value\)/);
+  assert.match(source, /window\.addEventListener\("popstate", .*readLocation\(\).*run\(\)/);
+  assert.match(source, /if \(!searchShortcut\(input.value\)\) window.location.assign\("\/search\/"\)/);
   assert.match(source, /class="pagefind-ui__search-input"[^>]*aria-label="Search DubaiPoints"/);
   assert.match(source, /version \+= 1;\s*session\.invalidate\(\)/);
   assert.match(source, /if \(ticket !== version\) return;/);

@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
 import { getActiveCards, getCardData } from "../../src/lib/cardsData.ts";
 import { finderEvidence } from "../../src/lib/finderEvidence.ts";
+import { cardHasKnownFeature } from "../../src/lib/cardsDataFormat.ts";
 import { cardFinderState, cardJourneyParams } from "../../src/lib/readerJourneyState";
 import { eligibleForSalaryFilter } from "../../src/lib/cardSelection";
 import { cardFeeNeedsReview, compareKnownAnnualFees } from "../../src/lib/cardFeeProvenance";
@@ -16,7 +17,7 @@ import { cardFeeNeedsReview, compareKnownAnnualFees } from "../../src/lib/cardFe
  * the rest hidden.
  *
  * That only works while the two agree. These tests pin the agreement: the
- * page's own frontmatter expression, and the inline script's score() and
+ * page's own frontmatter expression, and the client script's ordering and
  * filter, must keep picking the same six.
  */
 const SOURCE = readFileSync("src/pages/cards/finder/index.astro", "utf8");
@@ -29,13 +30,11 @@ function defaultSix(): string[] {
       const evidence = finderEvidence(card);
       return {
         slug: card.slug,
-        score: evidence.fallbackPending ? null : evidence.rankRates.everythingElse ?? null,
+        hasGeneralRate: !evidence.fallbackPending,
         annualFee: evidence.comparableAnnualFee,
       };
     })
-    .sort((a, b) => a.score === null || b.score === null
-      ? a.score === b.score ? compareKnownAnnualFees(a.annualFee, b.annualFee) : a.score === null ? 1 : -1
-      : b.score !== a.score ? b.score - a.score : compareKnownAnnualFees(a.annualFee, b.annualFee))
+    .sort((a, b) => Number(b.hasGeneralRate) - Number(a.hasGeneralRate) || compareKnownAnnualFees(a.annualFee, b.annualFee))
     .slice(0, 6)
     .map((c) => c.slug);
 }
@@ -60,8 +59,10 @@ test("the page still derives its pre-rendered set the documented way", () => {
   assert.match(SOURCE, /const defaultRank = new Map\(defaultTopSlugs\.map\(/);
   assert.match(SOURCE, /card\.discontinuedForNewApplicants === undefined/);
   assert.match(SOURCE, /card\.eligibility\.invitationOnly !== true/);
-  assert.match(SOURCE, /score: evidence\.fallbackPending \? null : evidence\.rankRates\.everythingElse \?\? null/);
-  assert.match(SOURCE, /a\.score === null \|\| b\.score === null/);
+  assert.match(SOURCE, /hasGeneralRate: !evidence\.fallbackPending/);
+  assert.match(SOURCE, /Number\(b.hasGeneralRate\) - Number\(a.hasGeneralRate\)/);
+  assert.match(SOURCE, /salaryCoverage = cardIndex\.filter\(card => card\.eligibleForSalaryFilter\).length/);
+  assert.match(SOURCE, /Only \{salaryCoverage\} of \{allCards.length\}/);
   assert.match(SOURCE, /\.slice\(0, 6\)/);
   assert.match(SOURCE, /hidden=\{defaultCompareSlugs\.length < 2\}\s*>\{defaultCompareSlugs\.length === 3 \? "Compare first 3 matches" : "Compare 2 matches"\}/);
 });
@@ -79,11 +80,12 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
       invitationOnly: card.eligibility.invitationOnly === true,
       discontinued: card.discontinuedForNewApplicants !== undefined,
       earnRates: evidence.rankRates,
-      hasLounge: card._features.some((f) => f.type === "lounge_access"),
-      hasStatus: card._features.some((f) => f.type === "status_match"),
+      hasLounge: cardHasKnownFeature(card, "lounge_access"),
+      hasStatus: cardHasKnownFeature(card, "status_match"),
       evidence,
     };
   });
+  let focused = "";
   const tiles = cards.map(({ slug }) => {
     const parts = {
       "[data-finder-match]": { textContent: "", hidden: true },
@@ -94,7 +96,12 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
       } },
     };
     return { slug, hidden: true, parts, note: parts["[data-finder-match]"], getAttribute: () => slug,
-      querySelector: (selector: keyof typeof parts) => parts[selector] };
+      querySelector: (selector: string) => selector === "h3 a" ? { focus() { focused = slug; } } : parts[selector as keyof typeof parts],
+      after(...nodes: {slug: string}[]) {
+        const rest = tiles.filter(tile => !nodes.some(n => n.slug === tile.slug));
+        const start = rest.findIndex(tile => tile.slug === slug) + 1;
+        tiles.splice(0, tiles.length, ...rest.slice(0, start), ...nodes as typeof tiles, ...rest.slice(start));
+      } };
   });
   const grid = {
     hidden: false,
@@ -105,6 +112,7 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
   };
   const compare = { href: "", hidden: false, textContent: "" };
   const count = { textContent: "" };
+  const more = { hidden: true, textContent: "", click: () => {}, addEventListener(name: string, callback: () => void) { if (name === "click") this.click = callback; } };
   const elements: Record<string, object> = {
     "finder-card-index": { textContent: JSON.stringify(cards) },
     "finder-options": {
@@ -112,7 +120,7 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
         prefer: ["none", "cashback", "miles", "points", "lounges", "status"],
         spend: ["general", "groceries", "online", "dining", "travel", "fuel"],
         spendLabels: { general: "General / mixed", groceries: "Groceries", online: "Online shopping", dining: "Dining", travel: "Travel", fuel: "Fuel" },
-        preferLabels: { cashback: "AED cashback", miles: "Airline miles", points: "Other points and credits", lounges: "Airport lounges", status: "Hotel / airline status" },
+        preferLabels: { cashback: "AED cashback", miles: "Airline and travel miles", points: "Other points and credits", lounges: "Airport lounges", status: "Hotel / airline status" },
         network: ["any", "Visa", "Mastercard"],
         fee: ["any", "free", "under-500", "under-1000"],
         feeLabels: { free: "Free only", "under-500": "Under AED 500", "under-1000": "Under AED 1,000" },
@@ -120,6 +128,7 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
     },
     "finder-grid": grid,
     "finder-count": count,
+    "finder-load-more": more,
     "finder-mode": {},
     "finder-empty": {},
     "finder-compare": compare,
@@ -136,7 +145,7 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
     compareKnownAnnualFees,
     HTMLDetailsElement: class {},
   });
-  return { cards, tiles: tiles.filter((tile) => !tile.hidden), compare, count };
+  return { cards, get tiles() { return tiles.filter((tile) => !tile.hidden); }, compare, count, more, focused: () => focused };
 }
 
 test("the bare URL preserves server order, distinguishes count from preview and excludes invitations", () => {
@@ -179,9 +188,61 @@ test("a documented network-choice family matches either network without adding d
   assert.equal(renderFinder("", fixtures).cards.length, 2);
 });
 
-test("preferred benefits rank ahead of alternatives and compare uses that DOM order", () => {
-  const result = renderFinder("?salary=12000&prefer=cashback&include_invite_only=false");
+test("only confirmed matches enter the shortlist, including Compare, across all batches", () => {
+  const result = renderFinder("?prefer=cashback");
+  const allMatches = result.cards.filter(c => !c.invitationOnly && c.evidence.rewardPreference === "cashback");
+  const compared = new URL(result.compare.href, "https://dubaipoints.ae").searchParams.get("cards");
   assert.equal(result.tiles.length, 6);
+  assert.equal(compared, result.tiles.slice(0, 3).map(t => t.slug).join(","));
+  for (let start = 6; start < allMatches.length; start += 6) {
+    assert.equal(result.more.hidden, false);
+    result.more.click();
+    assert.equal(result.focused(), result.tiles[start].slug);
+    assert.equal(result.tiles.length, Math.min(start + 6, allMatches.length));
+    assert.equal(new URL(result.compare.href, "https://dubaipoints.ae").searchParams.get("cards"), compared);
+  }
+  assert.equal(result.more.hidden, true);
+  assert.deepEqual(result.tiles.map(t => t.slug).sort(), allMatches.map(t => t.slug).sort());
+});
+
+test("an empty shortlist never substitutes a different reward type or a higher salary threshold", () => {
+  const cashback = { ...getCardData("citi-cashback")!, _provenance: {} };
+  const miles = { ...cashback, slug: "higher-threshold", loyaltyProgram: "Skywards", eligibility: { ...cashback.eligibility, minSalary: 30000 } };
+  assert.deepEqual(renderFinder("?salary=30000&prefer=miles", [cashback, miles]).tiles.map(t => t.slug), [miles.slug]);
+  const empty = renderFinder("?salary=25000&prefer=miles", [cashback, miles]);
+  assert.equal(empty.tiles.length, 0);
+  assert.equal(empty.compare.hidden, true);
+  assert.equal(empty.more.hidden, true);
+  assert.equal(empty.compare.href, "/cards/compare/");
+});
+
+test("only known benefits count for the lounge and status preferences", () => {
+  const source = { ...getCardData("citi-cashback")!, _provenance: {} };
+  for (const [prefer, type] of [["lounges", "lounge_access"], ["status", "status_match"]] as const) {
+    const benefit = type === "lounge_access"
+      ? { type, network: "Example", scope: "limited" as const, geo: ["UAE" as const] }
+      : { type, program: "Example", tier: "Silver", duration: "year_one" as const };
+    const known = { ...source, _features: [benefit] };
+    const held = { ...known, slug: "unconfirmed", _provenance: { ["_features." + type]: "needs-review" as const } };
+    const absent = { ...known, slug: "absent", _features: [] };
+    const result = renderFinder("?prefer=" + prefer, [known, held, absent]);
+    assert.deepEqual(result.tiles.map(tile => tile.slug), [known.slug]);
+  }
+});
+
+test("a larger number of points per dollar cannot outrank a lower annual fee for a different reward", () => {
+  const cash = { ...getCardData("citi-cashback")!, slug: "cash", earnRates: { everythingElse: 1 },
+    scopedEarnRates: undefined, standardFeeConditions: undefined, annualFee: { amount: 100, currency: "AED" as const }, _provenance: {} };
+  const points = { ...cash, slug: "points", loyaltyProgram: "Marriott Bonvoy", earnUnit: "Marriott Bonvoy Points per USD 1 spent",
+    earnRates: { everythingElse: 10 }, annualFee: { amount: 200, currency: "AED" as const } };
+  assert.deepEqual(renderFinder("", [points, cash]).tiles.map(tile => tile.slug), [cash.slug, points.slug]);
+});
+
+test("salary and reward filters both apply before Compare uses DOM order", () => {
+  const result = renderFinder("?salary=12000&prefer=cashback&include_invite_only=false");
+  const matches = result.cards.filter(c => c.eligibleForSalaryFilter && c.minSalary! <= 12000 && !c.invitationOnly && c.evidence.rewardPreference === "cashback");
+  assert.equal(result.tiles.length, Math.min(matches.length, 6));
+  assert.ok(result.tiles.every(tile => matches.some(c => c.slug === tile.slug)));
   assert.match(result.tiles[0].note.textContent, /Matches your preference: AED cashback/);
   const target = new URL(result.compare.href, "https://dubaipoints.ae");
   assert.equal(target.searchParams.get("cards"), result.tiles.slice(0, 3).map((tile) => tile.slug).join(","));
@@ -203,15 +264,10 @@ test("Finder distinguishes unknown rewards from an evidenced match or different 
   assert.equal(finderEvidence(heldCategory).rewardPreference, null);
 
   const { tiles } = renderFinder("?prefer=cashback", [namedPoints, unknown, legacyCashback, held]);
-  assert.deepEqual(tiles.slice(0, 2).map(tile => tile.slug), [legacyCashback.slug, unknown.slug],
-    "unknown rewards do not get a match boost or override the rate tie-break for non-matches");
+  assert.deepEqual(tiles.map(tile => tile.slug), [legacyCashback.slug],
+    "Neither unknown nor different reward types should be offered as matches");
   assert.match(tiles[0].note.textContent, /Matches your preference: AED cashback/);
-  assert.match(tiles.find(tile => tile.slug === namedPoints.slug)!.note.textContent, /Different reward or benefit/);
-  for (const slug of [unknown.slug, held.slug]) {
-    const note = tiles.find(tile => tile.slug === slug)!.note.textContent;
-    assert.match(note, /Reward type not yet confirmed/);
-    assert.doesNotMatch(note, /Matches your preference|Different reward or benefit/);
-  }
+  assert.equal(renderFinder("", [namedPoints, unknown, legacyCashback, held]).tiles.length, 4);
   assert.match(renderFinder("?prefer=points", [namedPoints]).tiles[0].note.textContent, /Matches your preference: Other points and credits/);
 });
 
@@ -251,11 +307,12 @@ test("confirmed synthetic category rates and base fallbacks use the same ranking
   assert.match(tile.parts["[data-finder-filters]"].textContent, /Fee filter: Under AED 500/);
   assert.match(tile.parts["[data-finder-checks]"].textContent, /AED\s315 incl\. VAT/);
   assert.match(tile.parts["[data-finder-checks]"].textContent, /renewal waiver terms/);
-  assert.match(result.tiles[0].parts["[data-finder-checks]"].textContent, /Listed category cap: AED\s200 a month/);
+  assert.match(result.tiles.find(t => t.slug === dib.slug)!.parts["[data-finder-checks]"].textContent, /Listed category cap: AED\s200 a month/);
 
-  const fallback = renderFinder("?spend=online&prefer=miles", [citi]).tiles[0];
+  assert.equal(renderFinder("?spend=online&prefer=miles", [citi]).tiles.length, 0);
+  const fallback = renderFinder("?spend=online&prefer=cashback", [citi]).tiles[0];
   assert.match(fallback.parts["[data-finder-ranking]"].textContent, /No separate rate listed for online shopping; general-spending rate used: 1%/);
-  assert.match(fallback.note.textContent, /Different reward or benefit/);
+  assert.match(fallback.note.textContent, /Matches your preference: AED cashback/);
   assert.equal(fallback.parts["[data-finder-filters]"].textContent, "No salary, network or fee filter applied.");
 });
 test("365 missing-category fallback remains unranked, not an assumed zero or universal base rate", () => {
