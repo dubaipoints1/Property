@@ -43,7 +43,7 @@ export const corrections: readonly Correction[] = [
     title: "Aeroplan inactivity date",
     cardsAffected: [],
     pagesAffected: ["/news/aeroplan-points-expiry-resumes-november-2026/"],
-    original: "we described 30 November as the date the pause ended.",
+    original: 'in our <a href="/news/aeroplan-points-expiry-resumes-november-2026/">Aeroplan points report</a>, we gave 30 November as the general restart date for inactivity rules.',
     corrected: "Air Canada dates its inactivity policy to 29 November 2026. This was not a common expiry date for all balances.",
   },
   {
@@ -51,7 +51,7 @@ export const corrections: readonly Correction[] = [
     title: "Al Hilal Bank salary campaign",
     cardsAffected: [],
     pagesAffected: ["/news/al-hilal-15000-salary-campaign-quietly-ended/"],
-    original: "our article asserted a search ranking and a definite outcome for a new salary transfer.",
+    original: 'in our <a href="/news/al-hilal-15000-salary-campaign-quietly-ended/">Al Hilal salary campaign report</a>, we claimed a specific search ranking and a definite result for anyone moving a salary after the deadline.',
     corrected: "we removed both claims. The published campaign ended on 4 August, and its headline combined several conditions.",
   },
   {
@@ -59,7 +59,7 @@ export const corrections: readonly Correction[] = [
     title: "Atlantis, The Palm booking deadline",
     cardsAffected: [],
     pagesAffected: ["/news/atlantis-the-palm-black-friday-room-park-tickets-2026/"],
-    original: "we quoted 29 November for the Black Friday booking deadline.",
+    original: 'in our <a href="/news/atlantis-the-palm-black-friday-room-park-tickets-2026/">Atlantis, The Palm report</a>, we quoted 29 November as the last day to book the Black Friday rate.',
     corrected: "the resort now lists 4 December 2026. The later stay deadline does not extend the booking window.",
   },
   {
@@ -67,7 +67,7 @@ export const corrections: readonly Correction[] = [
     title: "flydubai’s Salzburg schedule",
     cardsAffected: [],
     pagesAffected: ["/news/flydubai-december-europe-returns/"],
-    original: "we described the weekly frequency in the airline’s launch announcement.",
+    original: 'in our <a href="/news/flydubai-december-europe-returns/">flydubai route report</a>, we used the launch announcement for the weekly Salzburg frequency, without distinguishing it from the route page.',
     corrected: "the route listing showed a different frequency at review. We separated the two sources and directed readers to the timetable for their dates.",
   },
   {
@@ -75,7 +75,7 @@ export const corrections: readonly Correction[] = [
     title: "LEGOLAND guest eligibility",
     cardsAffected: [],
     pagesAffected: ["/news/legoland-dubai-hotel-uae-national-day-theme-park-tickets-2026/"],
-    original: "we described who could book the National Day package.",
+    original: 'in our <a href="/news/legoland-dubai-hotel-uae-national-day-theme-park-tickets-2026/">LEGOLAND Dubai report</a>, we stated who could book the National Day package.',
     corrected: "we withdrew the guest restriction because the available records disagree and we could not confirm it from the original terms. The package has ended.",
   },
   {
