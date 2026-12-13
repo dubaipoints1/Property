@@ -6,12 +6,34 @@ import {
   parseMinPaymentRule,
   defaultMinPayment,
   defaultMonthlyRate,
+  repaymentPreset,
+  cardsWithRate,
   effectiveAnnualPct,
   nominalAnnualPct,
   median,
 } from "../../src/lib/interestPayoff.ts";
 import { getActiveCards } from "../../src/lib/cardsData.ts";
 import { readFileSync } from "node:fs";
+
+test("each card starts from its own terms or fresh defaults, including a floorless rule", () => {
+  const cards = getActiveCards();
+  const rate = defaultMonthlyRate(cards)!;
+  const min = defaultMinPayment(cards)!;
+  const start = repaymentPreset(null, rate, min);
+  assert.deepEqual(start, { rate: rate.monthlyRatePct, percent: min.percent, floor: min.floorAED });
+  for (const card of cardsWithRate(cards)) {
+    const monthly = card.interestRate!.monthly;
+    const rule = parseMinPaymentRule(card.minPayment);
+    const result = repaymentPreset({ monthly, minPayment: rule }, rate, min);
+    assert.deepEqual(result, {
+      rate: monthly,
+      percent: rule ? rule.percent : min.percent,
+      floor: rule ? rule.floorAED ?? 0 : min.floorAED,
+    }, card.slug);
+  }
+  assert.deepEqual(repaymentPreset({ monthly: 0, minPayment: { percent: 2, floorAED: null } }, rate, min),
+    { rate: 0, percent: 2, floor: 0 });
+});
 
 test("a fixed payment clears a balance in the closed-form number of months", () => {
   // n = -ln(1 - rB/P) / ln(1 + r) = 12.07 for B 10,000, r 3%, P 1,000 → 13 months.
@@ -22,6 +44,13 @@ test("a fixed payment clears a balance in the closed-form number of months", () 
   assert.ok(Math.abs(r.totalPaid - (10000 + r.totalInterest)) < 0.01, "paid = principal + interest");
   assert.ok(r.schedule[12]!.payment < 1000, "the last payment is the clamped remainder");
   assert.ok(Math.abs(r.schedule[12]!.closing) < 0.005);
+});
+
+test("a reducing balance past the forecast boundary is not a non-reducing payment", () => {
+  const long = { balanceAED: 40000, monthlyRatePct: 0, rule: { kind: "fixed" as const, amountAED: 50 } };
+  assert.equal(payoff(long).stopReason, "limit");
+  assert.equal(payoff({ ...long, maxMonths: 800 }).clears, true);
+  assert.equal(payoff({ ...long, monthlyRatePct: 1 }).stopReason, "not-reducing");
 });
 
 test("a payment that does not beat the interest never clears, and says so", () => {
@@ -82,6 +111,14 @@ test("defaults are the median rate and the modal rule, with the counts the page 
   });
   assert.equal(median([]), null);
   assert.equal(median([1, 2, 3, 4]), 2.5);
+});
+
+test("rules with additional finance charges cannot become simple percentage presets", () => {
+  for (const slug of ["citi-cashback", "sc-platinum-x"]) {
+    const card = getActiveCards().find(c => c.slug === slug)!;
+    assert.equal(card.minPayment, "Pending source review");
+    assert.equal(parseMinPaymentRule(card.minPayment), null);
+  }
 });
 
 test("the live defaults exist and are plausible UAE card rates", () => {

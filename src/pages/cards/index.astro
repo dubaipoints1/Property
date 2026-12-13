@@ -55,7 +55,8 @@ const cards = await Promise.all(
 
 const verifiedStamp = verifiedMonthStamp(cards.map((c) => c.card));
 const topPicks = cards.slice(0, 2);
-const compareList = cards.slice(2);
+// A feature is not an exclusion: filters and the count cover every active card.
+const compareList = cards;
 
 const fmt = (d: Date) =>
   d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
@@ -187,8 +188,9 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
   {topPicks.length > 0 && (
     <section class="cards-top-picks" aria-labelledby="cards-top-picks-title" data-top-picks>
       <div class="cards-section-head">
-        <span class="cards-section-eyebrow">Top picks this month</span>
-        <h2 id="cards-top-picks-title">The two cards we'd open first.</h2>
+        <span class="cards-section-eyebrow">Featured cards</span>
+        <h2 id="cards-top-picks-title">Compare welcome benefits.</h2>
+        <p>Ordered by listed welcome value, not by overall return. Check the spending rules and voucher restrictions before you apply.</p>
       </div>
       {topPicks.length > 1 && (
         <div class="cards-top-controls" data-top-picks-controls>

@@ -244,6 +244,8 @@ try {
   assert.ok(firstMatchY < 844, `A default Finder result should start on the first phone screen; y=${firstMatchY}`);
   assert.equal(await page.locator("#finder-filters").getAttribute("open"), null);
   await navigate(page, "/cards/finder/?salary=20000&prefer=miles&spend=travel");
+  const filters = page.locator("#finder-filters");
+  if (!(await filters.evaluate(el => el.open))) await filters.locator(":scope > summary").click();
   const reward = page.getByRole("combobox", { name: "Reward preference" });
   assert.equal(await reward.inputValue(), "miles");
   assert.equal(await page.locator("#finder-more").getAttribute("open"), "");
@@ -251,13 +253,29 @@ try {
   await page.getByRole("combobox", { name: "Invitation-only cards" }).selectOption("false");
   await page.getByRole("button", { name: "Apply all filters" }).click();
   await page.waitForURL((url) => url.searchParams.get("include_invite_only") === "false");
-  assert.equal(await page.getByRole("combobox", { name: "Invitation-only cards" }).inputValue(), "false");
-  assert.match(await page.locator("#finder-count").innerText(), /^Showing \d+ of \d+ cards? that meets? your filters$/);
+  assert.equal(await page.locator('select[name="include_invite_only"]').inputValue(), "false");
   const tiles = page.locator("#finder-grid > .dp-finder-tile:not([hidden])");
+  const index = JSON.parse(await page.locator("#finder-card-index").textContent());
+  const expected = index.filter(c => c.eligibleForSalaryFilter && c.minSalary <= 20000 && !c.invitationOnly && c.evidence.rewardPreference === "miles");
+  if (!expected.length) {
+    await page.locator("#finder-empty").waitFor({ state: "visible" });
+    assert.equal(await tiles.count(), 0);
+    assert.ok(await page.locator("#finder-compare").isHidden());
+  } else {
+    assert.ok((await tiles.evaluateAll(nodes => nodes.map(n => n.dataset.slug))).every(slug => expected.some(c => c.slug === slug)));
+  }
+  await navigate(page, "/cards/finder/?prefer=cashback");
+  await tiles.first().locator("[data-finder-match]").waitFor({ state: "visible" });
+  assert.match(await page.locator("#finder-count").innerText(), /^Showing \d+ of \d+ cards? that meets? your filters$/);
   const tileOrder = await tiles.evaluateAll((items) => items.map((item) => item.dataset.slug));
+  assert.ok(tileOrder.every(slug => index.find(c => c.slug === slug)?.evidence.rewardPreference === "cashback"));
   const compareHref = await page.locator("#finder-compare").getAttribute("href");
   const comparePicks = new URL(compareHref, server.baseUrl).searchParams.get("cards").split(",");
   assert.deepEqual(comparePicks, tileOrder.slice(0, 3));
+  const expand = page.locator("#finder-load-more");
+  await expand.press("Enter");
+  assert.equal(await tiles.nth(6).locator("h3 a").evaluate(el => document.activeElement === el), true);
+  assert.equal(await page.locator("#finder-compare").getAttribute("href"), compareHref);
   const cardDetails = tiles.first().locator(".dp-finder-card-details");
   assert.equal(await cardDetails.getAttribute("open"), null, "Finder starts with the short decision summary");
   await cardDetails.locator(":scope > summary").press("Enter");
@@ -276,8 +294,9 @@ try {
   assert.equal(await cardDetails.getAttribute("open"), null, "Closing full details removes their controls from the tab order");
   await page.keyboard.press("Tab");
   assert.equal(await tiles.nth(1).getByRole("link").first().evaluate((link) => document.activeElement === link), true);
-  const filters = page.locator("#finder-filters");
   await filters.locator(":scope > summary").click();
+  if (await page.locator("#finder-filter-drawer").isVisible()) await page.keyboard.press("Escape");
+  else if (await filters.evaluate(el => el.open)) await filters.locator(":scope > summary").click();
   assert.equal(await filters.getAttribute("open"), null);
   await page.setViewportSize({ width: 1024, height: 880 });
   await page.waitForFunction(() => document.getElementById("finder-filters").open);

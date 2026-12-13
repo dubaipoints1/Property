@@ -40,6 +40,36 @@ export interface Correction {
 export const corrections: readonly Correction[] = [
   {
     date: new Date("2026-12-13"),
+    title: "Emirates NBD Marriott Bonvoy World welcome awards",
+    cardsAffected: ["emirates-nbd-marriott-bonvoy-world"],
+    pagesAffected: ["/guides/best-uae-cards-hotel-points-2026/"],
+    original:
+      'the <a href="/cards/emirates-nbd-marriott-bonvoy-world/">World profile</a> and <a href="/guides/best-uae-cards-hotel-points-2026/">hotel-points guide</a> overstated the number of Free Night Awards offered up front.',
+    corrected:
+      'we withdrew the earlier count and the guide’s cash estimate. The <a href="https://www.emiratesnbd.com/en/cards/credit-cards/marriott-bonvoy-world-mastercard">bank’s World page</a> distinguishes the welcome offer from the anniversary award. Confirm the award and enrolment conditions for your application.',
+  },
+  {
+    date: new Date("2026-12-13"),
+    title: "Emirates NBD Marriott Bonvoy World Elite bonus and salary transfer",
+    cardsAffected: ["emirates-nbd-marriott-bonvoy-world-elite"],
+    pagesAffected: ["/guides/best-uae-cards-hotel-points-2026/", "/guides/expat-starter/"],
+    original:
+      'the <a href="/cards/emirates-nbd-marriott-bonvoy-world-elite/">World Elite profile</a>, <a href="/guides/expat-starter/">Expat Starter</a> and <a href="/guides/best-uae-cards-hotel-points-2026/">hotel-points guide</a> overstated both parts of the welcome bonus. The hotel guide also treated salary transfer as compulsory.',
+    corrected:
+      'we withdrew the overstated figures and the guide’s fee-offset estimate. The <a href="https://www.emiratesnbd.com/en/cards/credit-cards/marriott-bonvoy-world-elite-mastercard-credit-card">bank’s World Elite page</a> separates activation and joining-fee payment from the retail spending test. Its minimum salary does not establish a universal transfer requirement. Confirm your own enrolment and salary conditions. The guide also now covers both ADIB profiles and distinguishes Accor transfers and dining from stays.',
+  },
+  {
+    date: new Date("2026-12-13"),
+    title: "FAB World Elite costs and Dubai brunch discounts",
+    cardsAffected: [],
+    pagesAffected: ["/guides/dubai-brunch-on-credit-card-discounts/"],
+    original:
+      'the <a href="/guides/dubai-brunch-on-credit-card-discounts/">Dubai brunch guide</a> recommended FAB World Elite as fee-free with flat earnings and suggested that dining benefits could be combined as a matter of course.',
+    corrected:
+      'we withdrew the recommendation. A historical fee schedule does not establish a current personal offer. <a href="https://www.bankfab.com/-/media/fab-uds/personal/terms-and-conditions-consolidated/fab-reward-programmes/fab-rewards-terms-and-conditions-en.pdf#page=4">FAB’s rewards terms</a> include lower rates for some categories. <a href="https://www.hilton.com/en/p/dine-like-a-member/terms/">Hilton’s UAE dining offer</a> excludes combinations with credit-card discounts and vouchers.',
+  },
+  {
+    date: new Date("2026-12-13"),
     title: "Rent in 12 fees and credit reporting",
     cardsAffected: [],
     pagesAffected: ["/guides/pay-rent-credit-card-uae-2026/"],

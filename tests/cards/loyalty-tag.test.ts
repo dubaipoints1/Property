@@ -25,7 +25,7 @@ test("cashback and AED-denominated programmes classify as cashback", () => {
 });
 
 test("everything else classifies as points", () => {
-  for (const p of ["Mashreq Salaam points", "FAB Rewards", "ADCB TouchPoints"]) {
+  for (const p of ["Smiles", "e& Smiles", "Mashreq Salaam points", "FAB Rewards", "ADCB TouchPoints"]) {
     assert.equal(loyaltyTag(p), "points", p);
   }
 });

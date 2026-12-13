@@ -753,6 +753,14 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
     border-block: 1px solid var(--line);
   }
   .runway-deals-grid .deals-filters[hidden] { display: none; }
+  /* Reserve the real controls' height during module loading, never a fixed
+     placeholder. With scripting disabled the full list starts immediately. */
+  @media (scripting: enabled) {
+    /* Compete in the reset's layer: important rules reverse layer order. */
+    @layer base {
+      .runway-deals-grid .deals-filters[hidden] { display: grid !important; visibility: hidden; }
+    }
+  }
   .runway-deals-grid .deals-sector select { width: 100%; }
   .runway-deals-grid .deals-advanced { margin-top: 20px; }
   .runway-deals-grid .deals-advanced summary { min-height: 44px; }

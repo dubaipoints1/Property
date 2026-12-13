@@ -13,7 +13,7 @@ const routes = [
     <label for="dp-search-query" class="sr-only">Search DubaiPoints</label>
     <div class="dp-search-field">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
-      <input id="dp-search-query" class="pagefind-ui__search-input" data-dp-search-input type="search" name="q" maxlength="160" autocomplete="off" enterkeyhint="search" placeholder="Try Skywards, cashback or salary transfer" aria-label="Search DubaiPoints" aria-describedby="search-tip" />
+      <input id="dp-search-query" class="pagefind-ui__search-input" data-dp-search-input type="search" maxlength="160" autocomplete="off" enterkeyhint="search" placeholder="Try Skywards, cashback or salary transfer" aria-label="Search DubaiPoints" aria-describedby="search-tip" />
       <button class="dp-search-clear" type="button" data-search-clear hidden aria-label="Clear search">Clear</button>
       <button class="dp-search-submit" type="submit">Search</button>
     </div>
@@ -21,6 +21,11 @@ const routes = [
   <p class="dp-search-tip" id="search-tip">Search by card, bank or topic. Use quotation marks for an exact phrase, such as <code>"salary transfer"</code>.</p>
   <noscript><p class="dp-search-fallback">Search needs JavaScript. You can still browse the sections below or use the <a href="/sitemap-index.xml">full sitemap</a>.</p></noscript>
   <div class="dp-search-workspace">
+    <a class="dp-search-shortcut" data-search-shortcut hidden>
+      <span>Go straight to</span>
+      <strong data-search-destination></strong>
+      <span aria-hidden="true">→</span>
+    </a>
     <p class="dp-search-status" data-search-status role="status" aria-live="polite" aria-atomic="true">Start with a bank, a programme or a topic.</p>
     <div class="dp-search-message" data-search-empty hidden>
       <h2>No matches this time</h2>
@@ -43,7 +48,7 @@ const routes = [
 </section>
 
 <script>
-  import { createPagefindIndexLoader, createSearchSession, groupSearchResults, normaliseSearchQuery } from "../../lib/searchPresentation.mjs";
+  import { createPagefindIndexLoader, createSearchSession, groupSearchResults, normaliseSearchQuery, searchShortcut, searchLocation } from "../../lib/searchPresentation.mjs";
   // Browser search API types: https://pagefind.app/docs/sub-results/ .
   interface SearchSubResult { url: string; title: string; excerpt?: string; plain_excerpt?: string }
   interface SearchRecord { url: string; meta?: { title?: string }; excerpt?: string; plain_excerpt?: string; sub_results?: SearchSubResult[] }
@@ -52,6 +57,8 @@ const routes = [
   if (surface) {
     const input = surface.querySelector<HTMLInputElement>("[data-dp-search-input]")!;
     const form = surface.querySelector<HTMLFormElement>("form")!;
+    const shortcut = surface.querySelector<HTMLAnchorElement>("[data-search-shortcut]")!;
+    const destination = shortcut.querySelector<HTMLElement>("[data-search-destination]")!;
     const status = surface.querySelector<HTMLElement>("[data-search-status]")!;
     const results = surface.querySelector<HTMLElement>("[data-search-results]")!;
     const clear = surface.querySelector<HTMLButtonElement>("[data-search-clear]")!;
@@ -77,7 +84,7 @@ const routes = [
     };
     const render = () => {
       const fragment = document.createDocumentFragment();
-      for (const group of groupSearchResults(loaded)) {
+      for (const group of groupSearchResults(loaded, shortcut.getAttribute("href") ?? "")) {
         const section = element("section", "dp-search-group");
         const heading = element("h2", "dp-search-group-title", group.label);
         heading.id = `search-group-${group.id}`;
@@ -125,9 +132,15 @@ const routes = [
       more.textContent = "Show more results";
       const count = references.length;
       status.textContent = count ? `${count} ${count === 1 ? "result" : "results"} for “${query}”.${cursor < count ? ` Showing the first ${cursor}, grouped by section.` : " Grouped by section."}` : `No results for “${query}”.`;
-      empty.hidden = count !== 0;
+      if (!shortcut.hidden) {
+        const shown = results.querySelectorAll(".dp-search-result").length;
+        status.textContent = shown
+          ? `Showing ${shown} other ${shown === 1 ? "match" : "matches"} for “${query}”, grouped by section.`
+          : "Use the direct link above.";
+      }
+      empty.hidden = count !== 0 || !shortcut.hidden;
       empty.querySelector<HTMLElement>("[data-search-empty-query]")!.textContent = `“${query}”`;
-      routes.hidden = count !== 0;
+      routes.hidden = count !== 0 || !shortcut.hidden;
     };
     const loadBatch = async (ticket: number, query: string) => {
       const batch = await Promise.all(references.slice(cursor, cursor + batchSize).map((reference) => reference.data()));
@@ -136,7 +149,7 @@ const routes = [
       cursor += batch.length;
       render();
       ready(query);
-      return groupSearchResults(batch).flatMap((group) => group.results)[0]?.href;
+      return groupSearchResults(batch, shortcut.getAttribute("href") ?? "").flatMap((group) => group.results)[0]?.href;
     };
     const failed = () => {
       results.setAttribute("aria-busy", "false");
@@ -151,6 +164,14 @@ const routes = [
       clearTimeout(timer);
       const ticket = ++version;
       const query = normaliseSearchQuery(input.value);
+      const direct = searchShortcut(query);
+      shortcut.hidden = !direct;
+      if (direct) {
+        shortcut.href = direct.href;
+        destination.textContent = direct.title;
+      } else {
+        shortcut.removeAttribute("href");
+      }
       clear.hidden = !input.value;
       references = [];
       loaded = [];
@@ -179,17 +200,26 @@ const routes = [
       // Invalidate before the debounce, so an older response cannot repaint.
       version += 1;
       session.invalidate();
+      shortcut.hidden = true;
+      more.hidden = true;
       clear.hidden = !input.value;
       clearTimeout(timer);
       timer = setTimeout(run, 220);
     });
-    form.addEventListener("submit", (event) => { event.preventDefault(); void run(); });
-    clear.addEventListener("click", () => { input.value = ""; void run(); input.focus(); });
+    // Only a deliberate submission of a known public task enters the URL.
+    // Live typing and all other queries stay local to this page.
+    const submitQuery = () => {
+      const next = searchLocation(input.value);
+      if (next !== window.location.pathname + window.location.search) window.history.pushState(null, "", next);
+      void run();
+    };
+    form.addEventListener("submit", (event) => { event.preventDefault(); submitQuery(); });
+    clear.addEventListener("click", () => { input.value = ""; submitQuery(); input.focus(); });
     retry.addEventListener("click", () => {
       if (indexLoader.canRetry()) void run();
-      // Native GET navigation creates a new document/module map and keeps
-      // the entered query. Do not invent unbounded retry URL variants.
-      else form.submit();
+      // Never forward free text when a new document is needed.
+      else if (!searchShortcut(input.value)) window.location.assign("/search/");
+      else window.location.assign(searchLocation(input.value));
     });
     more.addEventListener("click", async () => {
       const ticket = version;
@@ -208,7 +238,9 @@ const routes = [
       }
       catch { if (ticket === version) failed(); }
     });
-    input.value = normaliseSearchQuery(new URLSearchParams(window.location.search).get("q") ?? "");
+    const readLocation = () => normaliseSearchQuery(new URLSearchParams(window.location.search).get("q") ?? "");
+    window.addEventListener("popstate", () => { input.value = readLocation(); void run(); });
+    input.value = readLocation();
     if (window.matchMedia("(min-width: 1024px) and (pointer: fine)").matches) input.focus({ preventScroll: true });
     if (input.value) void run();
   }
@@ -233,6 +265,11 @@ const routes = [
   .dp-search-tip { margin: 14px 0 0; color: var(--ink-soft); font: 400 13px/1.65 var(--font-ui); }
   .dp-search-tip code { color: var(--ink); font-size: inherit; }
   .dp-search-workspace { min-height: 60vh; }
+  .dp-search-shortcut { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 2px 12px; padding: 16px 20px; margin-top: 20px; color: var(--green); background: var(--shade-1); border: 1px solid var(--line); border-radius: var(--dp-ui-radius); text-decoration: none; font: 600 13px/1.4 var(--font-ui); }
+  .dp-search-shortcut strong { grid-column: 1; font: 500 23px/1.25 var(--font-display); color: var(--ink); }
+  .dp-search-shortcut span:last-child { grid-column: 2; grid-row: 1 / span 2; font-size: 21px; }
+  .dp-search-shortcut:hover strong { text-decoration: underline; }
+  .dp-search-shortcut:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
   .dp-search-status { min-height: 48px; margin: 28px 0 8px; color: var(--ink-soft); font: 500 14px/1.6 var(--font-ui); }
   .dp-search-routes { margin-top: 28px; }
   .dp-search-routes h2 { margin: 0 0 16px; color: var(--ink); font: 500 26px/1.2 var(--font-display); }

@@ -1,8 +1,7 @@
 import { cardFinderState, cardJourneyParams } from "../lib/readerJourneyState";
 import { compareKnownAnnualFees } from "../lib/cardFeeProvenance";
 
-// ── Client-side ranker — runs on page load and re-reads on form submit.
-  // Mirrors the server-side score formula documented at the top of the file.
+// Filter before ordering. Only matching cards enter the automatic comparison.
   export function initialiseCardFinder() {
     var idxEl = document.getElementById("finder-card-index");
     if (!idxEl) return;
@@ -12,6 +11,7 @@ import { compareKnownAnnualFees } from "../lib/cardFeeProvenance";
     var count = document.getElementById("finder-count");
     var mode = document.getElementById("finder-mode");
     var empty = document.getElementById("finder-empty");
+    var moreResults = document.getElementById("finder-load-more");
     if (!grid || !count || !mode || !empty) return;
 
     // A query-string value that is not one of the offered options used to
@@ -48,69 +48,66 @@ import { compareKnownAnnualFees } from "../lib/cardFeeProvenance";
     }
 
     function matchesPreference(card, prefer) {
-      if (prefer === "none") return false;
+      if (prefer === "none") return true;
       if (prefer === "lounges") return card.hasLounge;
       if (prefer === "status") return card.hasStatus;
-      var reward = card.evidence.rewardPreference;
-      return reward === "cashback" || reward === "points" || reward === "miles" ? reward === prefer : null;
+      return card.evidence.rewardPreference === prefer;
     }
 
-    function apply() {
+    var batchSize = 6;
+    var shown = 0;
+    function apply(expand = false) {
       var p = readParams();
       var hasSalary = !isNaN(p.salary) && p.salary > 0;
 
       var ranked = CARDS.filter(function (c) {
-        if (hasSalary && c.eligibleForSalaryFilter === false) return false;
+        if (!matchesPreference(c, p.prefer)) return false;
+        if (hasSalary && (!c.eligibleForSalaryFilter || !Number.isFinite(c.minSalary))) return false;
         if (hasSalary && c.minSalary > p.salary) return false;
         if (p.network !== "any" && !c.network.split(" + ").includes(p.network)) return false;
         if (!feeMatches(c.annualFee, p.fee)) return false;
         // Invitation-only products enter the shortlist only on opt-in.
         if (!p.includeInviteOnly && c.invitationOnly) return false;
-        // Phase 2a.0: discontinued cards filtered out by default; reader
-        // opts in via the "Include legacy cards" checkbox.
-        if (!p.includeLegacy && c.discontinued) return false;
+        if (c.discontinued) return false;
         return true;
       })
         .map(function (c) {
           var basis = spendBasis(c.earnRates, p.spend, c.evidence);
           return {
             slug: c.slug,
-            preferred: matchesPreference(c, p.prefer),
             invitationOnly: c.invitationOnly,
             card: c,
             basis: basis,
-            score: basis.value,
+            // Compare coverage, never the magnitude of points, miles and
+            // percentages with different units and spend denominators.
+            coverage: basis.value === null ? 2 : basis.key === "everythingElse" ? 1 : 0,
             annualFee: c.annualFee,
           };
         })
         .sort(function (a, b) {
-          if ((a.score === null) !== (b.score === null)) return a.score === null ? 1 : -1;
-          var preferredFirst = Number(b.preferred === true) - Number(a.preferred === true);
-          if (preferredFirst) return preferredFirst;
-          if (b.score !== a.score) return b.score - a.score;
-          return compareKnownAnnualFees(a.annualFee, b.annualFee);
+          return a.coverage - b.coverage || compareKnownAnnualFees(a.annualFee, b.annualFee);
         });
 
-      var top = ranked.slice(0, 6);
+      var start = expand ? shown : 0;
+      var top = ranked.slice(0, start + batchSize);
       var topSlugs = top.map(function (r) {
         return r.slug;
       });
       var bySlug = new Map();
       grid.querySelectorAll(".dp-finder-tile[data-slug]").forEach(function (tile) {
         bySlug.set(tile.getAttribute("data-slug"), tile);
-        tile.hidden = true;
+        if (!expand) tile.hidden = true;
       });
       var preferenceLabel = OPTIONS.preferLabels[p.prefer];
       var spendLabel = p.spend === "general" ? "general spending" : OPTIONS.spendLabels[p.spend].toLowerCase();
-      var visibleTiles = top.map(function (r) {
+      var newTiles = top.slice(start).map(function (r) {
         var tile = bySlug.get(r.slug);
         var note = tile.querySelector("[data-finder-match]");
         var labels = [];
         if (r.invitationOnly) labels.push("Invitation only");
         if (r.card.eligibleForSalaryFilter === false) labels.push("Eligibility confirmation pending");
         if (p.prefer !== "none") {
-          labels.push(r.preferred === null ? "Reward type not yet confirmed"
-            : r.preferred ? "Matches your preference: " + preferenceLabel : "Different reward or benefit");
+          labels.push("Matches your preference: " + preferenceLabel);
         }
         note.textContent = labels.join(" · ");
         note.hidden = labels.length === 0;
@@ -146,9 +143,8 @@ import { compareKnownAnnualFees } from "../lib/cardFeeProvenance";
         if (categoryCap) checks.push(categoryCap);
         if (card.salaryTransferRequired) checks.push("Salary transfer required.");
         if (card.invitationOnly) checks.push("The bank must invite you.");
-        if (card.discontinued) checks.push("Closed to new applicants.");
-        if (r.preferred && p.prefer === "lounges") checks.push("Check visit limits and qualifying spend in the issuer terms.");
-        if (r.preferred && p.prefer === "status") checks.push("Check the status period and renewal conditions.");
+        if (p.prefer === "lounges") checks.push("Check visit limits and qualifying spend in the issuer terms.");
+        if (p.prefer === "status") checks.push("Check the status period and renewal conditions.");
         tile.querySelector("[data-finder-checks]").replaceChildren(...checks.map(function (check) {
           var item = document.createElement("li");
           item.textContent = check;
@@ -158,29 +154,36 @@ import { compareKnownAnnualFees } from "../lib/cardFeeProvenance";
         return tile;
       });
       // Move the actual elements in ranked order, not merely the grid cells.
-      grid.prepend.apply(grid, visibleTiles);
+      if (start) bySlug.get(topSlugs[start - 1]).after(...newTiles);
+      else grid.prepend(...newTiles);
+      shown = top.length;
+      if (moreResults) {
+        moreResults.hidden = shown >= ranked.length;
+        moreResults.textContent = "Show more matches (" + (ranked.length - shown) + " remaining)";
+      }
 
       count.textContent = ranked.length === 0
         ? "No cards meet your filters"
-        : "Showing " + visibleTiles.length + " of " + ranked.length + (ranked.length === 1 ? " card that meets" : " cards that meet") + " your filters";
+        : "Showing " + shown + " of " + ranked.length + (ranked.length === 1 ? " card that meets" : " cards that meet") + " your filters";
       var compareLink = document.getElementById("finder-compare");
       if (compareLink) {
         var top3 = topSlugs.slice(0, 3);
         var compareState = cardJourneyParams(new URLSearchParams(window.location.search), new Set(CARDS.map(function (card) { return card.slug; })));
         compareState.set("cards", top3.join(","));
         compareState.set("via", "finder");
-        compareLink.href = "/cards/compare/?" + compareState;
+        compareLink.href = top3.length >= 2 ? "/cards/compare/?" + compareState : "/cards/compare/";
         compareLink.textContent = top3.length === 3 ? "Compare first 3 matches →" : "Compare 2 matches →";
         compareLink.hidden = top3.length < 2;
       }
-      mode.textContent = (p.prefer !== "none" ? preferenceLabel + " matches first. " : "")
-        + "Ordered by published earn rate for " + spendLabel
-        + (p.spend === "general" ? "" : " (general rate where no separate rate is listed)")
-        + ", then lower annual fee. Rates use different units. The order is not based on the AED examples and is not an approval decision.";
-      mode.hidden = visibleTiles.length === 0;
+      mode.textContent = (p.prefer !== "none" ? "Only confirmed matches for " + preferenceLabel + ". " : "")
+        + "Cards with a published rate for " + spendLabel + " come first"
+        + (p.spend === "general" ? "" : ", followed by general rates where applicable")
+        + ", then cards without a comparable rate. Lower comparable annual fees come first within each group. This is not an approval decision or a ranking by return.";
+      mode.hidden = shown === 0;
       if (typeof CustomEvent !== "undefined") document.dispatchEvent?.(new CustomEvent("dp:card-results", { detail: { slugs: topSlugs, state: p } }));
 
-      if (visibleTiles.length === 0) {
+      if (expand) newTiles[0]?.querySelector("h3 a")?.focus();
+      if (shown === 0) {
         empty.hidden = false;
         grid.hidden = true;
       } else {
@@ -231,6 +234,7 @@ import { compareKnownAnnualFees } from "../lib/cardFeeProvenance";
     }
     syncControls(initial);
     apply();
+    moreResults?.addEventListener("click", function () { apply(true); });
     window.addEventListener?.("popstate", function () { syncControls(readParams()); apply(); });
 
     // The form submits by GET, so the address bar already holds the

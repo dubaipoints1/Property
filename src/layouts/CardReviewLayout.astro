@@ -18,7 +18,8 @@ import BaseLayout from "./BaseLayout.astro";
 import UtilityPageHead from "~/components/UtilityPageHead.astro";
 import Disclaimer from "~/components/Disclaimer.astro";
 import BankOffers from "~/components/deals/BankOffers.astro";
-import { hasFeeSourceHub } from "~/lib/cardFeeSourceHubs";
+import { finderEvidence } from "~/lib/finderEvidence";
+import { cardsWithRate } from "~/lib/interestPayoff";
 import NextSteps from "~/components/cards/NextSteps.astro";
 import CardJourney from "~/components/cards/CardJourney.astro";
 import CardImage from "~/components/CardImage.astro";
@@ -205,7 +206,9 @@ const relatedDescriptor = (c: CardData) =>
     : c.standardFeeConditions
       ? `${annualFeeLabel(c).amount} standard annual fee · ${annualFeeLabel(c).qual}`
       : `${annualFeeLabel(c).amount} annual fee`);
-const relatedCards = getActiveCards()
+const activeCards = getActiveCards();
+const activeCard = activeCards.find((card) => card.slug === slug);
+const relatedCards = activeCards
   .filter((c) => c.slug !== slug)
   .map((c) => {
     let relScore = 0;
@@ -249,9 +252,10 @@ const availabilityUnconfirmed = cardData?.applicationAvailability === "unconfirm
 // real review journey unchanged elsewhere; these two slugs cannot be compared.
 const feeReferenceOnly = availabilityUnconfirmed && cardData?.standardFeeConditions === "standard-only"
   && (slug === "dubai-first-cashback" || slug === "dubai-first-low-rate");
-const kfsCohortReference = availabilityUnconfirmed && cardData?.standardFeeConditions === "kfs-renewal-cohort";
-const compareOtherCards = kfsCohortReference || (availabilityUnconfirmed && hasFeeSourceHub(bankSlug));
 const applicationUnavailable = availabilityUnconfirmed || cardData?.discontinuedForNewApplicants !== undefined;
+const compareOtherCards = !activeCard;
+const finderHref = cardReviewFinderHref(activeCard ? finderEvidence(activeCard).rewardPreference : null);
+const hasInterestPreset = !!activeCard && cardsWithRate([activeCard]).length > 0;
 const fxProvenance = cardData?._provenance ?? (fxFeeProvenance ? { fxFee: fxFeeProvenance } : {});
 const fxPending = cardFxNeedsReview({ _provenance: fxProvenance });
 const recurringFee = annualFeeLabel(cardData ?? { annualFee: { amount: annualFee } }, { separateVatLabel: true });
@@ -420,7 +424,7 @@ const schema = {
         ) : (
           <>
             <a class="dp-ui-action dp-ui-primary" href={compareOtherCards ? "/cards/compare/" : compareHref}>{compareOtherCards ? "Compare other cards" : "Compare cards"}</a>
-            {showDecisionLinks && <a class="dp-ui-action dp-ui-secondary" href={cardReviewFinderHref(earnUnit)}>Find cards for your salary</a>}
+            {!compareOtherCards && <a class="dp-ui-action dp-ui-secondary" href={finderHref}>Find cards for your salary</a>}
             {issuerLinks.length > 0 && <a class="dp-ui-action dp-ui-secondary" href="#card-review-sources">See issuer sources</a>}
           </>
         )}
@@ -483,7 +487,8 @@ const schema = {
           cardName={cardName}
           bankSlug={bankSlug}
           bankName={bankName}
-          earnUnit={earnUnit}
+          finderHref={finderHref}
+          hasInterestPreset={hasInterestPreset}
           rivals={compareOtherCards ? [] : relatedCards.map((c) => ({ slug: c.slug, name: c.name }))}
         />
       )}

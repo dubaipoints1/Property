@@ -46,6 +46,7 @@ export interface PayoffRow {
 export interface PayoffResult {
   /** False when the payment never exceeds the interest, or maxMonths is hit. */
   clears: boolean;
+  stopReason?: "not-reducing" | "limit";
   months: number;
   totalInterest: number;
   totalPaid: number;
@@ -101,6 +102,7 @@ export function payoff(input: PayoffInput): PayoffResult {
       schedule.push({ month, opening, interest, payment, closing: owed - payment });
       return {
         clears: false,
+        stopReason: "not-reducing",
         months: month,
         totalInterest: totalInterest + interest,
         totalPaid: totalPaid + payment,
@@ -120,7 +122,7 @@ export function payoff(input: PayoffInput): PayoffResult {
     }
   }
 
-  return { clears: false, months: maxMonths, totalInterest, totalPaid, firstPayment, schedule };
+  return { clears: false, stopReason: "limit", months: maxMonths, totalInterest, totalPaid, firstPayment, schedule };
 }
 
 // ── Defaults derived from L2 ─────────────────────────────────────────────
@@ -128,6 +130,19 @@ export function payoff(input: PayoffInput): PayoffResult {
 export interface ParsedMinPayment {
   percent: number;
   floorAED: number | null;
+}
+
+/** A preset replaces all three fields. Never inherit the previous card's rule. */
+export function repaymentPreset(
+  card: { monthly: number; minPayment: ParsedMinPayment | null } | null,
+  rateDefault: RateDefault | null,
+  minDefault: MinPaymentDefault | null,
+) {
+  return {
+    rate: card?.monthly ?? rateDefault?.monthlyRatePct ?? 3.5,
+    percent: card?.minPayment?.percent ?? minDefault?.percent ?? 5,
+    floor: card?.minPayment ? card.minPayment.floorAED ?? 0 : minDefault?.floorAED ?? 100,
+  };
 }
 
 /**
