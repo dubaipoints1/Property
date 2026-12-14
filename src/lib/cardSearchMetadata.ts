@@ -8,6 +8,13 @@ import { annualFeeLabel, CATEGORY_LABELS_FOR_TOP, formatEarnRate, topEarnEntry }
  * the visible profile; a source-record date is not an unrestricted verdict. */
 export function cardSearchMetadata(card: CardData) {
   const partial = card.refreshMode === "manual-primary";
+  if (partial && card.bank === "al-masraf" && card.sharia === true
+      && card.applicationAvailability === "unconfirmed" && card.standardFeeConditions === "standard-only") {
+    return {
+      kind: "source profile",
+      description: `${card.name} partial source profile · Standard annual fee: ${cardFeeAmountLabel(card)} · Terms pending; new applications unconfirmed`,
+    };
+  }
   const limited = cardHasUnresolvedTerms(card);
   const top = topEarnEntry(card.earnRates as Record<string, unknown>, card._provenance);
   const topLabel = top ? CATEGORY_LABELS_FOR_TOP[top.key] ?? top.key : null;

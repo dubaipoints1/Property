@@ -8,6 +8,8 @@ import { cardHasKnownFeature } from "../../src/lib/cardsDataFormat.ts";
 import { cardFinderState, cardJourneyParams } from "../../src/lib/readerJourneyState";
 import { eligibleForSalaryFilter } from "../../src/lib/cardSelection";
 import { finderEligibilityPrompt, finderReferenceMinimum } from "../../src/scripts/cardFinder.mjs";
+import { finderSalaryPins } from "../../src/lib/finderSalaryPins";
+import { parseMinSalary, parseSourceNumber } from "../../scripts/scrape/_lib";
 import { cardFeeNeedsReview, compareKnownAnnualFees } from "../../src/lib/cardFeeProvenance";
 
 /**
@@ -156,10 +158,43 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
     reference, refCount, visibleRefs: () => refs.filter(r => !r.hidden).map(r => r.dataset.referenceCard) };
 }
 
+test("Finder replays every reference against its exact product text, never as a salary match", () => {
+  const active = getActiveCards();
+  const seenUrls = new Set<string>();
+  for (const [slug, pin] of Object.entries(finderSalaryPins)) {
+    assert.ok(pin && Number.isSafeInteger(pin.line) && pin.line > 0, slug);
+    assert.ok(!seenUrls.has(pin.sourceUrl), slug);
+    seenUrls.add(pin.sourceUrl);
+    const card = active.find(c => c.slug === slug);
+    assert.ok(card, slug);
+    const url = new URL(pin.sourceUrl);
+    assert.equal(url.protocol, "https:");
+    assert.equal(url.host, card.bank === "hsbc" ? "www.hsbc.ae" : "www.emiratesnbd.com");
+    assert.ok(card.sources.includes(url.origin + url.pathname), slug);
+    const salary = card.bank === "hsbc"
+      ? parseSourceNumber(pin.rawText.match(/^  \* earn at least AED ([\d,]+) a month$/i)?.[1] ?? "")
+      : parseMinSalary(pin.rawText);
+    assert.ok(salary !== null && salary > 0, slug);
+    assert.equal(salary, card.eligibility.minSalary, slug);
+    assert.equal(finderReferenceMinimum(card), salary, slug);
+    assert.equal(eligibleForSalaryFilter(card._provenance, salary), false, slug);
+  }
+  assert.equal(seenUrls.size, 27);
+});
+
 test("unreviewed slugs and unrelated or mismatched evidence cannot supply a salary reference", () => {
   const reviewed = getActiveCards().filter(c => finderReferenceMinimum(c));
   for (const card of reviewed) {
     assert.equal(finderReferenceMinimum({ ...card, slug: "new-unreviewed-card" }), undefined);
+    const source = finderSalaryPins[card.slug]!.sourceUrl.split("?")[0];
+    assert.equal(finderReferenceMinimum({ ...card, sources: card.sources.filter(url => url !== source) }), undefined);
+    assert.equal(finderReferenceMinimum({ ...card, _provenance: { ...card._provenance, sources: "needs-review" } }), undefined);
+    assert.equal(finderReferenceMinimum({ ...card, eligibility: { ...card.eligibility, minSalary: card.eligibility.minSalary! + 1 } }), undefined);
+    assert.equal(finderReferenceMinimum({ ...card, eligibility: { ...card.eligibility, residencyRequired: null } }), undefined);
+    assert.equal(finderReferenceMinimum({ ...card, applicationAvailability: "unconfirmed" }), undefined);
+    assert.equal(finderReferenceMinimum({ ...card, discontinuedForNewApplicants: "2026-12-14" }), undefined);
+    const extraUnknown = card.bank === "hsbc" ? { salaryTransferRequired: null } : { employmentTypes: [] };
+    assert.equal(finderReferenceMinimum({ ...card, eligibility: { ...card.eligibility, ...extraUnknown } }), undefined);
     if (card.bank !== "hsbc") continue;
     const evidence = card._fieldEvidence!.eligibility!;
     const salary = evidence.find(e => e.unit === "AED")!;
@@ -167,7 +202,7 @@ test("unreviewed slugs and unrelated or mismatched evidence cannot supply a sala
       [{ ...salary, sourceUrl: "https://example.com/" }], [salary, salary]]) {
       assert.equal(finderReferenceMinimum({ ...card, _fieldEvidence: { eligibility: pins } }), undefined);
     }
-    assert.equal(finderReferenceMinimum({ ...card, eligibility: { ...card.eligibility, minSalary: card.eligibility.minSalary! + 1 } }), undefined);
+    assert.equal(finderReferenceMinimum({ ...card, sources: [source] }), undefined);
   }
 });
 

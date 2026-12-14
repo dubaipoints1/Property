@@ -1,9 +1,10 @@
 import { isNewsSourceReviewDue } from "../lib/newsSourceReview.mjs";
 
 // Dated, individual editorial judgements. Do not infer expiry from a review date.
-// Evidence: .council/research/2026-12/2026-12-13-news-rechecks.md
+// Evidence: .council/research/2026-12/2026-12-{13,14}-news-rechecks.md
 export const reviewLabels = {
   ended: "Ended",
+  bookingClosed: "Booking closed",
   record: "Background",
   dates: "Date check",
   schedule: "Timetable check",
@@ -11,8 +12,29 @@ export const reviewLabels = {
   unconfirmed: "Terms not confirmed",
 } as const;
 
-type Review = { deadline: string; kind: keyof typeof reviewLabels; note: string };
+type Review = { deadline: string; kind: keyof typeof reviewLabels; note: string; checkedAt?: string };
+const initialCheck = "2026-12-13T00:00:00+04:00";
+const december14 = "2026-12-14T22:28:00+04:00";
+const checkDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dubai",
+});
 export const newsRechecks: Readonly<Record<string, Review>> = {
+  "all-accor-double-points-uae-hotels-book-by-13-december": {
+    deadline: "2026-12-13", kind: "bookingClosed", checkedAt: december14,
+    note: "Registration and booking closed on 13 December (Central European time). Eligible stays booked under the offer can still qualify through 31 March 2027.",
+  },
+  "arabian-days-tickets": {
+    deadline: "2026-12-13", kind: "ended", checkedAt: december14,
+    note: "Arabian Days ended on 13 December. The ticket instructions below were for the 2026 festival only.",
+  },
+  "dubai-basketball-ilirija-aed15-student-pass-december-2026": {
+    deadline: "2026-12-13", kind: "ended", checkedAt: december14,
+    note: "The 13 December fixture has passed. Check the ticket options for your next match before relying on this student pass.",
+  },
+  "riverland-pinoy-fest-date-ticket-check-2026": {
+    deadline: "2026-12-13", kind: "ended", checkedAt: december14,
+    note: "Pinoy Fest at Riverland ended on 13 December. The festival dates and ticket advice below do not apply to a new visit.",
+  },
   "air-arabia-sharjah-amman-city-airport-four-weekly-15-november": {
     deadline: "2026-11-30", kind: "schedule",
     note: "Air Arabia announced flights to Amman City (ADJ), not Queen Alia (AMM). Check the airport code and departure time on your ticket before arranging a pickup.",
@@ -234,7 +256,8 @@ export function newsRecheckFor(
 ) {
   const review = newsRechecks[slug];
   if (!review || !isNewsSourceReviewDue(data, now)
-      || data.staleAfter?.toISOString().slice(0, 10) !== review.deadline
-      || now < Date.parse("2026-12-13T00:00:00+04:00")) return undefined;
-  return { ...review, label: reviewLabels[review.kind], checked: "13 December 2026" };
+      || data.staleAfter?.toISOString().slice(0, 10) !== review.deadline) return undefined;
+  const checkedAt = Date.parse(review.checkedAt ?? initialCheck);
+  if (!Number.isFinite(checkedAt) || now < checkedAt) return undefined;
+  return { ...review, label: reviewLabels[review.kind], checked: checkDate.format(checkedAt) };
 }

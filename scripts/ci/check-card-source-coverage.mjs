@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { validateDocumentRegistry } from '../scrape/_bank-document-policy.mjs';
+import { hasApplicationHold } from '../../src/lib/cardAvailability.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -295,7 +296,8 @@ export function auditCardSourceCoverage(input, { asOf = new Date().toISOString()
     const issueFields = Object.keys(card._dataIssues ?? {}).filter(key => key !== 'reviewScope').sort();
     const declaredDocumentUrls = [...new Set([card.kfsUrl, ...(card.sources ?? []).filter(url => /\.pdf(?:[?#]|$)|(?:kfs|fees|charges|schedule)/i.test(url))].filter(Boolean))];
     rows.push({ slug, bank: card.bank,
-      applicationState: card.discontinuedForNewApplicants ? 'closed-to-new-applicants' : card.applicationAvailability === 'unconfirmed' ? 'availability-unconfirmed' : 'not-flagged-unavailable',
+      applicationState: card.discontinuedForNewApplicants ? 'closed-to-new-applicants'
+        : hasApplicationHold(slug) || card.applicationAvailability === 'unconfirmed' ? 'availability-unconfirmed' : 'not-flagged-unavailable',
       route: route ? { kind: route.kind, location: route.location, productUrl: route.productUrl ?? null,
         documentUrl: route.kfsUrl ?? null, productInCanonicalSources: (card.sources ?? []).includes(route.productUrl),
         activeRegistry: route.kind === 'configured-scraper' ? route.active : null } : null,

@@ -3,6 +3,80 @@
   "refreshMode": "manual-primary",
   "cards": [
     {
+      "slug": "al-masraf-mastercard-platinum-covered",
+      "bank": "al-masraf",
+      "productUrl": "https://www.almasraf.ae/en/islamic-banking/personal-banking/card",
+      "kfsUrl": "https://www.almasraf.ae/pdf/KFS_Covered_Cards_En.pdf",
+      "sourceFixtureIds": [
+        "masraf-islamic-family",
+        "masraf-islamic-apply",
+        "masraf-islamic-world",
+        "masraf-islamic-platinum",
+        "masraf-islamic-kfs-index",
+        "masraf-islamic-tariff-index",
+        "masraf-islamic-tiers",
+        "masraf-islamic-referral",
+        "masraf-islamic-tax",
+        "masraf-islamic-schedule",
+        "masraf-islamic-kfs-tax",
+        "masraf-islamic-kfs-schedule"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_al-masraf-covered.ts",
+        "export": "parseAlMasrafCovered",
+        "sha256": "790d7f6842c4812324ff5ff4d682e12921aa7f20ef0872e18d4625d00dd46d8d",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-al-masraf-covered.json",
+          "sha256": "6922684c2a0097f1fe778819ec04c3bbfa2d370976726ba0f2e29bfacc6778ce"
+        }
+      ]
+    },
+    {
+      "slug": "al-masraf-mastercard-world-covered",
+      "bank": "al-masraf",
+      "productUrl": "https://www.almasraf.ae/en/islamic-banking/personal-banking/card",
+      "kfsUrl": "https://www.almasraf.ae/pdf/KFS_Covered_Cards_En.pdf",
+      "sourceFixtureIds": [
+        "masraf-islamic-family",
+        "masraf-islamic-apply",
+        "masraf-islamic-world",
+        "masraf-islamic-platinum",
+        "masraf-islamic-kfs-index",
+        "masraf-islamic-tariff-index",
+        "masraf-islamic-tiers",
+        "masraf-islamic-referral",
+        "masraf-islamic-tax",
+        "masraf-islamic-schedule",
+        "masraf-islamic-kfs-tax",
+        "masraf-islamic-kfs-schedule"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_al-masraf-covered.ts",
+        "export": "parseAlMasrafCovered",
+        "sha256": "790d7f6842c4812324ff5ff4d682e12921aa7f20ef0872e18d4625d00dd46d8d",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-al-masraf-covered.json",
+          "sha256": "6922684c2a0097f1fe778819ec04c3bbfa2d370976726ba0f2e29bfacc6778ce"
+        }
+      ]
+    },
+    {
       "slug": "sharjah-islamic-bank-smiles-titanium-mastercard",
       "bank": "sharjah-islamic-bank",
       "productUrl": "https://www.sib.ae/en/SmilesTitanium",

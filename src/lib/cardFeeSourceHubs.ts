@@ -9,8 +9,8 @@ export const FEE_SOURCE_HUBS: Readonly<Record<string, { title: string; descripti
     description: "Commercial Bank International’s Mastercard Titanium, Rewards Platinum and Rewards World fee profiles. New applications for each tier are unconfirmed.",
   },
   "al-masraf": {
-    title: "Al Masraf Mastercard Platinum and World fee profiles | DubaiPoints",
-    description: "Al Masraf’s conventional Mastercard Platinum and World tariff and VAT basis. New applications for each tier and any waiver are unconfirmed.",
+    title: "Al Masraf conventional and Islamic card fees | DubaiPoints",
+    description: "Check Al Masraf’s separate conventional and Islamic Mastercard Platinum and World annual fees before VAT. New applications and waivers are unconfirmed.",
   },
   "sharjah-islamic-bank": {
     title: "Sharjah Islamic Bank Smiles card fee profiles | DubaiPoints",

@@ -16,6 +16,7 @@ import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
+import { PRESS_PAGES } from "../../scripts/monitor/_routing.mjs";
 
 const run = promisify(execFile);
 const REPO = path.resolve(
@@ -68,6 +69,7 @@ type Options = {
   detailPageSize?: number;
   nextHint?: string;
   schedule?: unknown;
+  targets?: string[];
 };
 
 async function poll(
@@ -151,7 +153,7 @@ async function poll(
         JSON.stringify({
           data: {
             status: "active",
-            targets: [{ urls: [SOURCE] }],
+            targets: [{ urls: options.targets ?? [SOURCE] }],
             schedule: options.schedule ?? {
               cron: monitor === "product-pages" ? "0 9 1,15 * *" : "0 12 * * *",
               timezone: "UTC",
@@ -493,6 +495,27 @@ test("salary/news/offers get explicit digest outputs and never auto-scrape", asy
     assert.ok(result.output[output].includes(prefix));
     assert.equal(result.output.banks, "");
   }
+});
+
+test("press coverage compares real targets; manual links never clear a skip or trigger collection", async () => {
+  assert.equal(new Set(PRESS_PAGES).size, 8);
+  const old = PRESS_PAGES.map(url => url
+    .replace("/group/in-the-media", "/group/news")
+    .replace("/en/media-center", "/en/media-centre"));
+  const monitor = "press-rooms";
+  const drift = await poll({ monitor, targets: old, checks: [GOOD] });
+  assert.equal(drift.code, 1);
+  assert.ok(drift.health.errors.some(e => e.kind === "unwatched" && e.note.startsWith("2 ")));
+  const skipped = await poll({ monitor, targets: [...PRESS_PAGES], checks: [
+    { id: "credit-gap", status: "skipped_no_credits", scheduledFor: "2026-11-07 12:00:00+00" }, GOOD,
+  ] });
+  assert.equal(skipped.code, 1);
+  assert.ok(!skipped.health.errors.some(e => e.kind === "unwatched"));
+  const report = digest(skipped, "monitor-health-");
+  assert.match(report, /skipped_no_credits/);
+  for (const url of PRESS_PAGES) assert.ok(report.includes("<" + url + ">"));
+  assert.ok(skipped.calls.every(req => req.startsWith("GET ")));
+  assert.equal(skipped.output.banks, "");
 });
 
 test("dry-run never proposes acknowledgement or paid invocation", async () => {

@@ -1,5 +1,7 @@
 import { cardFinderState, cardJourneyParams } from "../lib/readerJourneyState";
 import { compareKnownAnnualFees } from "../lib/cardFeeProvenance";
+import { hasCurrentApplicationProfile } from "../lib/cardAvailability";
+import { finderSalaryPins } from "../lib/finderSalaryPins";
 
 // Build-time copy only: name a single unresolved condition, never infer
 // a restriction from the absence of evidence or expose held field values.
@@ -19,54 +21,34 @@ export function finderEligibilityPrompt(card) {
   if (held[0] === "eligibility.employmentTypes") return "Check which employment types qualify";
 }
 
-// Snapshot of the reviewed products, not a bank-wide inference.
-const reviewedNbd = new Set([
-  "emirates-nbd-darna-select-visa",
-  "emirates-nbd-dnata-platinum",
-  "emirates-nbd-go4it-gold",
-  "emirates-nbd-lulu-247-titanium",
-  "emirates-nbd-noon-one",
-  "emirates-nbd-u-by-emaar-family",
-  "emirates-nbd-webshopper",
-  "emirates-nbd-darna-visa-signature",
-  "emirates-nbd-diners-club",
-  "emirates-nbd-etihad-guest-inspire",
-  "emirates-nbd-go4it-platinum",
-  "emirates-nbd-lulu-247-platinum",
-  "emirates-nbd-mastercard-platinum",
-  "emirates-nbd-share-visa-signature",
-  "emirates-nbd-skywards-signature",
-  "emirates-nbd-visa-flexi",
-  "emirates-nbd-visa-platinum",
-  "emirates-nbd-dnata-world",
-  "emirates-nbd-marriott-bonvoy-world-elite",
-  "emirates-nbd-darna-visa-infinite",
-  "emirates-nbd-etihad-guest-elevate",
-  "emirates-nbd-share-visa-infinite",
-  "emirates-nbd-skywards-infinite",
-  "emirates-nbd-u-by-emaar-infinite",
-  "emirates-nbd-visa-infinite",
-]);
-
-// Only the reviewed cohorts. Neither a conflicting source nor a restricted
-// variant is a generic salary reference. Never infer qualification from this.
+// Reference-only amounts must still match the reviewed product, source and
+// exact published threshold. A new slug, source or amount requires a new review.
+// Never promote a reference to a salary match or infer the held condition.
 export function finderReferenceMinimum(card) {
-  const amount = card.eligibility.minSalary;
-  if (card.eligibility.invitationOnly || !Number.isFinite(amount) || amount <= 0) return;
-  if (!finderEligibilityPrompt(card)) return;
-  if (card.bank === "emirates-nbd" && reviewedNbd.has(card.slug)
+  const { minSalary: amount, invitationOnly, residencyRequired, employmentTypes, salaryTransferRequired } = card.eligibility;
+  if (!hasCurrentApplicationProfile(card) || invitationOnly || residencyRequired !== true
+    || !Number.isSafeInteger(amount) || amount <= 0 || !finderEligibilityPrompt(card)) return;
+  const pin = finderSalaryPins[card.slug];
+  // Skywards Infinite was read via the bank's quick-search link. The stored
+  // product source is the same URL without that presentation parameter.
+  if (!pin?.sourceUrl || !card.sources?.includes(pin.sourceUrl.replace(/\?source=quick-search$/, ""))
+    || card._provenance?.sources === "needs-review") return;
+  const salary = amount.toLocaleString("en-US");
+  if (card.bank === "emirates-nbd" && pin.rawText === "Minimum salary: AED " + salary
+    && employmentTypes?.includes("salaried")
     && card._provenance?.["eligibility.salaryTransferRequired"] === "needs-review"
     && ["editor-confirmed", "editor-corrected"].includes(card._provenance?.eligibility)) return amount;
   const scope = card.slug === "hsbc-cash-plus" ? "HSBC Cash+ Credit Card"
     : card.slug === "hsbc-skywards-infinite" ? "HSBC Emirates Skywards Infinite Credit Card" : undefined;
-  if (card.bank !== "hsbc" || !scope || card._provenance?.eligibility !== "scraped"
+  if (card.bank !== "hsbc" || !scope || salaryTransferRequired !== false
+    || pin.rawText.toLowerCase() !== "  * earn at least aed " + salary + " a month"
+    || card._provenance?.eligibility !== "scraped"
     || card._provenance?.["eligibility.employmentTypes"] !== "needs-review") return;
   const evidence = card._fieldEvidence?.eligibility?.filter(pin =>
     pin.parserId === "hsbc/kfs-named-salary/v1" && pin.productScope === scope && pin.unit === "AED"
     && pin.sourceUrl === "https://www.hsbc.ae/content/dam/hsbc/ae/docs/en/cards/kfs-credit-cards.pdf");
-  if (evidence?.length === 1 && evidence[0].rawText?.includes(
-    "minimum monthly salary of AED " + amount.toLocaleString("en-US") + "."
-  )) return amount;
+  if (evidence?.length === 1 && card.sources.includes(evidence[0].sourceUrl)
+    && evidence[0].rawText?.includes("minimum monthly salary of AED " + salary + ".")) return amount;
 }
 
 // Filter before ordering. Only matching cards enter the automatic comparison.

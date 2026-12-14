@@ -30,6 +30,14 @@ test("partial card search/Product copy retains scope and standard-fee VAT qualif
   assert.equal(cardHasUnresolvedTerms(vatHeld), true);
 });
 
+test("Al Masraf Covered Card descriptions keep tax and acquisition scope within the search budget", () => {
+  for (const slug of ["al-masraf-mastercard-platinum-covered", "al-masraf-mastercard-world-covered"]) {
+    const { description } = cardSearchMetadata(getCardData(slug)!);
+    assert.ok(description.length <= 150, description);
+    assert.match(description, /Covered Card partial source profile · Standard annual fee: AED\s[0-9]+ \+ VAT · Terms pending; new applications unconfirmed$/);
+  }
+});
+
 test("public trust copy distinguishes source-record currency from full verification and field corrections", () => {
   for (const file of ["src/pages/about.astro", "src/pages/editorial-policy/how-we-score.astro"]) {
     const page = readFileSync(file, "utf8");

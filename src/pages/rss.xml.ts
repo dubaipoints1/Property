@@ -12,6 +12,7 @@ import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
 import { isLive } from "~/lib/deals";
 import { renderFeed, type FeedItem } from "~/lib/rssFeed";
+import { newsRecheckFor } from "~/data/newsRechecks";
 
 export const GET: APIRoute = async () => {
   const todayMs = Date.now();
@@ -24,7 +25,7 @@ export const GET: APIRoute = async () => {
     ...news.map((p) => ({
       href: `/news/${p.id}/`,
       title: p.data.title,
-      description: p.data.description,
+      description: newsRecheckFor(p.id, p.data)?.note ?? p.data.description,
       pubDate: p.data.publishedAt,
       category: p.data.category,
     })),

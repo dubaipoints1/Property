@@ -172,10 +172,12 @@ const ALLOWED_MISSING: Record<string, string> = {
     "Official voucher instructions; no private account, cardholder or booking is depicted.",
   "news-accor-black-friday-overseas-hotels-no-uae-2026":
     "Regional offer terms; no picture implies a property is participating or a room is available.",
-  "card-mashreq-alislami-cashback": "Text-led: the exact issuer face was used for network evidence only; no reuse permission or replacement art.",
+  // 14 Dec: the related-card selectors identify the files; the issuer's
+  // /en/uae/neo/transparency/disclaimer/ does not clear reproduction.
+  "card-mashreq-alislami-cashback": "Platinum Elite lists mai-neo-cashback-product-card-360x220.ashx. Al Islami Visa identified; reuse not cleared.",
   "card-cbd-al-islami-super-saver": "Text-led issuer fee profile. No cleared Islamic Super Saver image; never substitute the conventional card.",
-  "card-mashreq-islamic-platinum-elite": "Text-led: exact issuer Visa face verified for network identity only, not cleared for reuse.",
-  "card-mashreq-emirati-solitaire": "Text-led: exact issuer Visa Infinite face verified for network identity only, not cleared for reuse.",
+  "card-mashreq-islamic-platinum-elite": "Cashback lists mai-neo-platinum-elite-product-card-360x220.ashx. Al Islami Visa identified; reuse not cleared.",
+  "card-mashreq-emirati-solitaire": "Platinum Elite lists MAI_Solitaire_Visa_flat.ashx for Emirati Solitaire, not conventional Solitaire. Reuse not cleared.",
   "news-aeroplan-points-expiry-resumes-november-2026":
     "Text-led official Aeroplan inactivity policy and account checklist; no aircraft or account image evidences an individual expiry.",
   "news-ihg-voco-dubai-triple-base-points-december-2026":
@@ -257,6 +259,8 @@ const ALLOWED_MISSING: Record<string, string> = {
   "bank-al-masraf": "Text-led issuer directory entry; no issuer logo or artwork was used.",
   "card-al-masraf-mastercard-platinum": "Text-led scoped issuer fee profile; no cleared card artwork.",
   "card-al-masraf-mastercard-world": "Text-led scoped issuer fee profile; no cleared card artwork.",
+  "card-al-masraf-mastercard-platinum-covered": "Islamic Platinum fee reference only; no cleared exact-tier art. Do not reuse the conventional card.",
+  "card-al-masraf-mastercard-world-covered": "Islamic World fee reference only; no cleared exact-tier art. Do not reuse the conventional card.",
   "card-dubai-first-cashback": "Text-led fee reference; the issuer banner verifies network identity but is not cleared standalone card artwork. No substitute image.",
   "card-dubai-first-low-rate": "Text-led standard Low-Rate fee reference; the issuer banner verifies network identity but is not cleared standalone card artwork. Do not substitute a variant.",
   "card-cbi-mastercard-titanium": "Text-led scoped issuer fee profile; no cleared card artwork.",
@@ -276,8 +280,10 @@ const ALLOWED_MISSING: Record<string, string> = {
     slug => [`card-emirates-islamic-${slug}`, "Text-led exact-product issuer profile; no approved card art is republished."],
   )),
   "card-emirates-islamic-cashback": "Text-led: the exact issuer face exists, but no reuse permission is established under the issuer’s website and mark restrictions. No sibling art or illustration is shown.",
-  "card-fab-cashback-islamic": "Issuer marketing shows overlapping cards or a lifestyle scene; no standalone exact face approved.",
-  "card-fab-blue-islamic": "Text-led exact Islamic issuer profile; no issuer card artwork is republished.",
+  // 14 Dec: single faces in FAB's Islamic Cards selector, not the hero
+  // composites. FAB's /en-ae/disclaimer does not clear reproduction.
+  "card-fab-cashback-islamic": "islamic-cashback-cc-dp.png is a standalone World Mastercard candidate. Reject the overlapping hero; reuse not cleared.",
+  "card-fab-blue-islamic": "fab-blue-islamic-cc-dp.jpg is the Islamic Visa Signature candidate, not conventional Blue. Reuse not cleared.",
   ...Object.fromEntries(["visa-infinite", "super-saver", "smiles-signature"].map(
     product => [`card-cbd-${product}`, "Text-led exact conventional issuer profile; no issuer card artwork is republished."],
   )),
@@ -449,6 +455,30 @@ test("hotel directory and hub images resolve to licensed files, not the retired 
     assert.notEqual(entry.source, "ai-generated", `${id} must use a photograph`);
     assert.notEqual(entry.source_id, "20543524", "the former Sofitel is now a Dorint property");
     if (id === "accor-all") assert.equal(image.caption, "Novotel Barcelona City");
+  }
+});
+
+test("held card art stays out of the fetch queue, manifest and public files", () => {
+  const sources: Record<string, { url: string | null; rejectedUrl?: string }> = JSON.parse(
+    readFileSync(`${root}/data/card-art/sources.json`, "utf8"),
+  );
+  // Wio's rejected phone screenshot is recorded in the issuer ledger, not
+  // ALLOWED_MISSING: a stock photograph is not evidence of a card face.
+  const held = new Set(["wio-credit"]);
+  for (const key of Object.keys(ALLOWED_MISSING)) {
+    if (key.startsWith("card-")) held.add(key.slice("card-".length));
+  }
+  // A previously rejected file can coexist with a different, approved face.
+  for (const [id, source] of Object.entries(sources)) {
+    if (source.rejectedUrl) assert.notEqual(source.url, source.rejectedUrl, `${id}: rejected source re-queued`);
+  }
+  for (const id of held) {
+    assert.equal(sources[id]?.url ?? null, null, `${id}: resolve the recorded hold before queueing issuer artwork`);
+    assert.ok(!Object.hasOwn(cardArt, id), `${id}: held art in issuer manifest`);
+    for (const subdir of ["", "thumb/"]) {
+      const file = `public/images/cards/${subdir}${id}.webp`;
+      assert.ok(!existsSync(`${root}/${file}`), `${id}: held file ${file}`);
+    }
   }
 });
 
