@@ -40,6 +40,34 @@ export const NEWS = new Set([
   "programme-offers",
 ]);
 
+// Press rooms — moved here from scripts/news-monitor/monitor.mjs, whose
+// hand-rolled link-diffing once surfaced "Visit our Facebook page" as a
+// headline. Firecrawl's own diff does this properly.
+export const PRESS_PAGES = Object.freeze([
+  "https://www.emirates.com/media-centre/",
+  "https://www.etihad.com/en-ae/news",
+  // flydubai, added 22 September 2026. It was missing from this list
+  // although `flydubai` has always been in the news-monitor's own UAE
+  // relevance regex, so the only flydubai signal the desks ever got came
+  // from aggregators — which the sourcing ladder makes discovery, never a
+  // citable fact. On 17 September an aggregator reported flydubai crossing
+  // 100 aircraft and retrofitting 21 MAX with lie-flat business; the
+  // airline's own newsroom carried no such release and its boilerplate
+  // still read 98 aircraft, so the story could not be written. Note the
+  // host: `media.flydubai.com` (in Part II's allowlist table) no longer
+  // resolves at all — the newsroom is Prezly-hosted at news.flydubai.com.
+  // news.flydubai.com and stories.hilton.com were removed on 26 September
+  // 2026: both publish RSS that scripts/news-monitor/_feeds.mjs already
+  // reads daily as a primary source at no credit cost, so paying Firecrawl
+  // to diff the same index was duplicate spend.
+  "https://www.qatarairways.com/press-releases/en-ww",
+  "https://news.marriott.com/",
+  "https://press.accor.com/",
+  "https://www.emiratesnbd.com/en/media-center",
+  "https://www.adcb.com/en/about-us/media-centre/",
+  "https://www.bankfab.com/en-ae/about-fab/group/in-the-media",
+]);
+
 /** Monitors routed to the salary-transfer digest rather than the card one. */
 export const SALARY_TRANSFER = new Set(["salary-transfer"]);
 

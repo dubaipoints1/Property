@@ -44,6 +44,7 @@ import {
 import {
   AUTO_SCRAPE,
   NEWS,
+  PRESS_PAGES,
   SALARY_TRANSFER,
   OFFERS_REGISTRY,
   SALARY_TRANSFER_REGISTRY,
@@ -143,15 +144,15 @@ let creditsThisPoll = 0;
 
 /**
  * What each monitor is supposed to be watching, from the same files
- * setup.mjs provisions from. Only the sets that are derived from the repo
- * are checked; press-rooms is a literal list inside setup.mjs and has
- * nothing here to drift from.
+ * setup.mjs provisions from. Include the eight primary press indexes:
+ * even a successful collection can miss a moved press room.
  */
 function expectedUrls() {
   const { kfs, product } = readCardUrls(BANKS_DIR);
   return {
     "fee-docs": kfs,
     "product-pages": product,
+    "press-rooms": PRESS_PAGES,
     offers: readRegistryUrls(OFFERS_REGISTRY),
     "salary-transfer": readRegistryUrls(SALARY_TRANSFER_REGISTRY),
   };
@@ -256,7 +257,7 @@ try {
             count: missing.length,
             note:
               `${missing.length} URL(s) in the repo config are not on the live ` +
-              `monitor and have never been checked: ${missing.join(", ")}. ` +
+              `monitor: ${missing.join(", ")}. ` +
               `Review the provisioning gap; do not change targets or spend without approval.`,
           });
           fault(
@@ -756,6 +757,14 @@ if (health.errors.length) {
       lines.push(
         `  Collection state: ${observation.collection.state}; latest due slot ${observation.collection.latestDueSlot ?? "unverifiable"}; next scheduled run ${observation.collection.nextRunAt ?? "unavailable"}. No new grace period or field-verification promise is implied.`,
       );
+  }
+  if (health.errors.some(({ monitor }) => monitor === "press-rooms")) {
+    lines.push(
+      "", "## Press rooms: manual discovery only", "",
+      "Open the official indexes and compare dated releases with the last complete check. A blocked or empty index is a gap, not a quiet day.",
+      "Do not mark recovery on a credit skip, a manual read or a replacement target’s first baseline. Verify the next overlapping collection.",
+      "", ...PRESS_PAGES.map(url => `- <${url}>`),
+    );
   }
   lines.push(
     "",

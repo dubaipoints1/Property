@@ -9,7 +9,7 @@ import { NINETY_DAYS_MS, isStale } from '../../src/lib/verification.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // Replay the catalogue as of the latest exact issuer captures in this batch.
-const AS_OF = '2026-12-05';
+const AS_OF = '2026-12-14';
 const sha = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
 const fresh = () => loadCoverageInputs(ROOT);
 const audit = (input = fresh(), asOf = AS_OF) => auditCardSourceCoverage(input, { asOf });
@@ -34,6 +34,10 @@ test('real catalogue: all slugs, including closed and unconfirmed profiles, have
   });
   assert.equal(report.rows.find((row: { slug: string }) => row.slug === 'emirates-nbd-manchester-united')?.applicationState, 'closed-to-new-applicants');
   assert.equal(report.rows.find((row: { slug: string }) => row.slug === 'fab-world-elite')?.applicationState, 'availability-unconfirmed');
+  for (const slug of ['nbk-visa-gold', 'al-masraf-mastercard-platinum-covered', 'al-masraf-mastercard-world-covered']) {
+    assert.equal(report.rows.find((row: { slug: string }) => row.slug === slug)?.applicationState, 'availability-unconfirmed');
+  }
+  assert.deepEqual(report.warnings.map(({ code, slug }) => [code, slug]), [['route-product-inventory-differs', 'hsbc-live-plus']]);
   assert.ok(report.rows.every((row: { owner: string; fullSourceRead: string; reachability: string }) => row.owner === MAINTENANCE_OWNER
     && row.fullSourceRead === 'not performed in this audit' && row.reachability === 'not tested in this offline audit'));
   assert.equal(sha(JSON.stringify(input.cards)), before, 'audit cannot update card data or dates');

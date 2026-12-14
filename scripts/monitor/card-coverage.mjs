@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { isIP } from 'node:net';
 import { pathToFileURL } from 'node:url';
-import { hasCurrentApplicationProfile } from '../../src/lib/cardAvailability.ts';
+import { hasApplicationHold, hasCurrentApplicationProfile } from '../../src/lib/cardAvailability.ts';
 
 const STATES = new Set(['research', 'hold', 'closed']);
 const SURFACES = new Set(['catalogue', 'product', 'selector', 'disclosure']);
@@ -96,6 +96,10 @@ export function validateRegistry(registry) {
 
 export function reconcile(registry, cards) {
   const { portfolios } = validateRegistry(registry);
+  // Preserve the raw capture for source matching; count only profiles offered
+  // by the public catalogue, including any later issuer-availability holds.
+  const profiles = Object.entries(cards);
+  const current = (slug, card) => !hasApplicationHold(slug) && hasCurrentApplicationProfile(card);
   const candidates = registry.candidates.map(entry => {
     const card = Object.hasOwn(cards, entry.slug) ? cards[entry.slug] : null;
     if (card && card.bank !== portfolios.get(entry.issuer).bank) {
@@ -107,16 +111,16 @@ export function reconcile(registry, cards) {
       .some(source => key(source, undefined, true) === key(entry.source, undefined, true));
     const mapping = !card ? 'not-in-catalogue' : !sourceMatches ? 'source-mismatch' :
       card.discontinuedForNewApplicants !== undefined ? 'discontinued-profile' :
-      card.applicationAvailability === 'unconfirmed' ? 'application-unconfirmed-profile' : 'catalogued';
+      current(entry.slug, card) ? 'catalogued' : 'application-unconfirmed-profile';
     const potentialConflict = mapping === 'source-mismatch' || (entry.status !== 'research' && mapping === 'catalogued');
     return { ...entry, mapping, potentialConflict };
   });
   return {
     researchDate: registry.researchDate,
-    catalogueCount: Object.values(cards).filter(hasCurrentApplicationProfile).length,
-    discontinuedCount: Object.values(cards).filter(card => card.discontinuedForNewApplicants !== undefined).length,
-    applicationUnconfirmedCount: Object.values(cards).filter(card => card.discontinuedForNewApplicants === undefined
-      && card.applicationAvailability === 'unconfirmed').length,
+    catalogueCount: profiles.filter(([slug, card]) => current(slug, card)).length,
+    discontinuedCount: profiles.filter(([, card]) => card.discontinuedForNewApplicants !== undefined).length,
+    applicationUnconfirmedCount: profiles.filter(([slug, card]) => card.discontinuedForNewApplicants === undefined
+      && !current(slug, card)).length,
     counts: {
       candidates: candidates.length,
       mapped: candidates.filter(entry => entry.mapping === 'catalogued').length,

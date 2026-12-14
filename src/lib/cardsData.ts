@@ -19,7 +19,7 @@
 import { z } from "astro/zod";
 import cardsJson from "../data/cards.json";
 import { publicCardFacts } from "./cardPublicFacts";
-import { hasCurrentApplicationProfile } from "./cardAvailability";
+import { hasApplicationHold, hasCurrentApplicationProfile } from "./cardAvailability";
 import { welcomeBonusRank, cardHasKnownFeature } from "./cardsDataFormat";
 import { hasUsableSalaryMinimum } from "./cardEligibility";
 
@@ -673,7 +673,7 @@ const validated = AllCardsSchema.parse(cardsJson);
 
 function publicCardProfile(slug: string, card: CardData): CardData {
   const profile = publicCardFacts(card);
-  if (slug !== "nbk-visa-gold") return profile;
+  if (!hasApplicationHold(slug)) return profile;
 
   // 13 Dec 2026: the UAE Gold page returns 404 and both UAE catalogues
   // omit it. The family KFS still names Gold. Keep the 18 Nov capture

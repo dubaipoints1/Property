@@ -54,6 +54,27 @@ test('requires a canonical identity and primary source; current, discontinued an
   assert.throws(() => reconcile(registry, { 'dib-prime-gold': { bank: 'adib', applyUrl: prime } }), /another issuer/);
 });
 
+test('retained NBK Gold source stays available for research but cannot inflate the public catalogue', () => {
+  const slug = 'nbk-visa-gold';
+  const cards = JSON.parse(readFileSync(new URL('../../src/data/cards.json', import.meta.url), 'utf8'));
+  const source = cards[slug].applyUrl;
+  const snapshot = { [slug]: cards[slug], 'nbk-visa-classic': cards['nbk-visa-classic'], 'nbk-visa-platinum': cards['nbk-visa-platinum'] };
+  const before = structuredClone(snapshot);
+  const list = {
+    ...registry,
+    catalogues: [{ issuer: 'NBK', bank: 'nbk', url: 'https://www.nbk.com/uae/personal/cards/credit-cards.html', surface: 'catalogue', discover: [] }],
+    candidates: [{ slug, issuer: 'NBK', name: 'Visa Gold', status: 'research', source }],
+  };
+  const report = reconcile(list, snapshot);
+  assert.deepEqual([report.catalogueCount, report.applicationUnconfirmedCount, report.discontinuedCount], [2, 1, 0]);
+  assert.equal(report.candidates[0].mapping, 'application-unconfirmed-profile');
+  assert.equal(report.counts.researchGaps, 1);
+  assert.deepEqual(snapshot, before);
+  const closed = reconcile(list, { [slug]: { ...cards[slug], discontinuedForNewApplicants: { date: '2026-12-14' } } });
+  assert.deepEqual([closed.catalogueCount, closed.applicationUnconfirmedCount, closed.discontinuedCount], [0, 0, 1]);
+  assert.equal(closed.candidates[0].mapping, 'discontinued-profile');
+});
+
 test('no sources outside the fixed official hosts or wrong issuer are accepted', () => {
   for (const invalid of [
     'https://www.dib.ae.example.com/personal/cards/prime-gold-card',

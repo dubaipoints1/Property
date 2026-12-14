@@ -7,7 +7,7 @@
 //   product-pages    57 card product pages                    weekly
 //   offers           bank offers/promotions landing pages     daily 13:00
 //   salary-transfer  bank salary-transfer offer pages + T&Cs  weekly
-//   press-rooms      10 issuer press indexes                  daily 14:00
+//   press-rooms       8 issuer press indexes                  Mon/Wed/Fri 14:00
 //   programme-offers  6 loyalty-programme promotion indexes   weekly Wed 10:00
 //   press-rooms-weekly 2 second-tier issuer newsrooms         weekly Thu 10:00
 //
@@ -45,6 +45,7 @@ import {
   sameUrlSet,
   pageAll,
   readCardUrls,
+  PRESS_PAGES,
   readRegistryUrls,
 } from "./_routing.mjs";
 
@@ -74,34 +75,6 @@ const MAX_ESTIMATED_CREDITS = 1600;
 // rather than quietly growing a bill the owner has said is too high.
 // Raising it is the account owner's call, not a session's.
 const MAX_TOTAL_ESTIMATED_CREDITS = 1000;
-
-// Press rooms — moved here from scripts/news-monitor/monitor.mjs, whose
-// hand-rolled link-diffing once surfaced "Visit our Facebook page" as a
-// headline. Firecrawl's own diff does this properly.
-const PRESS_PAGES = [
-  "https://www.emirates.com/media-centre/",
-  "https://www.etihad.com/en-ae/news",
-  // flydubai, added 22 September 2026. It was missing from this list
-  // although `flydubai` has always been in the news-monitor's own UAE
-  // relevance regex, so the only flydubai signal the desks ever got came
-  // from aggregators — which the sourcing ladder makes discovery, never a
-  // citable fact. On 17 September an aggregator reported flydubai crossing
-  // 100 aircraft and retrofitting 21 MAX with lie-flat business; the
-  // airline's own newsroom carried no such release and its boilerplate
-  // still read 98 aircraft, so the story could not be written. Note the
-  // host: `media.flydubai.com` (in Part II's allowlist table) no longer
-  // resolves at all — the newsroom is Prezly-hosted at news.flydubai.com.
-  // news.flydubai.com and stories.hilton.com were removed on 26 September
-  // 2026: both publish RSS that scripts/news-monitor/_feeds.mjs already
-  // reads daily as a primary source at no credit cost, so paying Firecrawl
-  // to diff the same index was duplicate spend.
-  "https://www.qatarairways.com/press-releases/en-ww",
-  "https://news.marriott.com/",
-  "https://press.accor.com/",
-  "https://www.emiratesnbd.com/en/media-centre",
-  "https://www.adcb.com/en/about-us/media-centre/",
-  "https://www.bankfab.com/en-ae/about-fab/group/news",
-];
 
 // Loyalty-programme promotion indexes — added 23 September 2026.
 //

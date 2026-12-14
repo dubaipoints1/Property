@@ -10,6 +10,7 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
 import { renderFeed, type FeedItem } from "~/lib/rssFeed";
+import { newsRecheckFor } from "~/data/newsRechecks";
 
 /** URL segment → schema `beat` value + feed copy. */
 const BEATS = {
@@ -47,7 +48,7 @@ export const GET: APIRoute = async ({ params }) => {
     .map((p) => ({
       href: `/news/${p.id}/`,
       title: p.data.title,
-      description: p.data.description,
+      description: newsRecheckFor(p.id, p.data)?.note ?? p.data.description,
       pubDate: p.data.publishedAt,
       category: p.data.category,
     }));
