@@ -22,6 +22,13 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-qatar-avios-sharjah-privilege-deals-december-2026": "Text-led. Award terms only; no verified screenshot of bookable flights.",
+  "news-dib-school-fees-instalments-conversion-january-2027": "Text-led. Payment-channel rules, not an endorsement of a specific card or a banking screen.",
+  "news-legoland-hotel-dubai-stay-deadline-december-2026": "Text-led. Package conditions; no image implying park tickets are automatically included.",
+  "news-topgolf-yas-island-opening-bay-membership-december-2026": "Text-led. Pre-opening tariffs; no photograph of the Dubai venue standing in for Yas Island.",
+  "news-rove-expo-city-winter-city-brunch-december-2026": "Text-led. Brunch and stay dates; no licensed package-specific imagery.",
+  "news-yas-island-disney-concert-tickets-abu-dhabi-december-2026": "Text-led. Ticket-holder instructions; no licensed film stills or private QR codes.",
+  "guide-royal-air-maroc-avios-availability-search": "Text-led. Search workflow, not a screenshot of live reward availability.",
   "news-etihad-december-promo-seats": "Text-led promotion terms; no cleared image identifying bookable promo inventory.",
   "news-gha-discovery-dollar-purchase": "Text-led invitation and redemption terms; no private member email or misleading generic hotel image.",
   "guide-hilton-confirmed-connecting-rooms": "Text-led booking flow; no cleared image of the actual connecting room or confirmation.",
