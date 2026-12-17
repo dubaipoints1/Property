@@ -29,6 +29,11 @@ const adibOffer: Journey = { bank: "adib", action: cardDeals };
 const alHilalOffer: Journey = { bank: "al-hilal", action: cardDeals };
 
 const news: Readonly<Record<string, Journey>> = {
+  "anantara-palm-year-end-sale-resident-rate-december-2026": { guides: [hotelHold] },
+  "dib-emirati-covered-card-launch-offer-january-2027": { bank: "dib" },
+  "etihad-abu-dhabi-malta-summer-2027": { guides: ["etihad-city-check-in-abu-dhabi-versus-airport", etihadCoach] },
+  "etihad-gothenburg-chauffeur-ticket-eligibility": { guides: [etihadCoach] },
+  "flydubai-december-europe-returns": { guides: ["emirates-flydubai-codeshare-extra-baggage"] },
   // Airline and hotel programmes, including cross-programme stories.
   "accor-caravan-hatta-four-times-reward-points": { programmes: ["accor-all"] },
   "accor-ennismore-uae-first-stay-points-december-2026": {
@@ -104,6 +109,9 @@ const news: Readonly<Record<string, Journey>> = {
 };
 
 const guides: Readonly<Record<string, Journey>> = {
+  "emirates-nbd-credit-card-paid-before-auto-debit": { bank: "emirates-nbd", guides: ["emirates-nbd-first-card-statement-payment-check"] },
+  "gha-discovery-titanium-breakfast-second-room-dubai": { guides: [bookingForOthers, hotelHold] },
+  "etihad-city-check-in-abu-dhabi-versus-airport": { guides: [etihadCoach] },
   "adcb-touchpoints-flex-digital-jaywan-uae": { bank: "adcb" },
   "emirates-inflight-wifi": { programmes: ["skywards"] },
   "enbd-visa-split-payment-protection": { bank: "emirates-nbd", guides: ["uae-credit-card-instalment-refund"] },

@@ -22,6 +22,13 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-anantara-palm-year-end-sale-resident-rate-december-2026": "Text-led. No cleared photo of the resort during the dated pool works.",
+  "news-dib-emirati-covered-card-launch-offer-january-2027": "Text-led. Future product announcement; no unverified card face.",
+  "news-etihad-abu-dhabi-malta-summer-2027": "Text-led. Schedule only, not proof the service has started.",
+  "news-etihad-gothenburg-chauffeur-ticket-eligibility": "Text-led. Ticket restrictions; no car or airport transfer represented as included.",
+  "guide-emirates-nbd-credit-card-paid-before-auto-debit": "Text-led. No customer bank statements or account screenshots.",
+  "guide-gha-discovery-titanium-breakfast-second-room-dubai": "Text-led. Participating rates vary; no room or meal represented as included.",
+  "guide-etihad-city-check-in-abu-dhabi-versus-airport": "Text-led. Operator terms and desk hours, not a picture of a different airport desk.",
   "news-qatar-avios-sharjah-privilege-deals-december-2026": "Text-led. Award terms only; no verified screenshot of bookable flights.",
   "news-dib-school-fees-instalments-conversion-january-2027": "Text-led. Payment-channel rules, not an endorsement of a specific card or a banking screen.",
   "news-legoland-hotel-dubai-stay-deadline-december-2026": "Text-led. Package conditions; no image implying park tickets are automatically included.",

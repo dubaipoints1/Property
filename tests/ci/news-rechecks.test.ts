@@ -12,7 +12,19 @@ test("review findings attach only to the exact dated edition, not to subsequent 
     const checked = Date.parse(finding.checkedAt ?? "2026-12-13T00:00:00+04:00");
     const raw = readFileSync(new URL("../../src/content/news/" + slug + ".mdx", import.meta.url), "utf8");
     const date = raw.match(/^staleAfter: ["']?(\d{4}-\d\d-\d\d)/m)?.[1];
-    assert.equal(finding.deadline, date, slug);
+    if (slug === "flydubai-december-europe-returns") {
+      // Preserve the 13 December review as history, never serve it on the revised edition.
+      assert.equal(finding.deadline, "2026-12-10");
+      assert.equal(date, "2026-12-24");
+      assert.match(raw, /^publishedAt: 2026-11-11$/m);
+      assert.match(raw, /^updatedAt: 2026-12-17$/m);
+      assert.equal(newsRecheckFor(slug, {
+        publishedAt: new Date("2026-11-11"), updatedAt: new Date("2026-12-17"),
+        staleAfter: new Date(date),
+      }, Date.parse("2026-12-26T00:00:00Z")), undefined);
+    } else {
+      assert.equal(finding.deadline, date, slug);
+    }
     const story = { publishedAt: new Date("2026-01-01"), staleAfter: new Date(finding.deadline) };
     assert.equal(newsRecheckFor(slug, story, checked)?.note, finding.note, slug);
     assert.equal(newsRecheckFor(slug, story, checked)?.checked, finding.checkedAt ? "14 December 2026" : "13 December 2026", slug);
