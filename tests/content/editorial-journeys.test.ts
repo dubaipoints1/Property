@@ -66,6 +66,9 @@ test("events lead to a real days-out topic and December guides have specific hom
   assert.equal(topic("enbd-visa-split-payment-protection"), "credit-cards");
   assert.equal(topic("skywards-miles-dubai-duty-free"), "points-and-miles");
   assert.equal(topic("emirates-inflight-wifi"), "travel-and-days-out");
+  assert.equal(topic("emirates-nbd-credit-card-paid-before-auto-debit"), "credit-cards");
+  assert.equal(topic("gha-discovery-titanium-breakfast-second-room-dubai"), "points-and-miles");
+  assert.equal(topic("etihad-city-check-in-abu-dhabi-versus-airport"), "travel-and-days-out");
   for (const { id, data } of guides) {
     if (data.publishedAt >= new Date("2026-12-01") && data.publishedAt < new Date("2026-12-14")) {
       assert.ok(topic(id) && topic(id) !== "more-guides", id);
