@@ -389,6 +389,7 @@ export function formatAED(amount: number): string {
 
 /** Minimal shape needed by `annualFeeLabel`. */
 export interface CardForAnnualFee {
+  name?: string;
   annualFee: { amount: number };
   vatPolicy?: "inclusive" | "exclusive";
   joiningFee?: { amount: number } | null;
@@ -447,6 +448,10 @@ export function annualFeeLabel(card: CardForAnnualFee, options: { separateVatLab
   if (card.standardFeeConditions === "kfs-renewal-cohort") return { amount, qual: "Key Facts Statement, year 2+; legacy rates differ" };
   if (card.standardFeeConditions === "introductory-offer-unconfirmed") return { amount, qual: "first-year offer pending" };
   if (card.standardFeeConditions === "standard-only") return { amount, qual: "first-year and renewal terms unconfirmed" };
+  if (card.standardFeeConditions === "waiver-terms" && card.name === "Ajman Bank LIFE Cashback World Credit Card"
+      && card.vatPolicy === "inclusive") {
+    return { amount: options.separateVatLabel ? amount : amount + " incl. VAT", qual: "initial waiver only; renewal waiver unconfirmed" };
+  }
   if (card.standardFeeConditions === "waiver-terms") return { amount, qual: "waiver terms apply" };
   const jf = card.joiningFee?.amount;
   if (!cardFeeNeedsReview(card, "joiningFee") && typeof jf === "number" && jf > card.annualFee.amount) {

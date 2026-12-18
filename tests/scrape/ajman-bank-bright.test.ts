@@ -31,13 +31,15 @@ test("BRight exact primary annual fees replay without opening or ranking the tie
     assert.equal(hasUsableSalaryMinimum(card), false);
     assert.equal(card.lastVerified.toISOString().slice(0, 10), parsed.capturedDate);
     assert.deepEqual(cards[slug]._fieldEvidence, parsed.evidence);
-    assert.deepEqual(card.sources, parsed.sources);
+    assert.deepEqual(cards[slug].sources, parsed.sources);
+    assert.deepEqual(card.sources, []);
     assert.deepEqual(registry.cards.find(r => r.slug === slug)?.sourceFixtureIds, parsed.sourceFixtureIds);
     for (const field of ["joiningFee", "welcomeBonus", "annualFeeWaiver", "interestRate", "_features", "loyaltyProgram", "perks"])
       assert.ok(!Object.hasOwn(cards[slug], field), field);
   }
-  assert.deepEqual(getCardsByBank("ajman-bank"), []);
-  assert.ok(!getActiveCards().some(c => c.bank === "ajman-bank"));
+  const current = ["ajman-bank-life-cashback-platinum", "ajman-bank-life-cashback-world"];
+  assert.deepEqual(getCardsByBank("ajman-bank").map(c => c.slug).sort(), current);
+  assert.deepEqual(getActiveCards().filter(c => c.bank === "ajman-bank").map(c => c.slug).sort(), current);
   assert.ok(SALARY_OFFER_CHECKED_WITHOUT_BANDED_CASH.includes("ajman-bank"));
   assert.ok(!SALARY_OFFER_REVIEW_PENDING_BANKS.includes("ajman-bank"));
   assert.equal(getCardData("dib-prime-classic"), undefined);

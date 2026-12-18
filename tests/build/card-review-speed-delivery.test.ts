@@ -161,6 +161,15 @@ test("measured ADIB reviews keep their issuer image and use only the proved ital
   }
 });
 
+test("both measured LIFE reviews use the proved italic text and inline CSS only", () => {
+  const plan = reviewSpeedPlan(planned);
+  for (const slug of ["ajman-bank-life-cashback-platinum", "ajman-bank-life-cashback-world"] as const) {
+    assert.deepEqual(plan[`/cards/${slug}/`], { slug, italic: true, inlineCss: true });
+    assert.deepEqual(proof.reviews[slug], ["Pending"]);
+    assert.ok(!planned.deferRelatedArt.includes(slug));
+  }
+});
+
 test("exact issued font has source equivalence, current corpus coverage and original fallbacks", async () => {
   const checked = await cardReviewItalicFace();
   const codepoints = new Set([...proof.invariants.codepoints, ...proof.fallbackCodepoints]);

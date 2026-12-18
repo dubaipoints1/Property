@@ -1,4 +1,773 @@
 {
+  "ajman-bank-life-cashback-platinum": {
+    "bank": "ajman-bank",
+    "publicIssuerReferences": {
+      "mode": "text-only",
+      "documents": [
+        {
+          "title": "Credit Cards Key Facts Statement",
+          "detail": "Page 1, LIFE Platinum row, Primary Credit Card column. Page 3 explains when fees apply."
+        },
+        {
+          "title": "Revised Individual Tariff of Charges",
+          "detail": "Page 2, LIFE Cashback Platinum primary annual fee."
+        },
+        {
+          "title": "LIFE Cashback Credit Cards",
+          "detail": "Compare the Platinum and World terms separately."
+        },
+        {
+          "title": "Valet Parking Terms and Conditions",
+          "detail": "Page 1 identifies the Mastercard tiers. No parking benefit is assumed."
+        }
+      ]
+    },
+    "name": "Ajman Bank LIFE Cashback Platinum Credit Card",
+    "network": "Mastercard",
+    "categories": [
+      "cashback",
+      "Islamic"
+    ],
+    "sharia": true,
+    "annualFee": {
+      "amount": 0,
+      "currency": "AED"
+    },
+    "vatPolicy": "inclusive",
+    "fxFee": null,
+    "earnRates": {
+      "everythingElse": null
+    },
+    "eligibility": {
+      "minSalary": null,
+      "salaryTransferRequired": null,
+      "residencyRequired": null,
+      "employmentTypes": []
+    },
+    "kfsUrl": "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+    "lastVerified": "2026-12-18",
+    "sources": [
+      "https://www.ajmanbank.ae/site/LIFE_creditcard/en",
+      "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+      "https://www.ajmanbank.ae/site/files/Revised_Individual_Tariff_of_Charges_Effective_01st_November_2026.pdf",
+      "https://www.ajmanbank.ae/site/files/AB%20VALET%20PARKING%20TCs%20FORM_8.pdf",
+      "https://www.ajmanbank.ae/site/files/CARD_APPLICATION_FORM_DIGITAL.pdf"
+    ],
+    "refreshMode": "manual-primary",
+    "_provenance": {
+      "bank": "editor-confirmed",
+      "name": "editor-confirmed",
+      "network": "editor-confirmed",
+      "sharia": "editor-confirmed",
+      "annualFee": "editor-confirmed",
+      "vatPolicy": "editor-confirmed",
+      "annualFeeWaiver": "editor-confirmed-null",
+      "joiningFee": "needs-review",
+      "fxFee": "needs-review",
+      "earnRates": "needs-review",
+      "loyaltyProgram": "needs-review",
+      "eligibility.minSalary": "needs-review",
+      "eligibility.salaryTransferRequired": "needs-review",
+      "eligibility.residencyRequired": "needs-review",
+      "eligibility.employmentTypes": "needs-review",
+      "interestRate": "needs-review",
+      "cashAdvanceFee": "needs-review",
+      "minPayment": "needs-review",
+      "welcomeBonus": "needs-review",
+      "_features": "needs-review",
+      "perks": "needs-review",
+      "partnerBrands": "needs-review"
+    },
+    "_dataIssues": {
+      "annualFee": "The bank lists no primary annual fee. This does not make all transactions or supplementary cards free.",
+      "eligibility": "The application form names this tier, but the bank has to confirm your eligibility.",
+      "fxFee": "The tariff lists different foreign currency charges. Confirm the applicable rate before using the card abroad.",
+      "earnRates": "No cashback return or welcome amount is assumed."
+    },
+    "_lastScraped": null,
+    "_lastReviewed": "2026-12-18",
+    "_fieldEvidence": {
+      "name": [
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback Platinum Credit Card",
+          "unit": "LIFE Cashback product",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.ajmanbank.ae/site/LIFE_creditcard/en",
+          "capturedAt": "2026-12-18T07:44:08.000Z",
+          "sourceBodySha256": "c12a114b7d8f9ae75a5a70e5481b4e269922c3b2f230c69a40b1ffed2f588acb",
+          "sourceTextSha256": "c12a114b7d8f9ae75a5a70e5481b4e269922c3b2f230c69a40b1ffed2f588acb",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 211,
+          "sourceEndByte": 262,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 8,
+          "lastLine": 8,
+          "rawText": "<title>Ajman Bank LIFE Cashback Credit Card</title>",
+          "rawTextSha256": "f594749bbc59777f95f7c486925d10db76c252cd98333aec978e281cd8196603"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback Platinum Credit Card",
+          "unit": "Linked primary application",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.ajmanbank.ae/site/LIFE_creditcard/en",
+          "capturedAt": "2026-12-18T07:44:08.000Z",
+          "sourceBodySha256": "c12a114b7d8f9ae75a5a70e5481b4e269922c3b2f230c69a40b1ffed2f588acb",
+          "sourceTextSha256": "c12a114b7d8f9ae75a5a70e5481b4e269922c3b2f230c69a40b1ffed2f588acb",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 84643,
+          "sourceEndByte": 84799,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 1975,
+          "lastLine": 1975,
+          "rawText": "<a href=\"https://www.ajmanbank.ae/site/files/CARD_APPLICATION_FORM_DIGITAL.pdf\" class=\"abx-link\" target=\"_blank\" rel=\"noopener\"><span>Credit Card</span></a>",
+          "rawTextSha256": "4e2ef6ef67492f62fdc3616a5528773d9f4afb9fede03bfaf0fb0d3a4921f99f"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback Platinum Credit Card",
+          "unit": "Distinct LIFE tier",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/CARD_APPLICATION_FORM_DIGITAL.pdf",
+          "capturedAt": "2026-12-18T08:14:22.000Z",
+          "sourceBodySha256": "f178de9d441ec07f66859291a29e33d88e9da6d34b9ad1bcd0ed4ae7fc37ed27",
+          "sourceTextSha256": "ced8342e6acacb7ecdd68a0243c7fe82f71ade920da83c09b8a05dab47ba82cc",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 2, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 82,
+          "lastLine": 82,
+          "rawText": "BRIGHT TITANUIM               BRIGHT PLATINUM              BRIGHT WORLD            ْULTRACASH PLATINUM               LIFE PLATINUM              LIFE WORLD",
+          "rawTextSha256": "7aff3a7524a65b0db6b7ca7a3e35a47b62b0eea39023fa068df9ac349ff87bbb"
+        }
+      ],
+      "network": [
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback Platinum Credit Card",
+          "unit": "Mastercard cross-check only, not a benefits claim",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/AB%20VALET%20PARKING%20TCs%20FORM_8.pdf",
+          "capturedAt": "2026-12-18T08:13:51.000Z",
+          "sourceBodySha256": "ee6bfa8f3142b4b211434df3fcc8267bc2957230998230f15a0b69aec67ad702",
+          "sourceTextSha256": "40b8d5b6122568227fb467ce0a874babeaa28b9087d74daac9a276036ba6ff44",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 1, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 11,
+          "lastLine": 12,
+          "rawText": "• LIFE and BRight Mastercard World Card: 4 times a month                                                                  ‫ مرات في الشهر‬4 :‫• بطاقة اليف وبطاقة بي رايت ماستركارد وورلد‬\n• LIFE and BRight Mastercard Platinum Card: 3 times a month                                                                        ‫ مرات في الشهر‬3 :‫• اليف و بي رايت ماستركارد البالتينية‬",
+          "rawTextSha256": "eccc66faf08a3129e66da956e75fd75161100e2832147af1a674def4d95ae1d1"
+        }
+      ],
+      "sharia": [
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback Platinum Credit Card",
+          "unit": "LIFE Murabaha structure",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "978835f3b2a2f6923d6ebed0e5752213efbdebdf9b864e19a4ef20e8a36a1d62",
+          "sourceTextSha256": "c6764ee9ff320c72a68933f4f2c1919a94b0f065bd60bf29cc02e038bbd86266",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 1, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 7,
+          "lastLine": 9,
+          "rawText": "ULTRACASH Mastercard Credit Card                  Roadmiles Visa Credit Card                  Bright Mastercard Credit Card                             LIFE Credit Card\n“ULTRACASH” Credit Card is structured as     “ROADMILES” Credit Card is structured as     “BRIGHT” Credit Card is structured as per the     LIFE Credit Card is structured as per the\nper the Islamic principles of Murabaha.      per the Islamic principles of Qard where a   Islamic principles of Murabaha. Murabaha refers   Islamic principles of Murabaha. Murabaha",
+          "rawTextSha256": "f4b2f355c27b27d80e5200988734a88af921b8c383abe6689d7df051079223e3"
+        }
+      ],
+      "vatPolicy": [
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback Platinum Credit Card",
+          "unit": "KFS VAT added once to fee",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "978835f3b2a2f6923d6ebed0e5752213efbdebdf9b864e19a4ef20e8a36a1d62",
+          "sourceTextSha256": "c6764ee9ff320c72a68933f4f2c1919a94b0f065bd60bf29cc02e038bbd86266",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 3, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 198,
+          "lastLine": 199,
+          "rawText": "1. All Fees mentioned above and on www.ajmanbank.ae are exclusive of Value Added              3.   Annual Fees are applicable after Card activation for new Cards and subsequently\n    Tax (VAT). A VAT of 5% shall be applicable on all Fees levied by the Bank and will be          each anniversary except free Cards",
+          "rawTextSha256": "0f3bc469971119f4e9acf739936ff726bd87790fd5499f4193b2e9bc83bb80d6"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback Platinum Credit Card",
+          "unit": "Tariff VAT cross-check",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/Revised_Individual_Tariff_of_Charges_Effective_01st_November_2026.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "ee55e178204813dd7b385bd0ae60ceb0cd5d8d9dea6e982e50757414ddc1078a",
+          "sourceTextSha256": "39ac7036eeae261c2564c836299c9ad906150c429d1758bfe462dbaced3d8d1e",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 2, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 462,
+          "lastLine": 462,
+          "rawText": "All fees are exclusive of 5% VAT",
+          "rawTextSha256": "8b395ffb4fc9d5ebb08cbe2033aac9a4da2d47f6e31e7d350d801f6364c2c69e"
+        }
+      ],
+      "annualFee": [
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback Platinum Credit Card",
+          "unit": "KFS primary column",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "978835f3b2a2f6923d6ebed0e5752213efbdebdf9b864e19a4ef20e8a36a1d62",
+          "sourceTextSha256": "c6764ee9ff320c72a68933f4f2c1919a94b0f065bd60bf29cc02e038bbd86266",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 1, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 22,
+          "lastLine": 22,
+          "rawText": "Primary Credit Card                       Supplementary Credit Card                                 Card Type",
+          "rawTextSha256": "32522e9823149f9839ce95323de55c95b8e35a9047dc250203d89b0b4a2a47da"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback Platinum Credit Card",
+          "unit": "KFS fee period",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "978835f3b2a2f6923d6ebed0e5752213efbdebdf9b864e19a4ef20e8a36a1d62",
+          "sourceTextSha256": "c6764ee9ff320c72a68933f4f2c1919a94b0f065bd60bf29cc02e038bbd86266",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 1, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 37,
+          "lastLine": 37,
+          "rawText": "Annual Fee",
+          "rawTextSha256": "3110c32ff2fffa48892b6008118e5aef9059cd777e871318c38667d0c4b7c6e9"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback Platinum Credit Card",
+          "unit": "KFS primary annual fee, AED",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "978835f3b2a2f6923d6ebed0e5752213efbdebdf9b864e19a4ef20e8a36a1d62",
+          "sourceTextSha256": "c6764ee9ff320c72a68933f4f2c1919a94b0f065bd60bf29cc02e038bbd86266",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 1, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 48,
+          "lastLine": 48,
+          "rawText": "Free for Life                                                                                 LIFE Platinum",
+          "rawTextSha256": "fb7c712b11d8f3a13b9c6090beced62b0c3cb4b91d67caab52936483a19e32cb"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback Platinum Credit Card",
+          "unit": "VAT basis and billing period",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "978835f3b2a2f6923d6ebed0e5752213efbdebdf9b864e19a4ef20e8a36a1d62",
+          "sourceTextSha256": "c6764ee9ff320c72a68933f4f2c1919a94b0f065bd60bf29cc02e038bbd86266",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 3, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 198,
+          "lastLine": 199,
+          "rawText": "1. All Fees mentioned above and on www.ajmanbank.ae are exclusive of Value Added              3.   Annual Fees are applicable after Card activation for new Cards and subsequently\n    Tax (VAT). A VAT of 5% shall be applicable on all Fees levied by the Bank and will be          each anniversary except free Cards",
+          "rawTextSha256": "0f3bc469971119f4e9acf739936ff726bd87790fd5499f4193b2e9bc83bb80d6"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback Platinum Credit Card",
+          "unit": "Tariff LIFE column order",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/Revised_Individual_Tariff_of_Charges_Effective_01st_November_2026.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "ee55e178204813dd7b385bd0ae60ceb0cd5d8d9dea6e982e50757414ddc1078a",
+          "sourceTextSha256": "39ac7036eeae261c2564c836299c9ad906150c429d1758bfe462dbaced3d8d1e",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 2, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 437,
+          "lastLine": 437,
+          "rawText": "Card Types                                                      LIFE Platinum                                    LIFE World                                                                                  value and charged on a monthly basis to the customer account.",
+          "rawTextSha256": "1ee8906439ce6b5befaa7ac3325c744eab6791957dedff576322c31e489897ea"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback Platinum Credit Card",
+          "unit": "Tariff primary annual fee, AED",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/Revised_Individual_Tariff_of_Charges_Effective_01st_November_2026.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "ee55e178204813dd7b385bd0ae60ceb0cd5d8d9dea6e982e50757414ddc1078a",
+          "sourceTextSha256": "39ac7036eeae261c2564c836299c9ad906150c429d1758bfe462dbaced3d8d1e",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 2, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 441,
+          "lastLine": 441,
+          "rawText": "Primary Card annual fee                                             Free                                          D 600",
+          "rawTextSha256": "4c0e024127d5eecae221f3c18b74ab96d389c66f5cf2c324ac43a03d39fa932e"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback Platinum Credit Card",
+          "unit": "Tariff VAT basis",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/Revised_Individual_Tariff_of_Charges_Effective_01st_November_2026.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "ee55e178204813dd7b385bd0ae60ceb0cd5d8d9dea6e982e50757414ddc1078a",
+          "sourceTextSha256": "39ac7036eeae261c2564c836299c9ad906150c429d1758bfe462dbaced3d8d1e",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 2, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 462,
+          "lastLine": 462,
+          "rawText": "All fees are exclusive of 5% VAT",
+          "rawTextSha256": "8b395ffb4fc9d5ebb08cbe2033aac9a4da2d47f6e31e7d350d801f6364c2c69e"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback Platinum Credit Card",
+          "unit": "Advertised annual membership terms",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.ajmanbank.ae/site/LIFE_creditcard/en",
+          "capturedAt": "2026-12-18T07:44:08.000Z",
+          "sourceBodySha256": "c12a114b7d8f9ae75a5a70e5481b4e269922c3b2f230c69a40b1ffed2f588acb",
+          "sourceTextSha256": "c12a114b7d8f9ae75a5a70e5481b4e269922c3b2f230c69a40b1ffed2f588acb",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 123174,
+          "sourceEndByte": 123233,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 2804,
+          "lastLine": 2804,
+          "rawText": "<li>LIFE platinum free for life. No Annual Membership.</li>",
+          "rawTextSha256": "9f72fb763b98decbf8d4dc15376a5d937aa1dd86ca84fccd604b6cb939354987"
+        }
+      ]
+    }
+  },
+  "ajman-bank-life-cashback-world": {
+    "bank": "ajman-bank",
+    "publicIssuerReferences": {
+      "mode": "text-only",
+      "documents": [
+        {
+          "title": "Credit Cards Key Facts Statement",
+          "detail": "Page 1, LIFE World row, Primary Credit Card column. Page 3 explains when fees apply."
+        },
+        {
+          "title": "Revised Individual Tariff of Charges",
+          "detail": "Page 2, LIFE Cashback World primary annual fee."
+        },
+        {
+          "title": "LIFE Cashback Credit Cards",
+          "detail": "Initial waiver conditions for World, including when the spending period starts."
+        },
+        {
+          "title": "Valet Parking Terms and Conditions",
+          "detail": "Page 1 identifies the Mastercard tiers. No parking benefit is assumed."
+        }
+      ]
+    },
+    "name": "Ajman Bank LIFE Cashback World Credit Card",
+    "network": "Mastercard",
+    "categories": [
+      "cashback",
+      "Islamic"
+    ],
+    "sharia": true,
+    "annualFee": {
+      "amount": 630,
+      "currency": "AED"
+    },
+    "vatPolicy": "inclusive",
+    "standardFeeConditions": "waiver-terms",
+    "annualFeeWaiver": "The bank advertises a waiver for AED 5,000 in retail spend within 60 days of card issuance. Do not assume it repeats at renewal.",
+    "fxFee": null,
+    "earnRates": {
+      "everythingElse": null
+    },
+    "eligibility": {
+      "minSalary": null,
+      "salaryTransferRequired": null,
+      "residencyRequired": null,
+      "employmentTypes": []
+    },
+    "kfsUrl": "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+    "lastVerified": "2026-12-18",
+    "sources": [
+      "https://www.ajmanbank.ae/site/LIFE_creditcard/en",
+      "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+      "https://www.ajmanbank.ae/site/files/Revised_Individual_Tariff_of_Charges_Effective_01st_November_2026.pdf",
+      "https://www.ajmanbank.ae/site/files/AB%20VALET%20PARKING%20TCs%20FORM_8.pdf",
+      "https://www.ajmanbank.ae/site/files/CARD_APPLICATION_FORM_DIGITAL.pdf"
+    ],
+    "refreshMode": "manual-primary",
+    "_provenance": {
+      "bank": "editor-confirmed",
+      "name": "editor-confirmed",
+      "network": "editor-confirmed",
+      "sharia": "editor-confirmed",
+      "annualFee": "editor-confirmed",
+      "vatPolicy": "editor-confirmed",
+      "annualFeeWaiver": "editor-confirmed",
+      "joiningFee": "needs-review",
+      "fxFee": "needs-review",
+      "earnRates": "needs-review",
+      "loyaltyProgram": "needs-review",
+      "eligibility.minSalary": "needs-review",
+      "eligibility.salaryTransferRequired": "needs-review",
+      "eligibility.residencyRequired": "needs-review",
+      "eligibility.employmentTypes": "needs-review",
+      "interestRate": "needs-review",
+      "cashAdvanceFee": "needs-review",
+      "minPayment": "needs-review",
+      "welcomeBonus": "needs-review",
+      "_features": "needs-review",
+      "perks": "needs-review",
+      "partnerBrands": "needs-review"
+    },
+    "_dataIssues": {
+      "annualFee": "The primary annual fee includes VAT. The advertised waiver runs from issuance. Ask whether the bank charges first and credits later, and check the renewal cost separately.",
+      "eligibility": "The application form names this tier, but the bank has to confirm your eligibility.",
+      "fxFee": "The tariff lists different foreign currency charges. Confirm the applicable rate before using the card abroad.",
+      "earnRates": "No cashback return or welcome amount is assumed."
+    },
+    "_lastScraped": null,
+    "_lastReviewed": "2026-12-18",
+    "_fieldEvidence": {
+      "name": [
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback World Credit Card",
+          "unit": "LIFE Cashback product",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.ajmanbank.ae/site/LIFE_creditcard/en",
+          "capturedAt": "2026-12-18T07:44:08.000Z",
+          "sourceBodySha256": "c12a114b7d8f9ae75a5a70e5481b4e269922c3b2f230c69a40b1ffed2f588acb",
+          "sourceTextSha256": "c12a114b7d8f9ae75a5a70e5481b4e269922c3b2f230c69a40b1ffed2f588acb",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 211,
+          "sourceEndByte": 262,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 8,
+          "lastLine": 8,
+          "rawText": "<title>Ajman Bank LIFE Cashback Credit Card</title>",
+          "rawTextSha256": "f594749bbc59777f95f7c486925d10db76c252cd98333aec978e281cd8196603"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback World Credit Card",
+          "unit": "Linked primary application",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.ajmanbank.ae/site/LIFE_creditcard/en",
+          "capturedAt": "2026-12-18T07:44:08.000Z",
+          "sourceBodySha256": "c12a114b7d8f9ae75a5a70e5481b4e269922c3b2f230c69a40b1ffed2f588acb",
+          "sourceTextSha256": "c12a114b7d8f9ae75a5a70e5481b4e269922c3b2f230c69a40b1ffed2f588acb",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 84643,
+          "sourceEndByte": 84799,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 1975,
+          "lastLine": 1975,
+          "rawText": "<a href=\"https://www.ajmanbank.ae/site/files/CARD_APPLICATION_FORM_DIGITAL.pdf\" class=\"abx-link\" target=\"_blank\" rel=\"noopener\"><span>Credit Card</span></a>",
+          "rawTextSha256": "4e2ef6ef67492f62fdc3616a5528773d9f4afb9fede03bfaf0fb0d3a4921f99f"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback World Credit Card",
+          "unit": "Distinct LIFE tier",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/CARD_APPLICATION_FORM_DIGITAL.pdf",
+          "capturedAt": "2026-12-18T08:14:22.000Z",
+          "sourceBodySha256": "f178de9d441ec07f66859291a29e33d88e9da6d34b9ad1bcd0ed4ae7fc37ed27",
+          "sourceTextSha256": "ced8342e6acacb7ecdd68a0243c7fe82f71ade920da83c09b8a05dab47ba82cc",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 2, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 82,
+          "lastLine": 82,
+          "rawText": "BRIGHT TITANUIM               BRIGHT PLATINUM              BRIGHT WORLD            ْULTRACASH PLATINUM               LIFE PLATINUM              LIFE WORLD",
+          "rawTextSha256": "7aff3a7524a65b0db6b7ca7a3e35a47b62b0eea39023fa068df9ac349ff87bbb"
+        }
+      ],
+      "network": [
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback World Credit Card",
+          "unit": "Mastercard cross-check only, not a benefits claim",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/AB%20VALET%20PARKING%20TCs%20FORM_8.pdf",
+          "capturedAt": "2026-12-18T08:13:51.000Z",
+          "sourceBodySha256": "ee6bfa8f3142b4b211434df3fcc8267bc2957230998230f15a0b69aec67ad702",
+          "sourceTextSha256": "40b8d5b6122568227fb467ce0a874babeaa28b9087d74daac9a276036ba6ff44",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 1, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 11,
+          "lastLine": 12,
+          "rawText": "• LIFE and BRight Mastercard World Card: 4 times a month                                                                  ‫ مرات في الشهر‬4 :‫• بطاقة اليف وبطاقة بي رايت ماستركارد وورلد‬\n• LIFE and BRight Mastercard Platinum Card: 3 times a month                                                                        ‫ مرات في الشهر‬3 :‫• اليف و بي رايت ماستركارد البالتينية‬",
+          "rawTextSha256": "eccc66faf08a3129e66da956e75fd75161100e2832147af1a674def4d95ae1d1"
+        }
+      ],
+      "sharia": [
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback World Credit Card",
+          "unit": "LIFE Murabaha structure",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "978835f3b2a2f6923d6ebed0e5752213efbdebdf9b864e19a4ef20e8a36a1d62",
+          "sourceTextSha256": "c6764ee9ff320c72a68933f4f2c1919a94b0f065bd60bf29cc02e038bbd86266",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 1, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 7,
+          "lastLine": 9,
+          "rawText": "ULTRACASH Mastercard Credit Card                  Roadmiles Visa Credit Card                  Bright Mastercard Credit Card                             LIFE Credit Card\n“ULTRACASH” Credit Card is structured as     “ROADMILES” Credit Card is structured as     “BRIGHT” Credit Card is structured as per the     LIFE Credit Card is structured as per the\nper the Islamic principles of Murabaha.      per the Islamic principles of Qard where a   Islamic principles of Murabaha. Murabaha refers   Islamic principles of Murabaha. Murabaha",
+          "rawTextSha256": "f4b2f355c27b27d80e5200988734a88af921b8c383abe6689d7df051079223e3"
+        }
+      ],
+      "vatPolicy": [
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback World Credit Card",
+          "unit": "KFS VAT added once to fee",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "978835f3b2a2f6923d6ebed0e5752213efbdebdf9b864e19a4ef20e8a36a1d62",
+          "sourceTextSha256": "c6764ee9ff320c72a68933f4f2c1919a94b0f065bd60bf29cc02e038bbd86266",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 3, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 198,
+          "lastLine": 199,
+          "rawText": "1. All Fees mentioned above and on www.ajmanbank.ae are exclusive of Value Added              3.   Annual Fees are applicable after Card activation for new Cards and subsequently\n    Tax (VAT). A VAT of 5% shall be applicable on all Fees levied by the Bank and will be          each anniversary except free Cards",
+          "rawTextSha256": "0f3bc469971119f4e9acf739936ff726bd87790fd5499f4193b2e9bc83bb80d6"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback World Credit Card",
+          "unit": "Tariff VAT cross-check",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/Revised_Individual_Tariff_of_Charges_Effective_01st_November_2026.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "ee55e178204813dd7b385bd0ae60ceb0cd5d8d9dea6e982e50757414ddc1078a",
+          "sourceTextSha256": "39ac7036eeae261c2564c836299c9ad906150c429d1758bfe462dbaced3d8d1e",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 2, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 462,
+          "lastLine": 462,
+          "rawText": "All fees are exclusive of 5% VAT",
+          "rawTextSha256": "8b395ffb4fc9d5ebb08cbe2033aac9a4da2d47f6e31e7d350d801f6364c2c69e"
+        }
+      ],
+      "annualFee": [
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback World Credit Card",
+          "unit": "KFS primary column",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "978835f3b2a2f6923d6ebed0e5752213efbdebdf9b864e19a4ef20e8a36a1d62",
+          "sourceTextSha256": "c6764ee9ff320c72a68933f4f2c1919a94b0f065bd60bf29cc02e038bbd86266",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 1, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 22,
+          "lastLine": 22,
+          "rawText": "Primary Credit Card                       Supplementary Credit Card                                 Card Type",
+          "rawTextSha256": "32522e9823149f9839ce95323de55c95b8e35a9047dc250203d89b0b4a2a47da"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback World Credit Card",
+          "unit": "KFS fee period",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "978835f3b2a2f6923d6ebed0e5752213efbdebdf9b864e19a4ef20e8a36a1d62",
+          "sourceTextSha256": "c6764ee9ff320c72a68933f4f2c1919a94b0f065bd60bf29cc02e038bbd86266",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 1, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 37,
+          "lastLine": 37,
+          "rawText": "Annual Fee",
+          "rawTextSha256": "3110c32ff2fffa48892b6008118e5aef9059cd777e871318c38667d0c4b7c6e9"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback World Credit Card",
+          "unit": "KFS primary annual fee, AED",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "978835f3b2a2f6923d6ebed0e5752213efbdebdf9b864e19a4ef20e8a36a1d62",
+          "sourceTextSha256": "c6764ee9ff320c72a68933f4f2c1919a94b0f065bd60bf29cc02e038bbd86266",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 1, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 51,
+          "lastLine": 51,
+          "rawText": "AED 600                                                                                        LIFE World",
+          "rawTextSha256": "b342654fe7c03dd4448e14ff7bd78afb62d606968163e640330d22d41e0d500e"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback World Credit Card",
+          "unit": "VAT basis and billing period",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "978835f3b2a2f6923d6ebed0e5752213efbdebdf9b864e19a4ef20e8a36a1d62",
+          "sourceTextSha256": "c6764ee9ff320c72a68933f4f2c1919a94b0f065bd60bf29cc02e038bbd86266",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 3, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 198,
+          "lastLine": 199,
+          "rawText": "1. All Fees mentioned above and on www.ajmanbank.ae are exclusive of Value Added              3.   Annual Fees are applicable after Card activation for new Cards and subsequently\n    Tax (VAT). A VAT of 5% shall be applicable on all Fees levied by the Bank and will be          each anniversary except free Cards",
+          "rawTextSha256": "0f3bc469971119f4e9acf739936ff726bd87790fd5499f4193b2e9bc83bb80d6"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback World Credit Card",
+          "unit": "Tariff LIFE column order",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/Revised_Individual_Tariff_of_Charges_Effective_01st_November_2026.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "ee55e178204813dd7b385bd0ae60ceb0cd5d8d9dea6e982e50757414ddc1078a",
+          "sourceTextSha256": "39ac7036eeae261c2564c836299c9ad906150c429d1758bfe462dbaced3d8d1e",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 2, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 437,
+          "lastLine": 437,
+          "rawText": "Card Types                                                      LIFE Platinum                                    LIFE World                                                                                  value and charged on a monthly basis to the customer account.",
+          "rawTextSha256": "1ee8906439ce6b5befaa7ac3325c744eab6791957dedff576322c31e489897ea"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback World Credit Card",
+          "unit": "Tariff primary annual fee, AED",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/Revised_Individual_Tariff_of_Charges_Effective_01st_November_2026.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "ee55e178204813dd7b385bd0ae60ceb0cd5d8d9dea6e982e50757414ddc1078a",
+          "sourceTextSha256": "39ac7036eeae261c2564c836299c9ad906150c429d1758bfe462dbaced3d8d1e",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 2, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 441,
+          "lastLine": 441,
+          "rawText": "Primary Card annual fee                                             Free                                          D 600",
+          "rawTextSha256": "4c0e024127d5eecae221f3c18b74ab96d389c66f5cf2c324ac43a03d39fa932e"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback World Credit Card",
+          "unit": "Tariff VAT basis",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.ajmanbank.ae/site/files/Revised_Individual_Tariff_of_Charges_Effective_01st_November_2026.pdf",
+          "capturedAt": "2026-12-18T07:45:38.000Z",
+          "sourceBodySha256": "ee55e178204813dd7b385bd0ae60ceb0cd5d8d9dea6e982e50757414ddc1078a",
+          "sourceTextSha256": "39ac7036eeae261c2564c836299c9ad906150c429d1758bfe462dbaced3d8d1e",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "Poppler pdftotext -layout, full PDF, page 2, selected full rows (outer whitespace trimmed)",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 462,
+          "lastLine": 462,
+          "rawText": "All fees are exclusive of 5% VAT",
+          "rawTextSha256": "8b395ffb4fc9d5ebb08cbe2033aac9a4da2d47f6e31e7d350d801f6364c2c69e"
+        },
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback World Credit Card",
+          "unit": "Advertised annual membership terms",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.ajmanbank.ae/site/LIFE_creditcard/en",
+          "capturedAt": "2026-12-18T07:44:08.000Z",
+          "sourceBodySha256": "c12a114b7d8f9ae75a5a70e5481b4e269922c3b2f230c69a40b1ffed2f588acb",
+          "sourceTextSha256": "c12a114b7d8f9ae75a5a70e5481b4e269922c3b2f230c69a40b1ffed2f588acb",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 123293,
+          "sourceEndByte": 123844,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 2806,
+          "lastLine": 2810,
+          "rawText": "LIFE world card - Annual Membership fee of \r\n                            <img src=\"https://www.ajmanbank.ae/site/LIFE_creditcard/images/dirham.png\" width=\"16\" class=\"img-fluid dirham-paragraphcolor dirham-SetPosition\" alt=\"AED\">\r\n                            600 waived if retail spend of \r\n                            <img src=\"https://www.ajmanbank.ae/site/LIFE_creditcard/images/dirham.png\" width=\"16\" class=\"img-fluid dirham-paragraphcolor dirham-SetPosition\" alt=\"AED\">\r\n                            5000 within 60 days from the card issuance date.",
+          "rawTextSha256": "423ed34192fa90f578f16c3a4d4794757d2a8fc985ed0097acc7998f1ad3393a"
+        }
+      ],
+      "annualFeeWaiver": [
+        {
+          "parserId": "ajman-bank/life-primary-annual/v1",
+          "productScope": "Ajman Bank LIFE Cashback World Credit Card",
+          "unit": "AED retail spend and days from issuance",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.ajmanbank.ae/site/LIFE_creditcard/en",
+          "capturedAt": "2026-12-18T07:44:08.000Z",
+          "sourceBodySha256": "c12a114b7d8f9ae75a5a70e5481b4e269922c3b2f230c69a40b1ffed2f588acb",
+          "sourceTextSha256": "c12a114b7d8f9ae75a5a70e5481b4e269922c3b2f230c69a40b1ffed2f588acb",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 123293,
+          "sourceEndByte": 123844,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 2806,
+          "lastLine": 2810,
+          "rawText": "LIFE world card - Annual Membership fee of \r\n                            <img src=\"https://www.ajmanbank.ae/site/LIFE_creditcard/images/dirham.png\" width=\"16\" class=\"img-fluid dirham-paragraphcolor dirham-SetPosition\" alt=\"AED\">\r\n                            600 waived if retail spend of \r\n                            <img src=\"https://www.ajmanbank.ae/site/LIFE_creditcard/images/dirham.png\" width=\"16\" class=\"img-fluid dirham-paragraphcolor dirham-SetPosition\" alt=\"AED\">\r\n                            5000 within 60 days from the card issuance date.",
+          "rawTextSha256": "423ed34192fa90f578f16c3a4d4794757d2a8fc985ed0097acc7998f1ad3393a"
+        }
+      ]
+    }
+  },
   "rakbank-air-arabia-platinum": {
     "bank": "rakbank",
     "name": "RAKBANK Air Arabia Platinum Mastercard Credit Card",
@@ -50453,6 +51222,19 @@
   },
   "ajman-bank-bright-titanium": {
     "bank": "ajman-bank",
+    "publicIssuerReferences": {
+      "mode": "text-only",
+      "documents": [
+        {
+          "title": "Credit Cards Key Facts Statement",
+          "detail": "BRight Titanium row, Primary Credit Card column."
+        },
+        {
+          "title": "Retail Tariff of Charges",
+          "detail": "BRight Titanium primary annual fee."
+        }
+      ]
+    },
     "name": "Ajman Bank BRight Titanium Credit Card",
     "network": "Mastercard",
     "categories": [
@@ -50754,6 +51536,19 @@
   },
   "ajman-bank-bright-platinum": {
     "bank": "ajman-bank",
+    "publicIssuerReferences": {
+      "mode": "text-only",
+      "documents": [
+        {
+          "title": "Credit Cards Key Facts Statement",
+          "detail": "BRight Platinum row, Primary Credit Card column."
+        },
+        {
+          "title": "Retail Tariff of Charges",
+          "detail": "BRight Platinum primary annual fee."
+        }
+      ]
+    },
     "name": "Ajman Bank BRight Platinum Credit Card",
     "network": "Mastercard",
     "categories": [
@@ -51055,6 +51850,19 @@
   },
   "ajman-bank-bright-world": {
     "bank": "ajman-bank",
+    "publicIssuerReferences": {
+      "mode": "text-only",
+      "documents": [
+        {
+          "title": "Credit Cards Key Facts Statement",
+          "detail": "BRight World row, Primary Credit Card column."
+        },
+        {
+          "title": "Retail Tariff of Charges",
+          "detail": "BRight World primary annual fee."
+        }
+      ]
+    },
     "name": "Ajman Bank BRight World Credit Card",
     "network": "Mastercard",
     "categories": [
