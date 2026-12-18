@@ -28,6 +28,7 @@ const ALLOWED_MISSING: Record<string, string> = {
   "guide-sofitel-palm-accor-points": "Text-led. No speculative new branding or room claim.",
   "guide-accor-suite-upgrade-deadline": "Text-led. No guarantee of a particular hotel or suite.",
   "guide-adcb-airport-touchpoints": "Text-led. No inferred lounge entitlement from a photo.",
+  "guide-skywards-rail-ticket": "Text-led. No imitation booking confirmation or passenger ticket.",
   "news-etihad-guest-milesbooster": "Text-led. No simulated member quote or award availability.",
   "news-anantara-palm-year-end-sale-resident-rate-december-2026": "Text-led. No cleared photo of the resort during the dated pool works.",
   "news-dib-emirati-covered-card-launch-offer-january-2027": "Text-led. Future product announcement; no unverified card face.",
