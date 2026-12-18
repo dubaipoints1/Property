@@ -7,6 +7,12 @@ const home = read("src/pages/index.astro");
 const edition = read("src/components/HomePhotoEdition.astro");
 const css = read("src/styles/home-photo-edition.css");
 
+test("site search labels the homepage with its own title rather than the rotating lead", () => {
+  const title = home.match(/\btitle="([^"]+)"/)?.[1];
+  assert.ok(title?.startsWith("DubaiPoints"));
+  assert.ok(edition.includes(`data-pagefind-meta="title:${title}"`));
+});
+
 test("the existing tools anchor groups Finder, Compare, Salary and Deals; more routes are still reachable", () => {
   const paths = edition.match(/const tools = \[([\s\S]*?)\n\];/)?.[1];
   assert.ok(paths);
@@ -37,7 +43,7 @@ test("the root renders only the approved photo-led sequence, not the old hero or
   assert.match(home, /title="DubaiPoints — UAE miles, deals and banking, AED-first"/);
   assert.match(home, /description="Independent UAE-resident-led guides to credit cards, salary-transfer bonuses, miles redemptions and lifestyle deals\. AED-first, sourced and dated\."/);
   assert.doesNotMatch(home + edition, /(?:<HomeJourneyHero|<video\b|autoplay|\/preview\/|excludeFromSearch|noindex|data-home-reset|Compare homepage directions)/);
-  const landmarks = ["class=\"dp-photo-mast\"", 'id="latest"', 'id="tools"', "<HomeCardPicks />", 'aria-labelledby="photo-programmes-h"'];
+  const landmarks = ['id="tools"', 'id="latest"', 'class="dp-photo-lead dp-photo-story"', 'class="dp-photo-side"', "<HomeCardPicks />", 'aria-labelledby="photo-programmes-h"'];
   const positions = landmarks.map(marker => {
     const first = edition.indexOf(marker);
     assert.notEqual(first, -1, marker);

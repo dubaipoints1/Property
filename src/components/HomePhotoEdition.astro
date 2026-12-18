@@ -2,24 +2,39 @@
 import { getCollection } from "astro:content";
 import HomeCardPicks from "~/components/HomeCardPicks.astro";
 import HomeEditionPhoto from "~/components/HomeEditionPhoto.astro";
-import { currentReporting, editionGuide, newsDeskLabel } from "~/lib/homeNews";
-import { hasPhoto, listingPhoto } from "~/lib/editionPhotos";
-import { withinFeatureWindow } from "~/lib/homeReporting";
+import { newsDeskLabel } from "~/lib/homeNews";
+import { hasPhoto } from "~/lib/editionPhotos";
+import { frontEdition, homePhoto } from "~/lib/homeFront";
 import "~/styles/home-photo-edition.css";
 
 const [allNews, allGuides] = await Promise.all([getCollection("news"), getCollection("guides")]);
 const now = new Date();
-const articles = currentReporting(allNews, now);
-const first = articles[0] && withinFeatureWindow(articles[0].data.publishedAt, now) ? articles[0] : undefined;
-const photo = first && listingPhoto(first.id);
-const report = first && {
-  title: first.data.title, href: `/news/${first.id}/`, date: first.data.publishedAt,
-  label: first.data.beat ? newsDeskLabel(first.data.beat) : "News",
-  photo: photo?.slug, caption: photo?.caption,
+const { featured, guideLead, secondary, rows, extra } = frontEdition(allNews, allGuides, now);
+const newsStory = (entry: (typeof allNews)[number]) => {
+  const picture = homePhoto(entry.id);
+  return {
+    title: entry.data.title, href: `/news/${entry.id}/`, date: entry.data.publishedAt,
+    label: entry.data.beat ? newsDeskLabel(entry.data.beat) : "News",
+    photo: picture?.slug, caption: picture?.caption,
+  };
 };
-const guide = editionGuide(allGuides, now, item => hasPhoto(`guide-${item.id}`));
-const guidePhoto = guide && `guide-${guide.id}`;
-const newsRows = articles.filter(item => item !== first).slice(0, 2);
+const guideStory = (entry: (typeof allGuides)[number]) => {
+  const slug = `guide-${entry.id}`;
+  return {
+    title: entry.data.title, href: `/guides/${entry.id}/`, date: entry.data.updatedAt,
+    label: "Guide", photo: hasPhoto(slug) ? slug : undefined, caption: undefined,
+  };
+};
+const report = featured ? newsStory(featured) : guideLead && guideStory(guideLead);
+// Keep the headline if another slot already uses the same file photograph.
+const used = new Set([report?.photo]);
+const stories = [
+  ...(secondary ? [newsStory(secondary)] : []), ...rows.map(guideStory), ...extra.map(newsStory),
+].map(story => {
+  if (used.has(story.photo)) return { ...story, photo: undefined, caption: undefined };
+  used.add(story.photo);
+  return story;
+});
 const programmes = [
   { slug: "programme-etihad-guest", href: "/airlines/etihad-guest/", name: "Etihad Guest", type: "Airline miles", caption: "File photo: Etihad 787 in Grand Prix livery" },
   { slug: "programme-hilton-honors", href: "/hotels/hilton-honors/", name: "Hilton Honors", type: "Hotel points", caption: "File photo: Hilton hotel" },
@@ -32,8 +47,8 @@ const lead = report || (fallback && {
 const remainingProgrammes = programmes.filter(item => item !== fallback);
 const dateLabel = (date: Date) => date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dubai" });
 const dateValue = (date: Date) => date.toISOString().slice(0, 10);
-const leadSizes = "(max-width: 740px) calc(100vw - 32px), (max-width: 1320px) 64vw, 772px";
-const smallSizes = "(max-width: 740px) 32vw, 144px";
+const leadSizes = "(max-width: 759px) max(100vw, 500px), (max-width: 1320px) max(58vw, 720px), 790px";
+const smallSizes = "(max-width: 759px) 30vw, 144px";
 const programmesSizes = "(max-width: 1320px) calc(50vw - 23px), 604px";
 const tools = [
   { label: "Card Finder", href: "/cards/finder/" },
@@ -43,52 +58,42 @@ const tools = [
 ];
 ---
 
-<div class="dp-photo-edition" data-home-photo-edition>
+<!-- The H1 rotates with the lead. Keep the homepage distinct from the article in site search. -->
+<div class="dp-photo-edition" data-home-photo-edition data-pagefind-meta="title:DubaiPoints — UAE miles, deals and banking, AED-first">
   <div class="dp-photo-shell">
-    <header class="dp-photo-mast">
-      <div>
-        <p>Independent UAE rewards desk</p>
-        <h1>Cards, miles &amp; deals.</h1>
-      </div>
-      <a class="dp-photo-verify" href="/editorial-policy/">How we verify <span aria-hidden="true">↗</span></a>
-    </header>
+    <nav id="tools" aria-label="Quick tools" class="dp-photo-tools">
+      {tools.map(tool => <a href={tool.href}>{tool.label}</a>)}
+    </nav>
 
-    <section id="latest" class="dp-photo-latest" aria-labelledby="photo-latest-h">
-      <header class="dp-photo-section-head">
-        <h2 id="photo-latest-h">Latest News &amp; Guides</h2>
-        <a href="/news/">All news <span aria-hidden="true">↗</span></a>
-      </header>
+    <section id="latest" aria-label="Featured coverage">
       <div class="dp-photo-newsgrid">
         {lead && <article class="dp-photo-lead dp-photo-story">
-          {lead.photo && <HomeEditionPhoto slug={lead.photo} sizes={leadSizes} caption={lead.caption} priority />}
           <div class="dp-photo-title">
             <p class="dp-photo-meta">{lead.label}{lead.date && <time datetime={dateValue(lead.date)}>{dateLabel(lead.date)}</time>}</p>
-            <h3><a href={lead.href}>{lead.title}</a></h3>
+            <h1><a href={lead.href}>{lead.title}</a></h1>
           </div>
+          {lead.photo && <HomeEditionPhoto slug={lead.photo} sizes={leadSizes} caption={lead.caption} priority />}
         </article>}
 
-        {(guide || newsRows.length > 0) && <div class="dp-photo-side">
-          {guide && <article class="dp-photo-story dp-photo-guide">
-            {guidePhoto && hasPhoto(guidePhoto) && <HomeEditionPhoto slug={guidePhoto} sizes={smallSizes} />}
+        <div class="dp-photo-side">
+          <header class="dp-photo-section-head">
+            {lead ? <h2>News &amp; guides</h2> : <h1>News &amp; guides</h1>}
+            <a href="/news/">All news <span aria-hidden="true">→</span></a>
+          </header>
+          {stories.map(entry => <article class="dp-photo-story">
+            {entry.photo && <HomeEditionPhoto slug={entry.photo} sizes={smallSizes} caption={entry.caption} />}
             <div class="dp-photo-title">
-              <p class="dp-photo-meta">Guide <time datetime={dateValue(guide.data.updatedAt)}>{dateLabel(guide.data.updatedAt)}</time></p>
-              <h3><a href={`/guides/${guide.id}/`}>{guide.id === "best-uae-cards-hotel-points-2026" ? "Which UAE cards earn hotel points?" : guide.data.title}</a></h3>
-            </div>
-          </article>}
-          {newsRows.map(entry => <article class="dp-photo-story">
-            <div class="dp-photo-title">
-              <p class="dp-photo-meta">{entry.data.beat ? newsDeskLabel(entry.data.beat) : "News"}<time datetime={dateValue(entry.data.publishedAt)}>{dateLabel(entry.data.publishedAt)}</time></p>
-              <h3><a href={`/news/${entry.id}/`}>{entry.data.title}</a></h3>
+              <p class="dp-photo-meta">{entry.label}<time datetime={dateValue(entry.date)}>{dateLabel(entry.date)}</time></p>
+              <h3><a href={entry.href}>{entry.title}</a></h3>
             </div>
           </article>)}
-        </div>}
+          <footer class="dp-photo-links">
+            <a id="home-guides" class="dp-photo-all-guides" href="/guides/">All guides <span aria-hidden="true">→</span></a>
+            <a class="dp-photo-verify" href="/editorial-policy/">How we verify <span aria-hidden="true">↗</span></a>
+          </footer>
+        </div>
       </div>
-      <a id="home-guides" class="dp-photo-all-guides" href="/guides/">All guides <span aria-hidden="true">↗</span></a>
     </section>
-
-    <nav id="tools" aria-label="Quick tools" class="dp-photo-tools">
-      {tools.map(tool => <a href={tool.href}>{tool.label} <span aria-hidden="true">↗</span></a>)}
-    </nav>
 
     <HomeCardPicks />
 

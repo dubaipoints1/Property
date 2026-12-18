@@ -104,7 +104,7 @@ test("one static Photo Edition news section keeps its anchor and all reading ind
   const grid = find(latest[0], node => node.name === "div" && node.attributes?.some(attribute => attribute.name === "class" && attribute.value === "dp-photo-newsgrid") === true);
   assert.equal(grid.length, 1);
   assert.equal(find(grid[0], node => node.name === "HomeEditionPhoto" && has(node, "priority")).length, 1);
-  assert.equal(find(grid[0], node => node.name === "article").length, 3);
+  assert.equal(find(grid[0], node => node.name === "article").length, 2, "one lead plus one shared row template");
   assert.equal(find(grid[0], node => has(node, "data-editorial-track")).length, 0);
   assert.doesNotMatch(strip, /overflow-x|scroll-snap-type|tabindex="0"/);
   assert.doesNotMatch(strip, /is-pending|client:|autoplay|setInterval|scrollIntoView|<video\b/);
@@ -116,9 +116,10 @@ test("one static Photo Edition news section keeps its anchor and all reading ind
   const picture = readFileSync("src/components/HomeEditionPicture.astro", "utf8");
   assert.match(picture, /loading=\{priority \? "eager" : "lazy"\}/);
   assert.match(picture, /delivery="feature"/);
-  assert.match(strip, /currentReporting\(allNews, now\)/);
-  assert.match(strip, /editionGuide\(allGuides, now,/);
-  assert.match(strip, /newsRows\.map\(/);
+  assert.match(strip, /frontEdition\(allNews, allGuides, now\)/);
+  assert.match(strip, /stories\.map\(/);
+  assert.match(strip, /<h1><a href=\{lead.href\}>\{lead.title\}<\/a><\/h1>/);
+  assert.doesNotMatch(strip, /dp-photo-mast/);
   assert.doesNotMatch(strip, /dp-photo-pair|emirates-nbd-u-by-emaar|localCover|flightPicked/);
   assert.equal(find(root, node => node.name === "HomeJourneyHero").length, 0);
   assert.doesNotMatch(readFileSync("src/lib/homeNews.ts", "utf8"), /Date\.now|new Date\(/, "selection must not manufacture fresh dates");
