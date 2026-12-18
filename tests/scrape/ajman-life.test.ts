@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
 import { parseAjmanLife } from "../../scripts/scrape/_ajman-life.ts";
-import { CardDataSchema } from "../../src/lib/cardsData.ts";
+import { CardDataSchema, getCardData } from "../../src/lib/cardsData.ts";
+import { publicCardIssuerTermUrl } from "../../src/lib/cardIssuerReferences.ts";
 import { hasUsableSalaryMinimum } from "../../src/lib/cardEligibility.ts";
 import { cardValueTerms } from "../../src/lib/cardValue.ts";
 import { annualFeeLabel } from "../../src/lib/cardsDataFormat.ts";
@@ -12,6 +13,22 @@ import { sources } from "./fixtures/2026-12-ajman-life.json";
 
 const platinum = "ajman-bank-life-cashback-platinum";
 const world = "ajman-bank-life-cashback-world";
+
+test("Ajman Bank: name fee documents but keep deep links and excerpts private on every tier", () => {
+  const tiers = Object.keys(cards).filter(key => key.startsWith("ajman-bank-"));
+  assert.equal(tiers.length, 5);
+  for (const slug of tiers) {
+    const card = getCardData(slug);
+    assert.ok(card);
+    assert.equal(card.publicIssuerReferences?.mode, "text-only");
+    assert.match(card.publicIssuerReferences.documents[0].title, /Key Facts Statement/);
+    assert.match(card.publicIssuerReferences.documents[1].title, /Tariff/);
+    assert.equal(publicCardIssuerTermUrl(card), undefined);
+    assert.doesNotMatch(JSON.stringify(card), /ajmanbank\.ae|sourceUrl|rawText/i);
+    assert.ok(cards[slug as keyof typeof cards].sources.some(url => url.includes("ajmanbank.ae/site/")));
+  }
+});
+
 for (const slug of [platinum, world] as const) {
   test(slug + ": reproduce primary annual charge, VAT, tier and issuance-only waiver", () => {
     const parsed = parseAjmanLife(sources, slug);
