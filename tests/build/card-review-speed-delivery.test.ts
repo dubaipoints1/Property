@@ -152,6 +152,15 @@ test("only the two reviewed NBK routes use the same three variable faces with no
   assert.ok(!held.html.includes("data-dp-nbk-review-mobile-fonts"));
 });
 
+test("measured ADIB reviews keep their issuer image and use only the proved italic text", () => {
+  const plan = reviewSpeedPlan(planned);
+  for (const slug of ["adib-emirates-skywards-visa-infinite", "adib-exceed-visa-platinum"] as const) {
+    assert.deepEqual(plan[`/cards/${slug}/`], { slug, italic: true, inlineCss: true });
+    assert.deepEqual(proof.reviews[slug], ["Pending"]);
+    assert.ok(!planned.deferRelatedArt.includes(slug));
+  }
+});
+
 test("exact issued font has source equivalence, current corpus coverage and original fallbacks", async () => {
   const checked = await cardReviewItalicFace();
   const codepoints = new Set([...proof.invariants.codepoints, ...proof.fallbackCodepoints]);

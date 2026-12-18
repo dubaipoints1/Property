@@ -31,3 +31,7 @@ The Chairman directed this exact research and release sequence in-session. The P
 - UX, SEO, Growth/Analytics and Technical Lead: independent local pass after metadata and navigation corrections. No tracking edits. Four active profiles, no new salary-filter claims; one separate reference. No changes to automatic collection. Local mobile checks, axe on main, full suite (1,648 tests), build and internal links passed. Hosted performance, CI and final PR checks remain release conditions.
 
 The 14 December list tracks research leads, not a measured total market. Of 42, two prior references, the five above, and 35 not added. Preserve the Prime Classic and SIB holds. Reopen with reproducible named-tier evidence, not similarity or a selector alone.
+
+## Measured delivery amendment
+
+The first hosted review put the two ADIB profiles above the mobile byte target. Reused the existing review italic subset and inline styles on those two routes only. The repository review-text collector returned only the already proved word “Pending” on both. No new font binary, altered image or new tracking. Technical recheck confirmed unchanged body hashes and no horizontal overflow. The issuer-art workflow ran on the feature branch with no new changes. Verify the new build on its own URL before merging.
