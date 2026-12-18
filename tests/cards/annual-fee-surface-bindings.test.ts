@@ -88,7 +88,8 @@ test("listings, SpecCard, homepage and review hero share the same provenance-awa
   assert.match(read("src/lib/homeCardExamples.ts"), /value: cardFeeAmountLabel\(card\)/);
   assert.match(read("src/components/cards/SpecCard.astro"), /feeLabel\.amount === "Pending" \? "annual fee pending"/);
   for (const card of getActiveCards().filter(card => cardFeeNeedsReview(card, "annualFee"))) {
-    const qual = card.slug === "emirates-nbd-marriott-bonvoy-world" ? "waiver advertised" : null;
+    const qual = ["emirates-nbd-marriott-bonvoy-world", "emirates-nbd-mastercard-titanium"].includes(card.slug)
+      ? "waiver advertised" : null;
     assert.deepEqual(annualFeeLabel(card), { amount: "Pending", qual }, card.slug);
   }
 });

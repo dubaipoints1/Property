@@ -9,7 +9,7 @@ import { NINETY_DAYS_MS, isStale } from '../../src/lib/verification.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 // Replay the catalogue as of the latest exact issuer captures in this batch.
-const AS_OF = '2026-12-14';
+const AS_OF = '2026-12-18';
 const sha = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
 const fresh = () => loadCoverageInputs(ROOT);
 const audit = (input = fresh(), asOf = AS_OF) => auditCardSourceCoverage(input, { asOf });
@@ -143,7 +143,7 @@ test('relative runtime imports and fixture text require their own identity even 
 
 test('decoded compressed fixtures retain expansion-size and decoded-hash checks', () => {
   const input = fresh();
-  const entry = input.manualRegistry.cards.find((item: { bank: string }) => item.bank === 'adib')!;
+  const entry = input.manualRegistry.cards.find((item: { slug: string }) => item.slug === 'adib-exceed-visa')!;
   const fixture = entry.fixtures[0];
   const envelope = JSON.parse(input.files.get(fixture.path)!.toString('utf8'));
   assert.equal(envelope.encoding, 'gzip+base64', 'test exercises the actual compressed evidence fixture');
