@@ -29,6 +29,9 @@ const adibOffer: Journey = { bank: "adib", action: cardDeals };
 const alHilalOffer: Journey = { bank: "al-hilal", action: cardDeals };
 
 const news: Readonly<Record<string, Journey>> = {
+  "abu-dhabi-marina-festive-market-pass-december-2026": daysOut,
+  "flydubai-dubai-weddings-fares-december-2026": { guides: ["emirates-flydubai-codeshare-extra-baggage"] },
+  "etihad-guest-milesbooster-december-2026": { programmes: ["etihad-guest"], hideFromHubAt: "2026-12-19T00:00:00+04:00" },
   "anantara-palm-year-end-sale-resident-rate-december-2026": { guides: [hotelHold] },
   "dib-emirati-covered-card-launch-offer-january-2027": { bank: "dib" },
   "etihad-abu-dhabi-malta-summer-2027": { guides: ["etihad-city-check-in-abu-dhabi-versus-airport", etihadCoach] },
@@ -109,6 +112,10 @@ const news: Readonly<Record<string, Journey>> = {
 };
 
 const guides: Readonly<Record<string, Journey>> = {
+  "fab-mastercard-akbar-flights-cozmo-packages": { bank: "fab", guides: [agentChanges, "uae-card-refund-cashback-checklist"] },
+  "sofitel-dubai-the-palm-accor-points-before-stay": { programmes: ["accor-all"], guides: [hotelHold] },
+  "all-accor-suite-night-upgrade-december-booking-deadline": { programmes: ["accor-all"], guides: ["sofitel-dubai-the-palm-accor-points-before-stay"] },
+  "adcb-touchpoints-abu-dhabi-airport-shopping-lounge": { bank: "adcb", guides: ["uae-airport-lounges-card-access-2026"] },
   "emirates-nbd-credit-card-paid-before-auto-debit": { bank: "emirates-nbd", guides: ["emirates-nbd-first-card-statement-payment-check"] },
   "gha-discovery-titanium-breakfast-second-room-dubai": { guides: [bookingForOthers, hotelHold] },
   "etihad-city-check-in-abu-dhabi-versus-airport": { guides: [etihadCoach] },

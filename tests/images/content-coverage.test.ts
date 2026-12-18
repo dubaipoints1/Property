@@ -22,6 +22,13 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-abu-dhabi-marina-festive-market-pass-december-2026": "Text-led. No cleared market photo, admission details only.",
+  "news-flydubai-dubai-weddings-fares-december-2026": "Text-led. No wedding likenesses or implied booking access.",
+  "guide-fab-mastercard-akbar-flights-cozmo-packages": "Text-led. No simulated booking or unverified price illustration.",
+  "guide-sofitel-dubai-the-palm-accor-points-before-stay": "Text-led. No speculative new branding or room claim.",
+  "guide-all-accor-suite-night-upgrade-december-booking-deadline": "Text-led. No guarantee of a particular hotel or suite.",
+  "guide-adcb-touchpoints-abu-dhabi-airport-shopping-lounge": "Text-led. No inferred lounge entitlement from a photo.",
+  "news-etihad-guest-milesbooster-december-2026": "Text-led. No simulated member quote or award availability.",
   "news-anantara-palm-year-end-sale-resident-rate-december-2026": "Text-led. No cleared photo of the resort during the dated pool works.",
   "news-dib-emirati-covered-card-launch-offer-january-2027": "Text-led. Future product announcement; no unverified card face.",
   "news-etihad-abu-dhabi-malta-summer-2027": "Text-led. Schedule only, not proof the service has started.",
