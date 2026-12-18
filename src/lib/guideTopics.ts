@@ -80,6 +80,7 @@ export const guideTopics = [
       "samsung-uae-etihad-guestpay",
       "skywards-business-class-redemptions-2026",
       "skywards-miles-dubai-duty-free",
+      "skywards-rail-ticket",
       "skywards-missing-flight-miles-emirates-flydubai-uae",
       "uae-hotel-missing-stay-hilton-marriott-claim",
       "uae-hotel-points-booking-cancellation-cash-charge",

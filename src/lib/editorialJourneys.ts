@@ -131,6 +131,7 @@ const guides: Readonly<Record<string, Journey>> = {
   "marriott-bonvoy-gift-stay-or-transfer-points-uae": { programmes: ["marriott-bonvoy"] },
   "samsung-uae-etihad-guestpay": { programmes: ["etihad-guest"], action: cardDeals },
   "skywards-miles-dubai-duty-free": { programmes: ["skywards"] },
+  "skywards-rail-ticket": { programmes: ["skywards"], guides: ["skywards-miles-dubai-duty-free"] },
   "uae-car-hire-card-deposit-preauthorisation-check": { guides: [hotelHold] },
   "uae-card-refund-cashback-checklist": { guides: ["uae-credit-card-instalment-refund"] },
   "uae-flight-ticket-same-passenger-name-correction": { guides: [agentChanges] },
