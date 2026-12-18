@@ -7,6 +7,12 @@ const home = read("src/pages/index.astro");
 const edition = read("src/components/HomePhotoEdition.astro");
 const css = read("src/styles/home-photo-edition.css");
 
+test("site search labels the homepage with its own title rather than the rotating lead", () => {
+  const title = home.match(/\btitle="([^"]+)"/)?.[1];
+  assert.ok(title?.startsWith("DubaiPoints"));
+  assert.ok(edition.includes(`data-pagefind-meta="title:${title}"`));
+});
+
 test("the existing tools anchor groups Finder, Compare, Salary and Deals; more routes are still reachable", () => {
   const paths = edition.match(/const tools = \[([\s\S]*?)\n\];/)?.[1];
   assert.ok(paths);

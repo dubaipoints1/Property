@@ -58,7 +58,8 @@ const tools = [
 ];
 ---
 
-<div class="dp-photo-edition" data-home-photo-edition>
+<!-- The H1 rotates with the lead. Keep the homepage distinct from the article in site search. -->
+<div class="dp-photo-edition" data-home-photo-edition data-pagefind-meta="title:DubaiPoints — UAE miles, deals and banking, AED-first">
   <div class="dp-photo-shell">
     <nav id="tools" aria-label="Quick tools" class="dp-photo-tools">
       {tools.map(tool => <a href={tool.href}>{tool.label}</a>)}
