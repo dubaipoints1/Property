@@ -8,6 +8,33 @@ import { annualFeeLabel, CATEGORY_LABELS_FOR_TOP, formatEarnRate, topEarnEntry }
  * the visible profile; a source-record date is not an unrestricted verdict. */
 export function cardSearchMetadata(card: CardData) {
   const partial = card.refreshMode === "manual-primary";
+  // Long names and conditional prices must fit without clipping the qualification.
+  if (partial && card.bank === "adib" && card.applicationAvailability === "unconfirmed"
+      && card.name === "ADIB Exceed Visa Platinum Covered Card") {
+    return {
+      kind: "source profile",
+      description: `${card.name} partial source profile · Existing holders only · Standard annual fee: ${cardFeeAmountLabel(card)} · Terms pending`,
+    };
+  }
+  if (partial && card.bank === "adib" && card.name === "ADIB Emirates Skywards Visa Infinite Card (Gold fast-track option)") {
+    return {
+      kind: "source profile",
+      description: `ADIB Skywards Visa Infinite (Gold fast-track option) partial source profile · Standard annual fee: ${cardFeeAmountLabel(card)} · Terms pending`,
+    };
+  }
+  if (partial && hasUnconfirmedAdvertisedFeeWaiver(card)) {
+    return {
+      kind: "source profile",
+      description: `${card.name} partial source profile · Annual fee: waiver advertised; confirm applicable charges · Terms pending`,
+    };
+  }
+  if (partial && card.standardFeeConditions === "renewal-only" &&
+      ["Emirates NBD Voyager World Elite Credit Card", "RAKBANK Air Arabia Platinum Mastercard Credit Card"].includes(card.name)) {
+    return {
+      kind: "source profile",
+      description: `${card.name} partial source profile · Standard annual fee: ${cardFeeAmountLabel(card)} from year two · Terms pending`,
+    };
+  }
   if (partial && card.bank === "al-masraf" && card.sharia === true
       && card.applicationAvailability === "unconfirmed" && card.standardFeeConditions === "standard-only") {
     return {

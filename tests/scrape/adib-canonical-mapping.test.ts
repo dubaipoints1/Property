@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { CardDataSchema } from "../../src/lib/cardsData.ts";
+import { CardDataSchema, getActiveCards } from "../../src/lib/cardsData.ts";
 import { loadAdibMappingSources, proposeAdibCanonicalMappings } from "../../scripts/scrape/propose-adib-primary.ts";
 import { ADIB_PRODUCTS, parseAdibDetail, parseAdibKfs, parseAdibSchedule } from "../../scripts/scrape/_adib-primary.ts";
 import { hasUsableGenericEarnRate } from "../../src/lib/cardEarnModel.ts";
@@ -58,7 +58,16 @@ test("accepted ADIB local records exactly reproduce the reviewed deterministic m
     }
     assert.deepEqual(cards[p.slug], expected, p.slug);
   }
-  for (const p of packet.holds.filter(p => p.slug !== "adib-cashback-visa")) assert.equal(cards[p.slug], undefined, p.slug);
+  for (const p of packet.holds.filter(p => p.slug !== "adib-cashback-visa")) {
+    if (p.slug === "adib-exceed-visa-platinum") {
+      // December added a reference for existing holders. Never reopen the old mapping.
+      assert.equal(cards[p.slug].applicationAvailability, "unconfirmed");
+      assert.equal(cards[p.slug].applyUrl, undefined);
+      assert.ok(!getActiveCards().some(card => card.slug === p.slug));
+    } else {
+      assert.equal(cards[p.slug], undefined, p.slug);
+    }
+  }
 });
 test("ADIB reviewed mapping yields fourteen valid partial profiles, not three held identities", () => {
   assert.equal(packet.proposals.length, 14);

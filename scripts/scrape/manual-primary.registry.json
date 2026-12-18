@@ -3,6 +3,209 @@
   "refreshMode": "manual-primary",
   "cards": [
     {
+      "slug": "rakbank-air-arabia-platinum",
+      "bank": "rakbank",
+      "productUrl": "https://www.rakbank.ae/en/cards/credit-cards/air-arabia-platinum",
+      "kfsUrl": "https://www.rakbank.ae/globalassets/rakbank/all-pdfs/001---key-fact-statements/bilingual/kfs001-air-arabia-platinum-mastercard.pdf",
+      "sourceFixtureIds": [
+        "product",
+        "campaign",
+        "link",
+        "price",
+        "tier",
+        "qualification",
+        "standard",
+        "vat",
+        "renewal",
+        "tariff",
+        "row",
+        "note"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_rakbank-air-arabia.ts",
+        "export": "parseAirArabia",
+        "sha256": "6099dba7c885395ed2ec311f8e6749a2a6388ab19b88917a3841e3091d9334d8",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-air-arabia.json",
+          "sha256": "42a3d79db4e74e73d66f5be08d9742a8f5474fef020feff697be65caecf23820"
+        }
+      ]
+    },
+    {
+      "slug": "emirates-nbd-voyager-world-elite",
+      "bank": "emirates-nbd",
+      "productUrl": "https://www.emiratesnbd.com/en/cards/credit-cards/voyager-world-elite-credit-card",
+      "kfsUrl": "https://cdn.emiratesnbd.com/enbd/files/pdf/kfs_credit_cards_horizontal_em_new.pdf",
+      "sourceFixtureIds": [
+        "elite-name",
+        "elite-apply",
+        "elite-network",
+        "elite-income",
+        "elite-terms",
+        "elite-programme",
+        "elite-grid",
+        "elite-join",
+        "elite-renew",
+        "elite-tariff",
+        "kfs-fx",
+        "guide-header",
+        "guide-fx",
+        "guide-scheme"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_enbd-voyager-titanium.ts",
+        "export": "parseEnbdVoyagerTitanium",
+        "sha256": "8aea1f8cbc074d82e037fe597210bc71e5632dd9892daec2cd490410f0e23489",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-enbd-voyager-titanium.json",
+          "sha256": "f2a7ec211a8f268795a337dfde434b9101607c937b7aac867f2781ddaebc282d"
+        }
+      ]
+    },
+    {
+      "slug": "emirates-nbd-mastercard-titanium",
+      "bank": "emirates-nbd",
+      "productUrl": "https://www.emiratesnbd.com/en/cards/credit-cards/mastercard-titanium-credit-card",
+      "kfsUrl": "https://cdn.emiratesnbd.com/enbd/files/pdf/kfs_credit_cards_horizontal_em_new.pdf",
+      "sourceFixtureIds": [
+        "titanium-name",
+        "titanium-apply",
+        "titanium-income",
+        "titanium-offer",
+        "titanium-terms",
+        "titanium-grid",
+        "titanium-programme",
+        "titanium-tariff-label",
+        "kfs-fx",
+        "guide-header",
+        "guide-fx",
+        "guide-scheme"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_enbd-voyager-titanium.ts",
+        "export": "parseEnbdVoyagerTitanium",
+        "sha256": "8aea1f8cbc074d82e037fe597210bc71e5632dd9892daec2cd490410f0e23489",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-enbd-voyager-titanium.json",
+          "sha256": "f2a7ec211a8f268795a337dfde434b9101607c937b7aac867f2781ddaebc282d"
+        }
+      ]
+    },
+    {
+      "slug": "adib-emirates-skywards-visa-infinite",
+      "bank": "adib",
+      "productUrl": "https://www.adib.ae/en/personal/cards/emirates-skywards-cards/emirates-skywards-visa-infinite-card",
+      "kfsUrl": "https://www.adib.ae/-/media/project/adib/adibsite/docs/kfs/cards/adib-covered-cards-kfs.pdf",
+      "sourceFixtureIds": [
+        "adib-infinite-name",
+        "adib-infinite-family",
+        "adib-soc-verified",
+        "adib-kfs-verified",
+        "adib-soc",
+        "adib-kfs",
+        "adib-infinite-restriction",
+        "adib-infinite-fee",
+        "adib-skywards-listing",
+        "adib-skywards-feature",
+        "adib-terms-verified",
+        "adib-terms-v31"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_adib-tiers.ts",
+        "export": "parseAdibTier",
+        "sha256": "25928c32d860240ebe72937fcb1331e14d6437aca243bc6de1272b66837c709e",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_adib-primary.ts",
+            "sha256": "35a8fc59f974dad9269cb939f00057256f75e5af367541c82611529e0f343ffa"
+          },
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-adib-tiers.json",
+          "sha256": "1dad969a2a9cbd4a923bb955ac7adcbc1c6f87c4b0b68a35dfad18cf4fd3124d"
+        },
+        {
+          "path": "tests/scrape/fixtures/2026-11-adib-primary.json",
+          "sha256": "16056cfe65555dfdeaa591d19627482228f4e1d186cb1a994e64d1861c5a3607"
+        },
+        {
+          "path": "tests/scrape/fixtures/2026-11-adib-terms.json",
+          "sha256": "6e99d8ab837356597c2e76c054367856b789af7ffdfa705b14e42fb4430f579c"
+        }
+      ]
+    },
+    {
+      "slug": "adib-exceed-visa-platinum",
+      "bank": "adib",
+      "productUrl": "https://www.adib.ae/en/personal/cards/exceed-cards/exceed-visa-platinum-covered-card",
+      "kfsUrl": "https://www.adib.ae/-/media/project/adib/adibsite/docs/kfs/cards/adib-covered-cards-kfs.pdf",
+      "sourceFixtureIds": [
+        "adib-platinum-name",
+        "adib-platinum-family",
+        "adib-soc-verified",
+        "adib-kfs-verified",
+        "adib-soc",
+        "adib-kfs",
+        "adib-platinum-fee",
+        "adib-platinum-cta"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_adib-tiers.ts",
+        "export": "parseAdibTier",
+        "sha256": "25928c32d860240ebe72937fcb1331e14d6437aca243bc6de1272b66837c709e",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_adib-primary.ts",
+            "sha256": "35a8fc59f974dad9269cb939f00057256f75e5af367541c82611529e0f343ffa"
+          },
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-adib-tiers.json",
+          "sha256": "1dad969a2a9cbd4a923bb955ac7adcbc1c6f87c4b0b68a35dfad18cf4fd3124d"
+        },
+        {
+          "path": "tests/scrape/fixtures/2026-11-adib-primary.json",
+          "sha256": "16056cfe65555dfdeaa591d19627482228f4e1d186cb1a994e64d1861c5a3607"
+        }
+      ]
+    },
+    {
       "slug": "al-masraf-mastercard-platinum-covered",
       "bank": "al-masraf",
       "productUrl": "https://www.almasraf.ae/en/islamic-banking/personal-banking/card",

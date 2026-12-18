@@ -158,7 +158,7 @@ const {
 // back to amount + unit when no headline is set, and to null when the
 // card has no structured welcome bonus at all (in which case the strap
 // is hidden entirely).
-const welcomeBonusStrap = welcomeBonusHeadline(welcomeBonus) || null;
+const welcomeBonusStrap = slug === "adib-exceed-visa-platinum" ? null : welcomeBonusHeadline(welcomeBonus) || null;
 // These dated issuer disclosures are not general-purpose L2 welcome offers.
 // Link only from the two exact reviews, with no amount or live-offer claim.
 const datedDigitalOfferHref = slug === "rakbank-titanium" ? "#rakbank-digital-welcome"
@@ -248,10 +248,10 @@ const incomeLabel = cardData?.eligibility.publishedIncomeBasis === "salary" ? "P
   : cardData?.eligibility.publishedIncomeBasis === "salaried-applicants" ? "Minimum monthly salary (salaried applicants)"
   : "Published minimum monthly income";
 const availabilityUnconfirmed = cardData?.applicationAvailability === "unconfirmed";
-// This release adds tariff references, not cards to shop for. Keep the
-// real review journey unchanged elsewhere; these two slugs cannot be compared.
+// Tariff references are not acquisition journeys. Keep the scope explicit.
 const feeReferenceOnly = availabilityUnconfirmed && cardData?.standardFeeConditions === "standard-only"
-  && (slug === "dubai-first-cashback" || slug === "dubai-first-low-rate");
+  && (slug === "dubai-first-cashback" || slug === "dubai-first-low-rate" || slug === "adib-exceed-visa-platinum");
+const existingHolderOnly = feeReferenceOnly && slug === "adib-exceed-visa-platinum";
 const applicationUnavailable = availabilityUnconfirmed || cardData?.discontinuedForNewApplicants !== undefined;
 const compareOtherCards = !activeCard;
 const finderHref = cardReviewFinderHref(activeCard ? finderEvidence(activeCard).rewardPreference : null);
@@ -412,7 +412,9 @@ const schema = {
         {verificationLimited ? "Source checked" : "Verified"} <time datetime={lastVerified.toISOString()}>{fmt(lastVerified)}</time>
       </p>
       {!cardArt && <p class="dp-card-summary-proof" data-issuer-art-unavailable>Issuer card image unavailable.</p>}
-      {availabilityUnconfirmed && <p class="dp-card-summary-proof">New applications are unconfirmed. This source profile is retained for reference, not an open-application recommendation.</p>}
+      {availabilityUnconfirmed && <p class="dp-card-summary-proof">{slug === "adib-exceed-visa-platinum"
+        ? "Existing cardholders only. ADIB marks this tier as discontinued for new customers."
+        : "New applications are unconfirmed. This source profile is retained for reference, not an open-application recommendation."}</p>}
       {shortVerdict && <p class="dp-card-summary-verdict" data-card-hero-verdict><strong>Our verdict:</strong> {shortVerdict}</p>}
       {(score != null || verdictLabel) && (
         <p class="dp-card-summary-verdict"><strong>{shortVerdict ? "Verdict rating:" : "Our verdict:"}</strong> {score != null && `${fmtScore(score)}/5`} {verdictLabel}</p>
@@ -495,9 +497,9 @@ const schema = {
         />
       )}
 
-      {bankSlug && !issuerDocuments && <BankOffers bankSlug={bankSlug} bankName={bankName} />}
+      {bankSlug && !issuerDocuments && !existingHolderOnly && <BankOffers bankSlug={bankSlug} bankName={bankName} />}
 
-      <Disclaimer variant="card" />
+      <Disclaimer variant={existingHolderOnly ? "general" : "card"} />
     </article>
 
     <!-- Sticky sidebar -->
@@ -579,7 +581,7 @@ const schema = {
   )}
 
   <!-- Related reviews (recirculation) — reuses shared .dp-article-related* -->
-  {relatedCards.length > 0 && (
+  {!existingHolderOnly && relatedCards.length > 0 && (
     <section class="dp-article-related" aria-label="Related card reviews">
       <div class="dp-article-related-head">
         <span class="eyebrow">Related</span>

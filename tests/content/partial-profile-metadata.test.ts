@@ -12,10 +12,22 @@ test("partial card search/Product copy retains scope and standard-fee VAT qualif
     const meta = cardSearchMetadata(card);
     assert.equal(meta.kind, "source profile", card.slug);
     assert.match(meta.description, /partial source profile/);
-    assert.match(meta.description, /Standard annual fee:/);
+    if (card.slug === "emirates-nbd-mastercard-titanium") {
+      assert.match(meta.description, /Annual fee: waiver advertised; confirm applicable charges/);
+      assert.doesNotMatch(meta.description, /free|AED\s*0\b/i);
+    } else {
+      assert.match(meta.description, /Standard annual fee:/);
+    }
     assert.match(meta.description, /Terms pending/);
     assert.doesNotMatch(meta.description, /AED-first verdict|min salary|no min salary/);
     if (card.annualFee.amount > 0) assert.match(meta.description, /including VAT|\+ VAT/);
+  }
+  for (const slug of ["adib-exceed-visa-platinum","adib-emirates-skywards-visa-infinite","emirates-nbd-voyager-world-elite","emirates-nbd-mastercard-titanium","rakbank-air-arabia-platinum"]) {
+    const d = cardSearchMetadata(getCardData(slug)!).description;
+    assert.ok(d.length <= 155, d);
+    if (slug === "adib-exceed-visa-platinum") assert.match(d, /Existing holders only/);
+    if (slug === "adib-emirates-skywards-visa-infinite") assert.match(d, /Gold fast-track option/);
+    if (slug.endsWith("world-elite") || slug.startsWith("rakbank-")) assert.match(d, /from year two/);
   }
   assert.match(cardSearchMetadata(getCardData("citi-cashback")!).description, /including VAT/);
   assert.match(cardSearchMetadata(getCardData("citi-rewards")!).description, /including VAT from year two/);

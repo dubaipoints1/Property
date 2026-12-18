@@ -41,11 +41,11 @@ test("only active cards with an interest preset offer a direct calculator link",
   assert.match(readFileSync("src/components/cards/NextSteps.astro", "utf8"), /hasInterestPreset\s+\? \[\{\s*href: .\/calculator\/interest\/\?card=\$\{slug\}/);
 });
 
-test("Dubai First's two exact fee references link to issuer sources, not to their own Finder or Compare journey", () => {
+test("Dubai First and Exceed Platinum fee references link to issuer sources, not their own Finder or Compare journey", () => {
   const scope = review.match(/const feeReferenceOnly = ([^;]+);/)?.[1];
   assert.ok(scope?.includes('availabilityUnconfirmed && cardData?.standardFeeConditions === "standard-only"'));
   assert.deepEqual([...scope!.matchAll(/slug === "([^"]+)"/g)].map(match => match[1]),
-    ["dubai-first-cashback", "dubai-first-low-rate"]);
+    ["dubai-first-cashback", "dubai-first-low-rate", "adib-exceed-visa-platinum"]);
   assert.match(review, /\{feeReferenceOnly \? \(\s*issuerLinks\.length > 0 && <a[^\n]+href="#card-review-sources">See issuer sources<\/a>\s*\) : \(\s*<>\s*<a[^\n]+Compare cards/);
   assert.match(review, /\{!feeReferenceOnly && <CardJourney \/>\}/);
   assert.match(review, /\{slug && !feeReferenceOnly && \(\s*<NextSteps/);
