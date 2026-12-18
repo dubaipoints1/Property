@@ -1,4 +1,5 @@
 ---
+import { palmPressSlug } from "~/lib/homeFront";
 import ImageCredit from "~/components/ImageCredit.astro";
 import HomeEditionPicture from "~/components/HomeEditionPicture.astro";
 import { getStockEntry } from "~/lib/stockManifest";
@@ -6,7 +7,8 @@ import { getStockEntry } from "~/lib/stockManifest";
 interface Props { slug: string; sizes: string; priority?: boolean; nearViewport?: boolean; class?: string; caption?: string }
 const { slug, sizes, priority = false, nearViewport = false, class: className, caption } = Astro.props;
 const entry = getStockEntry(slug);
-const photo = entry?.source === "pexels" || entry?.source === "unsplash" ? entry : undefined;
+const press = slug === palmPressSlug && entry?.source === "editorial";
+const photo = press || entry?.source === "pexels" || entry?.source === "unsplash" ? entry : undefined;
 ---
 
 {photo && <figure class:list={["dp-photo-image", className]}>
@@ -14,5 +16,7 @@ const photo = entry?.source === "pexels" || entry?.source === "unsplash" ? entry
     <template data-home-edition-picture><HomeEditionPicture photo={photo} sizes={sizes} priority={false} class="dp-photo-picture" /></template>
     <noscript><HomeEditionPicture photo={photo} sizes={sizes} priority={false} class="dp-photo-picture" /></noscript>
   </div> : <HomeEditionPicture photo={photo} sizes={sizes} priority={priority} class="dp-photo-frame" />}
-  <figcaption>{caption && <span>{caption} · </span>}<ImageCredit slug={slug} /></figcaption>
+  <figcaption>{caption && <span>{caption} · </span>}{press
+    ? <span>Photo: {photo.photographer} via <a href={photo.source_url} rel="noopener noreferrer">Minor Hotels</a></span>
+    : <ImageCredit slug={slug} />}</figcaption>
 </figure>}

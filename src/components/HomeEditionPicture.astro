@@ -1,7 +1,7 @@
 ---
 import StockImage from "~/components/StockImage.astro";
 import type { StockEntry } from "~/lib/stockManifest";
-import { stockAvifSrcset } from "~/lib/stockDerivatives";
+import { stockAvifSrcset, stockSrcset } from "~/lib/stockDerivatives";
 
 interface Props { photo: StockEntry; sizes: string; priority: boolean; class: string }
 const { photo, sizes, priority, class: className } = Astro.props;
@@ -15,5 +15,9 @@ const phoneAvif = priority ? avif?.split(", ").filter(candidate => / (?:400|800)
 <picture class={className}>
   {phoneAvif && <source type="image/avif" media="(max-width: 480px)" srcset={phoneAvif} sizes={sizes} />}
   {avif && <source type="image/avif" srcset={avif} sizes={sizes} />}
-  <StockImage slug={photo.slug} delivery="feature" sizes={sizes} loading={priority ? "eager" : "lazy"} />
+  {photo.source === "editorial" ? (
+    <img src={`/${photo.file}`} srcset={stockSrcset(photo, import.meta.env.PROD ? "feature" : undefined)}
+      width={photo.width} height={photo.height} alt={photo.alt} sizes={sizes} data-stock-slug={photo.slug}
+      data-stock-source={photo.source} loading={priority ? "eager" : "lazy"} fetchpriority={priority ? "high" : "low"} decoding="async" />
+  ) : <StockImage slug={photo.slug} delivery="feature" sizes={sizes} loading={priority ? "eager" : "lazy"} />}
 </picture>

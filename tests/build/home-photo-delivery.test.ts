@@ -25,7 +25,7 @@ test("only the programme slots are inert before scroll, with identical real-phot
   assert.ok(template);
   assert.equal(photo.match(/<noscript>([^\n]+)<\/noscript>/)?.[1], template);
   assert.match(photo, /nearViewport && !priority/);
-  assert.match(photo, /<\/div> : <HomeEditionPicture[^>]+>\}\s*<figcaption>\{caption[^<]+<span>[^<]+<\/span>\}<ImageCredit slug=\{slug\}/);
+  assert.match(photo, /<\/div> : <HomeEditionPicture[^>]+>\}\s*<figcaption>\{caption[^<]+<span>[^<]+<\/span>\}\{press[\s\S]*?Minor Hotels<\/a>[\s\S]*?: <ImageCredit slug=\{slug\}/);
 });
 
 function scene(observerAvailable: boolean) {

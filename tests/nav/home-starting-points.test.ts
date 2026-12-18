@@ -37,7 +37,7 @@ test("the root renders only the approved photo-led sequence, not the old hero or
   assert.match(home, /title="DubaiPoints — UAE miles, deals and banking, AED-first"/);
   assert.match(home, /description="Independent UAE-resident-led guides to credit cards, salary-transfer bonuses, miles redemptions and lifestyle deals\. AED-first, sourced and dated\."/);
   assert.doesNotMatch(home + edition, /(?:<HomeJourneyHero|<video\b|autoplay|\/preview\/|excludeFromSearch|noindex|data-home-reset|Compare homepage directions)/);
-  const landmarks = ["class=\"dp-photo-mast\"", 'id="latest"', 'id="tools"', "<HomeCardPicks />", 'aria-labelledby="photo-programmes-h"'];
+  const landmarks = ['id="tools"', 'id="latest"', 'class="dp-photo-lead dp-photo-story"', 'class="dp-photo-side"', "<HomeCardPicks />", 'aria-labelledby="photo-programmes-h"'];
   const positions = landmarks.map(marker => {
     const first = edition.indexOf(marker);
     assert.notEqual(first, -1, marker);
