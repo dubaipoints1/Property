@@ -3,6 +3,86 @@
   "refreshMode": "manual-primary",
   "cards": [
     {
+      "slug": "ajman-bank-life-cashback-platinum",
+      "bank": "ajman-bank",
+      "productUrl": "https://www.ajmanbank.ae/site/LIFE_creditcard/en",
+      "kfsUrl": "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+      "sourceFixtureIds": [
+        "product",
+        "platinum",
+        "world",
+        "form-link",
+        "app-tiers",
+        "mastercard",
+        "murabaha",
+        "columns",
+        "annual",
+        "kfs-platinum",
+        "kfs-world",
+        "vat",
+        "tiers",
+        "primary",
+        "tax"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_ajman-life.ts",
+        "export": "parseAjmanLife",
+        "sha256": "315809ff5bc8849fc5e6a73127a6c0b8a6b9bbf850236410fce025f9d5f2856e",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-ajman-life.json",
+          "sha256": "9c6e8272e6186d3c5175d801678c77e2229c3eaba420b3d4d3783f79e6d96e33"
+        }
+      ]
+    },
+    {
+      "slug": "ajman-bank-life-cashback-world",
+      "bank": "ajman-bank",
+      "productUrl": "https://www.ajmanbank.ae/site/LIFE_creditcard/en",
+      "kfsUrl": "https://www.ajmanbank.ae/site/files/KFS_CREDIT_CARD_MAY_2025.pdf",
+      "sourceFixtureIds": [
+        "product",
+        "platinum",
+        "world",
+        "form-link",
+        "app-tiers",
+        "mastercard",
+        "murabaha",
+        "columns",
+        "annual",
+        "kfs-platinum",
+        "kfs-world",
+        "vat",
+        "tiers",
+        "primary",
+        "tax"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_ajman-life.ts",
+        "export": "parseAjmanLife",
+        "sha256": "315809ff5bc8849fc5e6a73127a6c0b8a6b9bbf850236410fce025f9d5f2856e",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-ajman-life.json",
+          "sha256": "9c6e8272e6186d3c5175d801678c77e2229c3eaba420b3d4d3783f79e6d96e33"
+        }
+      ]
+    },
+    {
       "slug": "rakbank-air-arabia-platinum",
       "bank": "rakbank",
       "productUrl": "https://www.rakbank.ae/en/cards/credit-cards/air-arabia-platinum",

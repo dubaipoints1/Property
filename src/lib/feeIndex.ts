@@ -162,6 +162,9 @@ export function toRow(card: CardForFeeIndex): FeeIndexRow {
     ...(feeKnown && renewalOnly ? { renewalOnlyFeeLabel: display.amount + " from year two" } : {}),
     ...(feeKnown && kfsCohortRenewal ? { renewalOnlyFeeLabel: `${display.amount}${beforeVat ? "" : " incl. VAT"} · ${display.qual}` } : {}),
     ...(feeKnown && standardOnly ? { standardOnlyFeeLabel: `${display.amount} standard fee; ${display.qual}` } : {}),
+    ...(feeKnown && card.slug === "ajman-bank-life-cashback-world" && card.vatPolicy === "inclusive"
+      && card.standardFeeConditions === "waiver-terms"
+      ? { standardOnlyFeeLabel: `${display.amount} · ${display.qual}` } : {}),
     ...(beforeVat ? { beforeVatFeeLabel: display.amount + (display.qual === "year 2+" ? " from year two" : display.qual ? " · " + display.qual : "") } : {}),
     firstYearAnnualFeeStatus: firstYearAnnualFeeStatus(card),
     fxFee: card.fxFee,

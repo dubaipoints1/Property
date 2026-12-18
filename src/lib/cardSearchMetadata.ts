@@ -42,6 +42,13 @@ export function cardSearchMetadata(card: CardData) {
       description: `${card.name} partial source profile · Standard annual fee: ${cardFeeAmountLabel(card)} · Terms pending; new applications unconfirmed`,
     };
   }
+  if (partial && card.bank === "ajman-bank" && card.standardFeeConditions === "waiver-terms"
+      && card.name === "Ajman Bank LIFE Cashback World Credit Card") {
+    return {
+      kind: "source profile",
+      description: `${card.name} partial source profile · Standard annual fee: ${cardFeeAmountLabel(card)} · Initial waiver conditions · Terms pending`,
+    };
+  }
   const limited = cardHasUnresolvedTerms(card);
   const top = topEarnEntry(card.earnRates as Record<string, unknown>, card._provenance);
   const topLabel = top ? CATEGORY_LABELS_FOR_TOP[top.key] ?? top.key : null;

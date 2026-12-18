@@ -282,6 +282,8 @@ const ALLOWED_MISSING: Record<string, string> = {
   "card-cbi-rewards-platinum-mastercard": "Text-led scoped issuer fee profile; no cleared card artwork.",
   "card-cbi-rewards-world-mastercard": "Text-led scoped issuer fee profile; no cleared card artwork.",
   "card-rakbank-air-arabia-platinum": "Issuer website reproduction requires clearance. No third-party or proxy image.",
+  "card-ajman-bank-life-cashback-platinum": "Issuer campaign artwork does not identify each tier separately.",
+  "card-ajman-bank-life-cashback-world": "Overlapping campaign faces do not establish which is World.",
   "card-ajman-bank-bright-titanium": "Text-led scoped issuer fee profile; no cleared card artwork.",
   "card-ajman-bank-bright-platinum": "Text-led scoped issuer fee profile; no cleared card artwork.",
   "card-ajman-bank-bright-world": "Text-led scoped issuer fee profile; no cleared card artwork.",
