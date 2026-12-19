@@ -29,6 +29,10 @@ const adibOffer: Journey = { bank: "adib", action: cardDeals };
 const alHilalOffer: Journey = { bank: "al-hilal", action: cardDeals };
 
 const news: Readonly<Record<string, Journey>> = {
+  "abu-dhabi-dune-exhibition": { guides: ["saadiyat-museums-pass-bundle-versus-single-ticket"] },
+  "festival-city-brunch-refunds": { guides: ["uae-card-refund-cashback-checklist", "best-dining-cards-uae-2026"] },
+  "dxb-festive-market": { guides: ["dxb-emirates-flydubai-pushchair-check-in"] },
+  "emaar-dubai-countdown-cirque-burj-park-2026": daysOut,
   "marina-festive-market-pass": daysOut,
   "flydubai-dubai-weddings": { guides: ["emirates-flydubai-codeshare-extra-baggage"] },
   "etihad-guest-milesbooster": { programmes: ["etihad-guest"], hideFromHubAt: "2026-12-19T00:00:00+04:00" },
@@ -112,6 +116,9 @@ const news: Readonly<Record<string, Journey>> = {
 };
 
 const guides: Readonly<Record<string, Journey>> = {
+  "emirates-nbd-statement-date": { bank: "emirates-nbd", guides: ["emirates-nbd-first-card-statement-payment-check", "emirates-nbd-credit-card-paid-before-auto-debit"] },
+  "fab-travel-flight-voucher": { bank: "fab", guides: [agentChanges, hotelHold] },
+  "hilton-digital-key": { programmes: ["hilton-honors"], guides: [bookingForOthers, "hilton-confirmed-connecting-rooms"] },
   "fab-travel-cashback": { bank: "fab", guides: [agentChanges, "uae-card-refund-cashback-checklist"] },
   "sofitel-palm-accor-points": { programmes: ["accor-all"], guides: [hotelHold] },
   "accor-suite-upgrade-deadline": { programmes: ["accor-all"], guides: ["sofitel-palm-accor-points"] },

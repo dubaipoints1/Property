@@ -22,6 +22,12 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-abu-dhabi-dune-exhibition": "Text-led. No cleared photo of either distinct display.",
+  "news-festival-city-brunch-refunds": "Text-led. Cancellation terms, not a restaurant review.",
+  "news-dxb-festive-market": "Text-led. No verified image of this specific Concourse B market.",
+  "guide-emirates-nbd-statement-date": "Text-led. No customer statement or simulated bank interface.",
+  "guide-fab-travel-flight-voucher": "Text-led. No guaranteed airport, route or airline to depict.",
+  "guide-hilton-digital-key": "Text-led. No fabricated app screen or guest details.",
   "news-marina-festive-market-pass": "Text-led. No cleared market photo, admission details only.",
   "news-flydubai-dubai-weddings": "Text-led. No wedding likenesses or implied booking access.",
   "guide-fab-travel-cashback": "Text-led. No simulated booking or unverified price illustration.",
