@@ -1,12 +1,7 @@
-import { orderNews } from "./homeNews";
+import { orderNews, withinFeatureWindow } from "./homeNews";
+export { withinFeatureWindow };
 
 type ReportingEntry = { id: string; data: { publishedAt: Date; staleAfter?: Date } };
-const FEATURE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1_000;
-
-export function withinFeatureWindow(publishedAt: Date, at: Date) {
-  const age = at.getTime() - publishedAt.getTime();
-  return age >= 0 && age <= FEATURE_MAX_AGE_MS;
-}
 
 export function selectHomeReporting<T extends ReportingEntry>(
   entries: readonly T[],

@@ -1,14 +1,13 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import NewsListingVisual from "./NewsListingVisual.astro";
-import { newsRecheckFor } from "~/data/newsRechecks";
-import { newsDeskLabel, newsCategoryLabel } from "~/lib/homeNews";
+import { newsDeskLabel, newsCategoryLabel, newsListingNotice } from "~/lib/homeNews";
 
-const { post } = Astro.props as { post: CollectionEntry<"news"> };
+const { post, now = new Date() } = Astro.props as { post: CollectionEntry<"news">; now?: Date };
 const { title, description, category, publishedAt } = post.data;
-const review = newsRecheckFor(post.id, post.data);
+const review = newsListingNotice(post, now.getTime());
 const label = category === "news" && post.data.beat ? newsDeskLabel(post.data.beat) : newsCategoryLabel(category);
-const date = publishedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const date = publishedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 ---
 
 <li class="dp-news-row" data-news-row>

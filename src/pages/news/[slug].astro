@@ -21,16 +21,16 @@ const toc = headings
   .filter((h) => h.depth === 2)
   .map((h) => ({ id: h.slug, label: h.text }));
 
-const formatCategory = (c: string) =>
-  c.split("-").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+const category = post.data.category.replaceAll("-", " ").toUpperCase();
 ---
 
 <ArticleLayout
   title={`${post.data.title} | DubaiPoints`}
   heading={post.data.title}
   description={review?.note ?? post.data.description}
-  crumb={`DubaiPoints / News / ${formatCategory(post.data.category)}`}
-  eyebrow={formatCategory(post.data.category).toUpperCase()}
+  crumb="DubaiPoints / News"
+  eyebrow={post.data.category === "news" ? undefined : category}
+  articleSection={category}
   publishedAt={post.data.publishedAt}
   updatedAt={post.data.updatedAt}
   toc={toc}

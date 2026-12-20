@@ -432,6 +432,12 @@ try {
       const previews = page.locator("main [data-news-preview]");
       const actual = await previews.evaluateAll((nodes) => nodes.map((node) => node.dataset.newsPreview));
       assert.deepEqual(actual.sort(), expected.sort(), route);
+      // Archived illustrations have no bounding box in closed details.
+      const archive = page.locator("[data-news-archive]");
+      if (await archive.locator("[data-news-preview]").count()) {
+        assert.equal(await archive.getAttribute("open"), null, route);
+        await archive.locator("summary").press("Space");
+      }
       for (const visual of await previews.all()) {
         assert.equal(await visual.getAttribute("aria-hidden"), "true");
         assert.ok((await visual.boundingBox()).height <= 110, route);
@@ -585,7 +591,9 @@ try {
       assert.match(lead.src, /\/images\/stock\/compact\/.+-(800|960)\.(avif|webp)$/);
       assert.ok(lead.width >= 320);
     } else {
-      assert.ok(await phone.locator('.dp-desk-lead h2 a, [data-news-latest] h3').first().isVisible());
+      // A quiet edition may have only travel briefs or dated archive links.
+      const firstStory = phone.locator('.dp-desk-lead h2 a, [data-news-latest] h3, .dp-news-more h3, [data-news-earlier] h3').first();
+      assert.ok(await firstStory.isVisible(), "the first available report is readable before opening the archive");
     }
     const archived = phone.locator("[data-news-archive] img[data-stock-slug]").first();
     const archivedSlug = await archived.getAttribute("data-stock-slug");

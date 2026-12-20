@@ -1,7 +1,6 @@
 import { getStockEntry } from "./stockManifest";
 import { hasPhoto, listingPhoto } from "./editionPhotos";
-import { currentReporting, editionGuide } from "./homeNews";
-import { withinFeatureWindow } from "./homeReporting";
+import { canLead, currentReporting, editionGuide, NEWS_EDITION_SIZE } from "./homeNews";
 
 // This press photograph identifies the property, not the state of the pool.
 // Do not opt other editorial assets (including card art) into photo slots.
@@ -23,16 +22,11 @@ export function frontEdition<N extends Story, G extends Guide>(
   picture: (id: string) => Picture = homePhoto,
   illustrated: (guide: G) => boolean = g => hasPhoto(`guide-${g.id}`),
 ) {
-  const current = currentReporting(news, now);
-  const stories = current.filter(n => withinFeatureWindow(n.data.publishedAt, now));
-  const featured = stories.find(n => picture(n.id));
-  // If the lead is not today's first report, give that report the first row.
-  const leadSlug = featured && picture(featured.id)?.slug;
-  const otherPhoto = stories.find(n => {
-    const slug = picture(n.id)?.slug;
-    return slug && slug !== leadSlug;
-  });
-  const secondary = featured && featured === current[0] ? otherPhoto ?? current[1] : current[0];
+  // The homepage cover requires a photograph, but only within the selected
+  // edition. The first remaining report gets the first row, with or without art.
+  const current = currentReporting(news, now).slice(0, NEWS_EDITION_SIZE);
+  const featured = current.find(n => canLead(n, now) && picture(n.id));
+  const secondary = current.find(n => n !== featured);
 
   const eligible = guides.filter(g => g.data.publishedAt <= now && g.data.updatedAt <= now
     && (!g.data.staleAfter || now < g.data.staleAfter)
@@ -40,9 +34,7 @@ export function frontEdition<N extends Story, G extends Guide>(
   const latest = editionGuide(eligible, now, () => false);
   const dated = eligible.filter(g => illustrated(g)
     && now.getTime() - g.data.updatedAt.getTime() <= 30 * 86400000);
-  // The festival guide is a seasonal pick, never a permanent front-page fixture.
-  const festival = dated.find(g => g.id === "dubai-shopping-festival-2026");
-  const visual = festival ?? editionGuide(dated, now, illustrated);
+  const visual = editionGuide(dated, now, illustrated);
   const guideLead = featured ? undefined : visual;
   const rows = [visual, latest].filter((g, i, all): g is G =>
     !!g && g.id !== guideLead?.id && all.findIndex(x => x?.id === g.id) === i);

@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { parse } from "yaml";
+import { getActiveCards } from "../../src/lib/cardsData.ts";
 import { editorialJourneys } from "../../src/lib/editorialJourneys.ts";
 import { groupGuides } from "../../src/lib/guideTopics.ts";
 import { programmeHref } from "../../src/lib/programmes.ts";
@@ -28,22 +29,23 @@ const guides = entries("guides");
 const catalogue: ReaderCatalogue = {
   programmes: entries("programs").map(({ id, data }) => ({ id, name: data.name, href: programmeHref(id) })),
   banks: entries("banks").map(({ id, data }) => ({ id, name: data.name })),
-  cards: [],
+  cards: getActiveCards().map(card => ({ id: card.slug, name: card.name, bank: card.bank })),
   guides: guides.map(({ id, data }) => ({
-    id, title: data.title, updatedAt: data.updatedAt, cards: [], programmes: [],
+    id, title: data.title, updatedAt: data.updatedAt, cards: data.relatedCards ?? [],
+    programmes: data.relatedPrograms.map(({ id }: { id: string }) => id),
   })),
 };
 const grouped = groupGuides(guides.filter(guide => guide.id !== "expat-starter"));
 
-test("the December audit cohort has a contextual route without unrelated fallbacks", () => {
+test("December guides retain their contextual route and all curated journeys reach existing targets", () => {
+  for (const { id, data, body } of guides) {
+    if (!(data.publishedAt >= new Date("2026-12-01") && data.publishedAt < new Date("2026-12-14"))) continue;
+    if (body.includes("](/") || data.relatedPrograms.length || data.relatedBanks?.length || data.relatedCards?.length) continue;
+    const { actions, relatedGuides } = resolveReaderJourney({ section: "guides", id }, catalogue);
+    assert.ok(actions.length + relatedGuides.length > 0, id);
+  }
   for (const section of ["news", "guides"] as const) {
     const entries = section === "news" ? news : guides;
-    for (const { id, data, body } of entries) {
-      if (!(data.publishedAt >= new Date("2026-12-01") && data.publishedAt < new Date("2026-12-14"))) continue;
-      if (body.includes("](/") || data.relatedPrograms.length || data.relatedBanks?.length || data.relatedCards?.length) continue;
-      const { actions, relatedGuides } = resolveReaderJourney({ section, id }, catalogue);
-      assert.ok(actions.length + relatedGuides.length > 0, id);
-    }
     for (const [id, route] of Object.entries(editorialJourneys[section])) {
       assert.ok(entries.some(entry => entry.id === id), id);
       const { actions, relatedGuides } = resolveReaderJourney({ section, id }, catalogue);
@@ -58,10 +60,40 @@ test("the December audit cohort has a contextual route without unrelated fallbac
   }
 });
 
-test("events lead to a real days-out topic and December guides have specific homes", () => {
+test("news explainers are story-specific, regardless of shared bank, card or programme", () => {
+  for (const { id, data } of news) {
+    const { actions, relatedGuides } = resolveReaderJourney({
+      section: "news", id, category: data.category, cards: data.relatedCards, banks: data.relatedBanks,
+      programmes: data.relatedPrograms.map(({ id }: { id: string }) => id),
+    }, catalogue);
+    const route = editorialJourneys.news[id];
+    assert.deepEqual(relatedGuides.map(g => g.id), route?.guides ?? [], id);
+    assert.ok(!actions.some(a => a.href.startsWith("/guides/")), id);
+    if (route || data.relatedPrograms.length || data.relatedCards?.length || data.relatedBanks?.length || data.category === "salary-transfer") {
+      assert.ok(actions.length + relatedGuides.length > 0, id);
+    } else {
+      assert.deepEqual(actions, [], id);
+    }
+  }
+});
+
+test("no invented next step for unrelated announcements; explicit matches survive", () => {
+  const journey = (id: string) => resolveReaderJourney({ section: "news", id }, catalogue);
+  for (const id of [
+    "flydubai-dubai-weddings", "dxb-festive-market", "etihad-gothenburg-chauffeur-ticket-eligibility",
+    "arabian-days-tickets", "festival-city-brunch-refunds", "gha-discovery-dollar-purchase",
+    "anantara-palm-year-end-sale-resident-rate-december-2026",
+  ]) {
+    assert.deepEqual(journey(id), { actions: [], relatedGuides: [] }, id);
+  }
+  assert.deepEqual(journey("flydubai-december-europe-returns").relatedGuides.map(g => g.id), ["emirates-flydubai-codeshare-extra-baggage"]);
+  assert.deepEqual(journey("enbd-visa-winter-cashback").relatedGuides.map(g => g.id), ["paying-abroad-local-currency-versus-aed-card-check"]);
+  assert.deepEqual(journey("adib-marriott-bonvoy-cards-launch-uae").relatedGuides.map(g => g.id), ["best-uae-cards-hotel-points-2026", "uae-card-welcome-bonus-posting-date"]);
+});
+
+test("December guides have specific homes", () => {
   const topic = (id: string) => grouped.find(group => group.guides.some(guide => guide.id === id))?.id;
-  const event = resolveReaderJourney({ section: "news", id: "arabian-days-tickets" }, catalogue);
-  assert.equal(event.actions[0].href, `/guides/#${topic("saadiyat-museums-pass-bundle-versus-single-ticket")}`);
+  assert.equal(topic("saadiyat-museums-pass-bundle-versus-single-ticket"), "days-out");
   assert.equal(topic("dubai-shopping-festival-2026"), "days-out");
   assert.equal(topic("enbd-visa-split-payment-protection"), "credit-cards");
   assert.equal(topic("skywards-miles-dubai-duty-free"), "points-and-miles");
@@ -101,8 +133,11 @@ test("programme teasers can stop early but cannot override publication or stale 
   const id = "etihad-december-promo-seats";
   const etihad = (at: string) => hub("etihad-guest", at).news.some(n => n.id === id);
   assert.equal(etihad("2026-12-12T23:59:59Z"), false);
-  assert.equal(etihad("2026-12-24T23:59:59+04:00"), true);
-  assert.equal(etihad("2026-12-25T00:00:00+04:00"), false);
+  assert.equal(etihad("2026-12-31T23:59:59+04:00"), true);
+  assert.equal(etihad("2027-01-01T00:00:00+04:00"), false);
+  const sharjah = (at: string) => hub("qatar-privilege-club", at).news.some(n => n.id === "qatar-avios-sharjah-privilege-deals-december-2026");
+  assert.equal(sharjah("2026-12-14T23:59:59+04:00"), true);
+  assert.equal(sharjah("2026-12-15T00:00:00+04:00"), false);
   const accor = (at: string) => hub("accor-all", at).news.some(n => n.id.startsWith("accor-qatar-airways-linking-"));
   assert.equal(accor("2026-12-15T02:59:59+04:00"), true);
   assert.equal(accor("2026-12-15T03:00:00+04:00"), false);

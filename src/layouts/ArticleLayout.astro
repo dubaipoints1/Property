@@ -23,11 +23,12 @@ interface Props {
   crumb?: string;
   /**
    * Green-pill kicker rendered above the h1 (mockup page 04 "SWEET SPOTS"
-   * pattern). Already wired into news/[slug] via `category`. Optional —
-   * articles with no natural category leave it undefined and the row
-   * doesn't render.
+   * pattern). Optional — articles with no distinct category leave it
+   * undefined and the row doesn't render.
    */
   eyebrow?: string;
+  /** Keep the schema section even if it would repeat the visible breadcrumb. */
+  articleSection?: string;
   /**
    * Estimated read time in minutes. Optional — when supplied, renders as
    * a meta pill next to the eyebrow in the article head row.
@@ -62,6 +63,7 @@ const {
   description,
   crumb,
   eyebrow,
+  articleSection = eyebrow,
   readMinutes,
   deck,
   cards = [],
@@ -100,6 +102,7 @@ const initials = author
   .join("");
 
 const currentPath = Astro.url.pathname;
+const isNews = currentPath.startsWith("/news/");
 const allGuides = await getCollection("guides");
 const journey = readerContext ? resolveReaderJourney(readerContext, {
   cards: getActiveCards().map((c) => ({ id: c.slug, name: c.name, bank: c.bank })),
@@ -111,10 +114,10 @@ const journey = readerContext ? resolveReaderJourney(readerContext, {
     programmes: g.data.relatedPrograms.map((ref) => ref.id),
   })),
 }) : { actions: [], relatedGuides: [] };
-// No relation is better than a false relation. Only show a small, explicitly
-// chronological fallback when no contextual route or explainer is available.
+// A report with nothing relevant to add ends after its own content.
+// Guides and deals retain their chronological fallback.
 const hasContextualNext = journey.actions.length > 0 || journey.relatedGuides.length > 0;
-const latestGuides = hasContextualNext ? [] : allGuides
+const latestGuides = isNews || hasContextualNext ? [] : allGuides
   .filter((g) => currentPath !== `/guides/${g.id}/`)
   .sort((a, b) => b.data.updatedAt.getTime() - a.data.updatedAt.getTime())
   .slice(0, 2);
@@ -127,13 +130,13 @@ const fmtShort = (d: Date) =>
 // it via the crumb prop. PR-D (29 May 2026).
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site).toString();
 const siteUrl = Astro.site?.toString().replace(/\/$/, "") ?? "https://dubaipoints.ae";
-const articleType = currentPath.startsWith("/news/") ? "NewsArticle" : "Article";
-const sectionType = currentPath.startsWith("/news/")
+const articleType = isNews ? "NewsArticle" : "Article";
+const sectionType = isNews
   ? "News"
   : currentPath.startsWith("/deals/")
   ? "Deals"
   : "Guides";
-const sectionPath = currentPath.startsWith("/news/")
+const sectionPath = isNews
   ? "/news/"
   : currentPath.startsWith("/deals/")
   ? "/deals/"
@@ -157,7 +160,7 @@ const schema = {
         name: "DubaiPoints",
         logo: { "@type": "ImageObject", url: `${siteUrl}/logo-mark.svg` },
       },
-      ...(eyebrow ? { articleSection: eyebrow } : {}),
+      ...(articleSection ? { articleSection } : {}),
     },
     {
       "@type": "BreadcrumbList",

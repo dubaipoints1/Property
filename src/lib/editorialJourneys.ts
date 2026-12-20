@@ -1,5 +1,6 @@
-// Explicit, collection-scoped navigation for articles that lack references in
-// their frontmatter. Keep it separate from claims, eligibility and source dates.
+// Explicit, collection-scoped navigation. News explainers must address a
+// decision in the story itself; omit them if none fits. Keep navigation
+// separate from claims, eligibility and source dates.
 // Only a story about a programme belongs on its hub, not every route or sale
 // from the same airline. The same programme IDs give readers a way back.
 type Journey = {
@@ -12,12 +13,6 @@ type Journey = {
   hideFromHubAt?: string;
 };
 
-const daysOut: Journey = {
-  action: { href: "/guides/#days-out", label: "Plan another UAE day out", kind: "directory" },
-};
-const hotelNews: Journey = {
-  action: { href: "/news/hotels/", label: "Read more hotel news", kind: "directory" },
-};
 const hotelHold = "uae-hotel-card-incidental-hold-versus-charge";
 const bookingForOthers = "uae-hotel-paying-for-another-guest-card-check-in";
 const pointsCancellation = "uae-hotel-points-booking-cancellation-cash-charge";
@@ -27,19 +22,14 @@ const airArabiaBaggage = "air-arabia-uae-basic-value-ultimate-baggage";
 const cardDeals = { href: "/deals/", label: "Browse current card deals", kind: "directory" } as const;
 const adibOffer: Journey = { bank: "adib", action: cardDeals };
 const alHilalOffer: Journey = { bank: "al-hilal", action: cardDeals };
+const welcomeSpend: Journey = { guides: ["uae-card-welcome-bonus-posting-date"] };
+const cashOrMiles = { href: "/calculator/cash-or-miles/", label: "Compare cash and miles for your flights", kind: "tool" } as const;
 
 const news: Readonly<Record<string, Journey>> = {
   "abu-dhabi-dune-exhibition": { guides: ["saadiyat-museums-pass-bundle-versus-single-ticket"] },
-  "festival-city-brunch-refunds": { guides: ["uae-card-refund-cashback-checklist", "best-dining-cards-uae-2026"] },
-  "dxb-festive-market": { guides: ["dxb-emirates-flydubai-pushchair-check-in"] },
-  "emaar-dubai-countdown-cirque-burj-park-2026": daysOut,
-  "marina-festive-market-pass": daysOut,
-  "flydubai-dubai-weddings": { guides: ["emirates-flydubai-codeshare-extra-baggage"] },
   "etihad-guest-milesbooster": { programmes: ["etihad-guest"], hideFromHubAt: "2026-12-19T00:00:00+04:00" },
-  "anantara-palm-year-end-sale-resident-rate-december-2026": { guides: [hotelHold] },
   "dib-emirati-covered-card-launch-offer-january-2027": { bank: "dib" },
-  "etihad-abu-dhabi-malta-summer-2027": { guides: ["etihad-city-check-in-abu-dhabi-versus-airport", etihadCoach] },
-  "etihad-gothenburg-chauffeur-ticket-eligibility": { guides: [etihadCoach] },
+  "etihad-abu-dhabi-malta-summer-2027": { guides: [etihadCoach] },
   "flydubai-december-europe-returns": { guides: ["emirates-flydubai-codeshare-extra-baggage"] },
   // Airline and hotel programmes, including cross-programme stories.
   "accor-caravan-hatta-four-times-reward-points": { programmes: ["accor-all"] },
@@ -49,19 +39,24 @@ const news: Readonly<Record<string, Journey>> = {
   "accor-qatar-airways-linking-bonus-qualifying-stay-december-2026": {
     programmes: ["accor-all", "qatar-privilege-club"], hideFromHubAt: "2026-12-15T03:00:00+04:00",
   },
-  "canopy-dubai-the-greens": {
-    programmes: ["hilton-honors"], guides: ["hilton-confirmed-connecting-rooms"],
-  },
+  "canopy-dubai-the-greens": { programmes: ["hilton-honors"] },
+  "cash-or-miles-emirates-three-quotes": { action: cashOrMiles, guides: ["skywards-business-class-redemptions-2026"] },
+  "cash-or-miles-etihad-abu-dhabi-muscat": { action: cashOrMiles },
+  "cash-or-miles-uae-flight-break-even": { action: cashOrMiles },
   "etihad-december-promo-seats": {
-    action: { href: "/calculator/cash-or-miles/", label: "Compare cash and miles for your flights", kind: "tool" },
-    programmes: ["etihad-guest"], hideFromHubAt: "2026-12-25T00:00:00+04:00",
+    action: cashOrMiles,
+    programmes: ["etihad-guest"], hideFromHubAt: "2027-01-01T00:00:00+04:00",
   },
   "etihad-hyatt-mile-transfer": { programmes: ["etihad-guest", "world-of-hyatt"] },
-  "hilton-emea-sale-dubai-card-guarantee-2027": { programmes: ["hilton-honors"], guides: [hotelHold] },
+  "hilton-emea-sale-dubai-card-guarantee-2027": { programmes: ["hilton-honors"] },
   "hyatt-delta-bonus-tier-night-december-2026": { programmes: ["world-of-hyatt"] },
   "ihg-voco-dubai-triple-base-points-december-2026": { programmes: ["ihg-one-rewards"] },
   "marriott-skywards-your-world-rewards-register-before-paid-stay-december-2026": {
     programmes: ["marriott-bonvoy", "skywards"], guides: ["uae-hotel-missing-stay-hilton-marriott-claim"],
+  },
+  "qatar-avios-sharjah-privilege-deals-december-2026": {
+    action: cashOrMiles,
+    programmes: ["qatar-privilege-club"], hideFromHubAt: "2026-12-15T00:00:00+04:00",
   },
   "qatar-first-flight-avios": { programmes: ["qatar-privilege-club"] },
   "qatar-privilege-club-indigo-earn-avios-uae": { programmes: ["qatar-privilege-club"] },
@@ -69,50 +64,35 @@ const news: Readonly<Record<string, Journey>> = {
   "world-of-hyatt-2027-free-night-suite-award-check": { programmes: ["world-of-hyatt"] },
 
   // A bank link is not a claim that all of its cards qualify for an offer.
+  "adcb-365-cashback-earn-table-rebalance-2026": { guides: ["best-cashback-cards-uae-2026"] },
+  "adcb-essential-cashback-welcome-bonus-cut-aed-300": welcomeSpend,
+  "adib-marriott-bonvoy-cards-launch-uae": { guides: ["best-uae-cards-hotel-points-2026", "uae-card-welcome-bonus-posting-date"] },
   "adib-jumbo-december-covered-card-discount-2026": adibOffer,
   "adib-sharaf-dg-discount": adibOffer,
   "adib-talabat-eid-al-etihad-app-card-checkout-2026": adibOffer,
   "adib-temporary-covered-card-limit-increase-ends-20-december": { bank: "adib" },
   "al-hilal-amazon-app-december-code-2026": alHilalOffer,
   "al-hilal-sharaf-dg-december-card-direct-2026": alHilalOffer,
+  "citi-cashback-joining-bonus-doubles-aed-300": welcomeSpend,
+  "citi-welcome-ladder-aed-300-to-1500-runs-to-31-january-2027": welcomeSpend,
+  "dib-consumer-cashback-grocery-school-fee-caps-cut-10-october": { guides: ["best-grocery-cards-uae-2026"] },
+  "dib-school-fees-instalments-conversion-january-2027": { bank: "dib" },
+  "emirates-islamic-emarati-covered-card-aed-1000-welcome-cashback-31-october": welcomeSpend,
+  "emirates-islamic-switch-welcome-extended-30-september": welcomeSpend,
   "emirates-nbd-u-by-emaar-invited-gift-card-11-december-2026": { bank: "emirates-nbd", action: cardDeals },
-  "enbd-visa-winter-cashback": { bank: "emirates-nbd", guides: ["uae-card-refund-cashback-checklist"] },
+  "enbd-visa-winter-cashback": { bank: "emirates-nbd", guides: ["paying-abroad-local-currency-versus-aed-card-check"] },
+  "mashreq-24x7-cashback-card-check-your-spend": { bank: "mashreq", guides: ["best-cashback-cards-uae-2026"] },
+  "mashreq-cashback-category-rate-cut-13-june-2026": { guides: ["best-cashback-cards-uae-2026"] },
+  "may-2026-welcome-cycles-end-31-may": welcomeSpend,
   "ms-foodhall-dubai-festival-city-blue-rewards": { guides: ["uae-grocery-cashback-merchant-category-checkout"] },
   "rakbank-air-arabia-web-fare-discount-december-2026": { bank: "rakbank", guides: [airArabiaBaggage] },
   "rakbank-jaywan-mastercard": { bank: "rakbank" },
+  "uae-card-change-log-citi-cash-back-application-route": welcomeSpend,
+  "uae-salary-switch-payout-calendar": { guides: ["salary-transfer-mechanics-2026"] },
+  "uae-salary-switch-scorecard": { guides: ["salary-transfer-mechanics-2026"] },
 
-  // Booking logistics, card holds and check-in.
-  "address-winter-uae-one-night-book-by-23-december": { guides: [hotelHold] },
+  // The article explicitly asks readers to price their flight with bags.
   "air-arabia-sharjah-frankfurt-duesseldorf-rail-december-2026": { guides: [airArabiaBaggage] },
-  "etihad-abu-dhabi-gothenburg-year-round-december-2026": { guides: [etihadCoach] },
-  "etihad-abu-dhabi-stopover-hotel-december-blackouts-2026": { guides: [hotelHold] },
-  "four-seasons-dubai-residents-key-difc-or-beach-2026": { guides: [hotelHold] },
-  "gha-discovery-dollar-purchase": { guides: [hotelHold] },
-  "millennium-second-room-offer": { guides: [bookingForOthers] },
-  "oneandonly-royal-mirage-new-year-resident-gala-2026": { guides: [hotelHold] },
-  "rove-at-the-park-dubai-one-park-ticket-stay-december-2026": { ...daysOut, guides: [hotelHold] },
-  "taj-dubai-december-breakfast-offer-2026": { guides: [hotelHold] },
-  "zabeel-saray-pool-access": hotelNews,
-
-  // Use an actual reader topic when no venue-specific guide exists. Avoid
-  // sending a reader to a different event's ticket instructions.
-  "arabian-days-tickets": daysOut,
-  "city-walk-collectors-hub": daysOut,
-  "dawahi-festival-sharjah-al-qarayen-park-5-december-2026": daysOut,
-  "dubai-basketball-ilirija-aed15-student-pass-december-2026": daysOut,
-  "dubai-eid-al-etihad-metro-and-public-parking-2026": daysOut,
-  "dubai-parks-silver-pass-festive-blackout-dates-2026": daysOut,
-  "dxb-winter-festival-south-gate-ticket-2026": { guides: ["dubai-shopping-festival-2026"] },
-  "expo-city-terra-winter-camp-standard-prices-december-2026": daysOut,
-  "guggenheim-abu-dhabi-opening-ticket-time-december-2026": {
-    guides: ["saadiyat-museums-pass-bundle-versus-single-ticket"],
-  },
-  "liwa-village-admission-separate-activities-december-2026": daysOut,
-  "madinat-jumeirah-festive-market-free-entry-2026": daysOut,
-  "rak-eats-manar-mall-promenade-december-2026": daysOut,
-  "riverland-pinoy-fest-date-ticket-check-2026": daysOut,
-  "souk-al-freej-dates": daysOut,
-  "yas-winter-spectacular-check-two-park-ticket-dates": daysOut,
 };
 
 const guides: Readonly<Record<string, Journey>> = {

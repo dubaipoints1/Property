@@ -31,16 +31,26 @@ test("a story without references gets no invented relationship or action", () =>
   assert.deepEqual(result, { actions: [], relatedGuides: [] });
 });
 
-test("a programme story points to the canonical hotel or airline route", () => {
+test("a programme story points to the canonical hotel or airline route, not every guide on that programme", () => {
   const result = resolveReaderJourney({ section: "news", id: "story", programmes: ["marriott-bonvoy", "skywards"] }, catalogue);
   assert.deepEqual(result.actions.map((a) => a.href), ["/hotels/marriott-bonvoy/", "/airlines/skywards/"]);
-  assert.equal(result.relatedGuides[0].id, "programme-guide");
-  assert.ok(!result.relatedGuides.some((g) => g.id === "unrelated-newest"));
+  assert.deepEqual(result.relatedGuides, []);
 });
 
-test("programme overlap outranks unrelated freshness and bank-only overlap", () => {
-  const result = resolveReaderJourney({ section: "news", id: "story", programmes: ["skywards"], banks: ["bank-a"] }, catalogue);
-  assert.deepEqual(result.relatedGuides.map((g) => g.id), ["programme-guide", "card-guide"]);
+test("only an explicit news explainer may follow a story, even with matching programmes, cards and banks", () => {
+  const story = { section: "news" as const, id: "story", programmes: ["skywards"], cards: ["card-a"], banks: ["bank-a"] };
+  const result = resolveReaderJourney(story, catalogue);
+  assert.deepEqual(result.actions.map(a => a.href), ["/airlines/skywards/", "/cards/card-a/", "/banks/bank-a/"]);
+  assert.deepEqual(result.relatedGuides, []);
+  const curated = { ...story, id: "adib-marriott-bonvoy-cards-launch-uae" };
+  assert.deepEqual(resolveReaderJourney(curated, catalogue).relatedGuides, [], "no substitute for an unavailable explainer");
+});
+
+test("guides and deals still rank programme overlap above bank-only overlap and unrelated freshness", () => {
+  for (const section of ["guides", "deals"] as const) {
+    const result = resolveReaderJourney({ section, id: "story", programmes: ["skywards"], banks: ["bank-a"] }, catalogue);
+    assert.deepEqual(result.relatedGuides.map((g) => g.id), ["programme-guide", "card-guide"]);
+  }
 });
 
 test("one mentioned active card links to its own review, not a guessed rival", () => {
@@ -63,6 +73,7 @@ test("unknown catalogue references are omitted and do not create broken links", 
 test("salary news puts the salary task first, before named bank coverage", () => {
   const result = resolveReaderJourney({ section: "news", id: "salary-news", category: "salary-transfer", banks: ["bank-a", "bank-a"] }, catalogue);
   assert.deepEqual(result.actions.map((a) => a.href), ["/salary-transfer/", "/salary-transfer/calculator/", "/banks/bank-a/"]);
+  assert.deepEqual(result.relatedGuides, []);
 });
 
 test("archival and current deal navigation says current deals, not active status of the record", () => {
