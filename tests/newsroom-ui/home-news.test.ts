@@ -8,7 +8,7 @@ import {
 } from "../../src/lib/homeNews.ts";
 
 const news = (id: string, day: number, updatedDay = day, photo = false) => ({
-  id, data: { publishedAt: new Date(Date.UTC(2026, 10, day)), updatedAt: new Date(Date.UTC(2026, 10, updatedDay)), photo },
+  id, data: { category: "programme-change", publishedAt: new Date(Date.UTC(2026, 10, day)), updatedAt: new Date(Date.UTC(2026, 10, updatedDay)), photo },
 });
 const guide = (id: string, updatedDay: number) => ({
   id, data: { publishedAt: new Date("2026-01-01T00:00:00Z"), updatedAt: new Date(Date.UTC(2026, 10, updatedDay)) },
@@ -52,7 +52,7 @@ test("deduplicated selection produces unique route URLs with deterministic same-
 
 test("edition keeps eight current stories, three visible text previews and the remaining closed archive", () => {
   const entries = Array.from({ length: 18 }, (_, i) => news(`story-${String(i + 1).padStart(2, "0")}`, i + 1, 30 - i, i % 2 === 0));
-  const edition = partitionNewsEdition(entries);
+  const edition = partitionNewsEdition(entries, news("today", 18).data.publishedAt);
   assert.equal(edition.current.length, 8);
   assert.equal(edition.earlier.length, 3);
   assert.equal(edition.archive.length, 7);
@@ -66,7 +66,7 @@ test("edition keeps eight current stories, three visible text previews and the r
 test("small editions do not lose or duplicate stories at archive boundaries", () => {
   for (const count of [0, 1, 7, 8, 9, 10, 11, 12]) {
     const entries = Array.from({ length: count }, (_, i) => news(`story-${i}`, i + 1));
-    const edition = partitionNewsEdition(entries);
+    const edition = partitionNewsEdition(entries, news("today", 12).data.publishedAt);
     const all = [...edition.current, ...edition.earlier, ...edition.archive];
     assert.equal(all.length, count);
     assert.equal(new Set(all.map(entry => entry.id)).size, count);
@@ -140,7 +140,7 @@ test("archive source exposes original-date preview before native closed details 
   assert.equal(find(preview[0], node => ["img", "picture", "NewsListingVisual", "NewsStoryRow"].includes(node.name ?? "")).length, 0);
   assert.ok(source.indexOf("data-news-earlier") < source.indexOf("data-news-archive"));
   assert.match(source, /dates are original publication dates/);
-  assert.match(source, /const first = edition\.current\[0\]/);
+  assert.doesNotMatch(source, /dp-desk-guide|featured && guides\.find/, "no photo or guide by desk association");
   assert.doesNotMatch(source, /posts\.slice\(0, 6\)\.find|sameDayFromAnotherDesk|latest\[1\]\s*=/, "photographs must not reorder stories");
   assert.doesNotMatch(source, /<script|onclick=|on:click|client:/, "archive uses native keyboard/no-JS behaviour");
   const visual = readFileSync("src/components/NewsListingVisual.astro", "utf8");
@@ -150,10 +150,12 @@ test("archive source exposes original-date preview before native closed details 
 test("lead selection ignores imagery and excludes future and review-due posts without losing the archive", () => {
   const now = news("today", 10).data.publishedAt;
   const posts = [news("old-photo", 6, 10, true), news("today", 10), news("scheduled", 11),
-    { id: "due", data: { ...news("due", 9).data, staleAfter: now } }];
+    { id: "due", data: { ...news("due", 8).data, staleAfter: news("yesterday", 9).data.publishedAt } }];
   assert.deepEqual(currentReporting(posts, now).map(p => p.id), ["today", "old-photo"]);
   assert.equal(currentReporting(posts, news("past", 2).data.publishedAt).length, 0);
-  assert.equal(partitionNewsEdition(posts).total, 4);
+  const edition = partitionNewsEdition(posts, now);
+  assert.equal(edition.total, 3, "future stories do not appear in the archive either");
+  assert.deepEqual(edition.earlier.map(p => p.id), ["due"]);
 });
 
 test("guide slot follows real updates, including a lone text-only guide and empty editions", () => {

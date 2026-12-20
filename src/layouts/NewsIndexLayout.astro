@@ -1,5 +1,4 @@
 ---
-import { newsRecheckFor } from "~/data/newsRechecks";
 // NewsIndexLayout — shared shell for /news/ and the per-desk indexes
 // (/news/banking/, /news/airlines/, /news/hotels/).
 import type { CollectionEntry } from "astro:content";
@@ -7,10 +6,12 @@ import { collectionPageGraph, siteUrlFrom } from "~/lib/schema";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import HomeEditionPhoto from "~/components/HomeEditionPhoto.astro";
 import NewsStoryRow from "~/components/NewsStoryRow.astro";
-import { hasPhoto, listingPhoto } from "~/lib/editionPhotos";
-import { withinFeatureWindow } from "~/lib/homeReporting";
+import { listingPhoto } from "~/lib/editionPhotos";
 import { getCollection } from "astro:content";
-import { partitionNewsEdition, newsDeskLabel, newsCategoryLabel as formatCategory, currentReporting } from "~/lib/homeNews";
+import {
+  isNewsBrief, newsCategoryLabel as formatCategory, newsDeskLabel,
+  newsListingNotice, partitionNewsEdition,
+} from "~/lib/homeNews";
 
 interface Props {
   /** <title> for the page. */
@@ -19,7 +20,7 @@ interface Props {
   description: string;
   /** Page H1. */
   heading: string;
-  /** Pre-filtered, pre-sorted (newest first) news entries to render. */
+  /** All entries for this desk, including archived stories. */
   posts: CollectionEntry<"news">[];
   /** Which desk tab is active. */
   activeDesk: "all" | "banking" | "airline" | "hotel";
@@ -29,34 +30,18 @@ const { title, description, heading, posts, activeDesk } =
   Astro.props;
 
 const now = new Date();
-const guides = (await getCollection("guides")).filter(item => item.data.publishedAt <= now && item.data.updatedAt <= now).sort(
+const edition = partitionNewsEdition(posts, now);
+const guides = edition.total ? [] : (await getCollection("guides")).filter(item => item.data.publishedAt <= now && item.data.updatedAt <= now).sort(
   (a, b) => b.data.updatedAt.getTime() - a.data.updatedAt.getTime(),
 );
 
 const fmt = (d: Date) =>
-  d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
-const edition = partitionNewsEdition(posts.filter(post => post.data.publishedAt <= now));
-const first = edition.current[0];
-// Never promote old copy just to fill a picture slot. If the first story
-// is due a recheck, leave it in the chronological list with its review label.
-const featured = first && withinFeatureWindow(first.data.publishedAt, now)
-  ? currentReporting([first], now)[0] : undefined;
+// Choose the lead before looking for its own photograph. No guide stand-in.
+const { featured, latest, more, earlier, archive } = edition;
 const photo = featured && listingPhoto(featured.id);
-// A photo on a separate guide is never presented as evidence of a news event.
-const topic = featured?.data.beat;
-const guide = !photo && featured && guides.find(item => {
-  const refs = item.data.relatedPrograms.map(ref => ref.id);
-  const matches = topic === "banking" ? item.data.relatedCards.length > 0 && !refs.length
-    : topic === "hotel" ? refs.some(id => ["marriott-bonvoy", "hilton-honors", "accor-all", "world-of-hyatt", "ihg-one-rewards"].includes(id))
-    : topic === "airline" ? refs.some(id => ["skywards", "etihad-guest", "air-arabia-airrewards", "qatar-privilege-club", "saudia-alfursan"].includes(id))
-    : true;
-  return matches && hasPhoto(`guide-${item.id}`);
-});
-const rest = edition.current.filter(post => post !== featured);
-const latest = featured ? rest.slice(0, 3) : rest;
-const more = featured ? rest.slice(3) : [];
-const { earlier, archive } = edition;
+const backLabel = edition.current.length ? "Back to current edition ↑" : "Back to top ↑";
 const olderCount = earlier.length + archive.length;
 const oldest = archive.at(-1) ?? earlier.at(-1);
 const newestOlder = earlier[0] ?? archive[0];
@@ -113,7 +98,7 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
       </nav>
     </header>
 
-    <div class:list={["dp-desk-body", { "with-feature": (photo || guide) && latest.length }]}>
+    <div class:list={["dp-desk-body", { "with-feature": featured && latest.length }]}>
       {edition.total === 0 ? (
         <section class="news-empty">
           <slot name="empty" />
@@ -121,54 +106,45 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
       ) : (
         <>
           {featured && (
-            <div>
-              <article class="dp-desk-lead" data-news-feature={photo ? "photo" : "text"}>
-                {photo && <HomeEditionPhoto slug={photo.slug} caption={photo.caption} priority
-                  sizes="(max-width: 819px) calc(100vw - 32px), (max-width: 1280px) 56vw, 704px" />}
-                <div class="dp-desk-meta">
-                  <span>{featured.data.category === "news" && featured.data.beat ? newsDeskLabel(featured.data.beat) : formatCategory(featured.data.category)}</span>
-                  <time datetime={featured.data.publishedAt.toISOString()}>{fmt(featured.data.publishedAt)}</time>
-                </div>
-                <h2><a href={`/news/${featured.id}/`}>{featured.data.title}</a></h2>
-                {!photo && <p>{featured.data.description}</p>}
-              </article>
-              {guide && <aside class="dp-desk-guide">
-                <HomeEditionPhoto slug={`guide-${guide.id}`} sizes="(max-width: 600px) 30vw, 156px" />
-                <div>
-                  <div class="dp-desk-meta"><span>Guide</span><time datetime={guide.data.updatedAt.toISOString()}>{fmt(guide.data.updatedAt)}</time></div>
-                  <h2><a href={`/guides/${guide.id}/`}>{guide.data.title}</a></h2>
-                </div>
-              </aside>}
-            </div>
+            <article class="dp-desk-lead" data-news-feature={photo ? "photo" : "text"}>
+              {photo && <HomeEditionPhoto slug={photo.slug} caption={photo.caption} priority
+                sizes="(max-width: 819px) calc(100vw - 32px), (max-width: 1280px) 56vw, 704px" />}
+              <div class="dp-desk-meta">
+                <span>{featured.data.category === "news" && featured.data.beat ? newsDeskLabel(featured.data.beat) : formatCategory(featured.data.category)}</span>
+                <time datetime={featured.data.publishedAt.toISOString()}>{fmt(featured.data.publishedAt)}</time>
+              </div>
+              <h2><a href={`/news/${featured.id}/`}>{featured.data.title}</a></h2>
+              {!photo && <p>{featured.data.description}</p>}
+            </article>
           )}
 
           {latest.length > 0 && (
             <section class="dp-news-latest" aria-labelledby="news-latest-heading" data-news-latest>
-              <h2 class="dp-news-section-heading" id="news-latest-heading">{featured ? "Also in the news" : "Latest news"}</h2>
-              <ol>{latest.map((post) => <NewsStoryRow post={post} />)}</ol>
+              <h2 class="dp-news-section-heading" id="news-latest-heading">{featured ? "Also in the news" : "Recent reports"}</h2>
+              <ol>{latest.map((post) => <NewsStoryRow post={post} now={now} />)}</ol>
             </section>
           )}
 
           {more.length > 0 && (
             <section class="dp-news-more" aria-labelledby="news-more-heading">
-              <h2 class="dp-news-section-heading" id="news-more-heading">More recent stories</h2>
-              <ol>{more.map((post) => <NewsStoryRow post={post} />)}</ol>
+              <h2 class="dp-news-section-heading" id="news-more-heading">{more.every(post => isNewsBrief(post.id)) ? "Travel briefs" : "More recent stories"}</h2>
+              <ol>{more.map((post) => <NewsStoryRow post={post} now={now} />)}</ol>
             </section>
           )}
           {olderCount > 0 && oldest && newestOlder && (
             <section class="dp-news-history" aria-labelledby="news-history-heading" data-news-history>
-              <div class="dp-news-history-heading"><h2 id="news-history-heading">Earlier news</h2><span>{olderCount} {olderCount === 1 ? "story" : "stories"}</span></div>
+              <div class="dp-news-history-heading"><h2 id="news-history-heading">News archive</h2><span>{olderCount} {olderCount === 1 ? "story" : "stories"}</span></div>
               <p class="dp-news-history-intro">Stories from <time datetime={oldest.data.publishedAt.toISOString().slice(0, 10)}>{fmt(oldest.data.publishedAt)}</time> to <time datetime={newestOlder.data.publishedAt.toISOString().slice(0, 10)}>{fmt(newestOlder.data.publishedAt)}</time>; dates are original publication dates.</p>
               <ol class="dp-news-history-preview" data-news-earlier>
                 {earlier.map((post) => (
-                  <li><a href={`/news/${post.id}/`}><span class="dp-news-history-meta"><span>{newsRecheckFor(post.id, post.data)?.label ?? newsDeskLabel(post.data.beat)} · {formatCategory(post.data.category)}</span><time datetime={post.data.publishedAt.toISOString().slice(0, 10)}>{fmt(post.data.publishedAt)}</time></span><h3>{post.data.title}</h3></a></li>
+                  <li><a href={`/news/${post.id}/`}><span class="dp-news-history-meta"><span>{newsListingNotice(post, now.getTime())?.label ?? newsDeskLabel(post.data.beat)} · {formatCategory(post.data.category)}</span><time datetime={post.data.publishedAt.toISOString().slice(0, 10)}>{fmt(post.data.publishedAt)}</time></span><h3>{post.data.title}</h3></a></li>
                 ))}
               </ol>
               {archive.length > 0 && <details class="dp-news-archive" data-news-archive>
                 <summary class="dp-ui-action dp-ui-secondary"><span class="dp-news-archive-closed">Open the full archive</span><span class="dp-news-archive-open">Full archive is open</span> <span>({archive.length} more {archive.length === 1 ? "story" : "stories"})</span></summary>
-                <div class="dp-news-archive-range"><p>Recorded publication dates: <time datetime={archive[archive.length - 1].data.publishedAt.toISOString()}>{fmt(archive[archive.length - 1].data.publishedAt)}</time> to <time datetime={archive[0].data.publishedAt.toISOString()}>{fmt(archive[0].data.publishedAt)}</time>. Newest first.</p><a class="dp-ui-action dp-ui-quiet" href="#news-edition-top">Back to current edition ↑</a></div>
-                <ol>{archive.map((post) => <NewsStoryRow post={post} />)}</ol>
-                <a class="dp-ui-action dp-ui-secondary" href="#news-edition-top">Back to current edition ↑</a>
+                <div class="dp-news-archive-range"><p>Recorded publication dates: <time datetime={archive[archive.length - 1].data.publishedAt.toISOString()}>{fmt(archive[archive.length - 1].data.publishedAt)}</time> to <time datetime={archive[0].data.publishedAt.toISOString()}>{fmt(archive[0].data.publishedAt)}</time>. Newest first.</p><a class="dp-ui-action dp-ui-quiet" href="#news-edition-top">{backLabel}</a></div>
+                <ol>{archive.map((post) => <NewsStoryRow post={post} now={now} />)}</ol>
+                <a class="dp-ui-action dp-ui-secondary" href="#news-edition-top">{backLabel}</a>
               </details>}
             </section>
           )}
@@ -215,30 +191,23 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
   .dp-desk-tabs a { position: relative; }
   .dp-desk-tabs a[aria-current] { color: var(--green); font-weight: 730; }
   .dp-desk-tabs a[aria-current]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--green); }
-  .dp-desk header a:hover, :is(.dp-desk-guide, .dp-desk-lead) h2 a:hover { color: var(--green); text-decoration: underline; text-underline-offset: .18em; }
+  .dp-desk header a:hover, .dp-desk-lead h2 a:hover { color: var(--green); text-decoration: underline; text-underline-offset: .18em; }
   .dp-desk header a:focus-visible, .dp-desk-lead:has(h2 a:focus-visible) { outline: 2px solid var(--green); outline-offset: 3px; }
   .dp-desk-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: clamp(14px, 2.5vw, 28px); }
-  .dp-desk-guide {
-    display: grid; align-items: center; gap: 16px; grid-template-columns: min(32%, 156px) minmax(0, 1fr);
-    padding-top: 18px; margin-top: 20px; border-top: 1px solid var(--line);
-  }
-  .dp-desk-guide h2 { margin: 6px 0 0; font: 550 clamp(1.15rem, 2vw, 1.55rem)/1.12 var(--font-display); }
-  .dp-desk-guide, .dp-desk-lead { position: relative; isolation: isolate; }
+  .dp-desk-lead { position: relative; isolation: isolate; align-self: start; }
   .dp-desk-lead[data-news-feature="text"] h2 { max-width: 35ch; }
   .dp-desk-body:not(.with-feature) { max-width: 880px; }
-  :is(.dp-desk-guide, .dp-desk-lead) :global(figure) { margin: 0 0 12px; }
-  :is(.dp-desk-guide, .dp-desk-lead) :global(.dp-photo-frame) { display: block; aspect-ratio: 1.8; overflow: clip; background: var(--shade-1); }
-  :is(.dp-desk-guide, .dp-desk-lead) :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  :is(.dp-desk-guide, .dp-desk-lead) :global(figcaption) { position: relative; z-index: 2; color: var(--ink-soft); padding-top: 5px; font: 450 .7rem/1.4 var(--font-ui); }
-  :is(.dp-desk-guide, .dp-desk-lead) :global(figcaption p) { display: inline; color: inherit; font: inherit; margin: 0; }
-  :is(.dp-desk-guide, .dp-desk-lead) :global(figcaption a) { text-decoration: underline; color: inherit; }
-  .dp-desk .dp-desk-guide :global(.dp-photo-frame) { aspect-ratio: 1.25; }
-  .dp-desk .dp-desk-guide :global(figure) { margin: 0; }
+  .dp-desk-lead :global(figure) { margin: 0 0 12px; }
+  .dp-desk-lead :global(.dp-photo-frame) { display: block; aspect-ratio: 1.8; overflow: clip; background: var(--shade-1); }
+  .dp-desk-lead :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .dp-desk-lead :global(figcaption) { position: relative; z-index: 2; color: var(--ink-soft); padding-top: 5px; font: 450 .7rem/1.4 var(--font-ui); }
+  .dp-desk-lead :global(figcaption p) { display: inline; color: inherit; font: inherit; margin: 0; }
+  .dp-desk-lead :global(figcaption a) { text-decoration: underline; color: inherit; }
   .dp-desk-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--green); font: 680 .76rem/1.4 var(--font-ui); }
   .dp-desk-meta time { color: var(--ink-soft); font-weight: 500; }
   .dp-desk-lead h2 { margin: 6px 0 0; font: 560 clamp(1.8rem, 3.7vw, 3rem)/1.05 var(--font-display); letter-spacing: -.03em; text-wrap: pretty; }
-  :is(.dp-desk-guide, .dp-desk-lead) h2 a { color: inherit; text-decoration: none; }
-  :is(.dp-desk-guide, .dp-desk-lead) h2 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+  .dp-desk-lead h2 a { color: inherit; text-decoration: none; }
+  .dp-desk-lead h2 a::after { content: ""; position: absolute; inset: 0; z-index: 1; }
   .dp-desk-lead > p { margin: 12px 0 0; color: var(--ink-soft); line-height: 1.5; max-width: 58ch; }
   .dp-news-more, .dp-news-history { grid-column: 1 / -1; }
   .dp-news-latest ol, .dp-news-more ol { list-style: none; margin: 0; padding: 0; }

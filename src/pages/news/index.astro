@@ -1,5 +1,5 @@
 ---
-// News index — all desks, newest first.
+// News index — all desks, editorial picks followed by a dated archive.
 // Composition lives in NewsIndexLayout (lifted from this file per the
 // 2026-07-27 council session `travel-news-desks-strategy`); this page
 // just supplies the full feed and the whole-newsroom empty state.
@@ -7,15 +7,13 @@
 import NewsIndexLayout from "~/layouts/NewsIndexLayout.astro";
 import { getCollection } from "astro:content";
 
-const posts = (await getCollection("news")).sort(
-  (a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime(),
-);
+const posts = await getCollection("news");
 ---
 
 <NewsIndexLayout
   title="UAE points, miles & banking news | DubaiPoints"
   description="UAE points-and-miles news: salary-transfer changes, card launches, programme shifts and regulatory updates, with original denominations and source links."
-  heading="Latest News"
+  heading="Points, cards and travel news"
   posts={posts}
   activeDesk="all"
 >

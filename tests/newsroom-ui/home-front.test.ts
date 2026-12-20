@@ -8,7 +8,7 @@ const now = new Date("2026-12-18T04:00:00Z");
 const day = 86400000;
 function item(id: string, age: number, staleAfter?: Date) {
   const date = new Date(+now - age * day);
-  return { id, data: { publishedAt: date, updatedAt: date, staleAfter } };
+  return { id, data: { category: "programme-change", publishedAt: date, updatedAt: date, staleAfter } };
 }
 const photo = (id: string) => id.startsWith("photo") ? {slug: "shared"} : undefined;
 const illustrated = ({id}: {id:string}) => id.startsWith("guide");
@@ -60,10 +60,10 @@ test("do not keep promoting a recently edited festival guide after its cut-off",
   assert.deepEqual(result.rows, []);
 });
 
-test("when the lead is current, choose a different illustrated report over a repeated image", () => {
+test("a different photograph cannot displace the next report in editorial order", () => {
   const edition = frontEdition([item("photo-1",0),item("photo-2",1),item("different",2)],[],now,
     id => id === "different" ? {slug:"other"} : photo(id));
   assert.equal(edition.featured?.id,"photo-1");
-  assert.equal(edition.secondary?.id,"different");
-  assert.deepEqual(edition.extra.map(n => n.id),["photo-2"]);
+  assert.equal(edition.secondary?.id,"photo-2");
+  assert.deepEqual(edition.extra.map(n => n.id),["different"]);
 });

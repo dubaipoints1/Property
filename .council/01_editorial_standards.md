@@ -214,4 +214,19 @@ Meta title patterns:
   banned outright (2026-05-29 amendment). Sourcing preference order:
   issuer press library → licensed stock → AI illustration.
 
+## 11. Commissioning and edition selection — 20 December 2026
+
+Editorial reset agreed by Mostafa on 20 December 2026. DubaiPoints is a specialist UAE cards, banking, salary transfer, loyalty, miles and travel-value publication. Before commissioning, name the specific change, the UAE reader affected and the decision the evidence changes. Give priority to meaningful new terms, unexpected exclusions, credible comparisons, costs and expiring opportunities people can still use. Decline general event listings, festive attractions, venue logistics, generic travel tips and brand announcements without that connection. Being local, taking place at an airport or hotel, or calling a pass a membership is not enough. Brief narrow updates together when useful; don't split one story to hit the target. If fewer than five qualify, turn to genuinely distinct practical guides, then report the gap instead of padding.
+
+Write natural British English. Lead with the answer, a real trade-off, or a well-supported example, not a recycled “If…” or “check before…” formula. Explain what changed, who qualifies, the key catch, when to act or walk away and why, without mechanically repeating those headings. Do the comparison for readers where the evidence allows; label hypothetical examples, distinguish advertised prices from availability, and never guess. As planning ranges, not minimums: standard news 300–600 words, analysis 700–1,200, substantial guides 1,000–2,000. A concise alert may be shorter when complete; never stretch a thin premise. Read the whole piece and the batch together before presenting it. Cut repetition, irrelevant digressions, internal jargon and unsupported conclusions. Reject a draft with no original reader value. Flag ended or conflicting deadlines for separate correction, keep historical dates intact, propose the strongest current specialist lead and link only genuinely useful next steps.
+
+At handoff, name the lead and the reason it deserves that position. Put
+specialist priorities in `src/data/newsEdition.ts` (`newsPicks` in rank
+order, or `newsBriefs` for supporting coverage only). Check dates and
+earlier stops against the rendered edition. An archive entry is not a
+renewed recommendation. Link readers to a relevant next decision, or
+let the article end. Never change a first publication date for placement.
+Apply the Charter, evidence, disclosure, owner acceptance and independent
+Council requirements unchanged.
+
 End.

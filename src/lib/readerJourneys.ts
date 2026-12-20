@@ -147,9 +147,10 @@ export function resolveReaderJourney(context: ReaderContext, catalogue: ReaderCa
   };
   curated?.guides?.forEach((id) => addGuide(guideMap.get(id)));
   route?.guides?.forEach((id) => addGuide(guideMap.get(id)));
-  // Keep hand-picked routes focused. A banking offer should not gain an
-  // unrelated credit-card comparison just because they share an issuer.
-  if (!route) catalogue.guides.map((guide) => {
+  // For news, references justify the direct links above, not recommendations
+  // for other decisions involving the same bank, card or programme. Only
+  // offer explainers explicitly chosen for the story in editorialJourneys.
+  if (context.section !== "news" && !route) catalogue.guides.map((guide) => {
     const guideBanks = unique(guide.cards.map((id) => cardMap.get(id)?.bank).filter((b): b is string => Boolean(b)));
     return { guide, score: shares(programmes, guide.programmes) * 3 + shares(cards, guide.cards) * 2 + shares(banks, guideBanks) };
   }).filter(({ score }) => score > 0)

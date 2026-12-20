@@ -1,0 +1,8 @@
+# News reset · 20 December 2026
+
+T3 pre-release brief, DP-2026-12-20-RESET. The owner identified random, irrelevant and thin posts. The page should help UAE readers decide how to use cards, cash, miles and travel benefits. Read the 18 revisions as one edition, not 18 new pieces. Preserve every original publication date and URL. Consent to prepare does not approve exact copy or byline.
+
+- Lead with DIB’s allocation question, not the alphabetically first item. A supported short update can be a brief. General listings are still reachable in the dated archive; do not put them in the edition simply because they are newer. Retain Anantara’s credited property image exclusively on the homepage under the prior approved terms. No new imagery, analytics or tracking changes.
+- Edit src/data/newsEdition.ts with each release. Check current and quiet states for all four tabs. The dates are evaluated at build time: confirm the next rebuild, the visible edition and any early stop. Never rely on a browser rollover. No host schedule changes here.
+- Render relevant next steps only. Avoid a full-content reclassification based on names, titles or photos. Archived articles keep access to their original evidence. Empty and brief-only desks must still show the archive and its links.
+- Evidence and limitations: .council/research/2026-12/2026-12-20-news-reset.md. The 18 exact versions need separate acceptance, independent Council and real hosted checks. The standing contributor/conflict ruling applies unless contradicted. Revisit #4 if released after 21 December; recheck all date-sensitive conditions at release. No automatic release or new publication credit.
