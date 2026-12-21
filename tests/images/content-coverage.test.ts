@@ -22,6 +22,16 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-adib-smiles-spending-bonus": "Text-led. Application window, not a handset promotion.",
+  "guide-palm-jumeirah-late-checkout": "Text-led. Two distinct resort policies; neither property guarantees the extension.",
+  "news-emirates-casablanca-lounge-access": "Text-led. No cleared photograph of the new Casablanca lounge.",
+  "news-emirates-islamic-cashback-thresholds": "Text-led. Statement periods and categories, not one particular card.",
+  "guide-etihad-family-baggage": "Text-led. No stock image establishes a family ticket allowance.",
+  "news-enbd-etihad-dining-miles": "Text-led. Comparative earn table for two cards, not one product.",
+  "guide-etihad-family-card-vouchers": "Text-led. No simulated personal voucher or family account.",
+  "news-gha-titanium-brand-stays": "Text-led. Brand qualification rules, not a room offer.",
+  "news-western-sydney-mashreq-avios": "Text-led. No speculative aircraft or award inventory on an unlaunched route.",
+  "guide-enoc-skywards-apple-pay": "Text-led. No simulated payment screen or claim about a specific station.",
   "news-abu-dhabi-dune-exhibition": "Text-led. No cleared photo of either distinct display.",
   "news-festival-city-brunch-refunds": "Text-led. Cancellation terms, not a restaurant review.",
   "news-dxb-festive-market": "Text-led. No verified image of this specific Concourse B market.",
