@@ -1,7 +1,7 @@
 import { isNewsSourceReviewDue } from "../lib/newsSourceReview.mjs";
 
 // Dated, individual editorial judgements. Do not infer expiry from a review date.
-// Evidence: .council/research/2026-12/2026-12-{13,14}-news-rechecks.md
+// Evidence: .council/research/2026-12/2026-12-{13,14,21}-news-rechecks.md
 export const reviewLabels = {
   ended: "Ended",
   bookingClosed: "Booking closed",
@@ -15,10 +15,63 @@ export const reviewLabels = {
 type Review = { deadline: string; kind: keyof typeof reviewLabels; note: string; checkedAt?: string };
 const initialCheck = "2026-12-13T00:00:00+04:00";
 const december14 = "2026-12-14T22:28:00+04:00";
+const december21 = "2026-12-21T22:29:48+04:00";
 const checkDate = new Intl.DateTimeFormat("en-GB", {
   day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dubai",
 });
 export const newsRechecks: Readonly<Record<string, Review>> = {
+  "accor-qatar-airways-linking-bonus-qualifying-stay-december-2026": {
+    deadline: "2026-12-15", kind: "dates", checkedAt: december21,
+    note: "The linking deadline has passed. Members who linked in time still need to complete a qualifying Accor stay by 1 February 2027.",
+  },
+  "adib-temporary-covered-card-limit-increase-ends-20-december": {
+    deadline: "2026-12-20", kind: "dates", checkedAt: december21,
+    note: "The change took effect on 20 December. The notice covers new requests, not the outcome of applications already submitted.",
+  },
+  "air-arabia-sharjah-frankfurt-duesseldorf-rail-december-2026": {
+    deadline: "2026-12-16", kind: "schedule", checkedAt: december21,
+    note: "Air Arabia confirms both routes have launched. Allow time to reach the right station before booking a train from Frankfurt or Düsseldorf.",
+  },
+  "city-walk-collectors-hub": {
+    deadline: "2026-12-20", kind: "ended", checkedAt: december21,
+    note: "Collectors Hub and the Coca-Cola Arena Winter Market both ended on 20 December. The wider City Walk programme has separate dates.",
+  },
+  "etihad-abu-dhabi-gothenburg-year-round-december-2026": {
+    deadline: "2026-12-17", kind: "schedule", checkedAt: december21,
+    note: "Etihad launched the Abu Dhabi–Gothenburg route on 17 December. The year-round service is not daily, so compare both legs before booking.",
+  },
+  "flydubai-five-december-routes-check-return-flight": {
+    deadline: "2026-12-17", kind: "schedule", checkedAt: december21,
+    note: "The first three dates in flydubai’s announcement have passed. The airline listed 25 December for Shymkent and 29 December for Samarkand.",
+  },
+  "frieze-abu-dhabi-2026-public-tickets-mamsha-sculpture": {
+    deadline: "2026-12-16", kind: "ended", checkedAt: december21,
+    note: "The Mamsha Beach sculpture exhibition was scheduled to end on 16 December. The separate ticketed fair at Manarat Al Saadiyat ended in November.",
+  },
+  "ihg-cyber-sale-middle-east-deposit-2026": {
+    deadline: "2026-12-15", kind: "bookingClosed", checkedAt: december21,
+    note: "IHG says the Cyber Sale has ended. Already booked? Your confirmation sets out the deposit and cancellation terms for your stay.",
+  },
+  "marriott-skywards-your-world-rewards-register-before-paid-stay-december-2026": {
+    deadline: "2026-12-15", kind: "ended", checkedAt: december21,
+    note: "This targeted bonus covered stays through 15 December. Marriott’s link now leads to the general partnership page, not bonus registration.",
+  },
+  "qatar-airways-canberra-via-melbourne-dubai-2026": {
+    deadline: "2026-12-16", kind: "schedule", checkedAt: december21,
+    note: "Qatar Airways listed 9 December for its return via Melbourne. A Melbourne ticket alone does not cover the onward flight to Canberra.",
+  },
+  "qatar-privilege-club-lower-qpoints-thresholds-18-december": {
+    deadline: "2026-12-18", kind: "dates", checkedAt: december21,
+    note: "Qatar Airways lists standard Qpoints thresholds from 19 December. For renewals, the tier expiry date determines which table applies.",
+  },
+  "sharjah-desert-theatre-december-2026-venue-and-times": {
+    deadline: "2026-12-17", kind: "ended", checkedAt: december21,
+    note: "Visit Sharjah listed 16 December as the festival’s final day. The venue and times below applied to that edition only.",
+  },
+  "world-of-hyatt-3000-bonus-points-every-three-nights-15-december": {
+    deadline: "2026-12-15", kind: "ended", checkedAt: december21,
+    note: "Hyatt’s autumn bonus ended on 15 December. Only eligible nights after registration counted, so earlier stays cannot qualify retrospectively.",
+  },
   "all-accor-double-points-uae-hotels-book-by-13-december": {
     deadline: "2026-12-13", kind: "bookingClosed", checkedAt: december14,
     note: "Registration and booking closed on 13 December (Central European time). Eligible stays booked under the offer can still qualify through 31 March 2027.",

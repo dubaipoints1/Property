@@ -11,8 +11,6 @@ export const newsPicks: readonly string[] = [
   "dib-emirati-covered-card-launch-offer-january-2027",
   "etihad-december-promo-seats",
   "dib-school-fees-instalments-conversion-january-2027",
-  "anantara-palm-year-end-sale-resident-rate-december-2026",
-  "gha-discovery-dollar-purchase",
   "etihad-hyatt-mile-transfer",
   "enbd-visa-winter-cashback",
   "emirates-skywards-buy-miles-bonus-december-2026",

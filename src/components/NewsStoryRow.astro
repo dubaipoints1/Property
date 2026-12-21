@@ -1,16 +1,16 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import NewsListingVisual from "./NewsListingVisual.astro";
-import { newsDeskLabel, newsCategoryLabel, newsListingNotice } from "~/lib/homeNews";
+import { newsDeskLabel, newsCategoryLabel, newsListingNotice, placementStop } from "~/lib/homeNews";
 
-const { post, now = new Date() } = Astro.props as { post: CollectionEntry<"news">; now?: Date };
+const { post, now = new Date(), promoted = false } = Astro.props as { post: CollectionEntry<"news">; now?: Date; promoted?: boolean };
 const { title, description, category, publishedAt } = post.data;
 const review = newsListingNotice(post, now.getTime());
 const label = category === "news" && post.data.beat ? newsDeskLabel(post.data.beat) : newsCategoryLabel(category);
 const date = publishedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 ---
 
-<li class="dp-news-row" data-news-row>
+<li class="dp-news-row" data-news-row data-edition-stop={promoted ? placementStop(post) : undefined}>
   <a href={`/news/${post.id}/`} aria-labelledby={`headline-${post.id}`} aria-describedby={review ? `review-${post.id}` : undefined}>
     <div class="dp-news-row-copy">
       <div class="dp-news-row-meta">

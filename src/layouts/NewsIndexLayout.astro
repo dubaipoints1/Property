@@ -10,7 +10,7 @@ import { listingPhoto } from "~/lib/editionPhotos";
 import { getCollection } from "astro:content";
 import {
   isNewsBrief, newsCategoryLabel as formatCategory, newsDeskLabel,
-  newsListingNotice, partitionNewsEdition,
+  newsListingNotice, partitionNewsEdition, placementStop,
 } from "~/lib/homeNews";
 
 interface Props {
@@ -106,7 +106,7 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
       ) : (
         <>
           {featured && (
-            <article class="dp-desk-lead" data-news-feature={photo ? "photo" : "text"}>
+            <article class="dp-desk-lead" data-news-feature={photo ? "photo" : "text"} data-edition-stop={placementStop(featured, true)}>
               {photo && <HomeEditionPhoto slug={photo.slug} caption={photo.caption} priority
                 sizes="(max-width: 819px) calc(100vw - 32px), (max-width: 1280px) 56vw, 704px" />}
               <div class="dp-desk-meta">
@@ -121,16 +121,21 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
           {latest.length > 0 && (
             <section class="dp-news-latest" aria-labelledby="news-latest-heading" data-news-latest>
               <h2 class="dp-news-section-heading" id="news-latest-heading">{featured ? "Also in the news" : "Recent reports"}</h2>
-              <ol>{latest.map((post) => <NewsStoryRow post={post} now={now} />)}</ol>
+              <ol>{latest.map((post) => <NewsStoryRow post={post} now={now} promoted />)}</ol>
             </section>
           )}
 
           {more.length > 0 && (
             <section class="dp-news-more" aria-labelledby="news-more-heading">
               <h2 class="dp-news-section-heading" id="news-more-heading">{more.every(post => isNewsBrief(post.id)) ? "Travel briefs" : "More recent stories"}</h2>
-              <ol>{more.map((post) => <NewsStoryRow post={post} now={now} />)}</ol>
+              <ol>{more.map((post) => <NewsStoryRow post={post} now={now} promoted />)}</ol>
             </section>
           )}
+          {edition.current.length > 0 && <section data-past-edition class="dp-news-history" hidden>
+            <h2 class="dp-news-section-heading">Earlier coverage</h2>
+            <ol class="dp-news-history-preview"></ol>
+            <template data-past-row><li><a><span class="dp-news-history-meta"><time></time></span><h3></h3></a></li></template>
+          </section>}
           {olderCount > 0 && oldest && newestOlder && (
             <section class="dp-news-history" aria-labelledby="news-history-heading" data-news-history>
               <div class="dp-news-history-heading"><h2 id="news-history-heading">News archive</h2><span>{olderCount} {olderCount === 1 ? "story" : "stories"}</span></div>
@@ -167,6 +172,9 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
     </aside>
     )}
   </div>
+  <script>
+    import "../scripts/editionClock";
+  </script>
 </BaseLayout>
 
 <style>

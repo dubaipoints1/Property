@@ -6,8 +6,8 @@
 // `staleAfter` frontmatter field (news schema, content.config.ts) records
 // the date after which the story's claims stop being safe to serve
 // unreviewed. Past it, the owning desk re-checks the story against its
-// sources and bumps `updatedAt` (and `staleAfter`, if a new window
-// opened) — or the sweep keeps flagging it.
+// sources and records a matching dated notice or a substantive update.
+// An unconfirmed notice stays in the queue for follow-up.
 //
 // Deterministic per Charter §6: `staleAfter` is typed frontmatter an
 // editor sets from the story's own prose. This check never extracts dates
@@ -28,6 +28,9 @@
 
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { newsRecheckFor } from "../../src/data/newsRechecks.ts";
+import { isNewsSourceReviewDue } from "../../src/lib/newsSourceReview.mjs";
+import { dealCalendarDaysUntil } from "../../src/lib/dealWindow.mjs";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -64,11 +67,13 @@ export function checkNewsExpiry(entries, today) {
     if (e.staleAfter) {
       // staleAfter is inclusive, matching expiresOn: the named day is
       // still safe to serve.
-      if (e.staleAfter.getTime() < today.getTime() && touched.getTime() < e.staleAfter.getTime()) {
+      if (isNewsSourceReviewDue(e, today.getTime())) {
+        const notice = newsRecheckFor(e.id, e, today.getTime());
+        if (notice && notice.kind !== "unconfirmed") continue;
         stale.push({
           id: e.id,
           staleAfter: e.staleAfter,
-          daysOverdue: Math.floor((today.getTime() - e.staleAfter.getTime()) / DAY_MS),
+          daysOverdue: -dealCalendarDaysUntil(e.staleAfter, today.getTime()),
           beat: e.beat,
         });
       }
@@ -139,14 +144,14 @@ if (process.argv[1] && process.argv[1].endsWith("check-news-expiry.mjs")) {
     console.log("News expiry sweep clean: no story is past `staleAfter` without a re-check.");
     process.exit(0);
   }
-  console.error("News expiry sweep FAILED — stories past `staleAfter` with no re-check since:\n");
+  console.error("News expiry sweep FAILED — due for review or still unconfirmed:\n");
   for (const s of result.stale) {
     console.error(
       `  · ${s.id}${s.beat ? ` [${s.beat}]` : ""} went stale ${s.staleAfter.toISOString().slice(0, 10)} (${s.daysOverdue} day${s.daysOverdue === 1 ? "" : "s"} ago)`,
     );
   }
   console.error(
-    "\nRe-check each story against its sources, update the prose, and bump `updatedAt` (plus `staleAfter` if a new window opened) — the re-check is the point of the sweep, not the flag.",
+    "\nRe-check the sources. Record a dated decision or substantive correction; never re-date a story to dismiss an alert.",
   );
   process.exit(1);
 }

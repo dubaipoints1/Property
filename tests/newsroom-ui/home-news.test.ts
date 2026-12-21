@@ -142,7 +142,12 @@ test("archive source exposes original-date preview before native closed details 
   assert.match(source, /dates are original publication dates/);
   assert.doesNotMatch(source, /dp-desk-guide|featured && guides\.find/, "no photo or guide by desk association");
   assert.doesNotMatch(source, /posts\.slice\(0, 6\)\.find|sameDayFromAnotherDesk|latest\[1\]\s*=/, "photographs must not reorder stories");
-  assert.doesNotMatch(source, /<script|onclick=|on:click|client:/, "archive uses native keyboard/no-JS behaviour");
+  const clock = /<script>\s*import "\.\.\/scripts\/editionClock";\s*<\/script>/;
+  assert.match(source, clock);
+  assert.doesNotMatch(source.replace(clock, ""), /<script|onclick=|on:click|client:/, "archive uses native keyboard/no-JS behaviour");
+  assert.equal(find(history[0], node => has(node, "promoted") || has(node, "data-edition-stop")).length, 0);
+  assert.equal(find(root, node => node.name === "NewsStoryRow" && has(node, "promoted")).length, 2);
+  assert.equal(find(root, node => has(node, "data-past-row")).length, 1);
   const visual = readFileSync("src/components/NewsListingVisual.astro", "utf8");
   assert.match(visual, /loading=\{featured \? "eager" : "lazy"\}/);
 });
