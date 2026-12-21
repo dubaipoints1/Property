@@ -1,11 +1,56 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-20T17:41:38.171Z",
+  "checkedAt": "2026-12-21T12:52:23.337Z",
   "status": "discovered-unread",
   "verified": false,
   "note": "Latest-run snapshot only, not a managed backlog. Read full sources, resolve UAE eligibility and desk/currency ownership, fact-check and obtain existing Council approval before drafting/publishing. No newsletter.",
-  "items": [],
-  "runId": "50658181735",
+  "items": [
+    {
+      "status": "discovered-unread",
+      "verified": false,
+      "discoveredAt": "2026-12-21T12:52:23.337Z",
+      "desk": "airline-news-editor",
+      "title": "flydubai operates the first direct routes connecting the UAE to Atyrau and Tyumen",
+      "link": "https://news.flydubai.com/flydubai-operates-the-first-direct-routes-connecting-the-uae-to-atyrau-and-tyumen",
+      "publishedAt": "2026-12-21T09:16:00.000Z",
+      "reportedDate": "Mon, 21 Dec 2026 09:16:00 +0000",
+      "relevanceReason": "UAE carrier newsroom; title relevance only, not editorial verification.",
+      "sources": [
+        {
+          "sourceId": "flydubai",
+          "source": "flydubai Newsroom",
+          "tier": "primary",
+          "feedUrl": "https://news.flydubai.com/feed",
+          "reportedLink": "https://news.flydubai.com/flydubai-operates-the-first-direct-routes-connecting-the-uae-to-atyrau-and-tyumen",
+          "reportedDate": "Mon, 21 Dec 2026 09:16:00 +0000",
+          "publishedAt": "2026-12-21T09:16:00.000Z"
+        }
+      ]
+    },
+    {
+      "status": "discovered-unread",
+      "verified": false,
+      "discoveredAt": "2026-12-21T12:52:23.337Z",
+      "desk": "airline-news-editor",
+      "title": "BA Q&A: How can you earn Avios when your child flies?",
+      "link": "https://www.headforpoints.com/2026/12/21/how-can-you-earn-avios-when-your-child-flies-2/",
+      "publishedAt": "2026-12-21T03:00:00.000Z",
+      "reportedDate": "Mon, 21 Dec 2026 03:00:00 +0000",
+      "relevanceReason": "Matched existing UAE/regional/programme title terms; eligibility not established.",
+      "sources": [
+        {
+          "sourceId": "hfp",
+          "source": "Head for Points",
+          "tier": "aggregator",
+          "feedUrl": "https://www.headforpoints.com/feed/",
+          "reportedLink": "https://www.headforpoints.com/2026/12/21/how-can-you-earn-avios-when-your-child-flies-2/",
+          "reportedDate": "Mon, 21 Dec 2026 03:00:00 +0000",
+          "publishedAt": "2026-12-21T03:00:00.000Z"
+        }
+      ]
+    }
+  ],
+  "runId": "50804709462",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
