@@ -505,7 +505,16 @@ test("press coverage compares real targets; manual links never clear a skip or t
   const monitor = "press-rooms";
   const drift = await poll({ monitor, targets: old, checks: [GOOD] });
   assert.equal(drift.code, 1);
-  assert.ok(drift.health.errors.some(e => e.kind === "unwatched" && e.note.startsWith("2 ")));
+  const warning = drift.health.errors.find(e => e.kind === "unwatched");
+  assert.match(warning.note, /^2 expected URL/);
+  for (const url of PRESS_PAGES.filter(url => !old.includes(url))) {
+    assert.ok(warning.note.includes(url));
+  }
+  assert.ok(digest(drift, "monitor-health-").includes(warning.note));
+  assert.equal(drift.output.card_digest_path, "");
+  assert.equal(digest(drift, "card-change-"), "");
+  assert.equal(drift.output.news_digest_path, "");
+  assert.equal(drift.output.banks, "");
   const skipped = await poll({ monitor, targets: [...PRESS_PAGES], checks: [
     { id: "credit-gap", status: "skipped_no_credits", scheduledFor: "2026-11-07 12:00:00+00" }, GOOD,
   ] });
@@ -516,6 +525,16 @@ test("press coverage compares real targets; manual links never clear a skip or t
   for (const url of PRESS_PAGES) assert.ok(report.includes("<" + url + ">"));
   assert.ok(skipped.calls.every(req => req.startsWith("GET ")));
   assert.equal(skipped.output.banks, "");
+});
+
+test("unwatched card products still reach the card desk and monitor health", async () => {
+  const drift = await poll({ monitor: "product-pages", targets: [], checks: [GOOD] });
+  assert.equal(drift.code, 1);
+  assert.ok(drift.health.errors.some(e => e.kind === "unwatched"));
+  assert.ok(digest(drift, "card-change-").includes(SOURCE));
+  assert.ok(drift.output.card_digest_path);
+  assert.ok(drift.output.health_digest_path);
+  assert.equal(drift.output.banks, "");
 });
 
 test("dry-run never proposes acknowledgement or paid invocation", async () => {

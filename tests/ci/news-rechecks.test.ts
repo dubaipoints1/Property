@@ -7,7 +7,8 @@ test("review findings attach only to the exact dated edition, not to subsequent 
   const entries = Object.entries(newsRechecks);
   assert.equal(entries.filter(([, r]) => !r.checkedAt).length, 53);
   assert.equal(entries.filter(([, r]) => r.checkedAt?.startsWith("2026-12-14T")).length, 4);
-  assert.equal(entries.length, 57);
+  assert.equal(entries.filter(([, r]) => r.checkedAt?.startsWith("2026-12-21T")).length, 13);
+  assert.equal(entries.length, 70);
   for (const [slug, finding] of entries) {
     const checked = Date.parse(finding.checkedAt ?? "2026-12-13T00:00:00+04:00");
     const raw = readFileSync(new URL("../../src/content/news/" + slug + ".mdx", import.meta.url), "utf8");
@@ -27,7 +28,8 @@ test("review findings attach only to the exact dated edition, not to subsequent 
     }
     const story = { publishedAt: new Date("2026-01-01"), staleAfter: new Date(finding.deadline) };
     assert.equal(newsRecheckFor(slug, story, checked)?.note, finding.note, slug);
-    assert.equal(newsRecheckFor(slug, story, checked)?.checked, finding.checkedAt ? "14 December 2026" : "13 December 2026", slug);
+    const reviewDay = finding.checkedAt?.slice(8, 10) ?? "13";
+    assert.equal(newsRecheckFor(slug, story, checked)?.checked, reviewDay + " December 2026", slug);
     assert.ok(finding.note.length > 0 && finding.note.length <= 155, slug);
     assert.equal(newsRecheckFor(slug, story, checked - 1), undefined);
     assert.equal(newsRecheckFor(slug, { ...story, updatedAt: story.staleAfter }, checked), undefined);
@@ -38,7 +40,9 @@ test("review findings attach only to the exact dated edition, not to subsequent 
 
 test("date checks and unconfirmed wording are not treated as live or automatically expired", () => {
   const rows = Object.values(newsRechecks);
-  assert.equal(rows.filter(r => r.kind === "ended").length, 34);
+  const latest = rows.filter(r => r.checkedAt?.startsWith("2026-12-21T"));
+  assert.equal(rows.filter(r => r.kind === "ended" && !latest.includes(r)).length, 34);
+  assert.equal(latest.filter(r => r.kind === "ended").length, 5);
   const booking = newsRechecks["all-accor-double-points-uae-hotels-book-by-13-december"];
   assert.equal(booking.kind, "bookingClosed");
   assert.match(booking.note, /31 March 2027/);
@@ -48,4 +52,16 @@ test("date checks and unconfirmed wording are not treated as live or automatical
   assert.equal(rows.filter(r => r.kind === "unconfirmed").length, 2);
   assert.equal(newsRechecks["aeroplan-points-expiry-resumes-november-2026"].kind, "correction");
   assert.equal(newsRechecks["dubai-shopping-festival-bay-free-concert-registration"].kind, "dates");
+});
+
+test("21 December notices distinguish the booking, loyalty and flight windows", () => {
+  const accor = newsRechecks["accor-qatar-airways-linking-bonus-qualifying-stay-december-2026"];
+  assert.equal(accor.kind, "dates");
+  assert.match(accor.note, /1 February 2027/);
+  assert.equal(newsRechecks["ihg-cyber-sale-middle-east-deposit-2026"].kind, "bookingClosed");
+  assert.equal(newsRechecks["qatar-privilege-club-lower-qpoints-thresholds-18-december"].kind, "dates");
+  assert.equal(newsRechecks["adib-temporary-covered-card-limit-increase-ends-20-december"].kind, "dates");
+  assert.match(newsRechecks["flydubai-five-december-routes-check-return-flight"].note, /25 December.*29 December/);
+  assert.match(newsRechecks["air-arabia-sharjah-frankfurt-duesseldorf-rail-december-2026"].note, /both routes have launched/);
+  assert.match(newsRechecks["etihad-abu-dhabi-gothenburg-year-round-december-2026"].note, /launched.*17 December/);
 });

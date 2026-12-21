@@ -1,6 +1,6 @@
 import { newsBriefs, newsPicks } from "../data/newsEdition";
 import { newsRecheckFor } from "../data/newsRechecks";
-import { isDealLiveAt } from "./dealWindow.mjs";
+import { dealDeadlineMs } from "./dealWindow.mjs";
 import { editorialJourney } from "./editorialJourneys";
 import { isNewsSourceReviewDue } from "./newsSourceReview.mjs";
 
@@ -87,11 +87,14 @@ export function newsListingNotice(post: NewsItem, now: number) {
 // YAML date-only values land at UTC midnight, not 04:00 Dubai cut-offs.
 // Match the newsroom's inclusive Dubai day, but retain exclusive stops
 // for explicit timestamps (including an earlier booking cut-off).
-function beforeReviewStop(staleAfter: Date, now: number) {
-  const stamp = staleAfter.getTime();
-  return stamp % 86_400_000 === 0
-    ? isDealLiveAt({ expiresOn: staleAfter }, now)
-    : now < stamp;
+export function placementStop(post: NewsItem, lead = false) {
+  const { staleAfter, publishedAt } = post.data;
+  const stop = editorialJourney("news", post.id)?.hideFromHubAt;
+  const review = staleAfter?.getTime();
+  const until = review === undefined ? Infinity
+    : review % 86_400_000 === 0 ? dealDeadlineMs(staleAfter!) + 1 : review;
+  return Math.min(until, stop ? Date.parse(stop) : Infinity,
+    publishedAt.getTime() + (lead ? FEATURE_MAX_AGE_MS : EDITION_MAX_AGE_MS) + 1);
 }
 
 // Select stories before looking up any photos. A passed review date stops
@@ -103,11 +106,8 @@ function rankedReports<T extends NewsItem>(ordered: readonly T[], at: Date) {
   for (const post of ordered) {
     const { publishedAt, staleAfter, category } = post.data;
     const age = now - publishedAt.getTime();
-    if (age < 0 || age > EDITION_MAX_AGE_MS) continue;
+    if (age < 0 || !(now < placementStop(post))) continue;
     if (category === "deal-update" && !staleAfter) continue;
-    if (staleAfter && !beforeReviewStop(staleAfter, now)) continue;
-    const stop = editorialJourney("news", post.id)?.hideFromHubAt;
-    if (stop && !(now < Date.parse(stop))) continue;
     const rank = priority(post);
     if (rank !== undefined) ranked.push({ post, rank, lead: canLead(post, at) });
   }

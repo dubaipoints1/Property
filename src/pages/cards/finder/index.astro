@@ -365,9 +365,12 @@ const lastRefreshed = new Date(
 
       <details class="dp-finder-coverage dp-finder-reference" id="finder-reference" hidden>
         <summary>Salary minimum only · <span data-reference-count>0</span> to check with the bank</summary>
-        <p>These cards are outside your shortlist. The published monthly minimum fits the salary you entered, but you need to check another condition before applying.</p>
+        <p>These cards are outside your shortlist. Your salary meets the published minimum, but another condition needs checking. Open a review for the bank’s terms.</p>
+        <p class="dp-transfer-help">For Emirates NBD, proof of income and moving your salary are different things. Ask whether you must pay your salary into an Emirates NBD account for the specific card you want.
+          <a href="/guides/uae-credit-card-eligibility-2026/">How salary and credit-limit requirements differ</a>
+        </p>
         <ul role="list">
-          {references.map(card => <li data-reference-card={card.slug} hidden>
+          {references.map(card => <li data-reference-card={card.slug} data-transfer-check={card.bank === "emirates-nbd" ? "" : undefined} hidden>
             <a href={`/cards/${card.slug}/`}>{card.name}</a>
             <span>{card.evidence.salaryLabel} a month · {card.eligibilityPrompt}.</span>
           </li>)}
@@ -483,6 +486,8 @@ const lastRefreshed = new Date(
   .dp-finder-reference li { border-block-start: 1px solid var(--line); padding-block-end: .6rem; }
   .dp-finder-reference a { display: block; padding-block: .75rem; font-weight: 650; color: var(--green); text-decoration: underline; }
   .dp-finder-reference li span { color: var(--ink-soft); }
+  .dp-transfer-help { display: none; }
+  .dp-finder-reference:has([data-transfer-check]:not([hidden])) .dp-transfer-help { display: block; }
   .dp-finder-ranking-details { margin-block-start: 4px; }
   .dp-finder-value-context { padding: 0 16px 16px; }
   .dp-finder-more > summary {

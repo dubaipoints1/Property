@@ -36,10 +36,10 @@ jobs:
         with:
           fetch-depth: 1
 
-      - name: Set up Node 20
+      - name: Use the project Node version for typed editorial notices
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version-file: ".nvmrc"
 
       - name: Check for stories past staleAfter without a re-check
         id: sweep
@@ -57,13 +57,13 @@ jobs:
           title="News expiry sweep: stories past staleAfter need a re-check ($(date -u +%Y-%m-%d))"
           existing=$(gh issue list --state open --search "News expiry sweep in:title" --json number --jq '.[0].number // empty')
           {
-            echo "The weekly sweep found news stories past \`staleAfter\` with no \`updatedAt\` bump since:"
+            echo "These stories have passed their Dubai review date without a confirmed editorial decision:"
             echo
             echo '```'
             cat stale.txt
             echo '```'
             echo
-            echo "Owner: the news desk named in each story's \`[beat]\` (airline / hotel / banking). Re-check the story against its sources, update the prose, and bump \`updatedAt\` (plus \`staleAfter\` if a new window opened) — the re-check is the point of the sweep, not the flag."
+            echo "Owner: the named news desk. Record a dated decision or substantive correction. Do not refresh dates just to clear the alert."
           } > issue-body.md
           if [ -n "$existing" ]; then
             gh issue comment "$existing" --body-file issue-body.md

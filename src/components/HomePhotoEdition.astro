@@ -2,9 +2,9 @@
 import { getCollection } from "astro:content";
 import HomeCardPicks from "~/components/HomeCardPicks.astro";
 import HomeEditionPhoto from "~/components/HomeEditionPhoto.astro";
-import { newsDeskLabel } from "~/lib/homeNews";
+import { newsDeskLabel, placementStop } from "~/lib/homeNews";
 import { hasPhoto } from "~/lib/editionPhotos";
-import { frontEdition, homePhoto } from "~/lib/homeFront";
+import { frontEdition, guidePlacementStop, homePhoto } from "~/lib/homeFront";
 import "~/styles/home-photo-edition.css";
 
 const [allNews, allGuides] = await Promise.all([getCollection("news"), getCollection("guides")]);
@@ -14,6 +14,7 @@ const newsStory = (entry: (typeof allNews)[number]) => {
   const picture = homePhoto(entry.id);
   return {
     title: entry.data.title, href: `/news/${entry.id}/`, date: entry.data.publishedAt,
+    stop: placementStop(entry, entry === featured),
     label: entry.data.beat ? newsDeskLabel(entry.data.beat) : "News",
     photo: picture?.slug, caption: picture?.caption,
   };
@@ -22,6 +23,7 @@ const guideStory = (entry: (typeof allGuides)[number]) => {
   const slug = `guide-${entry.id}`;
   return {
     title: entry.data.title, href: `/guides/${entry.id}/`, date: entry.data.updatedAt,
+    stop: guidePlacementStop(entry, entry === guideLead),
     label: "Guide", photo: hasPhoto(slug) ? slug : undefined, caption: undefined,
   };
 };
@@ -67,7 +69,7 @@ const tools = [
 
     <section id="latest" aria-label="Featured coverage">
       <div class="dp-photo-newsgrid">
-        {lead && <article class="dp-photo-lead dp-photo-story">
+        {lead && <article class="dp-photo-lead dp-photo-story" data-edition-stop={report?.stop}>
           <div class="dp-photo-title">
             <p class="dp-photo-meta">{lead.label}{lead.date && <time datetime={dateValue(lead.date)}>{dateLabel(lead.date)}</time>}</p>
             <h1><a href={lead.href}>{lead.title}</a></h1>
@@ -80,7 +82,7 @@ const tools = [
             {lead ? <h2>News &amp; guides</h2> : <h1>News &amp; guides</h1>}
             <a href="/news/">All news <span aria-hidden="true">→</span></a>
           </header>
-          {stories.map(entry => <article class="dp-photo-story">
+          {stories.map(entry => <article class="dp-photo-story" data-edition-stop={entry.stop}>
             {entry.photo && <HomeEditionPhoto slug={entry.photo} sizes={smallSizes} caption={entry.caption} />}
             <div class="dp-photo-title">
               <p class="dp-photo-meta">{entry.label}<time datetime={dateValue(entry.date)}>{dateLabel(entry.date)}</time></p>
@@ -95,6 +97,13 @@ const tools = [
       </div>
     </section>
 
+    {report && <template data-cover-reserve>
+      <div class="dp-photo-title">
+        <p class="dp-photo-meta">Programme guide</p>
+        <h1><a href="/airlines/skywards/">Emirates Skywards</a></h1>
+      </div>
+      <HomeEditionPhoto slug="programme-skywards" sizes={leadSizes} caption="File photo: Emirates aircraft" priority />
+    </template>}
     <HomeCardPicks />
 
     {remainingProgrammes.length > 0 && <section class="dp-photo-programmes" aria-labelledby="photo-programmes-h">
@@ -116,3 +125,6 @@ const tools = [
 
   </div>
 </div>
+<script>
+  import "../scripts/editionClock";
+</script>

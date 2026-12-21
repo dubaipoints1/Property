@@ -78,6 +78,19 @@ test("no staleAfter passes, but >60 days untouched warns without failing", () =>
   assert.equal(r.warnings[0].daysSinceTouch, 113);
 });
 
+test("news sweep respects Dubai midnight, matching review dates and unresolved evidence", () => {
+  const due = story("arabian-days-tickets", { publishedAt: "2026-12-01", staleAfter: "2026-12-13" });
+  assert.equal(checkNewsExpiry([due], new Date("2026-12-13T19:59:59.999Z")).ok, true);
+  const first = checkNewsExpiry([due], new Date("2026-12-13T20:00:00Z"));
+  assert.equal(first.stale[0].daysOverdue, 1);
+  const later = new Date("2026-12-21T15:00:00Z");
+  assert.equal(checkNewsExpiry([due], later).ok, true);
+  assert.equal(checkNewsExpiry([{ ...due, staleAfter: new Date("2026-12-16") }], later).ok, false);
+  const unresolved = story("marriott-bonvoy-upgrade-list-app-beta-not-yet-uae",
+    { publishedAt: "2026-10-01", staleAfter: "2026-11-30" });
+  assert.equal(checkNewsExpiry([unresolved], later).ok, false);
+});
+
 test("recent updatedAt suppresses the 60-day warning even on an old story", () => {
   const r = checkNewsExpiry(
     [story("maintained", { publishedAt: "2026-03-01", updatedAt: "2026-08-01" })],
