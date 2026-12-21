@@ -17,6 +17,13 @@ type Story = { id: string; data: { publishedAt: Date; staleAfter?: Date } };
 type Guide = Story & { data: { updatedAt: Date } };
 type Picture = { slug: string; caption?: string } | undefined;
 
+export function guidePlacementStop(guide: Guide, lead = false) {
+  const until = Math.min(guide.data.staleAfter?.getTime() ?? Infinity,
+    guide.id === "dubai-shopping-festival-2026" ? Date.parse("2027-01-17T00:00:00+04:00") : Infinity,
+    lead ? guide.data.updatedAt.getTime() + 30 * 86400000 + 1 : Infinity);
+  return until === Infinity ? undefined : until;
+}
+
 export function frontEdition<N extends Story, G extends Guide>(
   news: readonly N[], guides: readonly G[], now: Date,
   picture: (id: string) => Picture = homePhoto,
@@ -29,8 +36,7 @@ export function frontEdition<N extends Story, G extends Guide>(
   const secondary = current.find(n => n !== featured);
 
   const eligible = guides.filter(g => g.data.publishedAt <= now && g.data.updatedAt <= now
-    && (!g.data.staleAfter || now < g.data.staleAfter)
-    && (g.id !== "dubai-shopping-festival-2026" || now < new Date("2027-01-17T00:00:00+04:00")));
+    && +now < (guidePlacementStop(g) ?? Infinity));
   const latest = editionGuide(eligible, now, () => false);
   const dated = eligible.filter(g => illustrated(g)
     && now.getTime() - g.data.updatedAt.getTime() <= 30 * 86400000);

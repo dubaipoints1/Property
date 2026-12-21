@@ -46,7 +46,8 @@ const category = post.data.category.replaceAll("-", " ").toUpperCase();
       {review ? (
         <>
           <strong>{review.label} · checked {review.checked}</strong>
-          {review.kind === "ended" && <span> · Original report for reference only. Dates and instructions applied to that edition.</span>}
+          {(review.kind === "ended" || review.kind === "bookingClosed") && <span> · Original report for reference only. Dates and instructions applied to that edition.</span>}
+          {(review.kind === "dates" || review.kind === "schedule") && <span> · The update above reflects our latest source check. The original report follows.</span>}
         </>
       ) : (
         <><strong>Check current details.</strong> <span>This report may contain older dates, terms or availability. Check the current source before relying on them.</span></>

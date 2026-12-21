@@ -250,20 +250,23 @@ try {
         }
         const missing = unwatchedUrls(EXPECTED[key] ?? [], definition);
         if (missing.length) {
-          coverageWarnings.push({
-            monitor: key,
-            checkId: "(monitor definition)",
-            kind: "unwatched",
-            count: missing.length,
-            note:
-              `${missing.length} URL(s) in the repo config are not on the live ` +
-              `monitor: ${missing.join(", ")}. ` +
-              `Review the provisioning gap; do not change targets or spend without approval.`,
-          });
+          // Missing press targets are an operational alert, not a card
+          // change. Name them in the health report without a second issue.
+          const press = key === "press-rooms";
+          const detail = `${missing.join(", ")}. Review the provisioning gap; do not change targets or spend without approval.`;
+          if (!press) {
+            coverageWarnings.push({
+              monitor: key,
+              checkId: "(monitor definition)",
+              kind: "unwatched",
+              count: missing.length,
+              note: `${missing.length} URL(s) in the repo config are not on the live monitor: ${detail}`,
+            });
+          }
           fault(
             key,
             "unwatched",
-            `${missing.length} expected URL(s) are absent from the live definition.`,
+            `${missing.length} expected URL(s) are absent from the live definition${press ? ": " + detail : "."}`,
           );
           console.error(
             `[${key}] ${missing.length} unwatched URL(s) — setup.mjs is due`,
