@@ -3,6 +3,11 @@
 // Unlisted, general-interest news stays in the archive. See homeNews.ts for
 // the structured banking, card and loyalty fallbacks.
 export const newsPicks: readonly string[] = [
+  "enbd-etihad-dining-miles",
+  "gha-titanium-brand-stays",
+  "emirates-islamic-cashback-thresholds",
+  "adib-smiles-spending-bonus",
+  "western-sydney-mashreq-avios",
   "dib-emirati-covered-card-launch-offer-january-2027",
   "etihad-december-promo-seats",
   "dib-school-fees-instalments-conversion-january-2027",
@@ -20,6 +25,7 @@ export const newsPicks: readonly string[] = [
 
 // A useful travel detail can fill a supporting slot, never the lead.
 export const newsBriefs: readonly string[] = [
+  "emirates-casablanca-lounge-access",
   "etihad-gothenburg-chauffeur-ticket-eligibility",
   "etihad-abu-dhabi-malta-summer-2027",
   "flydubai-dubai-weddings",

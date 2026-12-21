@@ -256,6 +256,7 @@ const guides = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    metaDescription: z.string().trim().min(1).max(155).optional(),
     publishedAt: z.coerce.date(),
     updatedAt: z.coerce.date(),
     relatedCards: z.array(reference("cards")).default([]),

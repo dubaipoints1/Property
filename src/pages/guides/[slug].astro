@@ -38,7 +38,8 @@ const toc = headings
 <ArticleLayout
   title={`${guide.data.title} | DubaiPoints`}
   heading={guide.data.title}
-  description={guide.data.description}
+  description={guide.data.metaDescription ?? guide.data.description}
+  deck={guide.data.description}
   crumb="DubaiPoints / Guides"
   eyebrow="GUIDE"
   publishedAt={guide.data.publishedAt}

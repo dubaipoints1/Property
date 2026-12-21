@@ -26,6 +26,12 @@ const welcomeSpend: Journey = { guides: ["uae-card-welcome-bonus-posting-date"] 
 const cashOrMiles = { href: "/calculator/cash-or-miles/", label: "Compare cash and miles for your flights", kind: "tool" } as const;
 
 const news: Readonly<Record<string, Journey>> = {
+  "adib-smiles-spending-bonus": { bank: "adib", ...welcomeSpend },
+  "emirates-casablanca-lounge-access": { programmes: ["skywards"] },
+  "emirates-islamic-cashback-thresholds": { bank: "emirates-islamic" },
+  "enbd-etihad-dining-miles": { programmes: ["etihad-guest"], guides: ["uae-grocery-cashback-merchant-category-checkout"] },
+  "gha-titanium-brand-stays": { guides: ["gha-discovery-titanium-breakfast-second-room-dubai"] },
+  "western-sydney-mashreq-avios": { programmes: ["qatar-privilege-club"], action: cashOrMiles },
   "abu-dhabi-dune-exhibition": { guides: ["saadiyat-museums-pass-bundle-versus-single-ticket"] },
   "etihad-guest-milesbooster": { programmes: ["etihad-guest"], hideFromHubAt: "2026-12-19T00:00:00+04:00" },
   "dib-emirati-covered-card-launch-offer-january-2027": { bank: "dib" },
@@ -96,6 +102,10 @@ const news: Readonly<Record<string, Journey>> = {
 };
 
 const guides: Readonly<Record<string, Journey>> = {
+  "palm-jumeirah-late-checkout": { programmes: ["hilton-honors", "marriott-bonvoy"] },
+  "etihad-family-baggage": { guides: ["etihad-city-check-in-abu-dhabi-versus-airport"] },
+  "etihad-family-card-vouchers": { programmes: ["etihad-guest"], bank: "fab" },
+  "enoc-skywards-apple-pay": { programmes: ["skywards"] },
   "emirates-nbd-statement-date": { bank: "emirates-nbd", guides: ["emirates-nbd-first-card-statement-payment-check", "emirates-nbd-credit-card-paid-before-auto-debit"] },
   "fab-travel-flight-voucher": { bank: "fab", guides: [agentChanges, hotelHold] },
   "hilton-digital-key": { programmes: ["hilton-honors"], guides: [bookingForOthers, "hilton-confirmed-connecting-rooms"] },
