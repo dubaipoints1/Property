@@ -1,6 +1,7 @@
 ---
 import { getCardData } from "~/lib/cardsData";
 import { currentVerifiedAdcbProductLink } from "~/lib/cardIssuerReferences";
+import { adcbQualificationSource } from "~/lib/adcbQualification";
 interface Props {
   card: string;
   /** Replace a superseded note only with dated, scoped prose on the same review. */
@@ -9,5 +10,12 @@ interface Props {
 const data = getCardData(Astro.props.card);
 if (!data) throw new Error(`CardDataIssues: unknown card ${Astro.props.card}`);
 const issues = Object.entries(data._dataIssues ?? {}).filter(([field]) => !Astro.props.omitFields?.some(omitted => omitted === field));
+const alternativeSource = adcbQualificationSource({ ...data, slug: Astro.props.card });
 ---
-{(issues.length > 0 || data.refreshMode === "manual-primary") && <aside class="dp-note" aria-label="Source notes"><p><strong>Source notes</strong></p>{data.refreshMode === "manual-primary" && <p>This profile is maintained through manual primary-source reviews, not an automatic refresh feed. {Astro.props.card === "adib-exceed-visa-platinum" ? "Check your statement and your own agreement for the terms that apply to you." : "Check the source-record date and pending terms before applying."}</p>}<ul>{issues.map(([field, note]) => <li>{note}{data._fieldEvidence?.[field]?.[0]?.sourceUrl && <> <a href={currentVerifiedAdcbProductLink(data._fieldEvidence[field][0].sourceUrl)}>Issuer source</a>.</>}</li>)}</ul></aside>}
+{(issues.length > 0 || data.refreshMode === "manual-primary") && <aside class="dp-note" aria-label="Source notes"><p><strong>Source notes</strong></p>{data.refreshMode === "manual-primary" && <p>This profile is maintained through manual primary-source reviews, not an automatic refresh feed. {Astro.props.card === "adib-exceed-visa-platinum" ? "Check your statement and your own agreement for the terms that apply to you." : "Check the source-record date and pending terms before applying."}</p>}
+  <ul>{issues.map(([field, note]) => {
+    const route = field === "eligibility" ? alternativeSource : undefined;
+    const source = route ?? data._fieldEvidence?.[field]?.[0]?.sourceUrl;
+    return <li id={route ? "review-eligibility" : undefined} tabindex={route ? -1 : undefined}>{note}{source && <> <a href={currentVerifiedAdcbProductLink(source)}>Issuer source</a>.</>}</li>;
+  })}</ul>
+</aside>}

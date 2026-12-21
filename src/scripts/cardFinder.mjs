@@ -112,6 +112,8 @@ export function finderReferenceMinimum(card) {
 
       var reference = document.getElementById("finder-reference");
       var thresholds = new Set();
+      var alternatives = document.getElementById("finder-alternatives");
+      var outsideSalary = new Set();
       var ranked = CARDS.filter(function (c) {
         if (!matchesPreference(c, p.prefer)) return false;
         if (p.network !== "any" && !c.network.split(" + ").includes(p.network)) return false;
@@ -124,6 +126,9 @@ export function finderReferenceMinimum(card) {
           if (c.eligibilityPrompt && !c.invitationOnly && !c.evidence.salaryPending
             && Number.isFinite(c.referenceMinimum) && c.referenceMinimum > 0 && c.referenceMinimum <= p.salary) {
             thresholds.add(c.slug);
+          } else if (!c.invitationOnly && !c.eligibleForSalaryFilter && c.evidence.salaryPending) {
+            // The separate, build-reviewed list never uses salary as a cutoff.
+            outsideSalary.add(c.slug);
           }
           return false;
         }
@@ -153,6 +158,14 @@ export function finderReferenceMinimum(card) {
         reference.querySelector("[data-reference-count]").textContent = String(thresholds.size);
         reference.querySelectorAll("[data-reference-card]").forEach(function (row) {
           row.hidden = !thresholds.has(row.dataset.referenceCard);
+        });
+      }
+      if (alternatives && !expand) {
+        alternatives.open = false;
+        alternatives.hidden = true;
+        alternatives.querySelectorAll("[data-alternative-card]").forEach(function (row) {
+          row.hidden = !outsideSalary.has(row.dataset.alternativeCard);
+          if (!row.hidden) alternatives.hidden = false;
         });
       }
       var start = expand ? shown : 0;
