@@ -28,6 +28,7 @@ import {
   classifyResponse,
   detectEgressProxy,
   isBroken,
+  hostProbeLimits,
   HostScheduler,
   fetchWithPolicy,
   checkExternalLinks,
@@ -137,13 +138,13 @@ test("classifyResponse matrix — broken only when the target itself failed", ()
   // The raw page, as IHG served it on 2026-09-27: the "#" is an entity.
   const ihg = '<HTML><HEAD><TITLE>Access Denied</TITLE></HEAD><BODY><H1>Access Denied</H1>You don\'t have permission to access "http&#58;&#47;&#47;www&#46;ihg&#46;com&#47;" on this server.<P>Reference&#32;&#35;18&#46;d71c2117&#46;1790527708&#46;3dcc1cd0<P>https&#58;&#47;&#47;errors&#46;edgesuite&#46;net&#47;18&#46;d71c2117</BODY></HTML>';
   assert.deepEqual(c({ status: 403, headers: {}, bodySnippet: ihg }), { state: "unverifiable", detail: "akamai" });
-  // A plain 403 that merely says "access denied" is still a client error.
-  assert.equal(c({ status: 403, headers: {}, bodySnippet: "<p>Access denied to this resource.</p>" }).state, "client-error");
+  // A plain 403 proves the audit was refused, not that the resource is gone.
+  assert.equal(c({ status: 403, headers: {}, bodySnippet: "<p>Access denied to this resource.</p>" }).state, "unverifiable");
   assert.equal(c({ status: 403, headers: { "x-datadome": "protected" } }).detail, "datadome");
   assert.equal(c({ status: 403, headers: { "x-iinfo": "1-2-3" } }).detail, "incapsula");
   assert.equal(c({ status: 429, headers: {}, bodySnippet: "Pardon Our Interruption" }).detail, "distil");
   assert.deepEqual(c({ status: 429, headers: {} }), { state: "unverifiable", detail: "rate-limited" });
-  assert.equal(c({ status: 403, headers: {} }).state, "client-error", "a plain 403 with no fingerprint is the target's answer");
+  assert.equal(c({ status: 403, headers: {} }).state, "unverifiable", "a plain 403 is still a restriction");
   // Headers instance works too.
   assert.equal(c({ status: 403, headers: new Headers({ Server: "AkamaiGHost" }) }).detail, "akamai");
   // Known bot-wall hosts: a bare 403 is unverifiable, but a 404 is still broken.
@@ -189,8 +190,45 @@ test("classifyResponse matrix — broken only when the target itself failed", ()
   assert.equal(detectEgressProxy({ CCR_AGENT_PROXY_ENABLED: "1" }), true);
   assert.equal(detectEgressProxy({ CCR_AGENT_PROXY_ENABLED: "0", HTTP_PROXY: "x" }), false, "plain-HTTP proxy alone is not egress evidence");
 
-  for (const s of ["client-error", "server-error", "timeout", "network"]) assert.equal(isBroken(s), true, s);
-  for (const s of ["ok", "redirect-cross-host", "unverifiable"]) assert.equal(isBroken(s), false, s);
+  for (const s of ["client-error", "server-error"]) assert.equal(isBroken(s), true, s);
+  for (const s of ["ok", "redirect-cross-host", "unverifiable", "timeout", "network"]) assert.equal(isBroken(s), false, s);
+});
+
+test("maintenance and denied access are visible without declaring links missing", () => {
+  const sia = "https://www.singaporeair.com/en_UK/sg/";
+  const title = "<html><head><title>SIA-Maintenance Page</title></head>";
+  const maintenance = classifyResponse({ originalUrl: sia, status: 404, bodySnippet: title });
+  assert.equal(maintenance.state, "unverifiable");
+  assert.match(maintenance.detail, /maintenance/);
+  assert.equal(classifyResponse({ originalUrl: sia, status: 404, bodySnippet: "Page not found" }).state, "client-error");
+  assert.equal(classifyResponse({ originalUrl: "https://other.test", status: 404, bodySnippet: title }).state, "client-error");
+  for (const status of [401, 403, 407, 429, 451]) {
+    assert.equal(classifyResponse({ status }).state, "unverifiable");
+  }
+  const rows = [
+    {url: sia, status:404, ...maintenance},
+    {url:"https://host.test/url", status:410, state:"client-error", detail:"410"},
+    {url:"https://host.test/no", state:"network", detail:"TLS"},
+    {url:"https://host.test/stalled", state:"timeout", detail:"timeout"},
+  ];
+  const report = buildReport(rows);
+  assert.equal(report.meta.counts.broken, 1);
+  assert.equal(report.meta.counts.reachability, 2);
+  const md = renderExternalLinksMd(report);
+  assert.match(md, /## Reachability failures \(2\)[\s\S]*TLS/);
+  assert.match(md, /## Unverifiable \(1\)[\s\S]*maintenance page/);
+});
+
+test("run 19: 73 slow URLs fit both attempts, without narrowing unrelated hosts", () => {
+  const opts = {concurrency:8,perHost:2,hostDelayMs:250,hostTargetMs:960000,
+    retries:1,retryDelayMs:2000,headTimeoutMs:5000,timeoutMs:15000};
+  const windows = hostProbeLimits(73, opts);
+  const waves = 2 * Math.ceil(73 / opts.perHost);
+  assert.ok(waves * 20000 > 1320000, "previous worst case exceeds the global stop");
+  assert.ok(waves * (windows.headTimeoutMs + windows.timeoutMs) + 146 * 250 + 2000 <= opts.hostTargetMs);
+  assert.ok(windows.timeoutMs >= 9000);
+  assert.deepEqual(hostProbeLimits(2, opts), {headTimeoutMs:5000,timeoutMs:15000});
+  assert.ok(hostProbeLimits(500, opts).timeoutMs >= 4500, "no token millisecond GETs for large hosts");
 });
 
 test("HostScheduler never exceeds perHost in flight and spaces starts by delayMs", async () => {
@@ -379,7 +417,7 @@ test("checkExternalLinks retries transient failures; buildReport orders by sever
   assert.equal(proxiedRun[0].attempts, 1);
 
   const report = buildReport(results, { generatedAt: "2026-09-06T00:00:00.000Z", commit: "abc1234", distDir: "dist", durationMs: 1234.6 });
-  assert.equal(report.schemaVersion, 1);
+  assert.equal(report.schemaVersion, 2);
   assert.deepEqual(
     report.links.map((l: { url: string }) => l.url),
     [
@@ -392,7 +430,7 @@ test("checkExternalLinks retries transient failures; buildReport orders by sever
     ],
   );
   assert.equal(report.meta.counts.total, 6);
-  assert.equal(report.meta.counts.broken, 2);
+  assert.equal(report.meta.counts.broken, 1);
   assert.deepEqual(report.meta.counts.byState, { "client-error": 1, network: 1, "redirect-cross-host": 1, unverifiable: 1, ok: 2 });
   assert.equal(report.meta.durationMs, 1235);
   assert.equal(report.meta.egressProxy, false, "off unless the caller says so");
@@ -441,7 +479,7 @@ test("renderExternalLinksMd lists each broken link with its source, groups unver
   const md = renderExternalLinksMd(report);
 
   assert.match(md, /^# External link audit/m);
-  assert.match(md, /## Broken \(1\)/);
+  assert.match(md, /## HTTP errors for review \(1\)/);
   assert.match(md, /\| https:\/\/www\.adcb\.com\/old\.pdf \| client-error \| 404 \| GET \| `cards\/adcb-traveller\/index\.html`, `banks\/adcb\/index\.html` \+2 more \|/);
   assert.match(md, /## Unverifiable \(3\)/);
   assert.match(md, /### www\.emiratesnbd\.com \(2\) — akamai/);
@@ -453,10 +491,10 @@ test("renderExternalLinksMd lists each broken link with its source, groups unver
   assert.match(md, /## OK \(1\)/);
   // Section order: broken before unverifiable before redirects before ok.
   const idx = (s: string) => md.indexOf(s);
-  assert.ok(idx("## Broken") < idx("## Unverifiable") && idx("## Unverifiable") < idx("## Cross-host") && idx("## Cross-host") < idx("## OK"));
+  assert.ok(idx("## HTTP errors for review") < idx("## Unverifiable") && idx("## Unverifiable") < idx("## Cross-host") && idx("## Cross-host") < idx("## OK"));
   // Empty report renders without throwing and says so.
   const empty = renderExternalLinksMd(buildReport([], { generatedAt: "2026-09-06T00:00:00.000Z", durationMs: 0 }));
-  assert.match(empty, /## Broken \(0\)\n\n_None\._/);
+  assert.match(empty, /## HTTP errors for review \(0\)\n\n_None\._/);
   assert.doesNotMatch(md, /Egress-proxied run/);
   assert.match(renderExternalLinksMd(buildReport([], { egressProxy: true })), /\*\*Egress-proxied run\.\*\*/);
 });
@@ -570,7 +608,7 @@ test("deadline aborts hung probes instead of filing them as broken, and preserve
   const report = buildReport(responses);
   assert.equal(report.meta.complete, false);
   assert.deepEqual(report.meta.counts, {
-    total:4, attempted:3, checked:1, incomplete:3, broken:1, confirmedHttpErrors:1,
+    total:4, attempted:3, checked:1, incomplete:3, broken:1, reachability:0, confirmedHttpErrors:1,
     byState:{"client-error":1,incomplete:3}, internalAbsoluteChecked:0, internalAbsoluteBroken:0,
   });
   assert.match(report.links[1].detail,/before a probe completed/);
@@ -578,7 +616,7 @@ test("deadline aborts hung probes instead of filing them as broken, and preserve
   assert.equal(report.links[3].lastObservation?.status,503);
   const md = renderExternalLinksMd(report);
   assert.match(md,/Coverage: \*\*INCOMPLETE\*\*/);
-  assert.match(md,/## Broken \(1\)/);
+  assert.match(md,/## HTTP errors for review \(1\)/);
   assert.match(md,/## Incomplete \(3\)/);
   assert.match(md,/HEAD server-error: 503/);
   assert.equal(isBroken("incomplete"), false);
@@ -635,7 +673,7 @@ test("oversized response headers are unverifiable, not broken", () => {
   assert.equal(isBroken(c.state), false);
 });
 
-test("host-wide timeouts are unverifiable; a lone timeout or a host that answered once stays broken", () => {
+test("host-wide timeouts are unverifiable; a lone timeout or mixed host keeps the reachability finding", () => {
   const t = (url: string, host: string) => ({ url, host, state: "timeout", detail: "no response within timeout" });
   const out = reclassifyHostWideTimeouts([
     // Tarpit: every link on the host timed out (the #364 emirates.com shape).
