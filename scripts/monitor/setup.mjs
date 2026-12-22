@@ -46,6 +46,8 @@ import {
   pageAll,
   readCardUrls,
   PRESS_PAGES,
+  PROMO_PAGES,
+  TIER2_PRESS_PAGES,
   readRegistryUrls,
 } from "./_routing.mjs";
 
@@ -75,57 +77,6 @@ const MAX_ESTIMATED_CREDITS = 1600;
 // rather than quietly growing a bill the owner has said is too high.
 // Raising it is the account owner's call, not a session's.
 const MAX_TOTAL_ESTIMATED_CREDITS = 1000;
-
-// Loyalty-programme promotion indexes — added 23 September 2026.
-//
-// Until now the fleet watched twelve BANK offers pages and not one
-// loyalty-programme promo page, which is where transfer bonuses, points
-// sales, double-miles runs and status offers are actually announced. The
-// desks were learning about them from aggregators they cannot cite.
-//
-// Every URL below was scraped through Firecrawl on 23 September 2026 and
-// carried live, dated promotions. They are INDEX pages on purpose: an
-// individual offer page expires and 404s; the index is where the next one
-// appears. The candidates that failed are recorded here so they are not
-// re-added on a guess:
-//
-//   marriott.com/loyalty/promotionCentral.mi  redirects to a SIGN-IN page.
-//     A monitor there diffs a login form forever. offers.mi is public.
-//   all.accor.com/…/promotions-offers.html    a noindex shell that renders
-//     no offers to a scraper. Accor's MEAPAC promos exist only as
-//     individual pages; no index found.
-//   Qatar Privilege Club                      map returned no offers index.
-//
-// Weekly, not daily: a promotion runs for weeks, so a daily read buys
-// nothing but cost. This monitor is alert-only and routes to the news
-// desks (NEWS in _routing.mjs) — nothing it finds can reach cards.json.
-const PROMO_PAGES = [
-  "https://www.emirates.com/ae/english/special-offers/", // Skywards bonus-miles offers live here
-  "https://www.etihad.com/en/etihadguest/programme-offers",
-  "https://www.marriott.com/offers.mi",
-  "https://www.hilton.com/en/offers",
-  "https://www.ihg.com/content/us/en/offers",
-  "https://world.hyatt.com/content/gp/en/offers.html",
-];
-
-// Second-tier newsrooms, weekly — added 23 September 2026. Low-volume
-// issuers whose news is rarely same-day urgent; a daily read would cost
-// six times as much for the same stories a few days sooner.
-//
-// Verified the same day. Two rejections worth knowing, because both
-// passed a naive check:
-//
-//   airarabia.com/en/news and saudia.com/about-saudia/media-center both
-//     answer HTTP 200 with a "404 / Not Found" page body — soft 404s. The
-//     feed probe (discover-feeds.mjs) reported them as reachable on the
-//     22nd. Status code alone cannot tell a real page from an error page.
-//   saudia.com media centre and news pages render only site navigation to
-//     a scraper; the release list is client-side JavaScript. A monitor
-//     would watch an unchanging menu. Saudia is not covered.
-const TIER2_PRESS_PAGES = [
-  "https://press.airarabia.com/", // Sharjah carrier; Presspage newsroom, feed blocked
-  "https://www.ihgplc.com/en/news-and-media",
-];
 
 // readCardUrls now lives in ./_routing.mjs so poll.mjs can compare what
 // this script would provision against what the live monitors actually

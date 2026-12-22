@@ -223,6 +223,34 @@ test("unsupported cron/timezones are explicit; no guessed timing grace is added"
   );
 });
 
+test("compare counts against distinct live URLs; never infer a baseline from zero changes", () => {
+  const definition = {
+    schedule: { cron: "0 14 * * 1,3,5", timezone: "UTC" },
+    targets: [
+      { urls: ["https://example.com/a", "https://example.com/b"] },
+      { urls: ["https://example.com/b"] },
+    ],
+  };
+  const freshness = (summary: object) => collectionFreshness(
+    definition,
+    [{ ...summaries(1)[0], scheduledFor: "2026-11-06 14:00:00+00", summary }],
+    "2026-11-08T15:00:00Z",
+  );
+  const baseline = freshness({ totalPages: "2", new: "2", changed: "0", error: "0" });
+  assert.equal(baseline.state, "current-baseline");
+  assert.equal(baseline.targetCount, 2);
+  assert.equal(baseline.reportedPages, 2);
+  const short = freshness({ totalPages: 1, new: 1 });
+  assert.equal(short.state, "short-coverage");
+  assert.match(short.reason, /no comparison/);
+  assert.equal(freshness({ totalPages: 2, changed: 0 }).state, "current-complete");
+  assert.equal(freshness({ totalPages: 2, same: 1, new: 1 }).state, "current-complete");
+  assert.equal(freshness({ totalPages: 2, changed: 1, new: 1 }).state, "current-complete");
+  for (const totalPages of [true, "", "2x", -1, 1.5, null, 0]) {
+    assert.equal(freshness({ totalPages, new: totalPages }).state, "failed");
+  }
+});
+
 test("freshness distinguishes current collection, in-progress, failed, missed and unverifiable", () => {
   const definition = {
     schedule: { cron: "0 14 * * 1,3,5", timezone: "UTC" },

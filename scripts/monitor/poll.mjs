@@ -45,6 +45,8 @@ import {
   AUTO_SCRAPE,
   NEWS,
   PRESS_PAGES,
+  PROMO_PAGES,
+  TIER2_PRESS_PAGES,
   SALARY_TRANSFER,
   OFFERS_REGISTRY,
   SALARY_TRANSFER_REGISTRY,
@@ -58,6 +60,7 @@ import {
   collectionFreshness,
   IN_PROGRESS_CHECK_STATUSES,
   isSuccessfulCollection,
+  liveTargetCount,
   newestFirst,
   coverageGapsFor,
   readCardUrls,
@@ -144,7 +147,7 @@ let creditsThisPoll = 0;
 
 /**
  * What each monitor is supposed to be watching, from the same files
- * setup.mjs provisions from. Include the eight primary press indexes:
+ * setup.mjs provisions from. Include all newsroom and programme indexes:
  * even a successful collection can miss a moved press room.
  */
 function expectedUrls() {
@@ -153,6 +156,8 @@ function expectedUrls() {
     "fee-docs": kfs,
     "product-pages": product,
     "press-rooms": PRESS_PAGES,
+    "press-rooms-weekly": TIER2_PRESS_PAGES,
+    "programme-offers": PROMO_PAGES,
     offers: readRegistryUrls(OFFERS_REGISTRY),
     "salary-transfer": readRegistryUrls(SALARY_TRANSFER_REGISTRY),
   };
@@ -250,11 +255,11 @@ try {
         }
         const missing = unwatchedUrls(EXPECTED[key] ?? [], definition);
         if (missing.length) {
-          // Missing press targets are an operational alert, not a card
+          // Missing news targets are an operational alert, not a card
           // change. Name them in the health report without a second issue.
-          const press = key === "press-rooms";
+          const news = NEWS.has(key);
           const detail = `${missing.join(", ")}. Review the provisioning gap; do not change targets or spend without approval.`;
-          if (!press) {
+          if (!news) {
             coverageWarnings.push({
               monitor: key,
               checkId: "(monitor definition)",
@@ -266,13 +271,14 @@ try {
           fault(
             key,
             "unwatched",
-            `${missing.length} expected URL(s) are absent from the live definition${press ? ": " + detail : "."}`,
+            `${missing.length} expected URL(s) are absent from the live definition${news ? ": " + detail : "."}`,
           );
           console.error(
             `[${key}] ${missing.length} unwatched URL(s) — setup.mjs is due`,
           );
         }
       } catch (e) {
+        definition = null;
         fault(key, "definition_read_failed", String(e).slice(0, 140));
         monitorComplete = false;
       }
@@ -342,7 +348,15 @@ try {
           scheduledFor: checks[0].scheduledFor ?? checks[0].createdAt ?? null,
         }
       : null;
-    const successful = checks.find(isSuccessfulCollection);
+    // A new baseline is a collection, not a comparison. A short result
+    // must not overwrite the last full receipt, even when it resurfaces
+    // behind a later skip. Preserve prior saved history and usable diffs.
+    const targetCount = liveTargetCount(definition);
+    // A missing or empty definition cannot establish the denominator.
+    const successful = targetCount > 0 && checks.find(
+      (check) =>
+        isSuccessfulCollection(check) && check.summary.totalPages >= targetCount,
+    );
     if (successful) {
       const previous = state.latestSuccessfulChecks[key];
       if (!previous || newestFirst(successful, previous) < 0) {
@@ -365,7 +379,7 @@ try {
       fault(
         key,
         "no_successful_collection",
-        "No completed, non-empty, error-free collection is visible in the inspected history or acknowledged state.",
+        "No completed, error-free collection meeting the current target count is visible in the inspected history or acknowledged state.",
       );
     const latest = checks[0];
     if (latest?.status === "partial" || latest?.summary?.error > 0) {
