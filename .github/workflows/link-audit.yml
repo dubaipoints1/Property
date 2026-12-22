@@ -14,17 +14,15 @@
 #     `unverifiable / egress-blocked`. GitHub-hosted runners have
 #     ordinary egress, so this is the only channel that produces a real
 #     answer.
-#   - flakiness. Bot walls, CDN challenges and 5xx blips are third-party
-#     weather; none of it should ever redden a PR about a typo. The
-#     sweep classifies those as `unverifiable`, never `broken`, and even
-#     a genuine broken link is an editorial task, not a build failure.
+#   - flakiness. Challenges and access restrictions are unverifiable.
+#     Other HTTP errors go to editors for review, not to PR validation.
 #
 # What this workflow never does: write to the repo. Output goes to the
 # run artifact (audit-output/links/, gitignored in the tree), the step
 # summary, and — on the cron only — a GitHub issue for the desks, which
-# is commented on rather than duplicated while it stays open. There is
-# no automation-state commit here because there is no state: every run
-# re-derives the list from dist/. An incomplete run preserves its report
+# gets a new comment only on a material change. A signature in the bot's
+# last notice is the baseline; every run still checks the current build.
+# An incomplete run preserves its report
 # but fails the health check, so it can never read as clean. Manual
 # dispatch with `strict: true` also fails on completed broken results.
 #
@@ -37,7 +35,7 @@ on:
   workflow_dispatch:
     inputs:
       strict:
-        description: "Fail the run when any external link is broken"
+        description: "Fail on external HTTP errors requiring review (incomplete coverage always fails)"
         type: boolean
         default: false
   schedule:
@@ -99,7 +97,9 @@ jobs:
           set +e
           # 22 minutes of probes, with 2 minutes left in the step to write
           # reports and room inside the overall job to summarise and upload.
-          node scripts/ci/check-external-links.mjs --dist dist --out audit-output/links --budget-ms 1320000
+          # Size probes per host for 16 minutes of work; the 22-minute
+          # hard stop still emits the report and fails unfinished coverage.
+          node scripts/ci/check-external-links.mjs --dist dist --out audit-output/links --budget-ms 1320000 --host-target-ms 960000
           code=$?
           echo "exit=$code" >> "$GITHUB_OUTPUT"
           echo "external sweep exit: $code"
@@ -123,9 +123,12 @@ jobs:
           incomplete=unknown
           if [ -s "$json" ] && [ -s "$md" ]; then
             if fields=$(node -e '
-              const {meta} = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"));
+              const {meta, links, schemaVersion} = JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8"));
               const {checked, total, broken, incomplete} = meta.counts;
-              if (![checked, total, broken, incomplete].every(n => Number.isInteger(n) && n >= 0) ||
+              if (schemaVersion !== 2 || !Array.isArray(links) || !total || total !== links.length ||
+                links.filter(l => l.state === "incomplete").length !== incomplete ||
+                links.filter(l => l.state === "client-error" || l.state === "server-error").length !== broken ||
+                ![checked, total, broken, incomplete].every(n => Number.isInteger(n) && n >= 0) ||
                 checked + incomplete !== total || broken > checked || meta.complete !== (incomplete === 0)) process.exit(1);
               console.log(checked, total, broken, incomplete, meta.complete);
             ' "$json"); then
@@ -136,7 +139,7 @@ jobs:
           {
             echo "## Link audit"
             echo
-            echo "- external sweep exit: ${EXTERNAL_EXIT:-not recorded} · coverage: $checked/$total completed · unfinished: $incomplete · broken: $broken"
+            echo "- external sweep exit: ${EXTERNAL_EXIT:-not recorded} · coverage: $checked/$total completed · unfinished: $incomplete · HTTP errors to review: $broken"
             echo "- fragment sweep exit: ${FRAGMENT_EXIT:-not recorded}"
             echo
           } >> "$GITHUB_STEP_SUMMARY"
@@ -164,40 +167,13 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
 
-      # Cron only: manual dispatches are someone watching the run. Same
-      # idempotent pattern as news-expiry.yml — one open issue per marker,
-      # commented on while open, label optional.
-      - name: Open issue for the desks
-        if: github.event_name == 'schedule' && steps.summary.outputs.report == 'true' && steps.summary.outputs.broken != '0'
+      # Check even a clear report so recovery is visible once. Manual runs
+      # never touch issues. Every weekly report remains available above.
+      - name: Notify desks on material changes
+        if: github.event_name == 'schedule' && steps.summary.outputs.report == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          BROKEN: ${{ steps.summary.outputs.broken }}
-          COMPLETE: ${{ steps.summary.outputs.complete }}
-          COVERAGE: ${{ steps.summary.outputs.coverage }}
-        run: |
-          md=audit-output/links/external-links.md
-          title="Link audit: $BROKEN broken external link(s) ($(date -u +%Y-%m-%d))"
-          existing=$(gh issue list --state open --search "Link audit: in:title" --json number --jq '.[0].number // empty')
-          {
-            echo "The weekly audit found **$BROKEN** external link failure(s) among completed checks ($COVERAGE)."
-            if [ "$COMPLETE" != true ]; then
-              echo "**Coverage is incomplete.** Links that did not finish are listed in the artifact, not counted as broken."
-            fi
-            echo
-            echo "Run: $RUN_URL (artifact \`link-audit-${{ github.run_number }}\` has the full JSON + markdown)."
-            echo
-            # Only the Broken section — all other outcomes are in the artifact.
-            awk '/^## /{p=($0 ~ /^## Broken/)} p' "$md"
-            echo
-            echo "Owner: the section editor whose page cites the URL (first source column). Find the moved page and update the \`sourceUrl\` / prose, or archive the claim — a dead source voids the figure it supports. Bot walls and rate limits are listed as *unverifiable* in the artifact, not here; they need a human with a browser, not a fix."
-          } > issue-body.md
-          if [ -n "$existing" ]; then
-            gh issue comment "$existing" --body-file issue-body.md
-          else
-            gh issue create --title "$title" --body-file issue-body.md \
-              --label "link-audit" || gh issue create --title "$title" --body-file issue-body.md
-          fi
+        run: node scripts/ci/link-audit-notice.mjs
 
       - name: Enforce audit health
         if: ${{ !cancelled() }}
@@ -222,6 +198,6 @@ jobs:
             exit 1
           fi
           if [ "$STRICT" = true ] && [ "$BROKEN" != 0 ]; then
-            echo "::error::strict mode: $BROKEN broken external link(s)"
+            echo "::error::strict mode: $BROKEN external HTTP error(s) for review"
             exit 1
           fi
