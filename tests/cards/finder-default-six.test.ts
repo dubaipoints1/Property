@@ -9,7 +9,8 @@ import { cardFinderState, cardJourneyParams } from "../../src/lib/readerJourneyS
 import { eligibleForSalaryFilter } from "../../src/lib/cardSelection";
 import { finderEligibilityPrompt, finderReferenceMinimum } from "../../src/scripts/cardFinder.mjs";
 import { finderSalaryPins } from "../../src/lib/finderSalaryPins";
-import { parseMinSalary, parseSourceNumber } from "../../scripts/scrape/_lib";
+import { adcbQualificationSource, adcbRoutePins } from "../../src/lib/adcbQualification";
+import { parseMinSalary, parseSourceAED, parseSourceNumber } from "../../scripts/scrape/_lib";
 import { cardFeeNeedsReview, compareKnownAnnualFees } from "../../src/lib/cardFeeProvenance";
 
 /**
@@ -118,6 +119,8 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
   const compare = { href: "", hidden: false, textContent: "" };
   const count = { textContent: "" };
   const refs = cards.filter(c => c.referenceMinimum).map(c => ({ hidden: true, dataset: {referenceCard:c.slug} }));
+  const routes = fixtures.filter(adcbQualificationSource).map(c => ({ hidden: true, dataset: { alternativeCard: c.slug } }));
+  const alternatives = { hidden: true, open: false, querySelectorAll: () => routes };
   const refCount = { textContent: "" };
   const reference = { hidden: true, open: false, querySelector: () => refCount, querySelectorAll: () => refs };
   const more = { hidden: true, textContent: "", click: () => {}, addEventListener(name: string, callback: () => void) { if (name === "click") this.click = callback; } };
@@ -137,6 +140,7 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
     "finder-grid": grid,
     "finder-count": count,
     "finder-reference": reference,
+    "finder-alternatives": alternatives,
     "finder-load-more": more,
     "finder-mode": {},
     "finder-empty": {},
@@ -155,8 +159,80 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
     HTMLDetailsElement: class {},
   });
   return { cards, get tiles() { return tiles.filter((tile) => !tile.hidden); }, compare, count, more, focused: () => focused,
+    alternatives, visibleRoutes: () => routes.filter(r => !r.hidden).map(r => r.dataset.alternativeCard),
     reference, refCount, visibleRefs: () => refs.filter(r => !r.hidden).map(r => r.dataset.referenceCard) };
 }
+
+test("ADCB route links require exact product pins and the existing conditional eligibility note", () => {
+  const reviewed = getActiveCards().filter(adcbQualificationSource);
+  assert.equal(reviewed.length, 10);
+  assert.ok(SOURCE.includes("<summary>Cards with a credit-limit route</summary>"));
+  assert.deepEqual(reviewed.map(c => c.slug).sort(), Object.keys(adcbRoutePins).sort());
+  assert.ok(!adcbQualificationSource({ ...getCardData("adcb-betaqti")!, slug: "adcb-betaqti" }), "Emirati-specific route not in this list");
+  assert.match(SOURCE, /data-alternative-card=\{card.slug\}[\s\S]*?\/cards\/\$\{card.slug\}\/#review-eligibility/);
+  const notes = readFileSync("src/components/cards/CardDataIssues.astro", "utf8");
+  assert.match(notes, /field === "eligibility" \? alternativeSource/);
+  assert.match(notes, /id=\{route \? "review-eligibility" : undefined\} tabindex=\{route \? -1 : undefined\}/);
+  const urls = new Set<string>();
+  for (const card of reviewed) {
+    const pin = adcbRoutePins[card.slug]!;
+    assert.match(pin.sourceUrl, /^https:\/\/www\.adcb\.com\/en\/personal\/cards\/credit-cards\//);
+    assert.ok(pin.line > 0 && Number.isInteger(pin.line));
+    assert.equal(adcbQualificationSource(card), pin.sourceUrl);
+    urls.add(pin.sourceUrl);
+    const pair = pin.rawText.match(/salary of\s+(AED\s*[\d,]+) or be eligible for a credit limit of at least\s+(AED\s*[\d,]+)$/);
+    const note = card._dataIssues!.eligibility.match(/salary route of (AED [\d,]+) OR eligibility for a credit limit of at least (AED [\d,]+)\./);
+    assert.ok(pair && note);
+    assert.equal(parseMinSalary(pin.rawText), card.eligibility.minSalary);
+    for (const pos of [1, 2]) {
+      const amount = parseSourceAED(pair[pos]);
+      assert.ok(amount && amount > 0);
+      assert.equal(amount, parseSourceAED(note[pos]));
+    }
+    assert.equal(finderReferenceMinimum(card), undefined);
+    assert.equal(eligibleForSalaryFilter(card._provenance, card.eligibility.minSalary), false);
+    const article = readFileSync(`src/content/cards/${card.slug}.mdx`, "utf8");
+    assert.equal(article.match(/<CardDataIssues /g)?.length, 1);
+    assert.ok(article.includes(`<CardDataIssues card="${card.slug}"`));
+    assert.doesNotMatch(article, /id="review-eligibility"/);
+    for (const change of [
+      { slug: "adcb-new" }, { name: "Changed" }, { sources: [] }, { _dataIssues: {} },
+      { _provenance: { ...card._provenance, sources: "needs-review" as const } },
+      { _provenance: { ...card._provenance, eligibility: "editor-confirmed" as const } },
+      { eligibility: { ...card.eligibility, minSalary: card.eligibility.minSalary! + 1 } },
+      { eligibility: { ...card.eligibility, nationalities: "restricted" } },
+      { eligibility: { ...card.eligibility, invitationOnly: true } },
+      { applicationAvailability: "unconfirmed" as const }, { discontinuedForNewApplicants: "2026-12-22" },
+    ]) assert.equal(adcbQualificationSource({ ...card, ...change }), undefined);
+  }
+  assert.equal(urls.size, reviewed.length);
+});
+
+test("ADCB qualification routes respect other filters, never count as salary matches or minimum-only references", () => {
+  const cards = getActiveCards().filter(c => c.bank === "adcb");
+  assert.ok(renderFinder("", cards).alternatives.hidden);
+  assert.ok(renderFinder("?salary=0", cards).alternatives.hidden);
+  assert.ok(renderFinder("?salary=999999&network=Amex", cards).alternatives.hidden);
+  for (const salary of [1, 999999]) {
+    const r = renderFinder("?salary=" + salary, cards);
+    assert.equal(r.alternatives.hidden, false);
+    assert.equal(r.visibleRoutes().length, 10);
+    assert.equal(r.tiles.length, 0);
+    assert.equal(r.count.textContent, "No cards meet your filters");
+    assert.equal(r.compare.hidden, true);
+    assert.deepEqual(r.visibleRefs(), []);
+  }
+  const narrow = renderFinder("?salary=1&prefer=cashback&network=Mastercard&fee=free", cards);
+  assert.deepEqual(narrow.visibleRoutes(), ["adcb-essential-cashback"]);
+  const all = renderFinder("?salary=999999");
+  assert.equal(all.visibleRefs().length, 27);
+  assert.equal(all.visibleRoutes().length, 10);
+  assert.doesNotMatch(all.compare.href, /adcb-/);
+  all.alternatives.open = true;
+  all.more.click();
+  assert.ok(all.alternatives.open);
+  assert.ok(all.tiles.every(tile => !all.visibleRoutes().includes(tile.slug)));
+});
 
 test("Finder replays every reference against its exact product text, never as a salary match", () => {
   const active = getActiveCards();

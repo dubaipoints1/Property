@@ -19,6 +19,7 @@ import UtilityPageHead from "~/components/UtilityPageHead.astro";
 import Disclaimer from "~/components/Disclaimer.astro";
 import BankOffers from "~/components/deals/BankOffers.astro";
 import { finderEvidence } from "~/lib/finderEvidence";
+import { adcbQualificationSource } from "~/lib/adcbQualification";
 import { cardsWithRate } from "~/lib/interestPayoff";
 import NextSteps from "~/components/cards/NextSteps.astro";
 import CardJourney from "~/components/cards/CardJourney.astro";
@@ -226,6 +227,7 @@ const relatedCards = activeCards
   .map(({ c }) => c);
 const compareHref = slug ? `/cards/compare/?cards=${[slug, ...relatedCards.slice(0, 2).map((c) => c.slug)].join(",")}` : "/cards/compare/";
 const cardData = slug ? getCardData(slug) : undefined;
+const hasAlternativeRoute = !!slug && !!cardData && !!adcbQualificationSource({ ...cardData, slug });
 // These reviewed pages have a direct target on their existing eligibility text.
 const showDecisionLinks = slug === "liv-cashback" || slug === "citi-cashback" || slug === "emirates-nbd-skywards-signature";
 const joiningFeeSummary = slug === "emirates-nbd-skywards-signature" && cardData
@@ -376,9 +378,10 @@ const schema = {
           {(recurringFee.qual || vatQualifier) && <dd class="detail">{[recurringFee.qual, vatQualifier].filter(Boolean).join(" · ")}</dd>}
         </div>
         <div>
-          <dt>{publishedIncome === undefined ? "Minimum monthly salary" : incomeLabel}</dt>
+          <dt>{hasAlternativeRoute ? "Eligibility" : publishedIncome === undefined ? "Minimum monthly salary" : incomeLabel}</dt>
           <dd class={publishedIncome === undefined && eligibilityProvenance === "needs-review" ? "is-unverified" : ""}>
-            {publishedIncome !== undefined ? formatAED(publishedIncome)
+            {hasAlternativeRoute ? <a class="dp-card-eligibility-link" href="#review-eligibility">See both routes</a>
+              : publishedIncome !== undefined ? formatAED(publishedIncome)
               : eligibilityProvenance === "needs-review"
               ? "Pending"
               : invitationOnly
@@ -390,6 +393,7 @@ const schema = {
               : minSalary === null ? "Pending" : formatAED(minSalary)}
           </dd>
           {publishedIncome !== undefined && <dd class="detail">Other eligibility conditions pending</dd>}
+          {hasAlternativeRoute && <dd class="detail">Other conditions unconfirmed</dd>}
           {(slug === "emirates-nbd-marriott-bonvoy-world" || slug === "emirates-nbd-voyager-world") &&
             <dd class="detail">The bank’s page and image text give different minimums. Confirm the salary requirement before applying.</dd>}
           {showDecisionLinks && <dd class="detail"><a class="dp-card-eligibility-link" href="#review-eligibility">See eligibility details</a></dd>}
@@ -713,6 +717,10 @@ const schema = {
   }
   .dp-card-summary-art img { display: block; inline-size: 100%; block-size: 100%; object-fit: contain; }
   .dp-card-review-sources { scroll-margin-block-start: calc(var(--dp-sticky-header-height, 81px) + 16px); }
+  .dp-cr-body :global(li#review-eligibility:target) {
+    outline: 2px solid var(--green);
+    outline-offset: 4px;
+  }
   .dp-cr-body :global(:is(#adib-smiles-fx-terms, #adib-smiles-welcome-terms, #review-eligibility, .dp-dated-offer-heading)) {
     scroll-margin-block-start: calc(var(--dp-sticky-header-height, 92px) + 16px);
   }

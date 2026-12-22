@@ -16,6 +16,7 @@ import BaseLayout from "~/layouts/BaseLayout.astro";
 import { getEntry } from "astro:content";
 import { getActiveCards } from "~/lib/cardsData";
 import { finderEvidence } from "~/lib/finderEvidence";
+import { adcbQualificationSource } from "~/lib/adcbQualification";
 import { finderEligibilityPrompt, finderReferenceMinimum } from "~/scripts/cardFinder.mjs";
 import FinderCard from "~/components/cards/FinderCard.astro";
 import CardJourney from "~/components/cards/CardJourney.astro";
@@ -75,6 +76,8 @@ const cardIndex = cardsWithBanks.map(({ card, evidence, eligibilityPrompt }) => 
 }));
 const salaryCoverage = cardIndex.filter(card => card.eligibleForSalaryFilter).length;
 const references = cardIndex.filter(card => card.referenceMinimum !== undefined && !card.eligibleForSalaryFilter)
+  .sort((a, b) => a.name.localeCompare(b.name, "en"));
+const alternativeRoutes = allCards.filter(adcbQualificationSource)
   .sort((a, b) => a.name.localeCompare(b.name, "en"));
 
 const SPEND_OPTIONS: Array<{ value: string; label: string }> = [
@@ -376,6 +379,18 @@ const lastRefreshed = new Date(
           </li>)}
         </ul>
       </details>
+
+      {alternativeRoutes.length > 0 && (
+        <details class="dp-finder-coverage dp-finder-reference" id="finder-alternatives" hidden>
+          <summary>Cards with a credit-limit route</summary>
+          <p>These aren’t salary matches. Abu Dhabi Commercial Bank (ADCB) lists a minimum salary <strong>or</strong> eligibility for a particular credit limit. A limit on another card doesn’t prove you qualify. Open a review to see both routes and what still needs confirming.</p>
+          <ul role="list">
+            {alternativeRoutes.map(card => <li data-alternative-card={card.slug} hidden>
+              <a href={`/cards/${card.slug}/#review-eligibility`}>{card.name}</a>
+            </li>)}
+          </ul>
+        </details>
+      )}
 
       <div class="dp-finder-next" id="finder-next">
         <a
