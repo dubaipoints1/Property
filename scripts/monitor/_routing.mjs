@@ -68,6 +68,57 @@ export const PRESS_PAGES = Object.freeze([
   "https://www.bankfab.com/en-ae/about-fab/group/in-the-media",
 ]);
 
+// Loyalty-programme promotion indexes — added 23 September 2026.
+//
+// Until now the fleet watched twelve BANK offers pages and not one
+// loyalty-programme promo page, which is where transfer bonuses, points
+// sales, double-miles runs and status offers are actually announced. The
+// desks were learning about them from aggregators they cannot cite.
+//
+// Every URL below was scraped through Firecrawl on 23 September 2026 and
+// carried live, dated promotions. They are INDEX pages on purpose: an
+// individual offer page expires and 404s; the index is where the next one
+// appears. The candidates that failed are recorded here so they are not
+// re-added on a guess:
+//
+//   marriott.com/loyalty/promotionCentral.mi  redirects to a SIGN-IN page.
+//     A monitor there diffs a login form forever. offers.mi is public.
+//   all.accor.com/…/promotions-offers.html    a noindex shell that renders
+//     no offers to a scraper. Accor's MEAPAC promos exist only as
+//     individual pages; no index found.
+//   Qatar Privilege Club                      map returned no offers index.
+//
+// Weekly, not daily: a promotion runs for weeks, so a daily read buys
+// nothing but cost. This monitor is alert-only and routes to the news
+// desks (NEWS in _routing.mjs) — nothing it finds can reach cards.json.
+export const PROMO_PAGES = Object.freeze([
+  "https://www.emirates.com/ae/english/special-offers/", // Skywards bonus-miles offers live here
+  "https://www.etihad.com/en/etihadguest/programme-offers",
+  "https://www.marriott.com/offers.mi",
+  "https://www.hilton.com/en/offers",
+  "https://www.ihg.com/content/us/en/offers",
+  "https://world.hyatt.com/content/gp/en/offers.html",
+]);
+
+// Second-tier newsrooms, weekly — added 23 September 2026. Low-volume
+// issuers whose news is rarely same-day urgent; a daily read would cost
+// six times as much for the same stories a few days sooner.
+//
+// Verified the same day. Two rejections worth knowing, because both
+// passed a naive check:
+//
+//   airarabia.com/en/news and saudia.com/about-saudia/media-center both
+//     answer HTTP 200 with a "404 / Not Found" page body — soft 404s. The
+//     feed probe (discover-feeds.mjs) reported them as reachable on the
+//     22nd. Status code alone cannot tell a real page from an error page.
+//   saudia.com media centre and news pages render only site navigation to
+//     a scraper; the release list is client-side JavaScript. A monitor
+//     would watch an unchanging menu. Saudia is not covered.
+export const TIER2_PRESS_PAGES = Object.freeze([
+  "https://press.airarabia.com/", // Sharjah carrier; Presspage newsroom, feed blocked
+  "https://www.ihgplc.com/en/news-and-media",
+]);
+
 /** Monitors routed to the salary-transfer digest rather than the card one. */
 export const SALARY_TRANSFER = new Set(["salary-transfer"]);
 
@@ -339,6 +390,13 @@ export function latestDueSlot(schedule, asOf) {
   throw new Error("No due slot within supported one-year inspection");
 }
 
+// Accept non-negative integers and decimal strings, not truthy values.
+// No changes alone is not evidence of a baseline.
+function pageCount(value) {
+  if (typeof value === "string" && /^\d+$/.test(value)) value = Number(value);
+  return Number.isSafeInteger(value) && value >= 0 ? value : null;
+}
+
 /** Collection freshness only; never field verification or a new timing SLA. */
 export function collectionFreshness(definition, checks, asOf) {
   const base = {
@@ -382,13 +440,40 @@ export function collectionFreshness(definition, checks, asOf) {
         state: "in-progress",
         reason: "The current scheduled check has not finished collecting",
       };
-    if (isSuccessfulCollection(latest))
+    if (isSuccessfulCollection(latest)) {
+      const summary = latest.summary;
+      const reportedPages = pageCount(summary.totalPages);
+      const targetCount = liveTargetCount(definition);
+      // Compare only the current slot with the current definition. Matching
+      // counts are not proof of URL identity; unwatchedUrls checks that drift.
+      const baseline = pageCount(summary.new) === reportedPages &&
+        ["same", "changed", "removed"].every(
+          (key) => summary[key] == null || pageCount(summary[key]) === 0,
+        );
+      const counts = { reportedPages, targetCount };
+      if (reportedPages < targetCount)
+        return {
+          ...base,
+          ...counts,
+          state: "short-coverage",
+          reason: `Check reports ${reportedPages} page(s) against ${targetCount} distinct live URLs. Full coverage is unconfirmed.` +
+            (baseline ? " All reported pages are new; no comparison yet." : ""),
+        };
+      if (baseline)
+        return {
+          ...base,
+          ...counts,
+          state: "current-baseline",
+          reason: "All pages are new. Collection succeeded, but there is no comparison yet. Confirm overlap on a later check.",
+        };
       return {
         ...base,
+        ...counts,
         state: "current-complete",
         reason:
-          "A completed non-empty error-free check covers the latest due slot; not whole-card verification",
+          "A completed non-empty error-free check covers the latest due slot; not proof of comparison or whole-card verification",
       };
+    }
     return {
       ...base,
       state: "failed",
@@ -413,8 +498,8 @@ export const IN_PROGRESS_CHECK_STATUSES = new Set([
 export function isSuccessfulCollection(check) {
   return (
     check?.status === "completed" &&
-    check?.summary?.totalPages > 0 &&
-    (check?.summary?.error ?? 0) === 0
+    pageCount(check?.summary?.totalPages) > 0 &&
+    pageCount(check?.summary?.error ?? 0) === 0
   );
 }
 
@@ -518,6 +603,13 @@ export function readCardUrls(banksDir = "scripts/scrape/banks") {
 /** URLs a live monitor definition is actually watching. */
 export function liveMonitorUrls(definition) {
   return (definition?.targets ?? []).flatMap((t) => t.urls ?? []);
+}
+
+export function liveTargetCount(definition) {
+  const urls = liveMonitorUrls(definition).filter(
+    (url) => typeof url === "string" && url.trim(),
+  );
+  return new Set(urls).size;
 }
 
 /**

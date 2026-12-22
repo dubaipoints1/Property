@@ -16,7 +16,7 @@ import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
-import { PRESS_PAGES } from "../../scripts/monitor/_routing.mjs";
+import { PRESS_PAGES, PROMO_PAGES, TIER2_PRESS_PAGES } from "../../scripts/monitor/_routing.mjs";
 
 const run = promisify(execFile);
 const REPO = path.resolve(
@@ -70,6 +70,8 @@ type Options = {
   nextHint?: string;
   schedule?: unknown;
   targets?: string[];
+  malformedTarget?: boolean;
+  savedFullReceipt?: boolean;
 };
 
 async function poll(
@@ -153,7 +155,7 @@ async function poll(
         JSON.stringify({
           data: {
             status: "active",
-            targets: [{ urls: options.targets ?? [SOURCE] }],
+            targets: options.malformedTarget ? [null] : [{ urls: options.targets ?? [SOURCE] }],
             schedule: options.schedule ?? {
               cron: monitor === "product-pages" ? "0 9 1,15 * *" : "0 12 * * *",
               timezone: "UTC",
@@ -177,6 +179,9 @@ async function poll(
       ...(options.config === "corrupt-second" ? { "fee-docs": "invalid" } : {}),
     },
     baselined: { [monitor]: true },
+    ...(options.savedFullReceipt ? { latestSuccessfulChecks: {
+      [monitor]: { id: GOOD.id, status: GOOD.status, scheduledFor: GOOD.scheduledFor, totalPages: GOOD.summary.totalPages },
+    } } : {}),
     lastPolled: "2026-11-01T00:00:00.000Z",
     creditsReported: {},
   });
@@ -403,6 +408,7 @@ test("list/definition failures retain useful findings without acknowledgement or
     { failList: "completed" },
     { failList: "unfiltered" },
     { failDefinition: true },
+    { malformedTarget: true },
   ]) {
     const result = await poll(options);
     assert.equal(result.code, 1);
@@ -525,6 +531,90 @@ test("press coverage compares real targets; manual links never clear a skip or t
   for (const url of PRESS_PAGES) assert.ok(report.includes("<" + url + ">"));
   assert.ok(skipped.calls.every(req => req.startsWith("GET ")));
   assert.equal(skipped.output.banks, "");
+});
+
+test("weekly press and programme target drift reaches health only, without extra requests", async () => {
+  assert.equal(new Set(PROMO_PAGES).size, 6);
+  assert.equal(new Set(TIER2_PRESS_PAGES).size, 2);
+  for (const [monitor, urls] of [
+    ["press-rooms-weekly", TIER2_PRESS_PAGES],
+    ["programme-offers", PROMO_PAGES],
+  ] as const) {
+    const checks = [{
+      ...GOOD, scheduledFor: "2026-11-08 12:00:00+00",
+      summary: { totalPages: urls.length, same: urls.length, changed: 0, error: 0 },
+    }];
+    const healthy = await poll({ monitor, targets: [...urls], checks });
+    assert.equal(healthy.code, 0);
+    const drift = await poll({
+      monitor, targets: [...urls.slice(1), "https://example.com/old"], checks,
+    });
+    assert.equal(drift.code, 1);
+    assert.deepEqual(drift.calls, healthy.calls);
+    assert.ok(digest(drift, "monitor-health-").includes(urls[0]));
+    assert.equal(drift.output.news_digest_path, "");
+    assert.equal(drift.output.card_digest_path, "");
+    assert.equal(drift.output.banks, "");
+  }
+});
+
+test("an all-new baseline stays visible until comparison, even after acknowledgement", async () => {
+  const baseline = {
+    ...GOOD,
+    summary: { totalPages: 2, new: 2, same: 0, changed: 0, removed: 0, error: 0 },
+  };
+  const result = await poll({ checks: [baseline] });
+  const observation = result.health.monitors["product-pages"];
+  assert.equal(result.code, 1);
+  assert.equal(observation.collection.state, "current-baseline");
+  assert.equal(observation.newChecks, 0);
+  assert.equal(observation.latestSuccessfulCheck.id, baseline.id);
+  assert.match(digest(result, "monitor-health-"), /no comparison yet/);
+  assert.equal(result.output.card_digest_path, "");
+  assert.equal(result.output.banks, "");
+  assert.equal(result.pending.lastPolled, "2026-11-01T00:00:00.000Z");
+  const comparable = {
+    ...GOOD, id: "overlap", scheduledFor: "2026-11-07 12:00:00+00",
+    summary: { ...baseline.summary, new: 0, same: 2 },
+  };
+  const later = await poll({ checks: [comparable, baseline] });
+  assert.equal(later.code, 0);
+  assert.equal(later.output.health_digest_path, "");
+});
+
+test("short collection preserves the previous receipt and still delivers valid changes", async () => {
+  const targets = [SOURCE, "https://www.adcb.com/other"];
+  const short = {
+    ...GOOD, id: "short", scheduledFor: "2026-11-06 12:00:00+00",
+    summary: { totalPages: 1, changed: 1, error: 0 },
+  };
+  const result = await poll({ targets, checks: [short, GOOD], pages: [PAGES[0]] });
+  assert.equal(result.code, 1);
+  assert.equal(result.health.monitors["product-pages"].collection.state, "short-coverage");
+  assert.match(digest(result, "monitor-health-"), /1 page\(s\) against 2 distinct live URLs/);
+  assert.match(digest(result, "card-change-"), /AED 250/);
+  assert.equal(result.output.banks, "adcb");
+  assert.ok(result.pending.seenChecks["product-pages"].includes(short.id));
+  assert.equal(result.pending.latestSuccessfulChecks["product-pages"].id, GOOD.id);
+  const skipped = {
+    id: "skip", status: "skipped_no_credits", scheduledFor: "2026-11-07 12:00:00+00",
+  };
+  const later = await poll({ targets, checks: [skipped, short, GOOD], seen: [GOOD.id, short.id] });
+  assert.equal(later.pending.latestSuccessfulChecks["product-pages"].id, GOOD.id);
+  assert.equal(later.health.monitors["product-pages"].collection.state, "failed");
+});
+
+test("an unknown or empty target set cannot replace a saved full receipt", async () => {
+  const short = {
+    ...GOOD, id: "short", scheduledFor: "2026-11-06 12:00:00+00",
+    summary: { totalPages: 1, changed: 0, error: 0 },
+  };
+  for (const option of [{ failDefinition: true }, { targets: [] }, { malformedTarget: true }]) {
+    const result = await poll({ ...option, checks: [short], savedFullReceipt: true });
+    assert.equal(result.code, 1);
+    assert.equal(result.pending.latestSuccessfulChecks["product-pages"].id, GOOD.id);
+    assert.equal(result.health.monitors["product-pages"].latestSuccessfulCheck.id, GOOD.id);
+  }
 });
 
 test("unwatched card products still reach the card desk and monitor health", async () => {

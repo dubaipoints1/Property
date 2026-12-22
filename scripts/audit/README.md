@@ -37,13 +37,28 @@ gitignored `audit-output/`; curated JSON for a filed audit is copied by hand to
 | `npm run audit:lighthouse` | Lighthouse 13 (mobile + desktop) over `scripts/audit/routes.sample.json`; `scores.md` + raw LHR per route; `--assert` enforces the Technical Lead budget (mobile ≥ 95, above-fold ≤ 200 KB). | `--routes /`, `--presets mobile`, `--runs 3`, `--html` |
 | `npm run audit:links:fragments` | `#anchor` hrefs resolve to an `id` on the target page; root-relative `<form action>` targets exist; warns on GET search forms that post to `/`. | `-- --json audit-output/links/fragments.json` |
 | `npm run audit:static` | `public/_redirects` validity (missing targets, chains, loops, shadowed pages), `public/_headers` presence + lint against the recommended baseline (printed as a recommendation only), sitemap vs `dist/` diff, robots.txt. | `-- --strict` |
-| `npm run audit:links:external` | Every outbound `<a href>` in `dist/` is queued for HEAD/GET with per-host limits and bot-wall classification. Unfinished probes are reported separately when the run reaches its budget. **Only meaningful in GitHub Actions** — the web sandbox's egress allowlist turns nearly every host into `unverifiable/egress-blocked`. | `-- --strict`, `--limit`, `--only-host`, `--budget-ms`, `--head-timeout` |
+| `npm run audit:links:external` | Every outbound `<a href>` in `dist/` is queued for HEAD/GET with per-host limits and bot-wall classification. Unfinished probes are reported separately when the run reaches its budget. **Only meaningful in GitHub Actions** — the web sandbox's egress allowlist turns nearly every host into `unverifiable/egress-blocked`. | `-- --strict`, `--limit`, `--only-host`, `--budget-ms`, `--head-timeout`, `--host-target-ms` |
 | `npm run audit:all` | render → lighthouse → fragments → static (local-only set). | |
 
 `.github/workflows/link-audit.yml` runs the external sweep and the fragment
 check on a Monday cron and on manual dispatch, uploads `audit-output/links/`
-as an artifact, and opens or updates one issue when broken links are found. It
-never writes to the repository.
+as an artifact, and never writes site files. Manual runs never notify.
+On the weekly schedule, one bot issue records changes to HTTP findings
+(URL and status), lost coverage (host and <5%, 5–19%, ≥20% bands), or
+whole hosts with at least five unanswered URLs. The first finding creates
+a baseline. An unchanged signature posts nothing. A clear run updates a
+previous alert once, without closing the issue.
+
+External report v2: `broken` counts HTTP errors for review, not proven
+deletions. `reachability` counts network errors and individual timeouts.
+Access restrictions, identifiable maintenance pages and entirely silent
+hosts are unverifiable, not successes. A missing report or incomplete
+coverage still fails the scheduled job. Strict mode also fails on HTTP errors.
+
+The 16-minute target divides probe time between all URLs and their retries
+on each host. Small hosts keep their original windows. This is a sizing
+target, not a deadline: queueing and the minimum meaningful probe duration
+can exceed it. The 22-minute global deadline remains hard. No host is skipped.
 
 ## Reading the output
 

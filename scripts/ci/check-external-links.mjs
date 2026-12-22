@@ -20,15 +20,12 @@
 // whose runners have unrestricted egress, and writes to audit-output/
 // (gitignored) — never to src/, public/ or the repo.
 //
-// Classification is deliberately conservative about the word "broken".
-// A response only counts as broken when the target itself said so
-// (4xx / 5xx) or did not answer a completed probe (timeout / DNS /
-// connection error). Only the 4xx/5xx are confirmed HTTP errors. A
-// 403/429/503 wearing a bot-wall fingerprint (Cloudflare challenge,
-// Akamai "Access Denied", DataDome, Incapsula, Distil) or the sandbox
-// proxy's "Host not in allowlist" is `unverifiable`, not broken: it
-// tells us nothing about whether the page exists, only that a machine
-// was refused. A plain 429 is treated the same way (rate-limited says
+// Keep HTTP errors requiring editorial review separate from timeouts,
+// network failures and access restrictions. A 404 is an observation,
+// not proof that a source has been withdrawn. A 403/429/503 with a
+// challenge fingerprint, or the sandbox proxy's refusal, is
+// `unverifiable`: the audit client couldn't read the page.
+// A plain 429 is treated the same way (rate-limited says
 // nothing about the target). A 2xx that landed on a different site is
 // `redirect-cross-host` — the link works, but an editor should look at
 // where it now goes.
@@ -62,7 +59,7 @@
 //   node scripts/ci/check-external-links.mjs [--dist dist]
 //     [--out audit-output/links] [--concurrency 8] [--per-host 2]
 //     [--host-delay 250] [--head-timeout 5000] [--timeout 15000]
-//     [--retries 1] [--budget-ms 1320000]
+//     [--retries 1] [--budget-ms 1320000] [--host-target-ms 960000]
 //     [--exclude-host a,b] [--only-host h] [--limit n] [--ua "..."]
 //     [--strict]
 // Writes <out>/external-links.json + <out>/external-links.md.
@@ -93,9 +90,10 @@ export const STATE_ORDER = [
   "ok",
 ];
 
-// Both the CLI and the hosted workflow reserve time for two bounded probes
-// per URL on the slowest host (see the dated audit-coverage brief).
+// Leave headroom for other hosts and the report, even if one busy domain
+// stalls every HEAD and GET on both attempts.
 const DEFAULT_BUDGET_MS = 22 * 60 * 1000;
+const DEFAULT_HOST_TARGET_MS = 16 * 60 * 1000;
 
 // ---------------------------------------------------------------------------
 // HTML / URL helpers
@@ -337,6 +335,14 @@ export function classifyResponse(r, { proxied = false } = {}) {
     }
   }
 
+  if (status === 401 || status === 403 || status === 407 || status === 451) {
+    return { state: "unverifiable", detail: `access restricted (HTTP ${status})` };
+  }
+  if (status === 404 && sameSite(r.originalUrl, "singaporeair.com") &&
+      /<title[^>]*>\s*SIA-Maintenance Page\s*<\/title>/i.test(body)) {
+    return { state: "unverifiable", detail: "maintenance page (HTTP 404)" };
+  }
+
   let landed = r.finalUrl || null;
   if (!landed && headers.location && r.originalUrl) {
     try {
@@ -356,9 +362,9 @@ export function classifyResponse(r, { proxied = false } = {}) {
   return { state: "network", detail: `unexpected status ${status}` };
 }
 
-/** Only states where the target itself failed count as broken. */
+/** HTTP errors for review. Transport and access failures remain in the report. */
 export function isBroken(state) {
-  return state === "client-error" || state === "server-error" || state === "timeout" || state === "network";
+  return state === "client-error" || state === "server-error";
 }
 
 // ---------------------------------------------------------------------------
@@ -430,7 +436,7 @@ export class HostScheduler {
 }
 
 const BODY_CAP = 8 * 1024;
-const HEAD_FALLBACK_STATUSES = new Set([403, 404, 405, 501]);
+const HEAD_FALLBACK_STATUSES = new Set([401, 403, 404, 405, 410, 501]);
 
 function describeError(err) {
   const cause = err && typeof err === "object" ? err.cause : undefined;
@@ -558,6 +564,26 @@ export async function fetchWithPolicy(url, {
 
 const RETRYABLE = new Set(["timeout", "network", "server-error"]);
 
+// Target per-host work, not time spent waiting for other hosts. Size the HEAD/GET
+// pair per host before dispatch, including the retry round. Keep the full
+// window on small hosts and never increase concurrency or skip a URL.
+// This target is soft: a meaningful minimum window takes precedence. The
+// global deadline is hard: a delayed/aborted probe is incomplete.
+export function hostProbeLimits(count, {
+  concurrency, perHost, hostDelayMs, hostTargetMs, retries, retryDelayMs, headTimeoutMs, timeoutMs,
+}) {
+  const waves = Math.ceil(count / Math.min(perHost, concurrency)) * (1 + retries);
+  const reserve = retryDelayMs * retries + count * (1 + retries) * hostDelayMs;
+  const pairMs = Math.floor((hostTargetMs - reserve) / waves);
+  // Do not manufacture coverage with millisecond probes for very large
+  // hosts. If the minimum meaningful window won't fit, report any gaps.
+  const scale = Math.min(1, Math.max(6000, pairMs) / (headTimeoutMs + timeoutMs));
+  return {
+    headTimeoutMs: Math.max(1, Math.floor(headTimeoutMs * scale)),
+    timeoutMs: Math.max(1, Math.floor(timeoutMs * scale)),
+  };
+}
+
 /** Round-robin across hosts so a pool never idles behind one host's politeness queue. */
 export function interleaveByHost(links) {
   const byHost = new Map();
@@ -599,6 +625,7 @@ export async function checkExternalLinks(links, opts = {}) {
     timeoutMs = 15000,
     headTimeoutMs = Math.min(timeoutMs, 5000),
     budgetMs = DEFAULT_BUDGET_MS,
+    hostTargetMs = DEFAULT_HOST_TARGET_MS,
     retries = 1,
     retryDelayMs = 2000,
     ua = USER_AGENT,
@@ -616,6 +643,13 @@ export async function checkExternalLinks(links, opts = {}) {
     lastObservation: null,
     result: null,
   }));
+  const limits = new Map();
+  for (const task of tasks) limits.set(task.host, (limits.get(task.host) ?? 0) + 1);
+  for (const [host, count] of limits) {
+    limits.set(host, hostProbeLimits(count, {
+      concurrency, perHost, hostDelayMs, hostTargetMs, retries, retryDelayMs, headTimeoutMs, timeoutMs,
+    }));
+  }
   const queue = [...tasks];
   const running = new Set();
   const controller = new AbortController();
@@ -634,7 +668,7 @@ export async function checkExternalLinks(links, opts = {}) {
 
   const run = async (task) => {
     task.attempts += 1;
-    const raw = await fetchWithPolicy(task.link.url, { timeoutMs, headTimeoutMs, ua, fetchImpl, signal });
+    const raw = await fetchWithPolicy(task.link.url, { ...limits.get(task.host), ua, fetchImpl, signal });
     if (raw.interrupted) return;
     const cls = classifyResponse({ ...raw, originalUrl: task.link.url }, { proxied: egressProxy });
     const verdict = {
@@ -730,8 +764,8 @@ export async function checkExternalLinks(links, opts = {}) {
  * fails DNS or connect (`network`), neither of which this touches. A single
  * timed-out link on a host is still `timeout`, because one link cannot
  * distinguish a tarpit from a stalled page. And one working link on the
- * host keeps every timeout there reported as broken — the host answered us,
- * so its silence on the others means something.
+ * host keeps individual timeouts in the reachability section. Neither
+ * classification represents a confirmed HTTP error.
  */
 export function reclassifyHostWideTimeouts(results) {
   const byHost = new Map();
@@ -747,7 +781,7 @@ export function reclassifyHostWideTimeouts(results) {
   }
   return results.map((r) =>
     r && walled.has(r.host ?? hostOf(r.url) ?? "")
-      ? { ...r, state: "unverifiable", detail: "host-wide timeout (every link on this host went unanswered — likely a bot wall)" }
+      ? { ...r, state: "unverifiable", detail: "host-wide timeout (all selected URLs went unanswered)" }
       : r,
   );
 }
@@ -838,7 +872,7 @@ export function buildReport(results, meta = {}) {
   const incomplete = byState.incomplete ?? 0;
   const internalAbsolute = meta.internalAbsolute ?? { checked: 0, broken: [] };
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     meta: {
       generatedAt: meta.generatedAt ?? new Date().toISOString(),
       commit: meta.commit ?? null,
@@ -854,6 +888,7 @@ export function buildReport(results, meta = {}) {
         attempted: links.filter((l) => l.attempts > 0).length,
         incomplete,
         broken: links.filter((l) => isBroken(l.state)).length,
+        reachability: (byState.timeout ?? 0) + (byState.network ?? 0),
         confirmedHttpErrors: (byState["client-error"] ?? 0) + (byState["server-error"] ?? 0),
         byState,
         internalAbsoluteChecked: internalAbsolute.checked,
@@ -876,10 +911,11 @@ function sourcesCell(l) {
   return more > 0 ? `${shown} +${more} more` : shown || "—";
 }
 
-/** Markdown companion to the JSON: broken → incomplete → unverifiable by host → cross-host → internal-absolute → ok. */
+/** Distinguish HTTP observations from reachability and incomplete coverage. */
 export function renderExternalLinksMd(report) {
   const { meta, links, internalAbsolute } = report;
   const broken = links.filter((l) => isBroken(l.state));
+  const reachability = links.filter((l) => l.state === "timeout" || l.state === "network");
   const incomplete = links.filter((l) => l.state === "incomplete");
   const unverifiable = links.filter((l) => l.state === "unverifiable");
   const redirected = links.filter((l) => l.state === "redirect-cross-host");
@@ -906,17 +942,21 @@ export function renderExternalLinksMd(report) {
     );
   }
 
-  out.push(`## Broken (${broken.length})`, "");
-  if (broken.length) {
-    out.push(`${meta.counts.confirmedHttpErrors} confirmed HTTP error(s); the rest are completed reachability failures, not proof a page has gone.`, "");
-    out.push("| URL | State | Detail | Method | Sources |", "|---|---|---|---|---|");
-    for (const l of broken) {
-      out.push(`| ${mdCell(l.url)} | ${l.state} | ${mdCell(l.detail)} | ${l.method ?? "—"} | ${sourcesCell(l)} |`);
+  for (const [heading, rows, note] of [
+    ["HTTP errors for review", broken, "Verify the destination before editing. An HTTP error alone does not prove the source was removed."],
+    ["Reachability failures", reachability, "Timeouts, TLS, redirects and network errors are not proof of link rot."],
+  ]) {
+    out.push(`## ${heading} (${rows.length})`, "");
+    if (rows.length) {
+      out.push(note, "", "| URL | State | Detail | Method | Sources |", "|---|---|---|---|---|");
+      for (const l of rows) {
+        out.push(`| ${mdCell(l.url)} | ${l.state} | ${mdCell(l.detail)} | ${l.method ?? "—"} | ${sourcesCell(l)} |`);
+      }
+    } else {
+      out.push(incomplete.length ? "_None among completed probes; the audit is incomplete._" : "_None._");
     }
-  } else {
-    out.push(incomplete.length ? "_None among completed probes; the audit is incomplete._" : "_None._");
+    out.push("");
   }
-  out.push("");
 
   if (incomplete.length) {
     out.push(`## Incomplete (${incomplete.length})`, "");
@@ -932,7 +972,7 @@ export function renderExternalLinksMd(report) {
   out.push(`## Unverifiable (${unverifiable.length})`, "");
   if (unverifiable.length) {
     out.push(
-      "Bot walls, rate limits and egress blocks. Not evidence the page is gone — a human with a browser can settle each host in a minute.",
+      "Access restrictions, challenges, maintenance and unanswered hosts need separate verification. These URLs have not passed.",
       "",
     );
     const byHost = new Map();
@@ -1009,6 +1049,7 @@ if (isMain) {
       timeout: { type: "string", default: "15000" },
       retries: { type: "string", default: "1" },
       "budget-ms": { type: "string", default: String(DEFAULT_BUDGET_MS) },
+      "host-target-ms": { type: "string", default: String(DEFAULT_HOST_TARGET_MS) },
       "exclude-host": { type: "string", multiple: true },
       "only-host": { type: "string" },
       limit: { type: "string" },
@@ -1035,6 +1076,7 @@ if (isMain) {
     timeoutMs: Math.max(1, num("timeout", 15000)),
     headTimeoutMs: Math.max(1, Math.min(num("head-timeout", 5000), num("timeout", 15000))),
     budgetMs: Math.max(1, num("budget-ms", DEFAULT_BUDGET_MS)),
+    hostTargetMs: Math.max(1, num("host-target-ms", DEFAULT_HOST_TARGET_MS)),
     retries: num("retries", 1),
     excludeHosts: splitList(values["exclude-host"]),
     onlyHost: values["only-host"] ? values["only-host"].toLowerCase() : null,
@@ -1070,6 +1112,7 @@ if (isMain) {
     timeoutMs: options.timeoutMs,
     headTimeoutMs: options.headTimeoutMs,
     budgetMs: options.budgetMs,
+    hostTargetMs: options.hostTargetMs,
     retries: options.retries,
     ua: values.ua,
     egressProxy,
@@ -1099,7 +1142,7 @@ if (isMain) {
     .join(" · ");
   console.error(`[external-links] ${counts.checked}/${counts.total} completed (${counts.attempted} attempted) — ${byState || "nothing to check"}`);
   if (counts.broken) {
-    console.error(`[external-links] ${counts.broken} broken:`);
+    console.error(`[external-links] ${counts.broken} HTTP errors for review:`);
     for (const l of report.links.filter((x) => isBroken(x.state))) {
       console.error(`  ${l.state} ${l.detail}  ${l.url}  (in ${l.sources[0] ?? "?"})`);
     }
