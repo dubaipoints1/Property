@@ -1,7 +1,7 @@
 {
-  "runId": "50795984076",
-  "attemptedAt": "2026-12-21T12:01:34.360Z",
-  "asOf": "2026-12-21T12:01:34.360Z",
+  "runId": "51049949983",
+  "attemptedAt": "2026-12-22T11:49:55.787Z",
+  "asOf": "2026-12-22T11:49:55.787Z",
   "dryRun": false,
   "healthy": false,
   "inspectedWindowPerQuery": 100,
@@ -10,7 +10,7 @@
   "scope": "Free reads of existing checks only; no new collection, provisioning or card verification.",
   "monitors": {
     "fee-docs": {
-      "attemptedAt": "2026-12-21T12:01:34.360Z",
+      "attemptedAt": "2026-12-22T11:49:55.787Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -27,7 +27,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-21T12:01:34.360Z",
+        "asOf": "2026-12-22T11:49:55.787Z",
         "schedule": {
           "cron": "0 12 1 * *",
           "timezone": "UTC"
@@ -36,12 +36,14 @@
         "lastRunAt": "2026-12-01 12:06:57.443+00",
         "currentCheckId": null,
         "latestDueSlot": "2026-12-01T12:00:00.000Z",
+        "reportedPages": 12,
+        "targetCount": 12,
         "state": "current-complete",
-        "reason": "A completed non-empty error-free check covers the latest due slot; not whole-card verification"
+        "reason": "A completed non-empty error-free check covers the latest due slot; not proof of comparison or whole-card verification"
       }
     },
     "product-pages": {
-      "attemptedAt": "2026-12-21T12:01:34.360Z",
+      "attemptedAt": "2026-12-22T11:49:55.787Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -58,7 +60,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-21T12:01:34.360Z",
+        "asOf": "2026-12-22T11:49:55.787Z",
         "schedule": {
           "cron": "0 9 1,15 * *",
           "timezone": "UTC"
@@ -72,100 +74,106 @@
       }
     },
     "salary-transfer": {
-      "attemptedAt": "2026-12-21T12:01:34.360Z",
+      "attemptedAt": "2026-12-22T11:49:55.787Z",
       "listComplete": true,
-      "newChecks": 0,
-      "readableChecks": 0,
+      "newChecks": 1,
+      "readableChecks": 1,
       "latestObservedCheck": {
-        "id": "01a25552-7312-7092-b187-1c03c7c47783",
+        "id": "01a29d6b-afc6-7138-8323-03b7bbc7af78",
         "status": "completed",
-        "scheduledFor": "2026-12-08 11:00:00+00"
+        "scheduledFor": "2026-12-22 11:00:00+00"
       },
       "latestSuccessfulCheck": {
-        "id": "01a25552-7312-7092-b187-1c03c7c47783",
+        "id": "01a29d6b-afc6-7138-8323-03b7bbc7af78",
         "status": "completed",
-        "scheduledFor": "2026-12-08 11:00:00+00",
+        "scheduledFor": "2026-12-22 11:00:00+00",
         "totalPages": 21
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-21T12:01:34.360Z",
+        "asOf": "2026-12-22T11:49:55.787Z",
         "schedule": {
           "cron": "0 11 8,22 * *",
           "timezone": "UTC"
         },
-        "nextRunAt": "2026-12-22 11:00:00+00",
-        "lastRunAt": "2026-12-08 11:03:39.068+00",
+        "nextRunAt": "2027-01-08 11:00:00+00",
+        "lastRunAt": "2026-12-22 11:03:57.106+00",
         "currentCheckId": null,
-        "latestDueSlot": "2026-12-08T11:00:00.000Z",
+        "latestDueSlot": "2026-12-22T11:00:00.000Z",
+        "reportedPages": 21,
+        "targetCount": 21,
         "state": "current-complete",
-        "reason": "A completed non-empty error-free check covers the latest due slot; not whole-card verification"
+        "reason": "A completed non-empty error-free check covers the latest due slot; not proof of comparison or whole-card verification"
       }
     },
     "press-rooms": {
-      "attemptedAt": "2026-12-21T12:01:34.360Z",
+      "attemptedAt": "2026-12-22T11:49:55.787Z",
       "listComplete": true,
-      "newChecks": 0,
-      "readableChecks": 0,
+      "newChecks": 1,
+      "readableChecks": 1,
       "latestObservedCheck": {
-        "id": "01a28977-63a7-755a-ae26-0fac37dded38",
+        "id": "01a298ea-8713-77ba-a464-24cdc8787004",
         "status": "completed",
-        "scheduledFor": "2026-12-18 14:00:00+00"
+        "scheduledFor": "2026-12-21 14:00:00+00"
       },
       "latestSuccessfulCheck": {
-        "id": "01a28977-63a7-755a-ae26-0fac37dded38",
+        "id": "01a298ea-8713-77ba-a464-24cdc8787004",
         "status": "completed",
-        "scheduledFor": "2026-12-18 14:00:00+00",
+        "scheduledFor": "2026-12-21 14:00:00+00",
         "totalPages": 8
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-21T12:01:34.360Z",
+        "asOf": "2026-12-22T11:49:55.787Z",
         "schedule": {
           "cron": "0 14 * * 1,3,5",
           "timezone": "UTC"
         },
-        "nextRunAt": "2026-12-21 14:00:00+00",
-        "lastRunAt": "2026-12-18 14:04:20.625+00",
+        "nextRunAt": "2026-12-23 14:00:00+00",
+        "lastRunAt": "2026-12-21 14:05:08.46+00",
         "currentCheckId": null,
-        "latestDueSlot": "2026-12-18T14:00:00.000Z",
+        "latestDueSlot": "2026-12-21T14:00:00.000Z",
+        "reportedPages": 8,
+        "targetCount": 8,
         "state": "current-complete",
-        "reason": "A completed non-empty error-free check covers the latest due slot; not whole-card verification"
+        "reason": "A completed non-empty error-free check covers the latest due slot; not proof of comparison or whole-card verification"
       }
     },
     "offers": {
-      "attemptedAt": "2026-12-21T12:01:34.360Z",
+      "attemptedAt": "2026-12-22T11:49:55.787Z",
       "listComplete": true,
-      "newChecks": 0,
-      "readableChecks": 0,
+      "newChecks": 1,
+      "readableChecks": 1,
       "latestObservedCheck": {
-        "id": "01a28418-4d8b-730b-a7a0-ebfb26b111ae",
+        "id": "01a298b2-51db-7230-86f8-655e8407eff6",
         "status": "completed",
-        "scheduledFor": "2026-12-17 13:00:00+00"
+        "scheduledFor": "2026-12-21 13:00:00+00"
       },
       "latestSuccessfulCheck": {
-        "id": "01a28418-4d8b-730b-a7a0-ebfb26b111ae",
+        "id": "01a298b2-51db-7230-86f8-655e8407eff6",
         "status": "completed",
-        "scheduledFor": "2026-12-17 13:00:00+00",
+        "scheduledFor": "2026-12-21 13:00:00+00",
         "totalPages": 12
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-21T12:01:34.360Z",
+        "asOf": "2026-12-22T11:49:55.787Z",
         "schedule": {
           "cron": "0 13 * * 1,4",
           "timezone": "UTC"
         },
-        "nextRunAt": "2026-12-21 13:00:00+00",
-        "lastRunAt": "2026-12-17 13:02:45.954+00",
+        "nextRunAt": "2026-12-24 13:00:00+00",
+        "lastRunAt": "2026-12-21 13:03:51.928+00",
         "currentCheckId": null,
-        "latestDueSlot": "2026-12-17T13:00:00.000Z",
+        "latestDueSlot": "2026-12-21T13:00:00.000Z",
+        "reportedPages": 12,
+        "targetCount": 12,
         "state": "current-complete",
-        "reason": "A completed non-empty error-free check covers the latest due slot; not whole-card verification"
+        "reason": "A completed non-empty error-free check covers the latest due slot; not proof of comparison or whole-card verification"
       }
     },
     "programme-offers": {
-      "attemptedAt": "2026-12-21T12:01:34.360Z",
+      "attemptedAt": "2026-12-22T11:49:55.787Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -182,7 +190,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-21T12:01:34.360Z",
+        "asOf": "2026-12-22T11:49:55.787Z",
         "schedule": {
           "cron": "0 10 * * 3",
           "timezone": "UTC"
@@ -191,12 +199,14 @@
         "lastRunAt": "2026-12-16 10:04:06.414+00",
         "currentCheckId": null,
         "latestDueSlot": "2026-12-16T10:00:00.000Z",
+        "reportedPages": 6,
+        "targetCount": 6,
         "state": "current-complete",
-        "reason": "A completed non-empty error-free check covers the latest due slot; not whole-card verification"
+        "reason": "A completed non-empty error-free check covers the latest due slot; not proof of comparison or whole-card verification"
       }
     },
     "press-rooms-weekly": {
-      "attemptedAt": "2026-12-21T12:01:34.360Z",
+      "attemptedAt": "2026-12-22T11:49:55.787Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -213,7 +223,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-21T12:01:34.360Z",
+        "asOf": "2026-12-22T11:49:55.787Z",
         "schedule": {
           "cron": "0 10 * * 4",
           "timezone": "UTC"
@@ -222,8 +232,10 @@
         "lastRunAt": "2026-12-17 10:04:24.138+00",
         "currentCheckId": null,
         "latestDueSlot": "2026-12-17T10:00:00.000Z",
+        "reportedPages": 2,
+        "targetCount": 2,
         "state": "current-complete",
-        "reason": "A completed non-empty error-free check covers the latest due slot; not whole-card verification"
+        "reason": "A completed non-empty error-free check covers the latest due slot; not proof of comparison or whole-card verification"
       }
     }
   },
@@ -243,7 +255,7 @@
     {
       "monitor": "press-rooms",
       "kind": "unwatched",
-      "note": "2 expected URL(s) are absent from the live definition.",
+      "note": "2 expected URL(s) are absent from the live definition: https://www.emiratesnbd.com/en/media-center, https://www.bankfab.com/en-ae/about-fab/group/in-the-media. Review the provisioning gap; do not change targets or spend without approval.",
       "checkId": "(poll)"
     }
   ]
