@@ -52,7 +52,7 @@ function openingTag(text) {
     if (end < 0) return null;
     const value = text.slice(index, end);
     if (value.includes("<") || !validEntities(value)) return null;
-    if (key === "rel" || key === "href") attrs[key] = value.length <= 8192 ? xmlText(value) : "";
+    if (key === "rel" || key === "href" || key === "url") attrs[key] = value.length <= 8192 ? xmlText(value) : "";
     index = end + 1;
   }
   return { name, attrs, self: false };
@@ -77,6 +77,7 @@ export function scanMetadata(xml, { maxBytes = 4 * 1024 * 1024, maxItems = Infin
     if (record?.depth === depth) {
       count++;
       if (record.collect) items.push({ title: record.fields.title ?? "", link: record.atom ? record.alternate ?? "" : record.fields.link ?? "",
+        ...(record.publisher !== undefined ? { publisher: record.publisher } : {}),
         date: record.fields.published ?? record.fields.pubDate ?? record.fields["dc:date"] ?? record.fields.updated ?? "" });
       record = null;
     }
@@ -137,6 +138,7 @@ export function scanMetadata(xml, { maxBytes = 4 * 1024 * 1024, maxItems = Infin
         (root === "rdf:RDF" && depth === 2 && tag.name === "item"));
       if (isRecord) record = { depth, atom: tag.name === "entry", collect: items.length < maxItems, fields: {} };
       else if (record?.collect && depth === record.depth + 1) {
+        if (!record.atom && tag.name === "source") record.publisher = record.publisher === undefined ? tag.attrs.url ?? "" : "";
         if (["title", "link", "pubDate", "dc:date", "published", "updated"].includes(tag.name)) capture = { name: tag.name, depth, text: "", overlong: false };
         if (record.atom && tag.name === "link" && (tag.attrs.rel ?? "alternate") === "alternate" && record.alternate === undefined) record.alternate = tag.attrs.href ?? "";
       }
