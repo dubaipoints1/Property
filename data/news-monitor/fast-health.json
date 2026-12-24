@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-24T17:40:34.883Z",
+  "checkedAt": "2026-12-24T23:26:10.301Z",
   "status": "degraded",
   "usableFeeds": 6,
   "configuredFeeds": 6,
-  "newLeads": 3,
+  "newLeads": 0,
   "baselines": 0,
   "inspectedWindowPerFeed": null,
   "results": [
@@ -17,13 +17,13 @@
       "parsed": 20,
       "inspected": 20,
       "usable": 20,
-      "relevant": 0,
+      "relevant": 1,
       "newSightings": 0,
-      "alreadySeen": 0,
-      "passedOver": 3,
+      "alreadySeen": 1,
+      "passedOver": 2,
       "rejected": 0,
       "undated": 0,
-      "bytes": 23182
+      "bytes": 29457
     },
     {
       "sourceId": "loyaltylobby",
@@ -52,8 +52,8 @@
       "inspected": 12,
       "usable": 12,
       "relevant": 11,
-      "newSightings": 3,
-      "alreadySeen": 8,
+      "newSightings": 0,
+      "alreadySeen": 11,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
@@ -74,7 +74,7 @@
       "passedOver": 0,
       "rejected": 95,
       "undated": 0,
-      "bytes": 106540,
+      "bytes": 106549,
       "directFailure": "HTTP 405",
       "reason": "HTTP 405 direct; Google News only, incomplete coverage. Check for duplicates."
     },
@@ -110,11 +110,11 @@
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 20142
+      "bytes": 21857
     }
   ],
   "scope": "fast",
-  "runId": "51636428457",
+  "runId": "51686064027",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
