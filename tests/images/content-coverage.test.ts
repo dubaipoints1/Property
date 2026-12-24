@@ -325,7 +325,8 @@ const ALLOWED_MISSING: Record<string, string> = {
   "card-nbk-visa-gold": "Issuer artwork on hold: NBK's current UAE catalogue does not match a Gold row to the older image.",
   "card-nbq-visa-gold": "Text-led, scoped issuer profile; no issuer card artwork is republished.",
   "card-nbq-visa-platinum": "Text-led, scoped issuer profile; no issuer card artwork is republished.",
-  ...Object.fromEntries(["skywards-signature", "barca-cashback", "rta", "amazon-world", "amazon-platinum", "flex-elite", "cashback-plus"].map(
+  ...Object.fromEntries(["skywards-signature", "barca-cashback", "rta", "amazon-world", "amazon-platinum", "flex-elite", "cashback-plus",
+    "etihad-guest-saqer", "etihad-guest-ameera", "etihad-guest-platinum", "emarati"].map(
     slug => [`card-emirates-islamic-${slug}`, "Text-led exact-product issuer profile; no approved card art is republished."],
   )),
   "card-emirates-islamic-cashback": "Text-led: the exact issuer face exists, but no reuse permission is established under the issuer’s website and mark restrictions. No sibling art or illustration is shown.",
