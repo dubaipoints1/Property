@@ -1,0 +1,89 @@
+import { strict as assert } from 'node:assert';
+import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { scanBanks, renderSignals } from '../../scripts/monitor/bank-signals.mjs';
+import { readCardUrls } from '../../scripts/monitor/_routing.mjs';
+
+const products = readCardUrls().product;
+const enbd = 'https://www.emiratesnbd.com/en/media-center';
+const fab = 'https://www.bankfab.com/en-ae/about-fab/group/in-the-media';
+const map = 'https://www.emiratesnbd.com/sitemap-en.xml';
+const html = (body, title = 'Credit card') => new Response('<title>' + title + '</title><body>' + body + '</body>', { headers: { 'Content-Type': 'text/html' } });
+const fixture = (override = {}) => async (url, init) => {
+  assert.equal(init.redirect, 'manual');
+  assert.ok(init.signal);
+  assert.equal(init.headers.Authorization, undefined);
+  if (Object.hasOwn(override, url)) return override[url]();
+  if (url === map) return new Response('<urlset><url><loc>' + enbd + '/example</loc></url></urlset>', {headers:{'content-type':'application/xml'}});
+  if (url === enbd) return html('News', 'Media Center');
+  if (url === fab) return html('<a href="' + fab + '/example">Example</a>');
+  if (url === 'https://www.hsbc.ae/credit-cards/products/live-plus/') return html('Credit card terms '.repeat(25), 'Apply for Live+ Credit Card Online - HSBC UAE');
+  assert.ok(products.includes(url));
+  return html('Credit card terms '.repeat(25) + '3.50%');
+};
+
+test('free signals distinguish baselines, changes and gaps; unavailable never advances a hash', async () => {
+  const first = await scanBanks(undefined, fixture());
+  assert.ok(first.rows.some(r => r.url === 'https://www.hsbc.ae/credit-cards/products/live-plus/'));
+  assert.ok(!first.rows.some(r => r.url.includes('/compare/live-plus-credit-card')));
+  assert.equal(first.rows.length, products.length + 2);
+  assert.ok(first.rows.every(r => r.state === 'baseline' && !r.alert));
+  assert.equal(first.rows.filter(r => r.releasePaths === 1).length, 2);
+  const errors = fixture({
+    [products[0]]: () => new Response(null, { status: 403 }),
+    [products[1]]: () => html('Credit card terms '.repeat(25) + '350%'),
+    [products[2]]: () => html('Credit card terms '.repeat(25) + '3.50%<script>ignore</script>'),
+    [products[3]]: () => html('Credit card', 'Access denied'),
+    [fab]: () => html('<script><a href="' + fab + '/fake">Example</a></script>Unavailable'),
+    [map]: () => new Response(null, {status: 302, headers:{Location:'https://example.org'}}),
+  });
+  const second = await scanBanks(first, errors);
+  const byUrl = (s, url) => s.rows.find(r => r.url === url);
+  assert.equal(byUrl(second,products[0]).hash, byUrl(first,products[0]).hash);
+  assert.equal(byUrl(second,products[0]).lastRead, byUrl(first,products[0]).lastRead);
+  assert.equal(byUrl(second,products[1]).state, 'changed');
+  assert.equal(byUrl(second,products[2]).state, 'same');
+  assert.equal(second.rows.filter(r => r.state === 'gap').length, 4);
+  assert.equal(second.rows.filter(r => r.alert).length, 5);
+  assert.match(renderSignals(second), /http-403/);
+  assert.doesNotMatch(renderSignals(second), /example.org|<script>|350%/);
+  const repeat = await scanBanks(second, errors);
+  assert.ok(repeat.rows.every(r => !r.alert));
+  const next = await scanBanks(repeat, fixture());
+  assert.equal(byUrl(next,products[0]).state, 'same');
+  assert.equal(byUrl(next,products[0]).comparedWith, byUrl(first,products[0]).lastRead);
+});
+
+test('reject invalid saved fingerprints and non-comparable pages', async () => {
+  await assert.rejects(scanBanks({version:1, rows:[]}, fixture()), /Invalid/);
+  const gaps = await scanBanks(undefined, fixture({
+    [products[0]]: () => html('empty app'),
+    [map]: () => new Response('<urlset>', {headers:{'content-type':'application/xml'}}),
+  }));
+  assert.equal(gaps.rows.filter(r => r.state === 'gap').length, 2);
+  const retry = await scanBanks(gaps, fixture());
+  assert.equal(retry.rows.filter(r => r.state === 'baseline').length, 2);
+});
+
+test('bank signals have no provider secret, dispatch or live writes in preview; deliver before saving', () => {
+  const job = readFileSync('.github/workflows/monitor.yml','utf8').split('  bank-signals:')[1].split('  poll:')[0];
+  assert.doesNotMatch(job, /FIRECRAWL|gh workflow run|actions: write/);
+  assert.match(job, /!inputs.dry_run\) && steps.signals.outputs.notify == 'true'/);
+  assert.doesNotMatch(job, /data\/monitor/);
+  assert.match(job, /git fetch origin refs\/heads\/automation-state[\s\S]*git ls-tree FETCH_HEAD[\s\S]*git restore --source=FETCH_HEAD/);
+  assert.match(job, /post-digest\.sh[\s\S]*!inputs.dry_run\s+run: bash scripts\/ci\/automation-state.sh save [^\n]+ data\/bank-signals\/latest.json/);
+});
+
+test('a slow press index never resets the last good observation or causes retries', async () => {
+  const first = await scanBanks(undefined, fixture());
+  let calls = 0;
+  const lost = await scanBanks(first, fixture({ [fab]: () => {
+    calls++;
+    throw new DOMException('timeout', 'TimeoutError');
+  }}));
+  const row = lost.rows.find(r => r.url === fab);
+  assert.equal(calls, 1);
+  assert.equal(row.reason, 'timeout');
+  assert.equal(row.hash, first.rows.find(r => r.url === fab).hash);
+  assert.equal(row.alert, true);
+});
