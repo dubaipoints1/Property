@@ -9,7 +9,9 @@ const card = JSON.parse(readFileSync("src/data/cards.json","utf8"))[slug];
 test("Al Hilal primary fee, VAT and scheme reproduce from pinned issuer PDFs", () => {
   const result = parseAlHilalCashback(sources, slug);
   assert.ok(result);
-  for (const [field,value] of Object.entries(result)) assert.deepEqual(card[field],value);
+  const { sources: documents, ...facts } = result;
+  assert.deepEqual(card.sources, ["https://www.alhilalbank.ae/en/personal/cards/credit-cards/cashback-credit-card.aspx", ...documents]);
+  for (const [field,value] of Object.entries(facts)) assert.deepEqual(card[field],value);
   assert.equal(card.eligibility.minSalary,null);
   assert.equal(card.fxFee,null);
   assert.equal(card.earnRates.everythingElse,null);
