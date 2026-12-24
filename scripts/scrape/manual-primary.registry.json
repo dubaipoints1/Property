@@ -3,6 +3,52 @@
   "refreshMode": "manual-primary",
   "cards": [
     {
+      "slug": "liv-tamayaz-world",
+      "bank": "liv",
+      "productUrl": "https://www.liv.me/en/liv-tamayaz-credit-card",
+      "kfsUrl": "https://www.liv.me/-/media/liv/website/pdf/kfs/liv_tamayaz_credit_card_kfs.pdf",
+      "sourceFixtureIds": [
+        "title",
+        "apply",
+        "kfs",
+        "columns",
+        "joining",
+        "renewal-period",
+        "joining-period",
+        "faq",
+        "points",
+        "annual",
+        "vat",
+        "cols63",
+        "salary63",
+        "first63",
+        "later63",
+        "max63",
+        "cols68",
+        "salary68",
+        "first68",
+        "later68",
+        "max68"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_liv-world.ts",
+        "export": "parseLivWorld",
+        "sha256": "8f9eea2b6140e54e345543301d61a3afa257b25622767136a16328ccd85c96fb",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-liv-world.json",
+          "sha256": "315bc7f51f5fa3aec3e58d9f7ef27ecc2bb9eba9d7cbe3ff0450c8432dcdb339"
+        }
+      ]
+    },
+    {
       "slug": "finance-house-platinum",
       "bank": "finance-house",
       "productUrl": "https://www.financehouse.ae/en/personal-finance/credit-cards/platinumcreditcard/",

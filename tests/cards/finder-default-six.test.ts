@@ -436,7 +436,7 @@ test("Finder distinguishes unknown rewards from an evidenced match or different 
 test("Liv Cashback cards appear at their published salary thresholds, not below", () => {
   const liv = getActiveCards().filter((card) => card.bank === "liv");
   // Exercise all published Liv cards, including the separate unranked tier.
-  assert.deepEqual(liv.map(card=>card.slug).sort(), ["liv-cashback","liv-cashback-plus","liv-tamayaz-platinum"]);
+  assert.deepEqual(liv.map(card=>card.slug).sort(), ["liv-cashback","liv-cashback-plus","liv-tamayaz-platinum", "liv-tamayaz-world"]);
   const matches = (salary: number) => renderFinder(`?salary=${salary}`, liv)
     .tiles.map((tile) => tile.slug).sort();
 
