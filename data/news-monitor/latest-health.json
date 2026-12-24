@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-24T12:19:16.796Z",
+  "checkedAt": "2026-12-24T19:28:51.381Z",
   "status": "degraded",
   "usableFeeds": 44,
   "configuredFeeds": 44,
-  "newLeads": 4,
+  "newLeads": 13,
   "baselines": 0,
   "inspectedWindowPerFeed": null,
   "results": [
@@ -57,7 +57,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 7042
+      "bytes": 7155
     },
     {
       "sourceId": "hfp",
@@ -74,7 +74,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 477371
+      "bytes": 478334
     },
     {
       "sourceId": "omaat",
@@ -91,7 +91,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 399794
+      "bytes": 378267
     },
     {
       "sourceId": "lfal",
@@ -120,12 +120,12 @@
       "inspected": 20,
       "usable": 20,
       "relevant": 1,
-      "newSightings": 1,
-      "alreadySeen": 0,
+      "newSightings": 0,
+      "alreadySeen": 1,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 366682
+      "bytes": 395809
     },
     {
       "sourceId": "air-arabia-newsroom",
@@ -255,13 +255,13 @@
       "parsed": 20,
       "inspected": 20,
       "usable": 20,
-      "relevant": 0,
-      "newSightings": 0,
+      "relevant": 1,
+      "newSightings": 1,
       "alreadySeen": 0,
-      "passedOver": 1,
+      "passedOver": 3,
       "rejected": 0,
       "undated": 0,
-      "bytes": 22744
+      "bytes": 29455
     },
     {
       "sourceId": "oag-aviation-analysis",
@@ -289,13 +289,13 @@
       "parsed": 100,
       "inspected": 100,
       "usable": 100,
-      "relevant": 41,
-      "newSightings": 3,
-      "alreadySeen": 38,
-      "passedOver": 1,
+      "relevant": 42,
+      "newSightings": 11,
+      "alreadySeen": 31,
+      "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 302716,
+      "bytes": 299833,
       "directFailure": "HTTP 403",
       "reason": "HTTP 403 direct; Google News only, incomplete coverage. Check for duplicates."
     },
@@ -399,7 +399,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 19838
+      "bytes": 19962
     },
     {
       "sourceId": "awardwallet",
@@ -416,7 +416,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 13577
+      "bytes": 13930
     },
     {
       "sourceId": "mainly-miles",
@@ -450,7 +450,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 277587
+      "bytes": 234779
     },
     {
       "sourceId": "turning-left-for-less",
@@ -467,7 +467,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 309884
+      "bytes": 309885
     },
     {
       "sourceId": "hospitality-net-middle-east-africa",
@@ -530,12 +530,12 @@
       "inspected": 24,
       "usable": 24,
       "relevant": 21,
-      "newSightings": 0,
-      "alreadySeen": 21,
+      "newSightings": 1,
+      "alreadySeen": 20,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 26381
+      "bytes": 26319
     },
     {
       "sourceId": "abu-dhabi-media-office-arts-and-culture",
@@ -546,13 +546,13 @@
       "parsed": 24,
       "inspected": 24,
       "usable": 24,
-      "relevant": 21,
+      "relevant": 20,
       "newSightings": 0,
-      "alreadySeen": 21,
+      "alreadySeen": 20,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 24891
+      "bytes": 24993
     },
     {
       "sourceId": "miral-yas-island-and-abu-dhabi-attractions",
@@ -597,13 +597,13 @@
       "parsed": 12,
       "inspected": 12,
       "usable": 12,
-      "relevant": 10,
+      "relevant": 11,
       "newSightings": 0,
-      "alreadySeen": 10,
+      "alreadySeen": 11,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 18066
+      "bytes": 18106
     },
     {
       "sourceId": "time-out-dubai",
@@ -620,7 +620,7 @@
       "passedOver": 0,
       "rejected": 95,
       "undated": 0,
-      "bytes": 106730,
+      "bytes": 106540,
       "directFailure": "HTTP 405",
       "reason": "HTTP 405 direct; Google News only, incomplete coverage. Check for duplicates."
     },
@@ -633,13 +633,13 @@
       "parsed": 20,
       "inspected": 20,
       "usable": 20,
-      "relevant": 10,
+      "relevant": 9,
       "newSightings": 0,
-      "alreadySeen": 10,
+      "alreadySeen": 9,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 104993
+      "bytes": 97363
     },
     {
       "sourceId": "fintech-news-middle-east",
@@ -684,13 +684,13 @@
       "parsed": 10,
       "inspected": 10,
       "usable": 10,
-      "relevant": 5,
+      "relevant": 4,
       "newSightings": 0,
-      "alreadySeen": 5,
+      "alreadySeen": 4,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 16915
+      "bytes": 16863
     },
     {
       "sourceId": "entrepreneur-middle-east",
@@ -724,7 +724,7 @@
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 102054
+      "bytes": 99949
     },
     {
       "sourceId": "aerotime",
@@ -755,14 +755,14 @@
       "relevant": 0,
       "newSightings": 0,
       "alreadySeen": 0,
-      "passedOver": 0,
+      "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 18710
+      "bytes": 21698
     }
   ],
   "scope": "full",
-  "runId": "51583516384",
+  "runId": "51652958545",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
