@@ -35,7 +35,8 @@ const [offers, lapsedOffers, upcomingOffers] = await Promise.all([
 // August 2026) and are named explicitly so a reader can distinguish an
 // absence finding from an unfinished search. Standard Chartered's
 // November–January campaign is now covered by the live collection.
-const allBanks = await getCollection("banks");
+// American Express UAE is a card issuer here, not a salary account provider.
+const allBanks = (await getCollection("banks")).filter(bank => bank.id !== "american-express");
 const trackedBanks = new Set(offers.map((o) => o.bankSlug));
 const sourceHeldOffers = offers.filter((o) => salaryOfferSourceNote(o));
 const coveredCount = allBanks.length;

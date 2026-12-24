@@ -15,6 +15,7 @@ const HASH = /^[a-f0-9]{64}$/;
 const BANK_TO_SCRAPER = { 'emirates-nbd': 'enbd' };
 // Explicit issuer identity, not a rule that every bank must use *.ae.
 const BANK_DOMAINS = {
+  'american-express': ['americanexpress.ae'],
   'arab-bank': ['arabbank.ae'], aafaq: ['aafaq.ae'], 'finance-house': ['financehouse.ae'],
   adcb: ['adcb.com'], adib: ['adib.ae', 'adib.com'], 'ajman-bank': ['ajmanbank.ae'], 'al-masraf': ['almasraf.ae'], cbd: ['cbd.ae'], cbi: ['cbiuae.com'],
   citi: ['citibank.ae'], dib: ['dib.ae'], 'emirates-islamic': ['emiratesislamic.ae'],
@@ -40,6 +41,11 @@ function issuerProblem(value, bank) {
   if (problem) return problem;
   const url = new URL(value);
   if ((BANK_DOMAINS[bank] ?? []).some(domain => url.hostname === domain || url.hostname.endsWith(`.${domain}`))) return null;
+  // Only these two PDF links from the UAE revolving products, not the shared CMS host.
+  if (bank === 'american-express' && [
+    'https://www.datocms-assets.com/93849/1782907393-the-american-express-gold-credit-card.pdf',
+    'https://www.datocms-assets.com/93849/1748864230-the-american-express-platinum-credit-card-tax.pdf',
+  ].includes(value)) return null;
   // Dubai First's legal index identifies FAB as the trademark owner. Keep the manual scope pinned.
   if (bank === 'fab' && url.origin === 'https://www.dubaifirst.com' && !url.hash && (
     (!url.search && ['/en-ae/cashback-credit-card', '/en-ae/low-rate-credit-card',

@@ -1,4 +1,363 @@
 {
+  "american-express-gold-credit-card": {
+    "bank": "american-express",
+    "publicIssuerReferences": {
+      "mode": "text-only",
+      "documents": [
+        {
+          "title": "The American Express® Gold Credit Card — Schedule of Fees and Charges",
+          "detail": "On the American Express UAE Gold Credit Card page, open the schedule and check the Basic row under Annual Cardmembership Fee. Do not use the charge card schedule."
+        }
+      ]
+    },
+    "name": "The American Express® Gold Credit Card",
+    "network": "Amex",
+    "categories": [],
+    "annualFee": {
+      "amount": 414.75,
+      "currency": "AED"
+    },
+    "vatPolicy": "inclusive",
+    "fxFee": null,
+    "earnRates": {
+      "everythingElse": null
+    },
+    "eligibility": {
+      "minSalary": null,
+      "salaryTransferRequired": null,
+      "residencyRequired": null,
+      "employmentTypes": []
+    },
+    "kfsUrl": "https://www.datocms-assets.com/93849/1782907393-the-american-express-gold-credit-card.pdf",
+    "lastVerified": "2026-12-24",
+    "sources": [
+      "https://www.americanexpress.ae/en-ae/cards/the-american-express-gold-credit-card/",
+      "https://www.datocms-assets.com/93849/1782907393-the-american-express-gold-credit-card.pdf"
+    ],
+    "refreshMode": "manual-primary",
+    "_provenance": {
+      "bank": "editor-confirmed",
+      "name": "editor-confirmed",
+      "network": "editor-confirmed",
+      "sharia": "needs-review",
+      "annualFee": "editor-confirmed",
+      "vatPolicy": "editor-confirmed",
+      "joiningFee": "needs-review",
+      "fxFee": "needs-review",
+      "earnRates": "needs-review",
+      "loyaltyProgram": "needs-review",
+      "eligibility.minSalary": "needs-review",
+      "eligibility.salaryTransferRequired": "needs-review",
+      "eligibility.residencyRequired": "needs-review",
+      "eligibility.employmentTypes": "needs-review",
+      "interestRate": "needs-review",
+      "cashAdvanceFee": "needs-review",
+      "minPayment": "needs-review",
+      "welcomeBonus": "needs-review",
+      "_features": "needs-review",
+      "perks": "needs-review",
+      "partnerBrands": "needs-review"
+    },
+    "_dataIssues": {
+      "annualFee": "The basic annual fee includes VAT. Membership Rewards has a separate annual fee if you enrol.",
+      "eligibility": "Check the issuer’s income requirement for your employment type. This fee profile does not match applicants by salary.",
+      "fxFee": "Check the foreign transaction charges before spending abroad.",
+      "earnRates": "Rewards and welcome offers are not valued here."
+    },
+    "_lastScraped": null,
+    "_lastReviewed": "2026-12-24",
+    "_fieldEvidence": {
+      "name": [
+        {
+          "parserId": "amex-uae/credit-membership/v1",
+          "productScope": "The American Express® Gold Credit Card",
+          "unit": "Product name",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.americanexpress.ae/en-ae/cards/the-american-express-gold-credit-card/",
+          "capturedAt": "2026-12-24T12:13:29.957Z",
+          "sourceTextSha256": "8a2f883ad93a6379df989418a1ae18373e01b290adca4f7b41f6a84dbb44f866",
+          "sourceBodySha256": null,
+          "sourceRepresentation": "visible-main-dom-and-accessibility-snapshot",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceSnapshotSha256": "f48506fe545231acb410f38de45b610abf91908f2c57a12c77722db388273c4b",
+          "sourceScope": "Rendered main innerText, main ARIA snapshot",
+          "firstLine": 1,
+          "lastLine": 1,
+          "rawText": "The American Express® Gold Credit Card",
+          "rawTextSha256": "8295c67d7494ba13d186746f74f8c0fe1a88356a0327db78aa5e530c0ef090c0"
+        }
+      ],
+      "network": [
+        {
+          "parserId": "amex-uae/credit-membership/v1",
+          "productScope": "The American Express® Gold Credit Card",
+          "unit": "American Express",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.americanexpress.ae/en-ae/cards/the-american-express-gold-credit-card/",
+          "capturedAt": "2026-12-24T12:13:29.957Z",
+          "sourceTextSha256": "8a2f883ad93a6379df989418a1ae18373e01b290adca4f7b41f6a84dbb44f866",
+          "sourceBodySha256": null,
+          "sourceRepresentation": "visible-main-dom-and-accessibility-snapshot",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceSnapshotSha256": "f48506fe545231acb410f38de45b610abf91908f2c57a12c77722db388273c4b",
+          "sourceScope": "Rendered main innerText, main ARIA snapshot",
+          "firstLine": 1,
+          "lastLine": 1,
+          "rawText": "The American Express® Gold Credit Card",
+          "rawTextSha256": "8295c67d7494ba13d186746f74f8c0fe1a88356a0327db78aa5e530c0ef090c0"
+        }
+      ],
+      "vatPolicy": [
+        {
+          "parserId": "amex-uae/credit-membership/v1",
+          "productScope": "The American Express® Gold Credit Card",
+          "unit": "AED per year, basic card",
+          "vatTreatment": "inclusive",
+          "sourceUrl": "https://www.americanexpress.ae/en-ae/cards/the-american-express-gold-credit-card/",
+          "capturedAt": "2026-12-24T12:13:29.957Z",
+          "sourceTextSha256": "8a2f883ad93a6379df989418a1ae18373e01b290adca4f7b41f6a84dbb44f866",
+          "sourceBodySha256": null,
+          "sourceRepresentation": "visible-main-dom-and-accessibility-snapshot",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceSnapshotSha256": "f48506fe545231acb410f38de45b610abf91908f2c57a12c77722db388273c4b",
+          "sourceScope": "Rendered main innerText, main ARIA snapshot",
+          "firstLine": 23,
+          "lastLine": 26,
+          "rawText": "Annual Membership Fee\n395 (414.75 inclusive of VAT)   \nMembership Rewards® Annual Fees\n95 (99.75 inclusive of VAT)   ",
+          "rawTextSha256": "8af8c0216f8914434d634206204b530207a4cd3aab3ae516d4832fa896150c4d"
+        }
+      ],
+      "annualFee": [
+        {
+          "parserId": "amex-uae/credit-membership/v1",
+          "productScope": "The American Express® Gold Credit Card",
+          "unit": "AED per year, basic card",
+          "vatTreatment": "inclusive",
+          "sourceUrl": "https://www.americanexpress.ae/en-ae/cards/the-american-express-gold-credit-card/",
+          "capturedAt": "2026-12-24T12:13:29.957Z",
+          "sourceTextSha256": "8a2f883ad93a6379df989418a1ae18373e01b290adca4f7b41f6a84dbb44f866",
+          "sourceBodySha256": null,
+          "sourceRepresentation": "visible-main-dom-and-accessibility-snapshot",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceSnapshotSha256": "f48506fe545231acb410f38de45b610abf91908f2c57a12c77722db388273c4b",
+          "sourceScope": "Rendered main innerText, main ARIA snapshot",
+          "firstLine": 23,
+          "lastLine": 26,
+          "rawText": "Annual Membership Fee\n395 (414.75 inclusive of VAT)   \nMembership Rewards® Annual Fees\n95 (99.75 inclusive of VAT)   ",
+          "rawTextSha256": "8af8c0216f8914434d634206204b530207a4cd3aab3ae516d4832fa896150c4d"
+        },
+        {
+          "parserId": "amex-uae/credit-membership/v1",
+          "productScope": "The American Express® Gold Credit Card",
+          "unit": "Schedule link",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.americanexpress.ae/en-ae/cards/the-american-express-gold-credit-card/",
+          "capturedAt": "2026-12-24T12:13:29.957Z",
+          "sourceTextSha256": "8a2f883ad93a6379df989418a1ae18373e01b290adca4f7b41f6a84dbb44f866",
+          "sourceBodySha256": null,
+          "sourceRepresentation": "visible-main-dom-and-accessibility-snapshot",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceSnapshotSha256": "f48506fe545231acb410f38de45b610abf91908f2c57a12c77722db388273c4b",
+          "sourceScope": "Rendered main innerText, main ARIA snapshot",
+          "firstLine": 304,
+          "lastLine": 304,
+          "rawText": "Schedule of Fees and Charges",
+          "rawTextSha256": "3b1d6da3355ea93dcce98d8a03bd18cfdeac626687432e388cfa08f5215ad710"
+        }
+      ]
+    }
+  },
+  "american-express-platinum-credit-card": {
+    "bank": "american-express",
+    "publicIssuerReferences": {
+      "mode": "text-only",
+      "documents": [
+        {
+          "title": "The American Express® Platinum Credit Card — Schedule of Fees and Charges",
+          "detail": "On the American Express UAE Platinum Credit Card page, open the schedule and check the Basic row under Annual Cardmembership Fee. Do not use the charge card schedule."
+        },
+        {
+          "title": "Platinum Credit Card Benefits Terms and Conditions",
+          "detail": "Read the FeeBack conditions for your membership year, including excluded transactions and reversals."
+        }
+      ]
+    },
+    "name": "The American Express® Platinum Credit Card",
+    "network": "Amex",
+    "categories": [],
+    "annualFee": {
+      "amount": 735,
+      "currency": "AED"
+    },
+    "vatPolicy": "inclusive",
+    "fxFee": null,
+    "earnRates": {
+      "everythingElse": null
+    },
+    "eligibility": {
+      "minSalary": null,
+      "salaryTransferRequired": null,
+      "residencyRequired": null,
+      "employmentTypes": []
+    },
+    "kfsUrl": "https://www.datocms-assets.com/93849/1748864230-the-american-express-platinum-credit-card-tax.pdf",
+    "lastVerified": "2026-12-24",
+    "sources": [
+      "https://www.americanexpress.ae/en-ae/cards/the-american-express-platinum-credit-card/",
+      "https://www.datocms-assets.com/93849/1748864230-the-american-express-platinum-credit-card-tax.pdf",
+      "https://www.americanexpress.ae/en-ae/terms-and-conditions/platinum-credit-benefits/"
+    ],
+    "refreshMode": "manual-primary",
+    "_provenance": {
+      "bank": "editor-confirmed",
+      "name": "editor-confirmed",
+      "network": "editor-confirmed",
+      "sharia": "needs-review",
+      "annualFee": "editor-confirmed",
+      "vatPolicy": "editor-confirmed",
+      "joiningFee": "needs-review",
+      "fxFee": "needs-review",
+      "earnRates": "needs-review",
+      "loyaltyProgram": "needs-review",
+      "eligibility.minSalary": "needs-review",
+      "eligibility.salaryTransferRequired": "needs-review",
+      "eligibility.residencyRequired": "needs-review",
+      "eligibility.employmentTypes": "needs-review",
+      "interestRate": "needs-review",
+      "cashAdvanceFee": "needs-review",
+      "minPayment": "needs-review",
+      "welcomeBonus": "needs-review",
+      "_features": "needs-review",
+      "perks": "needs-review",
+      "partnerBrands": "needs-review"
+    },
+    "_dataIssues": {
+      "annualFee": "The basic annual fee includes VAT. FeeBack is conditional and has not been deducted.",
+      "eligibility": "Check the issuer’s income requirement for your employment type. This fee profile does not match applicants by salary.",
+      "fxFee": "Check the foreign transaction charges before spending abroad.",
+      "earnRates": "Rewards and welcome offers are not valued here."
+    },
+    "_lastScraped": null,
+    "_lastReviewed": "2026-12-24",
+    "_fieldEvidence": {
+      "name": [
+        {
+          "parserId": "amex-uae/credit-membership/v1",
+          "productScope": "The American Express® Platinum Credit Card",
+          "unit": "Product name",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.americanexpress.ae/en-ae/cards/the-american-express-platinum-credit-card/",
+          "capturedAt": "2026-12-24T12:13:30.535Z",
+          "sourceTextSha256": "b563c956711f6fe0100e734907c1e5f60e0ce7bf8a900a6106af9f3b3a3f77a2",
+          "sourceBodySha256": null,
+          "sourceRepresentation": "visible-main-dom-and-accessibility-snapshot",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceSnapshotSha256": "36c08e33b39b40ff8c92753acfb0aa349134e287f7d3611bc86ca2c8fcd5fd3d",
+          "sourceScope": "Rendered main innerText, main ARIA snapshot",
+          "firstLine": 1,
+          "lastLine": 1,
+          "rawText": "The American Express® Platinum Credit Card",
+          "rawTextSha256": "ef5e0ad5a0328ebf44000f9a2735337003ab09468636436be651c26ed5df5667"
+        }
+      ],
+      "network": [
+        {
+          "parserId": "amex-uae/credit-membership/v1",
+          "productScope": "The American Express® Platinum Credit Card",
+          "unit": "American Express",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.americanexpress.ae/en-ae/cards/the-american-express-platinum-credit-card/",
+          "capturedAt": "2026-12-24T12:13:30.535Z",
+          "sourceTextSha256": "b563c956711f6fe0100e734907c1e5f60e0ce7bf8a900a6106af9f3b3a3f77a2",
+          "sourceBodySha256": null,
+          "sourceRepresentation": "visible-main-dom-and-accessibility-snapshot",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceSnapshotSha256": "36c08e33b39b40ff8c92753acfb0aa349134e287f7d3611bc86ca2c8fcd5fd3d",
+          "sourceScope": "Rendered main innerText, main ARIA snapshot",
+          "firstLine": 1,
+          "lastLine": 1,
+          "rawText": "The American Express® Platinum Credit Card",
+          "rawTextSha256": "ef5e0ad5a0328ebf44000f9a2735337003ab09468636436be651c26ed5df5667"
+        }
+      ],
+      "vatPolicy": [
+        {
+          "parserId": "amex-uae/credit-membership/v1",
+          "productScope": "The American Express® Platinum Credit Card",
+          "unit": "AED per year, basic card",
+          "vatTreatment": "inclusive",
+          "sourceUrl": "https://www.americanexpress.ae/en-ae/cards/the-american-express-platinum-credit-card/",
+          "capturedAt": "2026-12-24T12:13:30.535Z",
+          "sourceTextSha256": "b563c956711f6fe0100e734907c1e5f60e0ce7bf8a900a6106af9f3b3a3f77a2",
+          "sourceBodySha256": null,
+          "sourceRepresentation": "visible-main-dom-and-accessibility-snapshot",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceSnapshotSha256": "36c08e33b39b40ff8c92753acfb0aa349134e287f7d3611bc86ca2c8fcd5fd3d",
+          "sourceScope": "Rendered main innerText, main ARIA snapshot",
+          "firstLine": 25,
+          "lastLine": 26,
+          "rawText": "Annual Card Membership Fee\n700 (735 inclusive of VAT)   ",
+          "rawTextSha256": "fb14887ae2c0c55f04516d7f69c5823891991c02354e00594492a21d2939a43e"
+        }
+      ],
+      "annualFee": [
+        {
+          "parserId": "amex-uae/credit-membership/v1",
+          "productScope": "The American Express® Platinum Credit Card",
+          "unit": "AED per year, basic card",
+          "vatTreatment": "inclusive",
+          "sourceUrl": "https://www.americanexpress.ae/en-ae/cards/the-american-express-platinum-credit-card/",
+          "capturedAt": "2026-12-24T12:13:30.535Z",
+          "sourceTextSha256": "b563c956711f6fe0100e734907c1e5f60e0ce7bf8a900a6106af9f3b3a3f77a2",
+          "sourceBodySha256": null,
+          "sourceRepresentation": "visible-main-dom-and-accessibility-snapshot",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceSnapshotSha256": "36c08e33b39b40ff8c92753acfb0aa349134e287f7d3611bc86ca2c8fcd5fd3d",
+          "sourceScope": "Rendered main innerText, main ARIA snapshot",
+          "firstLine": 25,
+          "lastLine": 26,
+          "rawText": "Annual Card Membership Fee\n700 (735 inclusive of VAT)   ",
+          "rawTextSha256": "fb14887ae2c0c55f04516d7f69c5823891991c02354e00594492a21d2939a43e"
+        },
+        {
+          "parserId": "amex-uae/credit-membership/v1",
+          "productScope": "The American Express® Platinum Credit Card",
+          "unit": "Schedule link",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.americanexpress.ae/en-ae/cards/the-american-express-platinum-credit-card/",
+          "capturedAt": "2026-12-24T12:13:30.535Z",
+          "sourceTextSha256": "b563c956711f6fe0100e734907c1e5f60e0ce7bf8a900a6106af9f3b3a3f77a2",
+          "sourceBodySha256": null,
+          "sourceRepresentation": "visible-main-dom-and-accessibility-snapshot",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceSnapshotSha256": "36c08e33b39b40ff8c92753acfb0aa349134e287f7d3611bc86ca2c8fcd5fd3d",
+          "sourceScope": "Rendered main innerText, main ARIA snapshot",
+          "firstLine": 444,
+          "lastLine": 444,
+          "rawText": "Schedule of Fees and Charges",
+          "rawTextSha256": "3b1d6da3355ea93dcce98d8a03bd18cfdeac626687432e388cfa08f5215ad710"
+        },
+        {
+          "parserId": "amex-uae/credit-membership/v1",
+          "productScope": "The American Express® Platinum Credit Card",
+          "unit": "Conditional credit, not deducted",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.americanexpress.ae/en-ae/terms-and-conditions/platinum-credit-benefits/",
+          "capturedAt": "2026-12-24T12:13:30.872Z",
+          "sourceTextSha256": "864092babab22657fa7c20895c58533fc9f184bd9c5a0425537290d3d1fa09c2",
+          "sourceBodySha256": null,
+          "sourceRepresentation": "visible-main-dom-and-accessibility-snapshot",
+          "captureMethod": "normal-public-browser-ui",
+          "sourceSnapshotSha256": "e1aa8683330c555445e673395495376a775955ed5bec5dc9bc5ddaaffb5a2e2e",
+          "sourceScope": "Rendered main innerText, main ARIA snapshot",
+          "firstLine": 56,
+          "lastLine": 60,
+          "rawText": "2.1.1.    To credit back the Annual Cardmembership Fee in the first year of Cardmembership, the Cardmember must spend at least AED 10,000 on Purchase Transactions within the first three (3) months of receiving his or her Card. If the Cardmember fulfills this condition, the Annual Membership Fee will be credited back in the 5th month statement. \n\n2.1.2.   For the Annual Cardmembership Fee in the second year of Cardmembership to be credited back, the Cardmember must spend at least AED 40,000 on Purchase Transactions within the first twelve (12) months of receiving his or her Card. If the Cardmember fulfills this condition, the Annual Cardmembership Fee will be credited back in the 13th month statement. The spends on Purchase Transactions that were calculated towards the FeeBack of the first year of Cardmembership, as described above, will also be calculated towards the FeeBack of the second year of Cardmembership. \n\n2.1.3.    To receive the FeeBack in any subsequent year of Cardmembership, the Cardmember must spend at least AED 40,000 on Purchase Transactions within the preceding twelve (12) month period prior to the Cardmembership anniversary date. If the Cardmember fulfills this condition, the Annual Membership Fee will be credited back on the month of the Cardmembership anniversary.",
+          "rawTextSha256": "da6a5ddd183335a8f058b476b25aeb289d3ab5c2ad8b7fc7cc5e52472688f068"
+        }
+      ]
+    }
+  },
   "liv-tamayaz-world": {
     "bank": "liv",
     "publicIssuerReferences": {

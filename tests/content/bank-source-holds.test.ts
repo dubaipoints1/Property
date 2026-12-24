@@ -32,7 +32,8 @@ test("archived account promotions do not become current card or campaign eligibi
 
 test("bank hubs do not invent a universal missed-payment reporting deadline", () => {
   const files = readdirSync("src/content/banks").filter(name => name.endsWith(".mdx"));
-  assert.equal(files.length, 26);
+  assert.equal(files.length, 27);
+  assert.ok(files.includes("american-express.mdx"));
   assert.ok(files.includes("arab-bank.mdx") && files.includes("aafaq.mdx") && files.includes("finance-house.mdx"));
   for (const file of files) {
     const text = readFileSync(`src/content/banks/${file}`, "utf8");
