@@ -50,6 +50,53 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  bank-signals:
+    # Independent of the native poll: no provider token or scrape dispatch.
+    # Only changed fingerprints and new gaps reach the rolling health issue.
+    permissions:
+      contents: write
+      issues: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && github.ref || 'refs/heads/main' }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+      - name: Read separate prior fingerprints, never bootstrap
+        run: |
+          git fetch origin refs/heads/automation-state
+          state=data/bank-signals/latest.json
+          test ! -e "$state"
+          entry="$(git ls-tree FETCH_HEAD -- "$state")"
+          if [ -n "$entry" ]; then
+            [[ "$entry" == "100644 blob "* ]]
+            git restore --source=FETCH_HEAD -- "$state"
+            test -s "$state"
+          fi
+      - name: Inspect fixed public bank sources
+        id: signals
+        run: |
+          node scripts/monitor/bank-signals.mjs
+          cat bank-signal-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Retain candidate observations for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: bank-signals-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: error
+          path: data/bank-signals/latest.json
+      - name: Deliver changed signals and new gaps before acknowledgement
+        if: (github.event_name != 'workflow_dispatch' || !inputs.dry_run) && steps.signals.outputs.notify == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/ci/post-digest.sh monitor-health "Monitor coverage alert: run $GITHUB_RUN_ID" bank-signal-summary.md
+      - name: Acknowledge independent bank observations only
+        if: github.event_name != 'workflow_dispatch' || !inputs.dry_run
+        run: bash scripts/ci/automation-state.sh save "monitor bank signals (run $GITHUB_RUN_ID)" data/bank-signals/latest.json
+
   poll:
     runs-on: ubuntu-latest
     timeout-minutes: 15
