@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-24T09:47:02.462Z",
+  "checkedAt": "2026-12-24T11:23:25.318Z",
   "status": "degraded",
-  "usableFeeds": 42,
+  "usableFeeds": 44,
   "configuredFeeds": 44,
   "newLeads": 2,
-  "baselines": 35,
+  "baselines": 2,
   "inspectedWindowPerFeed": null,
   "results": [
     {
@@ -69,12 +69,12 @@
       "inspected": 30,
       "usable": 30,
       "relevant": 10,
-      "newSightings": 2,
-      "alreadySeen": 8,
+      "newSightings": 0,
+      "alreadySeen": 10,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 477370
+      "bytes": 477371
     },
     {
       "sourceId": "omaat",
@@ -85,13 +85,13 @@
       "parsed": 25,
       "inspected": 25,
       "usable": 25,
-      "relevant": 3,
+      "relevant": 2,
       "newSightings": 0,
-      "alreadySeen": 3,
+      "alreadySeen": 2,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 436054
+      "bytes": 406789
     },
     {
       "sourceId": "lfal",
@@ -108,7 +108,7 @@
       "passedOver": 2,
       "rejected": 0,
       "undated": 0,
-      "bytes": 21616
+      "bytes": 21442
     },
     {
       "sourceId": "tpg",
@@ -138,12 +138,11 @@
       "usable": 25,
       "relevant": 24,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 24,
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 201108,
-      "baseline": true
+      "bytes": 201108
     },
     {
       "sourceId": "dubai-airports-newsroom",
@@ -156,12 +155,11 @@
       "usable": 25,
       "relevant": 24,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 24,
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 116326,
-      "baseline": true
+      "bytes": 116326
     },
     {
       "sourceId": "lufthansa-group",
@@ -178,8 +176,7 @@
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 134994,
-      "baseline": true
+      "bytes": 134994
     },
     {
       "sourceId": "cathay-pacific",
@@ -196,8 +193,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 6268,
-      "baseline": true
+      "bytes": 6268
     },
     {
       "sourceId": "klm",
@@ -214,8 +210,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 139353,
-      "baseline": true
+      "bytes": 139353
     },
     {
       "sourceId": "united-airlines",
@@ -232,8 +227,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 5564,
-      "baseline": true
+      "bytes": 5564
     },
     {
       "sourceId": "schiphol-airport",
@@ -250,8 +244,7 @@
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 345948,
-      "baseline": true
+      "bytes": 345948
     },
     {
       "sourceId": "aeroroutes",
@@ -268,8 +261,7 @@
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 25122,
-      "baseline": true
+      "bytes": 22795
     },
     {
       "sourceId": "oag-aviation-analysis",
@@ -286,26 +278,27 @@
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 55441,
-      "baseline": true
+      "bytes": 55441
     },
     {
       "sourceId": "al-khaleej-tourism-and-aviation",
-      "source": "Al Khaleej Tourism and Aviation (Arabic)",
-      "feedUrl": "https://www.alkhaleej.ae/rssFeed/158/7",
+      "source": "Al Khaleej Tourism and Aviation (Arabic) via Google News",
+      "feedUrl": "https://news.google.com/rss/search?q=site%3Aalkhaleej.ae%20%28%D8%B7%D9%8A%D8%B1%D8%A7%D9%86%20OR%20%D8%B3%D9%8A%D8%A7%D8%AD%D8%A9%29&hl=ar&gl=AE&ceid=AE:ar",
       "tier": "aggregator",
-      "status": "failed",
-      "parsed": 0,
-      "inspected": 0,
-      "usable": 0,
-      "relevant": 0,
+      "status": "degraded",
+      "parsed": 100,
+      "inspected": 100,
+      "usable": 100,
+      "relevant": 42,
       "newSightings": 0,
       "alreadySeen": 0,
-      "passedOver": 0,
+      "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 0,
-      "reason": "HTTP 403"
+      "bytes": 302948,
+      "directFailure": "HTTP 403",
+      "baseline": true,
+      "reason": "HTTP 403 direct; Google News only, incomplete coverage. Check for duplicates. Baseline only."
     },
     {
       "sourceId": "future-travel-experience",
@@ -322,8 +315,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 270601,
-      "baseline": true
+      "bytes": 270601
     },
     {
       "sourceId": "ihg-emeaa-newsroom",
@@ -340,8 +332,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 8444,
-      "baseline": true
+      "bytes": 8444
     },
     {
       "sourceId": "dusit-hotels-and-resorts",
@@ -358,8 +349,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 136462,
-      "baseline": true
+      "bytes": 136462
     },
     {
       "sourceId": "wyndham-hotels-and-resorts",
@@ -376,8 +366,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 133083,
-      "baseline": true
+      "bytes": 133083
     },
     {
       "sourceId": "loyaltylobby",
@@ -388,14 +377,13 @@
       "parsed": 14,
       "inspected": 14,
       "usable": 14,
-      "relevant": 0,
-      "newSightings": 0,
+      "relevant": 1,
+      "newSightings": 1,
       "alreadySeen": 0,
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 124271,
-      "baseline": true
+      "bytes": 117869
     },
     {
       "sourceId": "frequent-flyer-bonuses",
@@ -408,12 +396,11 @@
       "usable": 10,
       "relevant": 1,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 1,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 19838,
-      "baseline": true
+      "bytes": 19838
     },
     {
       "sourceId": "awardwallet",
@@ -426,12 +413,11 @@
       "usable": 10,
       "relevant": 1,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 1,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 13576,
-      "baseline": true
+      "bytes": 13577
     },
     {
       "sourceId": "mainly-miles",
@@ -444,12 +430,11 @@
       "usable": 70,
       "relevant": 9,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 9,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 198723,
-      "baseline": true
+      "bytes": 198723
     },
     {
       "sourceId": "frequent-miler",
@@ -462,12 +447,11 @@
       "usable": 20,
       "relevant": 1,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 1,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 277587,
-      "baseline": true
+      "bytes": 277587
     },
     {
       "sourceId": "turning-left-for-less",
@@ -480,12 +464,11 @@
       "usable": 10,
       "relevant": 1,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 1,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 309884,
-      "baseline": true
+      "bytes": 309884
     },
     {
       "sourceId": "hospitality-net-middle-east-africa",
@@ -498,12 +481,11 @@
       "usable": 20,
       "relevant": 6,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 6,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 16311,
-      "baseline": true
+      "bytes": 16311
     },
     {
       "sourceId": "hospitality-net-hotel-openings",
@@ -520,8 +502,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 18604,
-      "baseline": true
+      "bytes": 18604
     },
     {
       "sourceId": "abu-dhabi-media-office-tourism",
@@ -534,12 +515,11 @@
       "usable": 24,
       "relevant": 21,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 21,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 24931,
-      "baseline": true
+      "bytes": 24931
     },
     {
       "sourceId": "abu-dhabi-media-office-transport",
@@ -552,12 +532,11 @@
       "usable": 24,
       "relevant": 21,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 21,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 26381,
-      "baseline": true
+      "bytes": 26381
     },
     {
       "sourceId": "abu-dhabi-media-office-arts-and-culture",
@@ -570,12 +549,11 @@
       "usable": 24,
       "relevant": 21,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 21,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 24891,
-      "baseline": true
+      "bytes": 24891
     },
     {
       "sourceId": "miral-yas-island-and-abu-dhabi-attractions",
@@ -588,12 +566,11 @@
       "usable": 10,
       "relevant": 7,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 7,
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 94027,
-      "baseline": true
+      "bytes": 94027
     },
     {
       "sourceId": "dnata-travel-group-newsroom",
@@ -606,12 +583,11 @@
       "usable": 25,
       "relevant": 11,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 11,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 200995,
-      "baseline": true
+      "bytes": 200995
     },
     {
       "sourceId": "what-s-on-uae",
@@ -624,30 +600,31 @@
       "usable": 12,
       "relevant": 10,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 10,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 18066,
-      "baseline": true
+      "bytes": 18066
     },
     {
       "sourceId": "time-out-dubai",
-      "source": "Time Out Dubai",
-      "feedUrl": "https://www.timeoutdubai.com/feed",
+      "source": "Time Out Dubai via Google News",
+      "feedUrl": "https://news.google.com/rss/search?q=site%3Atimeoutdubai.com&hl=en-AE&gl=AE&ceid=AE:en",
       "tier": "aggregator",
-      "status": "failed",
-      "parsed": 0,
-      "inspected": 0,
-      "usable": 0,
-      "relevant": 0,
+      "status": "degraded",
+      "parsed": 100,
+      "inspected": 100,
+      "usable": 5,
+      "relevant": 5,
       "newSightings": 0,
       "alreadySeen": 0,
       "passedOver": 0,
-      "rejected": 0,
+      "rejected": 95,
       "undated": 0,
-      "bytes": 0,
-      "reason": "HTTP 405"
+      "bytes": 106730,
+      "directFailure": "HTTP 405",
+      "baseline": true,
+      "reason": "HTTP 405 direct; Google News only, incomplete coverage. Check for duplicates. Baseline only."
     },
     {
       "sourceId": "emirates-24-7-business",
@@ -660,12 +637,11 @@
       "usable": 20,
       "relevant": 10,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 10,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 107733,
-      "baseline": true
+      "bytes": 104993
     },
     {
       "sourceId": "fintech-news-middle-east",
@@ -678,12 +654,11 @@
       "usable": 10,
       "relevant": 4,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 4,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 65251,
-      "baseline": true
+      "bytes": 65251
     },
     {
       "sourceId": "finance-middle-east-banking-and-insurance",
@@ -696,12 +671,11 @@
       "usable": 200,
       "relevant": 79,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 79,
       "passedOver": 4,
       "rejected": 0,
       "undated": 0,
-      "bytes": 400270,
-      "baseline": true
+      "bytes": 400270
     },
     {
       "sourceId": "economy-middle-east-banking-and-finance",
@@ -714,12 +688,11 @@
       "usable": 10,
       "relevant": 5,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 5,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 16915,
-      "baseline": true
+      "bytes": 16915
     },
     {
       "sourceId": "entrepreneur-middle-east",
@@ -730,14 +703,13 @@
       "parsed": 10,
       "inspected": 10,
       "usable": 10,
-      "relevant": 5,
-      "newSightings": 0,
-      "alreadySeen": 0,
+      "relevant": 6,
+      "newSightings": 1,
+      "alreadySeen": 5,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 76201,
-      "baseline": true
+      "bytes": 75403
     },
     {
       "sourceId": "ch-aviation",
@@ -750,12 +722,11 @@
       "usable": 50,
       "relevant": 1,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 1,
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 103956,
-      "baseline": true
+      "bytes": 102846
     },
     {
       "sourceId": "aerotime",
@@ -768,12 +739,11 @@
       "usable": 100,
       "relevant": 5,
       "newSightings": 0,
-      "alreadySeen": 0,
-      "passedOver": 8,
+      "alreadySeen": 5,
+      "passedOver": 7,
       "rejected": 0,
       "undated": 0,
-      "bytes": 882512,
-      "baseline": true
+      "bytes": 881736
     },
     {
       "sourceId": "simple-flying",
@@ -790,12 +760,11 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 20875,
-      "baseline": true
+      "bytes": 19919
     }
   ],
   "scope": "full",
-  "runId": "51558756160",
+  "runId": "51574618523",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
