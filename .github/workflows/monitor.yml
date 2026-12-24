@@ -92,7 +92,8 @@ jobs:
         if: (github.event_name != 'workflow_dispatch' || !inputs.dry_run) && steps.signals.outputs.notify == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash scripts/ci/post-digest.sh monitor-health "Monitor coverage alert: run $GITHUB_RUN_ID" bank-signal-summary.md
+        run: |
+          bash scripts/ci/post-digest.sh monitor-health "Monitor coverage alert: run $GITHUB_RUN_ID" bank-signal-summary.md
       - name: Acknowledge independent bank observations only
         if: github.event_name != 'workflow_dispatch' || !inputs.dry_run
         run: bash scripts/ci/automation-state.sh save "monitor bank signals (run $GITHUB_RUN_ID)" data/bank-signals/latest.json
