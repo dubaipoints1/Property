@@ -22,6 +22,8 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "bank-finance-house": "Text-only issuer hub pending separate issuer artwork review.",
+  "card-finance-house-platinum": "Text-only fee profile pending separate issuer artwork review.",
   "bank-arab-bank": "Text-only fee profile pending separate issuer artwork review.",
   "bank-aafaq": "Text-only fee profile pending separate issuer artwork review.",
   "card-arab-bank-visa-classic": "Text-only fee profile pending separate issuer artwork review.",

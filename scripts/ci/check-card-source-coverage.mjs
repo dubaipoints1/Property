@@ -15,7 +15,7 @@ const HASH = /^[a-f0-9]{64}$/;
 const BANK_TO_SCRAPER = { 'emirates-nbd': 'enbd' };
 // Explicit issuer identity, not a rule that every bank must use *.ae.
 const BANK_DOMAINS = {
-  'arab-bank': ['arabbank.ae'], aafaq: ['aafaq.ae'],
+  'arab-bank': ['arabbank.ae'], aafaq: ['aafaq.ae'], 'finance-house': ['financehouse.ae'],
   adcb: ['adcb.com'], adib: ['adib.ae', 'adib.com'], 'ajman-bank': ['ajmanbank.ae'], 'al-masraf': ['almasraf.ae'], cbd: ['cbd.ae'], cbi: ['cbiuae.com'],
   citi: ['citibank.ae'], dib: ['dib.ae'], 'emirates-islamic': ['emiratesislamic.ae'],
   'emirates-nbd': ['emiratesnbd.com'], fab: ['bankfab.com'], hsbc: ['hsbc.ae'],

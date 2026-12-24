@@ -3,6 +3,37 @@
   "refreshMode": "manual-primary",
   "cards": [
     {
+      "slug": "finance-house-platinum",
+      "bank": "finance-house",
+      "productUrl": "https://www.financehouse.ae/en/personal-finance/credit-cards/platinumcreditcard/",
+      "kfsUrl": "https://www.financehouse.ae/wp-content/uploads/2026/06/Platinum-Key-Fact-Statement-v2.4.cleaned.pdf",
+      "sourceFixtureIds": [
+        "title",
+        "network",
+        "application",
+        "product",
+        "link",
+        "kfs-title",
+        "kfs",
+        "vat",
+        "tab",
+        "tariff",
+        "tax"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_finance-house-platinum.ts",
+        "export": "parseFinanceHousePlatinum",
+        "sha256": "3b7eb37c4e92b9074d92a1552545a1247e07e89fd74d37eef2fdd1d3a9286bc9",
+        "dependencies": []
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-finance-house-platinum.json",
+          "sha256": "81319225ffa5a1d2ef2581f8de5c03ca4465bb5430a756df8778bc68d35baca0"
+        }
+      ]
+    },
+    {
       "slug": "arab-bank-visa-classic",
       "bank": "arab-bank",
       "productUrl": "https://www.arabbank.ae/mainmenu/home/Consumer-Banking/cards/card-type/Visa-Classic-Credit-Card",
