@@ -101,15 +101,15 @@ test("cross-feed duplicates retain source/tier/date provenance in one unread que
   assert.deepEqual(Object.keys(result.state.seen), ["hotel", "blog"]);
 });
 
-test("bounded window, feed order and 300-key state retention remain unchanged", async () => {
+test("full feed, stable order and bounded prior history", async () => {
   const state = { seen: { hotel: Array.from({ length: 300 }, (_, i) => `https://news.hotel.com/old-${i}`) } };
   const result = await discover({ feeds: [primary], state, now, fetchImpl: getter(rss(Array.from({ length: 30 }, (_, i) => item(`Dubai story ${i}`, `https://news.hotel.com/new-${i}`)).join(""))) });
   assert.equal(result.health.results[0].parsed, 30);
-  assert.equal(result.health.results[0].inspected, 25);
-  assert.equal(result.triage.items.length, 25);
+  assert.equal(result.health.results[0].inspected, 30);
+  assert.equal(result.triage.items.length, 30);
   assert.equal(result.triage.items[0].title, "Dubai story 0");
   assert.equal(result.state.seen.hotel.length, 300);
-  assert.equal(result.state.seen.hotel[0], "https://news.hotel.com/old-25");
+  assert.equal(result.state.seen.hotel[0], "https://news.hotel.com/old-30");
 });
 
 test("partial failure is explicit, all failures/invalid/empty feeds fail after collection", async () => {
@@ -297,4 +297,56 @@ test("fresh-checkout CLI runs retry undelivered leads/coverage, acknowledge deli
       assert.equal(shouldSave({ discovery: { outputs: { ...unchanged.outputs, health_written: "stale" } }, delivery: { outcome: "success" } }, { run_id: "current" }, () => true), false);
     } finally { rmSync(root, { recursive: true, force: true }); }
   }
+});
+
+test("large restored feeds baseline once, retain the full window and notice a new tail entry", async () => {
+  const feeds = [{ ...primary, baselineOnJoin: true }];
+  const state = { seen: {} };
+  const run = (n: number) => discover({ feeds, state, now, fetchImpl: getter(rss(
+    Array.from({ length: n }, (_, i) => item("Dubai", "https://news.hotel.com/" + i)).join("")
+  )) });
+  assert.equal((await run(0)).health.baselines, 0);
+  const initial = await run(500);
+  assert.equal(initial.health.baselines, 1);
+  assert.equal(initial.health.newLeads, 0);
+  assert.equal((await run(500)).health.newLeads, 0);
+  assert.deepEqual((await run(501)).triage.items.map(x => x.link), ["https://news.hotel.com/500"]);
+  assert.equal((await run(501)).health.newLeads, 0);
+});
+
+test("only legacy IHG release URLs upgrade; excluded stories stay out", async () => {
+  const link = "http://www.ihgplc.com/en/news-and-media/news-releases/2026/uae";
+  const result = await discover({ feeds: [{...primary, id:"ihg-emeaa-newsroom"}], state:{seen:{}}, now,
+    fetchImpl:getter(rss(item("Dubai", link) + item("Dubai", link + "/other") + item("Dubai", link.replace("ihgplc", "other")))) });
+  assert.equal(result.health.results[0].rejected, 2);
+  assert.equal(result.triage.items[0].link, link.replace("http:", "https:"));
+  assert.equal(relevanceFor(primary, "Dubai to Damascus").keep, false);
+});
+
+test("fast checks keep full receipts intact; oversized digests retain an actionable pointer", async () => {
+  const cwd = mkdtempSync(join(tmpdir(), "news-fast-"));
+  try {
+    mkdirSync(join(cwd, "data/news-monitor"), {recursive:true});
+    const full = join(cwd, "data/news-monitor/latest-health.json");
+    writeFileSync(full, "untouched");
+    writeFileSync(join(cwd, "preload.mjs"), `globalThis.fetch = async () => new Response(${JSON.stringify(rss())});`);
+    await exec(process.execPath, ["--import", join(cwd, "preload.mjs"), monitorPath], {
+      cwd, env: { NEWS_MONITOR_FAST:"true", NEWS_MONITOR_DRY_RUN:"true" }
+    });
+    assert.equal(readFileSync(full, "utf8"), "untouched");
+    const h = JSON.parse(readFileSync(join(cwd, "data/news-monitor/fast-health.json"), "utf8"));
+    assert.equal(h.configuredFeeds, 6);
+    assert.equal(h.scope, "fast");
+    const { digestNotice } = await import("../../scripts/news-monitor/monitor.mjs");
+    assert.match(digestNotice("🚀".repeat(20000), h), /Full digest and diagnostics/);
+  } finally { rmSync(cwd, {recursive:true, force:true}); }
+});
+
+test("Arabic locality and exclusions survive the pilot migration", () => {
+  assert.equal(relevanceFor(primary, "طيران الإمارات تطلق رحلات مباشرة من دبي إلى أبوظبي").keep, true);
+  assert.equal(relevanceFor(primary, "إلغاء الرحلات من دبي").keep, false);
+  assert.equal(relevanceFor(primary, "حادث في دبي").keep, false);
+  assert.equal(relevanceFor(primary, "Dubai flights", "https://news.hotel.com/route-to-latakia/").keep, false);
+  assert.equal(relevanceFor(primary, "طيران الإمارات", "https://news.hotel.com/دمشق").keep, false);
+  assert.equal(relevanceFor(primary, "Dubai flight disruptions").keep, false);
 });
