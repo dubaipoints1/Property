@@ -3,6 +3,56 @@
   "refreshMode": "manual-primary",
   "cards": [
     {
+      "slug": "american-express-gold-credit-card",
+      "bank": "american-express",
+      "productUrl": "https://www.americanexpress.ae/en-ae/cards/the-american-express-gold-credit-card/",
+      "kfsUrl": "https://www.datocms-assets.com/93849/1782907393-the-american-express-gold-credit-card.pdf",
+      "sourceFixtureIds": [
+        "goldPdf",
+        "goldEnrol",
+        "goldName",
+        "goldPrice",
+        "goldDoc"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_amex-credit.ts",
+        "export": "parseAmexCredit",
+        "sha256": "52af20b3ec35c7fe900127111c763b861457a01cc2d67a05a3b639dacccff884",
+        "dependencies": []
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-amex-credit.json",
+          "sha256": "a5f7907418f2d11bcdca65983a9cb6b061ea9a243e070d0e0fa05f3087f31433"
+        }
+      ]
+    },
+    {
+      "slug": "american-express-platinum-credit-card",
+      "bank": "american-express",
+      "productUrl": "https://www.americanexpress.ae/en-ae/cards/the-american-express-platinum-credit-card/",
+      "kfsUrl": "https://www.datocms-assets.com/93849/1748864230-the-american-express-platinum-credit-card-tax.pdf",
+      "sourceFixtureIds": [
+        "platinumPdf",
+        "platinumName",
+        "platinumPrice",
+        "platinumDoc",
+        "platinumCredit"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_amex-credit.ts",
+        "export": "parseAmexCredit",
+        "sha256": "52af20b3ec35c7fe900127111c763b861457a01cc2d67a05a3b639dacccff884",
+        "dependencies": []
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-amex-credit.json",
+          "sha256": "a5f7907418f2d11bcdca65983a9cb6b061ea9a243e070d0e0fa05f3087f31433"
+        }
+      ]
+    },
+    {
       "slug": "liv-tamayaz-world",
       "bank": "liv",
       "productUrl": "https://www.liv.me/en/liv-tamayaz-credit-card",

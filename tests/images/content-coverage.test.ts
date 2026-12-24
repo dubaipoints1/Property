@@ -22,6 +22,9 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "bank-american-express": "Issuer name only. No cleared logo.",
+  "card-american-express-gold-credit-card": "No approved Gold Credit Card artwork.",
+  "card-american-express-platinum-credit-card": "No approved Platinum Credit Card artwork.",
   "card-liv-tamayaz-world": "Liv website terms §4.20: no commercial reuse clearance for the issuer image.",
   "bank-finance-house": "Text-only issuer hub pending separate issuer artwork review.",
   "card-finance-house-platinum": "Text-only fee profile pending separate issuer artwork review.",
