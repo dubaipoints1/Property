@@ -3,6 +3,32 @@ import { existsSync, readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import sharp from "sharp";
+import { getCardArt } from "../../src/lib/cardArt";
+import { getActiveCards } from "../../src/lib/cardsData";
+
+test("active cards have either documented responsive artwork or no public card face", async () => {
+  // No quota: newly verified issuer art can replace a hold without changing the test.
+  const sources = JSON.parse(readFileSync("data/card-art/sources.json", "utf8"));
+  for (const { slug } of getActiveCards()) {
+    const art = getCardArt(slug);
+    const original = `public/images/cards/${slug}.webp`;
+    const thumb = `public/images/cards/thumb/${slug}.webp`;
+    if (!art) {
+      assert.ok(!existsSync(original) && !existsSync(thumb), `Undocumented card face: ${slug}`);
+      continue;
+    }
+    assert.notEqual(art.url, sources[slug]?.rejectedUrl, slug);
+    const image = await sharp(original).metadata();
+    assert.equal(image.format, "webp", slug);
+    assert.equal(image.width, art.width, slug);
+    assert.equal(image.height, art.height, slug);
+    if (art.width <= 360) continue;
+    const small = await sharp(thumb).metadata();
+    assert.equal(small.format, "webp", slug);
+    assert.equal(small.width, 360, slug);
+    assert.ok(Math.abs(small.height - art.height * 360 / art.width) <= 1, slug);
+  }
+});
 
 test("issuer art has an exact product path and is not reused under a different card slug", () => {
   const cards = JSON.parse(readFileSync("src/data/cards.json", "utf8"));
