@@ -285,7 +285,7 @@ test("schema-2a-0: refreshed joining-fee inventory retains every recorded field"
     "emirates-nbd-priority-banking-visa-infinite", "emirates-nbd-share-visa-signature",
     "emirates-nbd-u-by-emaar-family", "emirates-nbd-voyager-world",
     "rakbank-red", "rakbank-titanium",
-    "emirates-nbd-share-visa-platinum", "emirates-nbd-u-by-emaar-signature", "liv-tamayaz-platinum",
+    "emirates-nbd-share-visa-platinum", "emirates-nbd-u-by-emaar-signature", "liv-tamayaz-platinum", "liv-tamayaz-world",
   ].sort());
 });
 

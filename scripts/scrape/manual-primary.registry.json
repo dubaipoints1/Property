@@ -3,6 +3,226 @@
   "refreshMode": "manual-primary",
   "cards": [
     {
+      "slug": "liv-tamayaz-world",
+      "bank": "liv",
+      "productUrl": "https://www.liv.me/en/liv-tamayaz-credit-card",
+      "kfsUrl": "https://www.liv.me/-/media/liv/website/pdf/kfs/liv_tamayaz_credit_card_kfs.pdf",
+      "sourceFixtureIds": [
+        "title",
+        "apply",
+        "kfs",
+        "columns",
+        "joining",
+        "renewal-period",
+        "joining-period",
+        "faq",
+        "points",
+        "annual",
+        "vat",
+        "cols63",
+        "salary63",
+        "first63",
+        "later63",
+        "max63",
+        "cols68",
+        "salary68",
+        "first68",
+        "later68",
+        "max68"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_liv-world.ts",
+        "export": "parseLivWorld",
+        "sha256": "8f9eea2b6140e54e345543301d61a3afa257b25622767136a16328ccd85c96fb",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-liv-world.json",
+          "sha256": "315bc7f51f5fa3aec3e58d9f7ef27ecc2bb9eba9d7cbe3ff0450c8432dcdb339"
+        }
+      ]
+    },
+    {
+      "slug": "finance-house-platinum",
+      "bank": "finance-house",
+      "productUrl": "https://www.financehouse.ae/en/personal-finance/credit-cards/platinumcreditcard/",
+      "kfsUrl": "https://www.financehouse.ae/wp-content/uploads/2026/06/Platinum-Key-Fact-Statement-v2.4.cleaned.pdf",
+      "sourceFixtureIds": [
+        "title",
+        "network",
+        "application",
+        "product",
+        "link",
+        "kfs-title",
+        "kfs",
+        "vat",
+        "tab",
+        "tariff",
+        "tax"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_finance-house-platinum.ts",
+        "export": "parseFinanceHousePlatinum",
+        "sha256": "3b7eb37c4e92b9074d92a1552545a1247e07e89fd74d37eef2fdd1d3a9286bc9",
+        "dependencies": []
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-finance-house-platinum.json",
+          "sha256": "81319225ffa5a1d2ef2581f8de5c03ca4465bb5430a756df8778bc68d35baca0"
+        }
+      ]
+    },
+    {
+      "slug": "emirates-islamic-etihad-guest-saqer",
+      "bank": "emirates-islamic",
+      "productUrl": "https://www.emiratesislamic.ae/en/cards/credit-cards/etihad-guest-saqer-credit-card",
+      "kfsUrl": "https://www.emiratesislamic.ae/en/key-information/kfs-credit-cards",
+      "sourceFixtureIds": [
+        "vat",
+        "scope",
+        "header",
+        "boundary",
+        "kvat",
+        "columns",
+        "amounts",
+        "emirates-islamic-etihad-guest-saqer-title",
+        "emirates-islamic-etihad-guest-saqer-network",
+        "emirates-islamic-etihad-guest-saqer-fee",
+        "emirates-islamic-etihad-guest-saqer-apply"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_ei-membership.ts",
+        "export": "parseEiMembership",
+        "sha256": "6c0be21281f3a847aea909fb89ff7caa3339b21dbdd256fffb619358281e9a9c",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-ei-membership.json",
+          "sha256": "ae9abe2e3d24f2a90272df9260fc224dbe6e14e41ca8e12ee6682eac682bb4a6"
+        }
+      ]
+    },
+    {
+      "slug": "emirates-islamic-etihad-guest-ameera",
+      "bank": "emirates-islamic",
+      "productUrl": "https://www.emiratesislamic.ae/en/cards/credit-cards/etihad-guest-ameera-credit-card",
+      "kfsUrl": "https://www.emiratesislamic.ae/en/key-information/kfs-credit-cards",
+      "sourceFixtureIds": [
+        "vat",
+        "scope",
+        "header",
+        "boundary",
+        "kvat",
+        "columns",
+        "amounts",
+        "emirates-islamic-etihad-guest-ameera-title",
+        "emirates-islamic-etihad-guest-ameera-network",
+        "emirates-islamic-etihad-guest-ameera-fee",
+        "emirates-islamic-etihad-guest-ameera-apply"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_ei-membership.ts",
+        "export": "parseEiMembership",
+        "sha256": "6c0be21281f3a847aea909fb89ff7caa3339b21dbdd256fffb619358281e9a9c",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-ei-membership.json",
+          "sha256": "ae9abe2e3d24f2a90272df9260fc224dbe6e14e41ca8e12ee6682eac682bb4a6"
+        }
+      ]
+    },
+    {
+      "slug": "emirates-islamic-etihad-guest-platinum",
+      "bank": "emirates-islamic",
+      "productUrl": "https://www.emiratesislamic.ae/en/cards/credit-cards/etihad-guest-platinum-credit-card",
+      "kfsUrl": "https://www.emiratesislamic.ae/en/key-information/kfs-credit-cards",
+      "sourceFixtureIds": [
+        "vat",
+        "scope",
+        "header",
+        "boundary",
+        "kvat",
+        "columns",
+        "amounts",
+        "emirates-islamic-etihad-guest-platinum-title",
+        "emirates-islamic-etihad-guest-platinum-network",
+        "emirates-islamic-etihad-guest-platinum-fee",
+        "emirates-islamic-etihad-guest-platinum-apply"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_ei-membership.ts",
+        "export": "parseEiMembership",
+        "sha256": "6c0be21281f3a847aea909fb89ff7caa3339b21dbdd256fffb619358281e9a9c",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-ei-membership.json",
+          "sha256": "ae9abe2e3d24f2a90272df9260fc224dbe6e14e41ca8e12ee6682eac682bb4a6"
+        }
+      ]
+    },
+    {
+      "slug": "emirates-islamic-emarati",
+      "bank": "emirates-islamic",
+      "productUrl": "https://www.emiratesislamic.ae/en/cards/credit-cards/emarati-card",
+      "kfsUrl": "https://www.emiratesislamic.ae/en/key-information/kfs-credit-cards",
+      "sourceFixtureIds": [
+        "vat",
+        "scope",
+        "header",
+        "boundary",
+        "kvat",
+        "columns",
+        "amounts",
+        "emirates-islamic-emarati-title",
+        "emirates-islamic-emarati-network",
+        "emirates-islamic-emarati-fee"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_ei-membership.ts",
+        "export": "parseEiMembership",
+        "sha256": "6c0be21281f3a847aea909fb89ff7caa3339b21dbdd256fffb619358281e9a9c",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-ei-membership.json",
+          "sha256": "ae9abe2e3d24f2a90272df9260fc224dbe6e14e41ca8e12ee6682eac682bb4a6"
+        }
+      ]
+    },
+    {
       "slug": "arab-bank-visa-classic",
       "bank": "arab-bank",
       "productUrl": "https://www.arabbank.ae/mainmenu/home/Consumer-Banking/cards/card-type/Visa-Classic-Credit-Card",

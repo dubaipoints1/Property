@@ -22,6 +22,9 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "card-liv-tamayaz-world": "Liv website terms §4.20: no commercial reuse clearance for the issuer image.",
+  "bank-finance-house": "Text-only issuer hub pending separate issuer artwork review.",
+  "card-finance-house-platinum": "Text-only fee profile pending separate issuer artwork review.",
   "bank-arab-bank": "Text-only fee profile pending separate issuer artwork review.",
   "bank-aafaq": "Text-only fee profile pending separate issuer artwork review.",
   "card-arab-bank-visa-classic": "Text-only fee profile pending separate issuer artwork review.",
@@ -323,7 +326,8 @@ const ALLOWED_MISSING: Record<string, string> = {
   "card-nbk-visa-gold": "Issuer artwork on hold: NBK's current UAE catalogue does not match a Gold row to the older image.",
   "card-nbq-visa-gold": "Text-led, scoped issuer profile; no issuer card artwork is republished.",
   "card-nbq-visa-platinum": "Text-led, scoped issuer profile; no issuer card artwork is republished.",
-  ...Object.fromEntries(["skywards-signature", "barca-cashback", "rta", "amazon-world", "amazon-platinum", "flex-elite", "cashback-plus"].map(
+  ...Object.fromEntries(["skywards-signature", "barca-cashback", "rta", "amazon-world", "amazon-platinum", "flex-elite", "cashback-plus",
+    "etihad-guest-saqer", "etihad-guest-ameera", "etihad-guest-platinum", "emarati"].map(
     slug => [`card-emirates-islamic-${slug}`, "Text-led exact-product issuer profile; no approved card art is republished."],
   )),
   "card-emirates-islamic-cashback": "Text-led: the exact issuer face exists, but no reuse permission is established under the issuer’s website and mark restrictions. No sibling art or illustration is shown.",
