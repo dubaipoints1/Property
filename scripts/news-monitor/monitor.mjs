@@ -4,31 +4,41 @@
 import { readFileSync, writeFileSync, appendFileSync, mkdirSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { RSS_FEEDS } from "./_feeds.mjs";
+import { FAST_FEEDS, RSS_FEEDS } from "./_feeds.mjs";
 import { discover, renderDigest } from "./_pipeline.mjs";
 
 const STATE_PATH = "data/news-monitor/state.json";
 
-export async function runMonitor({ feeds = RSS_FEEDS, now = new Date(), fetchImpl = fetch,
+// Full Markdown and JSON are retained. Avoid GitHub's comment size limit
+// blocking acknowledgement and replaying the same large batch forever.
+export function digestNotice(digest, health) {
+  if (Buffer.byteLength(digest) <= 58000) return digest;
+  return `News discovery (${health.scope}): ${health.usableFeeds}/${health.configuredFeeds} usable, ${health.newLeads} unread, unverified. Coverage: ${health.status}. Full digest and diagnostics in [run ${health.runId}](https://github.com/dubaipoints1/Property/actions/runs/${health.runId}) and automation-state.\n`;
+}
+
+export async function runMonitor({ fast = process.env.NEWS_MONITOR_FAST === "true", feeds = fast ? FAST_FEEDS : RSS_FEEDS, now = new Date(), fetchImpl = fetch,
   dryRun = process.env.NEWS_MONITOR_DRY_RUN === "true", runId = process.env.GITHUB_RUN_ID ?? "local" } = {}) {
+  const prefix = fast ? "data/news-monitor/fast" : "data/news-monitor/latest";
   const state = existsSync(STATE_PATH) ? JSON.parse(readFileSync(STATE_PATH, "utf8")) : { seen: {} };
   let previousHealth;
-  try { previousHealth = JSON.parse(readFileSync("data/news-monitor/latest-health.json", "utf8")); } catch { /* first snapshot or unreadable diagnostics: report current coverage */ }
+  try { previousHealth = JSON.parse(readFileSync(`${prefix}-health.json`, "utf8")); } catch { /* first snapshot or unreadable diagnostics: report current coverage */ }
   const outcome = await discover({ feeds, state, now, fetchImpl });
   for (const snapshot of [outcome.health, outcome.triage]) {
+    snapshot.scope = fast ? "fast" : "full";
     snapshot.runId = runId;
     snapshot.mode = dryRun ? "preview-dry-run" : "live-discovery";
     snapshot.stateBasis = dryRun ? "checked-out frozen seed; NOT current automation-state" : "restored automation-state (workflow); checked-out state when invoked locally";
   }
   mkdirSync("data/news-monitor", { recursive: true });
   if (!dryRun) writeFileSync(STATE_PATH, JSON.stringify(outcome.state, null, 2));
-  writeFileSync("data/news-monitor/latest-health.json", `${JSON.stringify(outcome.health, null, 2)}\n`);
-  writeFileSync("data/news-monitor/latest-triage.json", `${JSON.stringify(outcome.triage, null, 2)}\n`);
+  writeFileSync(`${prefix}-health.json`, `${JSON.stringify(outcome.health, null, 2)}\n`);
+  writeFileSync(`${prefix}-triage.json`, `${JSON.stringify(outcome.triage, null, 2)}\n`);
   const digest = renderDigest(outcome);
   if (dryRun) console.log("PREVIEW DRY RUN — no state/digest persistence, issue or publication. Deduplication uses the checked-out frozen seed, not current canonical state.");
   for (const row of outcome.health.results) console.log(`[rss] ${row.sourceId}: ${row.status} (${row.inspected} inspected, ${row.relevant} relevant, ${row.newSightings} new sightings)`);
   console.log(`Coverage ${outcome.health.status}: ${outcome.health.usableFeeds}/${feeds.length} usable; ${outcome.health.newLeads} new unread leads.`);
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, digest);
+  const notice = digestNotice(digest, outcome.health);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, notice);
   if (outcome.health.status !== "ok") console.log("::warning::News feed coverage is incomplete; inspect the health summary. No-new is not a health failure.");
   // Existing rolling issue, with no repeated comments for an unchanged outage.
   // Every run still retains its diagnostic snapshots and reports coverage.
@@ -40,6 +50,7 @@ export async function runMonitor({ feeds = RSS_FEEDS, now = new Date(), fetchImp
     const digestPath = `.council/monitoring/digest-${stamp}.md`;
     mkdirSync(".council/monitoring", { recursive: true });
     writeFileSync(digestPath, digest);
+    if (notice !== digest) writeFileSync(digestPath.replace(/\.md$/, "-notice.md"), notice);
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `digest_path=${digestPath}\n`);
     console.log(`Digest written: ${digestPath}`);
   } else if (!dryRun) console.log(outcome.health.status === "ok" ? "Healthy reads; no new items — no alert digest needed." : "Coverage gap unchanged; diagnostics retained, no duplicate alert comment.");
