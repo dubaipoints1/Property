@@ -17,12 +17,15 @@ const fixture = (override = {}) => async (url, init) => {
   if (url === map) return new Response('<urlset><url><loc>' + enbd + '/example</loc></url></urlset>', {headers:{'content-type':'application/xml'}});
   if (url === enbd) return html('News', 'Media Center');
   if (url === fab) return html('<a href="' + fab + '/example">Example</a>');
+  if (url === 'https://www.hsbc.ae/credit-cards/products/live-plus/') return html('Credit card terms '.repeat(25), 'Apply for Live+ Credit Card Online - HSBC UAE');
   assert.ok(products.includes(url));
   return html('Credit card terms '.repeat(25) + '3.50%');
 };
 
 test('free signals distinguish baselines, changes and gaps; unavailable never advances a hash', async () => {
   const first = await scanBanks(undefined, fixture());
+  assert.ok(first.rows.some(r => r.url === 'https://www.hsbc.ae/credit-cards/products/live-plus/'));
+  assert.ok(!first.rows.some(r => r.url.includes('/compare/live-plus-credit-card')));
   assert.equal(first.rows.length, products.length + 2);
   assert.ok(first.rows.every(r => r.state === 'baseline' && !r.alert));
   assert.equal(first.rows.filter(r => r.releasePaths === 1).length, 2);

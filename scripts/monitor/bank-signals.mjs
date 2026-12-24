@@ -6,6 +6,8 @@ import { pathToFileURL } from 'node:url';
 import { PRESS_PAGES, readCardUrls } from './_routing.mjs';
 import { inspectPage } from './card-coverage.mjs';
 
+// The legacy comparison route redirects to a generic comparison page.
+const LIVE_PLUS = 'https://www.hsbc.ae/credit-cards/products/live-plus/';
 const ENBD = 'https://www.emiratesnbd.com/en/media-center';
 const FAB = 'https://www.bankfab.com/en-ae/about-fab/group/in-the-media';
 const ENBD_MAP = 'https://www.emiratesnbd.com/sitemap-en.xml';
@@ -58,6 +60,7 @@ async function observe(url, fetchPage) {
   // terms. Static-page drift may reflect layout changes, not product changes.
   const body = html.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] ?? '';
   const text = body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  if (url === LIVE_PLUS && !/live\+/i.test(title)) return gap('unexpected-live-plus-title');
   const productTitle = /\b(cards?|credit)\b/i.test(title) ||
     (url === 'https://www.sc.com/ae/credit-cards/platinum-x-cashback/' && /^Platinum X\b/i.test(title));
   if (text.length < 250 || !productTitle || !/\b(cards?|credit)\b/i.test(text)) {
@@ -78,7 +81,9 @@ export async function scanBanks(previous, fetchPage = fetch) {
     }
     old.set(row.url, row);
   }
-  const urls = [...readCardUrls().product, ENBD, FAB];
+  const products = readCardUrls().product.map(url =>
+    url === 'https://www.hsbc.ae/credit-cards/compare/live-plus-credit-card' ? LIVE_PLUS : url);
+  const urls = [...products, ENBD, FAB];
   if (![ENBD, FAB].every(url => PRESS_PAGES.includes(url)) || urls.length > 160 || new Set(urls).size !== urls.length) {
     throw new Error('Bank signal scope needs review');
   }
