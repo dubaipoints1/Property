@@ -22,6 +22,7 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "card-al-hilal-cashback-credit-card": "No cleared issuer artwork.",
   "bank-american-express": "Issuer name only. No cleared logo.",
   "card-american-express-gold-credit-card": "No approved Gold Credit Card artwork.",
   "card-american-express-platinum-credit-card": "No approved Platinum Credit Card artwork.",
