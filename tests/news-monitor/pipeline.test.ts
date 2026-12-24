@@ -15,6 +15,32 @@ const item = (title = "Hilton Honors double points promotion", link = "https://n
 const rss = (items = item()) => `<rss version="2.0"><channel>${items}</channel></rss>`;
 const getter = (body: string, status = 200) => async () => new Response(body, { status });
 
+test("blocked publishers use isolated, dated and publisher-matched discovery without replay", async () => {
+  for (const [url, status] of [["https://www.timeoutdubai.com/feed", 405], ["https://www.alkhaleej.ae/rssFeed/158/7", 403]] as const) {
+    const feed = { ...aggregator, url, baselineOnJoin: true };
+    const state = { seen: { blog: ["https://example.org/old"] } };
+    const story = (id: string, host = new URL(url).origin, date = now.toISOString()) =>
+      item("Dubai tourism", "https://news.google.com/rss/articles/" + id, date).replace("</item>", '<source url="' + host + '">Publisher</source></item>');
+    const run = (body: string) => discover({ feeds: [feed], state, now, fetchImpl: async (input: string) => {
+      if (input === url) return new Response("", { status });
+      assert.equal(new URL(input).origin, "https://news.google.com");
+      return new Response(rss(body));
+    } });
+    const first = await run(story("a") + story("b","https://other.com") + story("c",undefined,"2020-01-01"));
+    assert.equal(first.health.baselines, 1);
+    assert.equal(first.health.results[0].usable, 1);
+    assert.equal(first.health.newLeads, 0);
+    const next = await run(story("a")+story("d")+story("london").replace("Dubai tourism","London restaurants - Time Out Dubai"));
+    assert.equal(next.health.status,"degraded");
+    assert.equal(next.health.newLeads,1);
+    assert.match(next.triage.items[0].sources[0].source,/Google News/);
+    assert.deepEqual(state.seen.blog, ["https://example.org/old"]);
+    assert.equal((await run(story("d"))).health.newLeads,0);
+    assert.equal((await run(story("e","https://wrong.org"))).health.usableFeeds,0);
+    assert.equal((await discover({feeds:[feed],state,now,fetchImpl:getter(rss())})).health.status,"ok");
+  }
+});
+
 test("canonical dedup removes only explicit tracking keys and preserves identity parameters/fragments", () => {
   assert.equal(canonicalUrl("https://news.hotel.com/promo?id=2&ref=partner&lang=en&utm_source=rss&fbclid=x#terms"), "https://news.hotel.com/promo?id=2&ref=partner&lang=en#terms");
   assert.notEqual(canonicalUrl("https://news.hotel.com/promo?id=1"), canonicalUrl("https://news.hotel.com/promo?id=2"));

@@ -89,6 +89,12 @@ export async function fetchFeed(feed, fetchImpl = fetch, limits = LIMITS) {
   throw new Error("feed redirect limit exceeded");
 }
 
+// Publisher-scoped secondary discovery only. Never fetch an item link.
+const backups = new Map([
+  ["https://www.alkhaleej.ae/rssFeed/158/7", "https://news.google.com/rss/search?q=site%3Aalkhaleej.ae%20%28%D8%B7%D9%8A%D8%B1%D8%A7%D9%86%20OR%20%D8%B3%D9%8A%D8%A7%D8%AD%D8%A9%29&hl=ar&gl=AE&ceid=AE:ar"],
+  ["https://www.timeoutdubai.com/feed", "https://news.google.com/rss/search?q=site%3Atimeoutdubai.com&hl=en-AE&gl=AE&ceid=AE:en"],
+]);
+
 export async function discover({ feeds, state, now, fetchImpl = fetch, limits = LIMITS }) {
   if (!state || typeof state.seen !== "object" || state.seen === null || Array.isArray(state.seen) ||
     Object.values(state.seen).some((keys) => !Array.isArray(keys) || keys.some((key) => typeof key !== "string"))) throw new Error("Invalid existing news state; refusing to reset deduplication history");
@@ -103,22 +109,37 @@ export async function discover({ feeds, state, now, fetchImpl = fetch, limits = 
         status: "failed", parsed: 0, inspected: 0, usable: 0, relevant: 0, newSightings: 0, alreadySeen: 0, passedOver: 0, rejected: 0, undated: 0, bytes: 0 };
       try {
         const read = reads[index];
-        if (read.status === "rejected") throw read.reason;
-        const { xml, bytes } = read.value;
+        const fallback = read.status === "rejected" && /^HTTP (403|405)$/.test(read.reason?.message) && backups.get(feed.url);
+        if (read.status === "rejected" && !fallback) throw read.reason;
+        if (fallback) result.directFailure = read.reason.message;
+        const { xml, bytes } = fallback ? await fetchFeed({ url: fallback }, fetchImpl, limits) : read.value;
+        const key = fallback ? feed.id + ":google-news" : feed.id;
+        if (fallback) {
+          result.feedUrl = fallback;
+          result.source += " via Google News";
+        }
         result.bytes = bytes;
         const scanned = scanMetadata(xml, { maxBytes: limits.bytes });
         const shape = scanned.status;
         if (shape !== "items") { result.status = shape; result.reason = shape === "empty" ? "Feed envelope has no items; coverage unconfirmed, not a no-new result." : "Body is not a supported complete RSS/Atom feed."; results.push(result); continue; }
         const parsed = scanned.items;
         result.parsed = scanned.count;
-        const seen = new Set((state.seen[feed.id] ?? []).map(canonicalUrl).filter(Boolean));
-        const initial = feed.baselineOnJoin && !Object.hasOwn(state.seen, feed.id);
+        const seen = new Set((state.seen[key] ?? []).map(canonicalUrl).filter(Boolean));
+        const initial = (fallback || feed.baselineOnJoin) && !Object.hasOwn(state.seen, key);
         const current = new Set();
         for (const item of parsed) {
           result.inspected++;
-          const title = plainText(item.title);
+          const title = fallback ? plainText(item.title).replace(/\s+-\s+Time Out Dubai$/i, "") : plainText(item.title);
           const link = articleUrl(feed, item.link);
           if (!title || !link) { result.rejected++; continue; }
+          if (fallback) {
+            const date = Date.parse(item.date);
+            if (item.publisher !== new URL(feed.url).origin ||
+                !/^https:\/\/news\.google\.com\/rss\/articles\/[\w-]+(?:\?oc=5)?$/.test(link) ||
+                !Number.isFinite(date) || date > now.getTime() || now.getTime() - date > 10 * 86400000) {
+              result.rejected++; continue;
+            }
+          }
           result.usable++;
           const relevance = relevanceFor(feed, title, link);
           if (!relevance.keep) { if (relevance.reason.startsWith("Passed over")) result.passedOver++; continue; }
@@ -141,19 +162,23 @@ export async function discover({ feeds, state, now, fetchImpl = fetch, limits = 
             sightings.set(link, lead);
           }
           lead.newThisRun ||= isNew;
-          if (!lead.sources.some((source) => source.sourceId === feed.id)) lead.sources.push({ sourceId: feed.id, source: plainText(feed.name),
-            tier: feed.tier, feedUrl: feed.url, reportedLink: item.link, reportedDate: date || null, publishedAt });
+          if (!lead.sources.some((source) => source.sourceId === key)) lead.sources.push({ sourceId: key, source: result.source,
+            tier: feed.tier, feedUrl: result.feedUrl, reportedLink: item.link, reportedDate: date || null, publishedAt });
         }
         if (result.usable) {
           // Never evict the tail of a still-present feed, even above 300 entries.
           const recent = [...seen].filter(key => !current.has(key));
           const retain = Math.max(0, limits.seen - current.size);
-          state.seen[feed.id] = [...recent.slice(Math.max(0, recent.length - retain)), ...current];
+          state.seen[key] = [...recent.slice(Math.max(0, recent.length - retain)), ...current];
           if (initial) result.baseline = true;
         }
         result.status = result.usable ? (result.rejected || result.undated ? "degraded" : "ok") : "invalid";
         if (!result.usable) result.reason = "No usable title/public HTTPS article links in the inspected window.";
         else if (result.rejected || result.undated) result.reason = "Some metadata was unsafe, incomplete or undated; inspect coverage before relying on this source.";
+        if (fallback && result.usable) {
+          result.status = "degraded";
+          result.reason = result.directFailure + " direct; Google News only, incomplete coverage. Check for duplicates." + (initial ? " Baseline only." : "");
+        }
       } catch (error) {
         // Never persist raw exception text, which can include an untrusted URL.
         result.reason = /^(HTTP \d+|incomplete\/unexpected HTTP \d+|feed exceeds response-byte limit|empty response body|unexpected feed redirect; verify destination before accepting it|feed redirect limit exceeded|invalid configured HTTPS feed URL)$/.test(error.message)
