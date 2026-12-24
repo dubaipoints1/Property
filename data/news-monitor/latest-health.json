@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-24T11:23:25.318Z",
+  "checkedAt": "2026-12-24T12:19:16.796Z",
   "status": "degraded",
   "usableFeeds": 44,
   "configuredFeeds": 44,
-  "newLeads": 2,
-  "baselines": 2,
+  "newLeads": 4,
+  "baselines": 0,
   "inspectedWindowPerFeed": null,
   "results": [
     {
@@ -91,7 +91,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 406789
+      "bytes": 399794
     },
     {
       "sourceId": "lfal",
@@ -119,13 +119,13 @@
       "parsed": 20,
       "inspected": 20,
       "usable": 20,
-      "relevant": 0,
-      "newSightings": 0,
+      "relevant": 1,
+      "newSightings": 1,
       "alreadySeen": 0,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 380427
+      "bytes": 366682
     },
     {
       "sourceId": "air-arabia-newsroom",
@@ -261,7 +261,7 @@
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 22795
+      "bytes": 22744
     },
     {
       "sourceId": "oag-aviation-analysis",
@@ -289,16 +289,15 @@
       "parsed": 100,
       "inspected": 100,
       "usable": 100,
-      "relevant": 42,
-      "newSightings": 0,
-      "alreadySeen": 0,
+      "relevant": 41,
+      "newSightings": 3,
+      "alreadySeen": 38,
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 302948,
+      "bytes": 302716,
       "directFailure": "HTTP 403",
-      "baseline": true,
-      "reason": "HTTP 403 direct; Google News only, incomplete coverage. Check for duplicates. Baseline only."
+      "reason": "HTTP 403 direct; Google News only, incomplete coverage. Check for duplicates."
     },
     {
       "sourceId": "future-travel-experience",
@@ -378,12 +377,12 @@
       "inspected": 14,
       "usable": 14,
       "relevant": 1,
-      "newSightings": 1,
-      "alreadySeen": 0,
+      "newSightings": 0,
+      "alreadySeen": 1,
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 117869
+      "bytes": 114058
     },
     {
       "sourceId": "frequent-flyer-bonuses",
@@ -617,14 +616,13 @@
       "usable": 5,
       "relevant": 5,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 5,
       "passedOver": 0,
       "rejected": 95,
       "undated": 0,
       "bytes": 106730,
       "directFailure": "HTTP 405",
-      "baseline": true,
-      "reason": "HTTP 405 direct; Google News only, incomplete coverage. Check for duplicates. Baseline only."
+      "reason": "HTTP 405 direct; Google News only, incomplete coverage. Check for duplicates."
     },
     {
       "sourceId": "emirates-24-7-business",
@@ -704,8 +702,8 @@
       "inspected": 10,
       "usable": 10,
       "relevant": 6,
-      "newSightings": 1,
-      "alreadySeen": 5,
+      "newSightings": 0,
+      "alreadySeen": 6,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
@@ -726,7 +724,7 @@
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 102846
+      "bytes": 102054
     },
     {
       "sourceId": "aerotime",
@@ -743,7 +741,7 @@
       "passedOver": 7,
       "rejected": 0,
       "undated": 0,
-      "bytes": 881736
+      "bytes": 876606
     },
     {
       "sourceId": "simple-flying",
@@ -760,11 +758,11 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 19919
+      "bytes": 18710
     }
   ],
   "scope": "full",
-  "runId": "51574618523",
+  "runId": "51583516384",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
