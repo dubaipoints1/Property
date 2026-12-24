@@ -22,6 +22,12 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "bank-arab-bank": "Text-only fee profile pending separate issuer artwork review.",
+  "bank-aafaq": "Text-only fee profile pending separate issuer artwork review.",
+  "card-arab-bank-visa-classic": "Text-only fee profile pending separate issuer artwork review.",
+  "card-aafaq-world-elite": "Text-only fee profile pending separate issuer artwork review.",
+  "card-aafaq-platinum": "Text-only fee profile pending separate issuer artwork review.",
+  "card-aafaq-titanium": "Text-only fee profile pending separate issuer artwork review.",
   "news-cbd-wallet-bonus-super-saver-infinite": "Text-led. Two competing cards, not one issuer face.",
   "news-citi-premier-vox-solo-pairs-careem": "Text-led. No mock ticket or checkout.",
   "news-turkish-miles-expiry-ticket-uae": "Text-led. No simulated miles balance.",

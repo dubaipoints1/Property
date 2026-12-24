@@ -1,4 +1,1551 @@
 {
+  "arab-bank-visa-classic": {
+    "bank": "arab-bank",
+    "publicIssuerReferences": {
+      "mode": "text-only",
+      "documents": [
+        {
+          "title": "Arab Bank UAE Credit Cards Key Fact Statement",
+          "detail": "Primary Visa issuance and annual fee rows on page 3. The VAT note is on page 4."
+        },
+        {
+          "title": "Arab Bank UAE retail fees and charges",
+          "detail": "Primary Visa tiers on page 2 and the VAT note on page 5."
+        }
+      ]
+    },
+    "name": "Arab Bank Visa Classic Credit Card",
+    "network": "Visa",
+    "categories": [],
+    "annualFee": {
+      "amount": 0,
+      "currency": "AED"
+    },
+    "vatPolicy": "inclusive",
+    "fxFee": null,
+    "earnRates": {
+      "everythingElse": null
+    },
+    "eligibility": {
+      "minSalary": null,
+      "salaryTransferRequired": null,
+      "residencyRequired": null,
+      "employmentTypes": []
+    },
+    "kfsUrl": "https://www.arabbank.ae/docs/default-source/uae-documents/key-facts-statement/credt-card-en-web.pdf",
+    "lastVerified": "2026-12-24",
+    "sources": [
+      "https://www.arabbank.ae/mainmenu/home/Consumer-Banking/cards/card-type/Visa-Classic-Credit-Card",
+      "https://www.arabbank.ae/docs/default-source/uae-documents/key-facts-statement/credt-card-en-web.pdf",
+      "https://www.arabbank.ae/docs/default-source/uae-documents/uae-fees-and-chargers-/41543-fees-and-charges-amend---uae-retail-english-feesa96d9396-2e05-40c8-9d23-593cb7cd1f7a.pdf?sfvrsn=cb32049e_1"
+    ],
+    "refreshMode": "manual-primary",
+    "_provenance": {
+      "bank": "editor-confirmed",
+      "name": "editor-confirmed",
+      "network": "editor-confirmed",
+      "sharia": "needs-review",
+      "annualFee": "editor-confirmed",
+      "vatPolicy": "editor-confirmed",
+      "joiningFee": "needs-review",
+      "fxFee": "needs-review",
+      "earnRates": "needs-review",
+      "loyaltyProgram": "needs-review",
+      "eligibility.minSalary": "needs-review",
+      "eligibility.salaryTransferRequired": "needs-review",
+      "eligibility.residencyRequired": "needs-review",
+      "eligibility.employmentTypes": "needs-review",
+      "interestRate": "needs-review",
+      "cashAdvanceFee": "needs-review",
+      "minPayment": "needs-review",
+      "welcomeBonus": "needs-review",
+      "_features": "needs-review",
+      "perks": "needs-review",
+      "partnerBrands": "needs-review"
+    },
+    "_fieldEvidence": {
+      "name": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Classic Credit Card",
+          "unit": "Named credit card",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.arabbank.ae/mainmenu/home/Consumer-Banking/cards/card-type/Visa-Classic-Credit-Card",
+          "capturedAt": "2026-12-24T09:37:37.044Z",
+          "sourceBodySha256": "4c89e21a0b619f32a8f5c018957e9be500903e99b8ff5fd8c6ac2abb952e9a3f",
+          "sourceTextSha256": "4c89e21a0b619f32a8f5c018957e9be500903e99b8ff5fd8c6ac2abb952e9a3f",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 70868,
+          "sourceEndByte": 70902,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 1162,
+          "lastLine": 1162,
+          "rawText": "<h1>Visa Classic Credit Card </h1>",
+          "rawTextSha256": "759c68f513ae429c9bf310f4ce1bc4e7415718a3cbf2d42254d1ea283bab1636"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Classic Credit Card",
+          "unit": "Application invitation, not approval",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.arabbank.ae/mainmenu/home/Consumer-Banking/cards/card-type/Visa-Classic-Credit-Card",
+          "capturedAt": "2026-12-24T09:37:37.044Z",
+          "sourceBodySha256": "4c89e21a0b619f32a8f5c018957e9be500903e99b8ff5fd8c6ac2abb952e9a3f",
+          "sourceTextSha256": "4c89e21a0b619f32a8f5c018957e9be500903e99b8ff5fd8c6ac2abb952e9a3f",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 76234,
+          "sourceEndByte": 76301,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 1255,
+          "lastLine": 1255,
+          "rawText": "<p>So why wait? Apply for an Arab Bank Visa Classic Card today!</p>",
+          "rawTextSha256": "85a0c5c296e262660b9d63f5772123ba86faecc57d0e8187bea67c12850c46d3"
+        }
+      ],
+      "network": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Classic Credit Card",
+          "unit": "Visa tier",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.arabbank.ae/mainmenu/home/Consumer-Banking/cards/card-type/Visa-Classic-Credit-Card",
+          "capturedAt": "2026-12-24T09:37:37.044Z",
+          "sourceBodySha256": "4c89e21a0b619f32a8f5c018957e9be500903e99b8ff5fd8c6ac2abb952e9a3f",
+          "sourceTextSha256": "4c89e21a0b619f32a8f5c018957e9be500903e99b8ff5fd8c6ac2abb952e9a3f",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 70868,
+          "sourceEndByte": 70902,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 1162,
+          "lastLine": 1162,
+          "rawText": "<h1>Visa Classic Credit Card </h1>",
+          "rawTextSha256": "759c68f513ae429c9bf310f4ce1bc4e7415718a3cbf2d42254d1ea283bab1636"
+        }
+      ],
+      "vatPolicy": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Classic Credit Card",
+          "unit": "VAT basis",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.arabbank.ae/docs/default-source/uae-documents/uae-fees-and-chargers-/41543-fees-and-charges-amend---uae-retail-english-feesa96d9396-2e05-40c8-9d23-593cb7cd1f7a.pdf?sfvrsn=cb32049e_1",
+          "capturedAt": "2026-12-24T09:38:33.386Z",
+          "sourceBodySha256": "8223dd7e91b12336c50a0b7631822fc1990c901808c8c56097db825d95b91c5d",
+          "sourceTextSha256": "660514df4716f5b2f41470785d6244505c5a0eb76decff796c3e48ff3afadb9c",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 5; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 294,
+          "lastLine": 294,
+          "rawText": " *Fees and tariffs are exclusive of 5% VAT",
+          "rawTextSha256": "b97c1d2d1865bb4657614ec37225536aebef27c9e701c03ac71a658e5c441e8d"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Classic Credit Card",
+          "unit": "VAT rate",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.arabbank.ae/docs/default-source/uae-documents/key-facts-statement/credt-card-en-web.pdf",
+          "capturedAt": "2026-12-24T09:37:12.629Z",
+          "sourceBodySha256": "e5aff7c17559d74c515b42b0b35879d002353979f8e025a7c2a0bc228f5f8ef1",
+          "sourceTextSha256": "63a4e8911a174f043faa43beaada0d9988b6ecddeafec8b7304eed2d1f25f7b3",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 4; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 132,
+          "lastLine": 132,
+          "rawText": "* 5% VAT applies on all fees and charges mentioned above.",
+          "rawTextSha256": "52bf9f405a7bb6f54b4ab7af1543cdfd4fe07970e2ea36d0c917bc42324e9f9f"
+        }
+      ],
+      "annualFee": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Classic Credit Card",
+          "unit": "KFS primary annual fee in AED",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.arabbank.ae/docs/default-source/uae-documents/key-facts-statement/credt-card-en-web.pdf",
+          "capturedAt": "2026-12-24T09:37:12.629Z",
+          "sourceBodySha256": "e5aff7c17559d74c515b42b0b35879d002353979f8e025a7c2a0bc228f5f8ef1",
+          "sourceTextSha256": "63a4e8911a174f043faa43beaada0d9988b6ecddeafec8b7304eed2d1f25f7b3",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 3; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 94,
+          "lastLine": 95,
+          "rawText": " Issuance/Annual Fee – Visa Classic (Primary)                    Free for life\n Issuance/Annual Fee – Visa Platinum (Primary)                   AED 500 (Free for Elite & Premium)",
+          "rawTextSha256": "a7fc260c39219ad3ad23cc8ca338a75585fddc65d20f559f4058679231e0b4a8"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Classic Credit Card",
+          "unit": "Tariff annual fee in AED",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.arabbank.ae/docs/default-source/uae-documents/uae-fees-and-chargers-/41543-fees-and-charges-amend---uae-retail-english-feesa96d9396-2e05-40c8-9d23-593cb7cd1f7a.pdf?sfvrsn=cb32049e_1",
+          "capturedAt": "2026-12-24T09:38:33.386Z",
+          "sourceBodySha256": "8223dd7e91b12336c50a0b7631822fc1990c901808c8c56097db825d95b91c5d",
+          "sourceTextSha256": "660514df4716f5b2f41470785d6244505c5a0eb76decff796c3e48ff3afadb9c",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 2; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 81,
+          "lastLine": 82,
+          "rawText": " Issuance and annual fee Primary Visa Classic card            Free for life\n Issuance and annual fee Primary Visa Platinum card               500 (Free for life for Elite & Premium customers)",
+          "rawTextSha256": "bf3528208c264e8f0da2d6189ceae552fd8c82755df24be3e7897be08d314a2b"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Classic Credit Card",
+          "unit": "VAT added once",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.arabbank.ae/docs/default-source/uae-documents/uae-fees-and-chargers-/41543-fees-and-charges-amend---uae-retail-english-feesa96d9396-2e05-40c8-9d23-593cb7cd1f7a.pdf?sfvrsn=cb32049e_1",
+          "capturedAt": "2026-12-24T09:38:33.386Z",
+          "sourceBodySha256": "8223dd7e91b12336c50a0b7631822fc1990c901808c8c56097db825d95b91c5d",
+          "sourceTextSha256": "660514df4716f5b2f41470785d6244505c5a0eb76decff796c3e48ff3afadb9c",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 5; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 294,
+          "lastLine": 294,
+          "rawText": " *Fees and tariffs are exclusive of 5% VAT",
+          "rawTextSha256": "b97c1d2d1865bb4657614ec37225536aebef27c9e701c03ac71a658e5c441e8d"
+        }
+      ]
+    },
+    "_dataIssues": {
+      "annualFee": "Arab Bank combines issuance and annual pricing in one row. Do not add a second charge for joining.",
+      "eligibility": "There is no verified salary floor here. Confirm your banking segment and income documents with Arab Bank.",
+      "fxFee": "Check the issuer’s currency charges and any additional network fees before spending abroad.",
+      "earnRates": "No rewards value or welcome offer has been assumed."
+    },
+    "_lastScraped": null,
+    "_lastReviewed": "2026-12-24"
+  },
+  "arab-bank-visa-platinum": {
+    "bank": "arab-bank",
+    "publicIssuerReferences": {
+      "mode": "text-only",
+      "documents": [
+        {
+          "title": "Arab Bank UAE Credit Cards Key Fact Statement",
+          "detail": "Primary Visa issuance and annual fee rows on page 3. The VAT note is on page 4."
+        },
+        {
+          "title": "Arab Bank UAE retail fees and charges",
+          "detail": "Primary Visa tiers on page 2 and the VAT note on page 5."
+        }
+      ]
+    },
+    "name": "Arab Bank Visa Platinum Credit Card",
+    "network": "Visa",
+    "categories": [],
+    "annualFee": {
+      "amount": 525,
+      "currency": "AED"
+    },
+    "vatPolicy": "inclusive",
+    "standardFeeConditions": "waiver-terms",
+    "annualFeeWaiver": "Arab Bank lists no primary issuance or annual fee for Elite and Premium customers. Confirm your banking segment before relying on the exemption.",
+    "fxFee": null,
+    "earnRates": {
+      "everythingElse": null
+    },
+    "eligibility": {
+      "minSalary": null,
+      "salaryTransferRequired": null,
+      "residencyRequired": null,
+      "employmentTypes": []
+    },
+    "kfsUrl": "https://www.arabbank.ae/docs/default-source/uae-documents/key-facts-statement/credt-card-en-web.pdf",
+    "lastVerified": "2026-12-24",
+    "sources": [
+      "https://www.arabbank.ae/mainmenu/home/Consumer-Banking/cards/card-type/visa-platinum-credit-card",
+      "https://www.arabbank.ae/docs/default-source/uae-documents/key-facts-statement/credt-card-en-web.pdf",
+      "https://www.arabbank.ae/docs/default-source/uae-documents/uae-fees-and-chargers-/41543-fees-and-charges-amend---uae-retail-english-feesa96d9396-2e05-40c8-9d23-593cb7cd1f7a.pdf?sfvrsn=cb32049e_1"
+    ],
+    "refreshMode": "manual-primary",
+    "_provenance": {
+      "bank": "editor-confirmed",
+      "name": "editor-confirmed",
+      "network": "editor-confirmed",
+      "sharia": "needs-review",
+      "annualFee": "editor-confirmed",
+      "vatPolicy": "editor-confirmed",
+      "annualFeeWaiver": "editor-confirmed",
+      "joiningFee": "needs-review",
+      "fxFee": "needs-review",
+      "earnRates": "needs-review",
+      "loyaltyProgram": "needs-review",
+      "eligibility.minSalary": "needs-review",
+      "eligibility.salaryTransferRequired": "needs-review",
+      "eligibility.residencyRequired": "needs-review",
+      "eligibility.employmentTypes": "needs-review",
+      "interestRate": "needs-review",
+      "cashAdvanceFee": "needs-review",
+      "minPayment": "needs-review",
+      "welcomeBonus": "needs-review",
+      "_features": "needs-review",
+      "perks": "needs-review",
+      "partnerBrands": "needs-review"
+    },
+    "_fieldEvidence": {
+      "name": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Platinum Credit Card",
+          "unit": "Named credit card",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.arabbank.ae/mainmenu/home/Consumer-Banking/cards/card-type/visa-platinum-credit-card",
+          "capturedAt": "2026-12-24T09:39:07.046Z",
+          "sourceBodySha256": "de91b113b4e9a18e1d3aa8843ae7b45402d9a846972e6bd61542cba9efade56e",
+          "sourceTextSha256": "de91b113b4e9a18e1d3aa8843ae7b45402d9a846972e6bd61542cba9efade56e",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 70870,
+          "sourceEndByte": 70905,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 1162,
+          "lastLine": 1162,
+          "rawText": "<h1>Visa Platinum Credit Card </h1>",
+          "rawTextSha256": "1fac011740082f6cf45a5c9d67d0f025e94d18fddaa17d048a01802214219260"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Platinum Credit Card",
+          "unit": "Application invitation, not approval",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.arabbank.ae/mainmenu/home/Consumer-Banking/cards/card-type/visa-platinum-credit-card",
+          "capturedAt": "2026-12-24T09:39:07.046Z",
+          "sourceBodySha256": "de91b113b4e9a18e1d3aa8843ae7b45402d9a846972e6bd61542cba9efade56e",
+          "sourceTextSha256": "de91b113b4e9a18e1d3aa8843ae7b45402d9a846972e6bd61542cba9efade56e",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 77225,
+          "sourceEndByte": 77300,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 1274,
+          "lastLine": 1274,
+          "rawText": "<p>So why wait? Apply for an Arab Bank Visa Platinum Credit Card today!</p>",
+          "rawTextSha256": "ec09d5fabd7ea13d5b69efd2823d3c27aae3d9560ac1b351350e09a7cc68c44f"
+        }
+      ],
+      "network": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Platinum Credit Card",
+          "unit": "Visa tier",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.arabbank.ae/mainmenu/home/Consumer-Banking/cards/card-type/visa-platinum-credit-card",
+          "capturedAt": "2026-12-24T09:39:07.046Z",
+          "sourceBodySha256": "de91b113b4e9a18e1d3aa8843ae7b45402d9a846972e6bd61542cba9efade56e",
+          "sourceTextSha256": "de91b113b4e9a18e1d3aa8843ae7b45402d9a846972e6bd61542cba9efade56e",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 70870,
+          "sourceEndByte": 70905,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 1162,
+          "lastLine": 1162,
+          "rawText": "<h1>Visa Platinum Credit Card </h1>",
+          "rawTextSha256": "1fac011740082f6cf45a5c9d67d0f025e94d18fddaa17d048a01802214219260"
+        }
+      ],
+      "vatPolicy": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Platinum Credit Card",
+          "unit": "VAT basis",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.arabbank.ae/docs/default-source/uae-documents/uae-fees-and-chargers-/41543-fees-and-charges-amend---uae-retail-english-feesa96d9396-2e05-40c8-9d23-593cb7cd1f7a.pdf?sfvrsn=cb32049e_1",
+          "capturedAt": "2026-12-24T09:38:33.386Z",
+          "sourceBodySha256": "8223dd7e91b12336c50a0b7631822fc1990c901808c8c56097db825d95b91c5d",
+          "sourceTextSha256": "660514df4716f5b2f41470785d6244505c5a0eb76decff796c3e48ff3afadb9c",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 5; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 294,
+          "lastLine": 294,
+          "rawText": " *Fees and tariffs are exclusive of 5% VAT",
+          "rawTextSha256": "b97c1d2d1865bb4657614ec37225536aebef27c9e701c03ac71a658e5c441e8d"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Platinum Credit Card",
+          "unit": "VAT rate",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.arabbank.ae/docs/default-source/uae-documents/key-facts-statement/credt-card-en-web.pdf",
+          "capturedAt": "2026-12-24T09:37:12.629Z",
+          "sourceBodySha256": "e5aff7c17559d74c515b42b0b35879d002353979f8e025a7c2a0bc228f5f8ef1",
+          "sourceTextSha256": "63a4e8911a174f043faa43beaada0d9988b6ecddeafec8b7304eed2d1f25f7b3",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 4; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 132,
+          "lastLine": 132,
+          "rawText": "* 5% VAT applies on all fees and charges mentioned above.",
+          "rawTextSha256": "52bf9f405a7bb6f54b4ab7af1543cdfd4fe07970e2ea36d0c917bc42324e9f9f"
+        }
+      ],
+      "annualFee": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Platinum Credit Card",
+          "unit": "KFS primary annual fee in AED",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.arabbank.ae/docs/default-source/uae-documents/key-facts-statement/credt-card-en-web.pdf",
+          "capturedAt": "2026-12-24T09:37:12.629Z",
+          "sourceBodySha256": "e5aff7c17559d74c515b42b0b35879d002353979f8e025a7c2a0bc228f5f8ef1",
+          "sourceTextSha256": "63a4e8911a174f043faa43beaada0d9988b6ecddeafec8b7304eed2d1f25f7b3",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 3; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 94,
+          "lastLine": 95,
+          "rawText": " Issuance/Annual Fee – Visa Classic (Primary)                    Free for life\n Issuance/Annual Fee – Visa Platinum (Primary)                   AED 500 (Free for Elite & Premium)",
+          "rawTextSha256": "a7fc260c39219ad3ad23cc8ca338a75585fddc65d20f559f4058679231e0b4a8"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Platinum Credit Card",
+          "unit": "Tariff annual fee in AED",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.arabbank.ae/docs/default-source/uae-documents/uae-fees-and-chargers-/41543-fees-and-charges-amend---uae-retail-english-feesa96d9396-2e05-40c8-9d23-593cb7cd1f7a.pdf?sfvrsn=cb32049e_1",
+          "capturedAt": "2026-12-24T09:38:33.386Z",
+          "sourceBodySha256": "8223dd7e91b12336c50a0b7631822fc1990c901808c8c56097db825d95b91c5d",
+          "sourceTextSha256": "660514df4716f5b2f41470785d6244505c5a0eb76decff796c3e48ff3afadb9c",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 2; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 81,
+          "lastLine": 82,
+          "rawText": " Issuance and annual fee Primary Visa Classic card            Free for life\n Issuance and annual fee Primary Visa Platinum card               500 (Free for life for Elite & Premium customers)",
+          "rawTextSha256": "bf3528208c264e8f0da2d6189ceae552fd8c82755df24be3e7897be08d314a2b"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Platinum Credit Card",
+          "unit": "VAT added once",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://www.arabbank.ae/docs/default-source/uae-documents/uae-fees-and-chargers-/41543-fees-and-charges-amend---uae-retail-english-feesa96d9396-2e05-40c8-9d23-593cb7cd1f7a.pdf?sfvrsn=cb32049e_1",
+          "capturedAt": "2026-12-24T09:38:33.386Z",
+          "sourceBodySha256": "8223dd7e91b12336c50a0b7631822fc1990c901808c8c56097db825d95b91c5d",
+          "sourceTextSha256": "660514df4716f5b2f41470785d6244505c5a0eb76decff796c3e48ff3afadb9c",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 5; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 294,
+          "lastLine": 294,
+          "rawText": " *Fees and tariffs are exclusive of 5% VAT",
+          "rawTextSha256": "b97c1d2d1865bb4657614ec37225536aebef27c9e701c03ac71a658e5c441e8d"
+        }
+      ],
+      "annualFeeWaiver": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Platinum Credit Card",
+          "unit": "Fee conditions: arab-kfs",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.arabbank.ae/docs/default-source/uae-documents/key-facts-statement/credt-card-en-web.pdf",
+          "capturedAt": "2026-12-24T09:37:12.629Z",
+          "sourceBodySha256": "e5aff7c17559d74c515b42b0b35879d002353979f8e025a7c2a0bc228f5f8ef1",
+          "sourceTextSha256": "63a4e8911a174f043faa43beaada0d9988b6ecddeafec8b7304eed2d1f25f7b3",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 3; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 94,
+          "lastLine": 95,
+          "rawText": " Issuance/Annual Fee – Visa Classic (Primary)                    Free for life\n Issuance/Annual Fee – Visa Platinum (Primary)                   AED 500 (Free for Elite & Premium)",
+          "rawTextSha256": "a7fc260c39219ad3ad23cc8ca338a75585fddc65d20f559f4058679231e0b4a8"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Arab Bank Visa Platinum Credit Card",
+          "unit": "Fee conditions: arab-tariff",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.arabbank.ae/docs/default-source/uae-documents/uae-fees-and-chargers-/41543-fees-and-charges-amend---uae-retail-english-feesa96d9396-2e05-40c8-9d23-593cb7cd1f7a.pdf?sfvrsn=cb32049e_1",
+          "capturedAt": "2026-12-24T09:38:33.386Z",
+          "sourceBodySha256": "8223dd7e91b12336c50a0b7631822fc1990c901808c8c56097db825d95b91c5d",
+          "sourceTextSha256": "660514df4716f5b2f41470785d6244505c5a0eb76decff796c3e48ff3afadb9c",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 2; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 81,
+          "lastLine": 82,
+          "rawText": " Issuance and annual fee Primary Visa Classic card            Free for life\n Issuance and annual fee Primary Visa Platinum card               500 (Free for life for Elite & Premium customers)",
+          "rawTextSha256": "bf3528208c264e8f0da2d6189ceae552fd8c82755df24be3e7897be08d314a2b"
+        }
+      ]
+    },
+    "_dataIssues": {
+      "annualFee": "Arab Bank combines issuance and annual pricing in one row. Do not add a second charge for joining.",
+      "eligibility": "There is no verified salary floor here. Confirm your banking segment and income documents with Arab Bank.",
+      "fxFee": "Check the issuer’s currency charges and any additional network fees before spending abroad.",
+      "earnRates": "No rewards value or welcome offer has been assumed."
+    },
+    "_lastScraped": null,
+    "_lastReviewed": "2026-12-24"
+  },
+  "aafaq-world-elite": {
+    "bank": "aafaq",
+    "publicIssuerReferences": {
+      "mode": "text-only",
+      "documents": [
+        {
+          "title": "Aafaq Covered Cards Key Facts Statement",
+          "detail": "Page 1 lists the annual fee, the income bands and the footnotes. Page 2 explains VAT."
+        },
+        {
+          "title": "Aafaq Schedule of Charges",
+          "detail": "Use the personal card columns on the first page and the fee notes on the next page."
+        },
+        {
+          "title": "Aafaq Credit Card Terms and Conditions",
+          "detail": "See the definition of a credit card on page 2."
+        },
+        {
+          "title": "Aafaq World Elite Credit Card Offer Terms and Conditions",
+          "detail": "See page 1 for annual membership and page 12 for excluded spending."
+        }
+      ]
+    },
+    "name": "Aafaq World Elite Credit Card",
+    "network": "Mastercard",
+    "categories": [
+      "Islamic"
+    ],
+    "sharia": true,
+    "annualFee": {
+      "amount": 1050,
+      "currency": "AED"
+    },
+    "vatPolicy": "inclusive",
+    "standardFeeConditions": "renewal-waiver",
+    "annualFeeWaiver": {
+      "year_one_waived": true,
+      "ongoing_threshold_aed": 100000,
+      "threshold_period": "annual",
+      "notes": "Only eligible retail spending counts. Check exclusions before renewal."
+    },
+    "fxFee": null,
+    "earnRates": {
+      "everythingElse": null
+    },
+    "eligibility": {
+      "minSalary": null,
+      "salaryTransferRequired": null,
+      "residencyRequired": null,
+      "employmentTypes": []
+    },
+    "kfsUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+    "lastVerified": "2026-12-24",
+    "sources": [
+      "https://aafaq.ae/card/world-elite-credit-card/",
+      "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+      "https://aafaq.ae/wp-content/uploads/2026/11/Schedule-of-Charges-1.pdf",
+      "https://aafaq.ae/wp-content/uploads/2026/03/CreditCardsTCs-EN-2.pdf",
+      "https://aafaq.ae/wp-content/uploads/2026/10/World-Elite-CC-Terms-Conditions-EN-.pdf"
+    ],
+    "refreshMode": "manual-primary",
+    "_provenance": {
+      "bank": "editor-confirmed",
+      "name": "editor-confirmed",
+      "network": "editor-confirmed",
+      "sharia": "editor-confirmed",
+      "annualFee": "editor-confirmed",
+      "vatPolicy": "editor-confirmed",
+      "annualFeeWaiver": "editor-confirmed",
+      "joiningFee": "needs-review",
+      "fxFee": "needs-review",
+      "earnRates": "needs-review",
+      "loyaltyProgram": "needs-review",
+      "eligibility.minSalary": "needs-review",
+      "eligibility.salaryTransferRequired": "needs-review",
+      "eligibility.residencyRequired": "needs-review",
+      "eligibility.employmentTypes": "needs-review",
+      "interestRate": "needs-review",
+      "cashAdvanceFee": "needs-review",
+      "minPayment": "needs-review",
+      "welcomeBonus": "needs-review",
+      "_features": "needs-review",
+      "perks": "needs-review",
+      "partnerBrands": "needs-review"
+    },
+    "_fieldEvidence": {
+      "name": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq World Elite Credit Card",
+          "unit": "Named credit card",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/card/world-elite-credit-card/",
+          "capturedAt": "2026-12-24T09:38:19.294Z",
+          "sourceBodySha256": "d8f6d0a876766f1f6c173474a1daa8d39ec1a6f00d76ac7d8ed6a62bd933dc91",
+          "sourceTextSha256": "d8f6d0a876766f1f6c173474a1daa8d39ec1a6f00d76ac7d8ed6a62bd933dc91",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 531,
+          "sourceEndByte": 602,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 12,
+          "lastLine": 12,
+          "rawText": "<title>World Elite Credit Card - Aafaq Islamic Finance (P.S.C.)</title>",
+          "rawTextSha256": "78661269a013f3cced6ed3c119929a75a8a9a957a0fb0e46c9f09b19c1240046"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq World Elite Credit Card",
+          "unit": "Application invitation, not approval",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/card/world-elite-credit-card/",
+          "capturedAt": "2026-12-24T09:38:19.294Z",
+          "sourceBodySha256": "d8f6d0a876766f1f6c173474a1daa8d39ec1a6f00d76ac7d8ed6a62bd933dc91",
+          "sourceTextSha256": "d8f6d0a876766f1f6c173474a1daa8d39ec1a6f00d76ac7d8ed6a62bd933dc91",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 97720,
+          "sourceEndByte": 97862,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 765,
+          "lastLine": 766,
+          "rawText": "<button class=\"btn primary mw_192 trigger-app\" type=\"button\" data-popup=\"appPopup\">\n                                    <span>Apply Now</span>",
+          "rawTextSha256": "251f253aeb47d240b6694a89ed5001b634282f0bf89601bdf4a9a8e68f51d2b1"
+        }
+      ],
+      "network": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq World Elite Credit Card",
+          "unit": "Linked terms",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/card/world-elite-credit-card/",
+          "capturedAt": "2026-12-24T09:38:19.294Z",
+          "sourceBodySha256": "d8f6d0a876766f1f6c173474a1daa8d39ec1a6f00d76ac7d8ed6a62bd933dc91",
+          "sourceTextSha256": "d8f6d0a876766f1f6c173474a1daa8d39ec1a6f00d76ac7d8ed6a62bd933dc91",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 167749,
+          "sourceEndByte": 167823,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 1949,
+          "lastLine": 1949,
+          "rawText": "href=\"https://aafaq.ae/wp-content/uploads/2026/03/CreditCardsTCs-EN-2.pdf\"",
+          "rawTextSha256": "10d365dadcf33531c32a785c7b5fb40cc44b3a3e0e2ec45af4320d32d6834838"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq World Elite Credit Card",
+          "unit": "Covered card scheme",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/CreditCardsTCs-EN-2.pdf",
+          "capturedAt": "2026-12-24T09:40:05.552Z",
+          "sourceBodySha256": "8e2f6f33deee4f11a718006d2acba239cc30fa63749061f64ca980be05c3a90f",
+          "sourceTextSha256": "a4abb29800aec498b185c698ed4af4c7b13a91f5409d300fd949269b4490e58b",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 2; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 99,
+          "lastLine": 101,
+          "rawText": "Card or Credit Card means, in relation to a Cardholder, each Aafaq MasterCard credit card issued to\na Principal Cardholder or Supplementary Cardholder from time to time and shall include any\nsubsequently issued, renewed or replaced card (if any).",
+          "rawTextSha256": "f98b9d8dcd0f7eedeb1d4f17d28b3d11b19caaa48b0ba78c86f6271fff3004cd"
+        }
+      ],
+      "sharia": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq World Elite Credit Card",
+          "unit": "Covered card structure",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 9,
+          "lastLine": 12,
+          "rawText": "    Product Definition And Sharia Structure\n    The Credit Card (Covered Card) is a cashless payment instrument compliant with Islamic Sharia principles, enabling cardholders to make purchase\n    transactions at approved merchants and settle outstanding amounts in accordance with the payment due date stated in the monthly card statement.\n    Aafaq Islamic Finance offers multiple covered card variants to meet customer needs, which may include lifestyle benefits, reward programs, and services",
+          "rawTextSha256": "d0001d464b5274aa687e4f4616a11d40fa27a01c8fd50200e79f2f3c615f69bb"
+        }
+      ],
+      "vatPolicy": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq World Elite Credit Card",
+          "unit": "VAT basis",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 2; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 102,
+          "lastLine": 104,
+          "rawText": "* All fees mentioned above and on www.aafaq.ae are exclusive of Value Added Tax (VAT). A VAT of 5% shall be applicable to all fees levied by aafaq, and it\nwill be billed in your monthly card statement.\n* All fees & charges are in UAE Dirhams (d ) unless specified otherwise.",
+          "rawTextSha256": "51953cc8f46de545b8d0602d86af009a13e4c2007d8b2218b63d60dd8036d235"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq World Elite Credit Card",
+          "unit": "VAT rate",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/11/Schedule-of-Charges-1.pdf",
+          "capturedAt": "2026-12-24T09:38:33.388Z",
+          "sourceBodySha256": "2bf3ec04c88f89839619737feb482af140c2a4f1c6e51629a7049a4406035ed1",
+          "sourceTextSha256": "fd75f9254cb6bf9d08fb21617d6203ee41a845a4d2e4e8b45d5d42b583d06e95",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 2; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 147,
+          "lastLine": 147,
+          "rawText": "\u202b\u202a5% VAT applicable on all fees and charges.\u202c\u202c                                                                         \u202bﺗُﻄﺒﻖ ﺿﺮﻳﺒﺔ اﻟﻘﻴﻤﺔ اﻟﻤﻀﺎﻓﺔ ﺑﻨﺴﺒﺔ \u202a %5\u202cﻋﲆ ﺟﻤﻴﻊ اﻟﺮﺳﻮم واﻟﻤﺼﺎرﻳﻒ\u202a .\u202cﺟﻤﻴﻊ اﻟﻤﺒﺎﻟﻎ اﻟﻮاردة ﻓﻲ\u202c",
+          "rawTextSha256": "1835a7cd0d2a173bf493c0fb3ac3e6c5b25901bbe2cd05265ec558865ecc217c"
+        }
+      ],
+      "annualFee": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq World Elite Credit Card",
+          "unit": "KFS columns",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 29,
+          "lastLine": 29,
+          "rawText": "                                                                           Aafaq Titanium Card                    Aafaq Platinum Card                      World Elite Card",
+          "rawTextSha256": "aa0fe615f8157109798b229779bc556214f1f1d475e9395a55aca58c4152898b"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq World Elite Credit Card",
+          "unit": "Schedule columns",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/11/Schedule-of-Charges-1.pdf",
+          "capturedAt": "2026-12-24T09:38:33.388Z",
+          "sourceBodySha256": "2bf3ec04c88f89839619737feb482af140c2a4f1c6e51629a7049a4406035ed1",
+          "sourceTextSha256": "fd75f9254cb6bf9d08fb21617d6203ee41a845a4d2e4e8b45d5d42b583d06e95",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 7,
+          "lastLine": 7,
+          "rawText": "                                           Titanium Card                      Platinum Card                  World Elite Card                              Business Card                             \u202bوﺻﻒ اﻟﺮﺳﻮم و اﻟﺨﺪﻣﺎت\u202c",
+          "rawTextSha256": "ff0e59e5318caaa5f8c2688ebda2d678f8be37873254795536d466908481f643"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq World Elite Credit Card",
+          "unit": "KFS primary annual fee in AED",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 31,
+          "lastLine": 31,
+          "rawText": "Annual Fees                                                                         2001                                   Free                                 10003",
+          "rawTextSha256": "bf1c7dcaaf56bd14992e8bca4cd928642fd2d8914f31550e99b8ba3bd0abad4d"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq World Elite Credit Card",
+          "unit": "Tariff annual fee in AED",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/11/Schedule-of-Charges-1.pdf",
+          "capturedAt": "2026-12-24T09:38:33.388Z",
+          "sourceBodySha256": "2bf3ec04c88f89839619737feb482af140c2a4f1c6e51629a7049a4406035ed1",
+          "sourceTextSha256": "fd75f9254cb6bf9d08fb21617d6203ee41a845a4d2e4e8b45d5d42b583d06e95",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 10,
+          "lastLine": 10,
+          "rawText": "Annual Fees                                         200 1                              Free                              1000 2                                        399                                                       \u202bاﻟﺮﺳﻮم اﻟﺴﻨﻮﻳﺔ\u202c",
+          "rawTextSha256": "1ec6c3471718c1a865c7fa632a36b668f5bfd5de43f7716182759c248d6a5516"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq World Elite Credit Card",
+          "unit": "VAT added once",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 2; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 102,
+          "lastLine": 104,
+          "rawText": "* All fees mentioned above and on www.aafaq.ae are exclusive of Value Added Tax (VAT). A VAT of 5% shall be applicable to all fees levied by aafaq, and it\nwill be billed in your monthly card statement.\n* All fees & charges are in UAE Dirhams (d ) unless specified otherwise.",
+          "rawTextSha256": "51953cc8f46de545b8d0602d86af009a13e4c2007d8b2218b63d60dd8036d235"
+        }
+      ],
+      "annualFeeWaiver": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq World Elite Credit Card",
+          "unit": "Fee conditions: world-note",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 73,
+          "lastLine": 74,
+          "rawText": "    Annual Fee on Aafaq World Elite Credit Card first year free, waived from year 2 onwards subject to meeting minimum spend criteria of AED\n                                                                                                                                           100,000 per annum.",
+          "rawTextSha256": "e6f7a195562e03d95ebf6d7067c7c0fcb1a8abd65f5706af595bddad2fe3aa52"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq World Elite Credit Card",
+          "unit": "Fee conditions: world-waiver",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/10/World-Elite-CC-Terms-Conditions-EN-.pdf",
+          "capturedAt": "2026-12-24T09:38:33.326Z",
+          "sourceBodySha256": "74a7af302744b835d06fa15f3284f846770730c33e233b76fc66ed3d2e803566",
+          "sourceTextSha256": "e3c51c990f0940a3f117ab444bcf933530485a27f427693a35bed71084df4649",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 30,
+          "lastLine": 35,
+          "rawText": "      Annual Fee Year 1                                                                                     Free\n                                                                                                            Free\n      *Annual Fee Year 2 onwards\n                                                                                              (Subject meeting minimum spend)\n      Spend criteria for annual waiver                                                                   D 100,000\n      Annual Fee – if not meeting the minimum spend criteria                                              D 1,050",
+          "rawTextSha256": "0f9c30f6dbb4c05489402da1994f2474b526cfe0b21f553f098632dc3104b0f7"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq World Elite Credit Card",
+          "unit": "Fee conditions: retail",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/10/World-Elite-CC-Terms-Conditions-EN-.pdf",
+          "capturedAt": "2026-12-24T09:38:33.326Z",
+          "sourceBodySha256": "74a7af302744b835d06fa15f3284f846770730c33e233b76fc66ed3d2e803566",
+          "sourceTextSha256": "e3c51c990f0940a3f117ab444bcf933530485a27f427693a35bed71084df4649",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 12; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 521,
+          "lastLine": 530,
+          "rawText": "5. Annual fee waiver eligibility is based solely on retail spends. The following transactions are excluded: a.\n    Balance transfers\nb. Finance on phone\nc. Easy Payment Plans\nd. Cash advances\ne. Fees and charges applied by Aafaq\nf. Reversed or cancelled transactions\n    Aafaq shall have full and absolute discretion to classify any transaction as eligible or ineligible for retail\n    spend calculation\n6. If the card is closed, blocked, or delinquent before offer fulfilment, the customer will not be eligible.",
+          "rawTextSha256": "d1a02d92c24ad9486091d3aa499019a18ab0c95f268c05e667d5060d75e5a39a"
+        }
+      ]
+    },
+    "_dataIssues": {
+      "annualFee": "This is the primary annual fee, not the total cost of the card. Separate charges can apply.",
+      "eligibility": "Aafaq publishes income bands by tier for salaried applicants and a separate turnover test for the self-employed. These are not interchangeable.",
+      "fxFee": "Check the issuer’s currency charges and any additional network fees before spending abroad.",
+      "earnRates": "No rewards value or welcome offer has been assumed."
+    },
+    "_lastScraped": null,
+    "_lastReviewed": "2026-12-24"
+  },
+  "aafaq-platinum": {
+    "bank": "aafaq",
+    "publicIssuerReferences": {
+      "mode": "text-only",
+      "documents": [
+        {
+          "title": "Aafaq Covered Cards Key Facts Statement",
+          "detail": "Page 1 lists the annual fee, the income bands and the footnotes. Page 2 explains VAT."
+        },
+        {
+          "title": "Aafaq Schedule of Charges",
+          "detail": "Use the personal card columns on the first page and the fee notes on the next page."
+        },
+        {
+          "title": "Aafaq Credit Card Terms and Conditions",
+          "detail": "See the definition of a credit card on page 2."
+        }
+      ]
+    },
+    "name": "Aafaq Platinum Credit Card",
+    "network": "Mastercard",
+    "categories": [
+      "Islamic"
+    ],
+    "sharia": true,
+    "annualFee": {
+      "amount": 0,
+      "currency": "AED"
+    },
+    "vatPolicy": "inclusive",
+    "fxFee": null,
+    "earnRates": {
+      "everythingElse": null
+    },
+    "eligibility": {
+      "minSalary": null,
+      "salaryTransferRequired": null,
+      "residencyRequired": null,
+      "employmentTypes": []
+    },
+    "kfsUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+    "lastVerified": "2026-12-24",
+    "sources": [
+      "https://aafaq.ae/card/platinum-credit-card/",
+      "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+      "https://aafaq.ae/wp-content/uploads/2026/11/Schedule-of-Charges-1.pdf",
+      "https://aafaq.ae/wp-content/uploads/2026/03/CreditCardsTCs-EN-2.pdf"
+    ],
+    "refreshMode": "manual-primary",
+    "_provenance": {
+      "bank": "editor-confirmed",
+      "name": "editor-confirmed",
+      "network": "editor-confirmed",
+      "sharia": "editor-confirmed",
+      "annualFee": "editor-confirmed",
+      "vatPolicy": "editor-confirmed",
+      "joiningFee": "needs-review",
+      "fxFee": "needs-review",
+      "earnRates": "needs-review",
+      "loyaltyProgram": "needs-review",
+      "eligibility.minSalary": "needs-review",
+      "eligibility.salaryTransferRequired": "needs-review",
+      "eligibility.residencyRequired": "needs-review",
+      "eligibility.employmentTypes": "needs-review",
+      "interestRate": "needs-review",
+      "cashAdvanceFee": "needs-review",
+      "minPayment": "needs-review",
+      "welcomeBonus": "needs-review",
+      "_features": "needs-review",
+      "perks": "needs-review",
+      "partnerBrands": "needs-review"
+    },
+    "_fieldEvidence": {
+      "name": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Platinum Credit Card",
+          "unit": "Named credit card",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/card/platinum-credit-card/",
+          "capturedAt": "2026-12-24T09:38:19.449Z",
+          "sourceBodySha256": "eac9e623f47b2bc861ecf9eab1ec03ecc4b29f90900f8582a3568790d9259538",
+          "sourceTextSha256": "eac9e623f47b2bc861ecf9eab1ec03ecc4b29f90900f8582a3568790d9259538",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 531,
+          "sourceEndByte": 599,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 12,
+          "lastLine": 12,
+          "rawText": "<title>Platinum Credit Card - Aafaq Islamic Finance (P.S.C.)</title>",
+          "rawTextSha256": "c0b63d452a4f8ac7bd3d347030fd374f21044e5b78ca7d9531d3b4f5b25f3cae"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Platinum Credit Card",
+          "unit": "Application invitation, not approval",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/card/platinum-credit-card/",
+          "capturedAt": "2026-12-24T09:38:19.449Z",
+          "sourceBodySha256": "eac9e623f47b2bc861ecf9eab1ec03ecc4b29f90900f8582a3568790d9259538",
+          "sourceTextSha256": "eac9e623f47b2bc861ecf9eab1ec03ecc4b29f90900f8582a3568790d9259538",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 97907,
+          "sourceEndByte": 98049,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 768,
+          "lastLine": 769,
+          "rawText": "<button class=\"btn primary mw_192 trigger-app\" type=\"button\" data-popup=\"appPopup\">\n                                    <span>Apply Now</span>",
+          "rawTextSha256": "251f253aeb47d240b6694a89ed5001b634282f0bf89601bdf4a9a8e68f51d2b1"
+        }
+      ],
+      "network": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Platinum Credit Card",
+          "unit": "Linked terms",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/card/platinum-credit-card/",
+          "capturedAt": "2026-12-24T09:38:19.449Z",
+          "sourceBodySha256": "eac9e623f47b2bc861ecf9eab1ec03ecc4b29f90900f8582a3568790d9259538",
+          "sourceTextSha256": "eac9e623f47b2bc861ecf9eab1ec03ecc4b29f90900f8582a3568790d9259538",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 161706,
+          "sourceEndByte": 161780,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 1900,
+          "lastLine": 1900,
+          "rawText": "href=\"https://aafaq.ae/wp-content/uploads/2026/03/CreditCardsTCs-EN-2.pdf\"",
+          "rawTextSha256": "10d365dadcf33531c32a785c7b5fb40cc44b3a3e0e2ec45af4320d32d6834838"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Platinum Credit Card",
+          "unit": "Covered card scheme",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/CreditCardsTCs-EN-2.pdf",
+          "capturedAt": "2026-12-24T09:40:05.552Z",
+          "sourceBodySha256": "8e2f6f33deee4f11a718006d2acba239cc30fa63749061f64ca980be05c3a90f",
+          "sourceTextSha256": "a4abb29800aec498b185c698ed4af4c7b13a91f5409d300fd949269b4490e58b",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 2; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 99,
+          "lastLine": 101,
+          "rawText": "Card or Credit Card means, in relation to a Cardholder, each Aafaq MasterCard credit card issued to\na Principal Cardholder or Supplementary Cardholder from time to time and shall include any\nsubsequently issued, renewed or replaced card (if any).",
+          "rawTextSha256": "f98b9d8dcd0f7eedeb1d4f17d28b3d11b19caaa48b0ba78c86f6271fff3004cd"
+        }
+      ],
+      "sharia": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Platinum Credit Card",
+          "unit": "Covered card structure",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 9,
+          "lastLine": 12,
+          "rawText": "    Product Definition And Sharia Structure\n    The Credit Card (Covered Card) is a cashless payment instrument compliant with Islamic Sharia principles, enabling cardholders to make purchase\n    transactions at approved merchants and settle outstanding amounts in accordance with the payment due date stated in the monthly card statement.\n    Aafaq Islamic Finance offers multiple covered card variants to meet customer needs, which may include lifestyle benefits, reward programs, and services",
+          "rawTextSha256": "d0001d464b5274aa687e4f4616a11d40fa27a01c8fd50200e79f2f3c615f69bb"
+        }
+      ],
+      "vatPolicy": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Platinum Credit Card",
+          "unit": "VAT basis",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 2; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 102,
+          "lastLine": 104,
+          "rawText": "* All fees mentioned above and on www.aafaq.ae are exclusive of Value Added Tax (VAT). A VAT of 5% shall be applicable to all fees levied by aafaq, and it\nwill be billed in your monthly card statement.\n* All fees & charges are in UAE Dirhams (d ) unless specified otherwise.",
+          "rawTextSha256": "51953cc8f46de545b8d0602d86af009a13e4c2007d8b2218b63d60dd8036d235"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Platinum Credit Card",
+          "unit": "VAT rate",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/11/Schedule-of-Charges-1.pdf",
+          "capturedAt": "2026-12-24T09:38:33.388Z",
+          "sourceBodySha256": "2bf3ec04c88f89839619737feb482af140c2a4f1c6e51629a7049a4406035ed1",
+          "sourceTextSha256": "fd75f9254cb6bf9d08fb21617d6203ee41a845a4d2e4e8b45d5d42b583d06e95",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 2; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 147,
+          "lastLine": 147,
+          "rawText": "\u202b\u202a5% VAT applicable on all fees and charges.\u202c\u202c                                                                         \u202bﺗُﻄﺒﻖ ﺿﺮﻳﺒﺔ اﻟﻘﻴﻤﺔ اﻟﻤﻀﺎﻓﺔ ﺑﻨﺴﺒﺔ \u202a %5\u202cﻋﲆ ﺟﻤﻴﻊ اﻟﺮﺳﻮم واﻟﻤﺼﺎرﻳﻒ\u202a .\u202cﺟﻤﻴﻊ اﻟﻤﺒﺎﻟﻎ اﻟﻮاردة ﻓﻲ\u202c",
+          "rawTextSha256": "1835a7cd0d2a173bf493c0fb3ac3e6c5b25901bbe2cd05265ec558865ecc217c"
+        }
+      ],
+      "annualFee": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Platinum Credit Card",
+          "unit": "KFS columns",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 29,
+          "lastLine": 29,
+          "rawText": "                                                                           Aafaq Titanium Card                    Aafaq Platinum Card                      World Elite Card",
+          "rawTextSha256": "aa0fe615f8157109798b229779bc556214f1f1d475e9395a55aca58c4152898b"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Platinum Credit Card",
+          "unit": "Schedule columns",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/11/Schedule-of-Charges-1.pdf",
+          "capturedAt": "2026-12-24T09:38:33.388Z",
+          "sourceBodySha256": "2bf3ec04c88f89839619737feb482af140c2a4f1c6e51629a7049a4406035ed1",
+          "sourceTextSha256": "fd75f9254cb6bf9d08fb21617d6203ee41a845a4d2e4e8b45d5d42b583d06e95",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 7,
+          "lastLine": 7,
+          "rawText": "                                           Titanium Card                      Platinum Card                  World Elite Card                              Business Card                             \u202bوﺻﻒ اﻟﺮﺳﻮم و اﻟﺨﺪﻣﺎت\u202c",
+          "rawTextSha256": "ff0e59e5318caaa5f8c2688ebda2d678f8be37873254795536d466908481f643"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Platinum Credit Card",
+          "unit": "KFS primary annual fee in AED",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 31,
+          "lastLine": 31,
+          "rawText": "Annual Fees                                                                         2001                                   Free                                 10003",
+          "rawTextSha256": "bf1c7dcaaf56bd14992e8bca4cd928642fd2d8914f31550e99b8ba3bd0abad4d"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Platinum Credit Card",
+          "unit": "Tariff annual fee in AED",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/11/Schedule-of-Charges-1.pdf",
+          "capturedAt": "2026-12-24T09:38:33.388Z",
+          "sourceBodySha256": "2bf3ec04c88f89839619737feb482af140c2a4f1c6e51629a7049a4406035ed1",
+          "sourceTextSha256": "fd75f9254cb6bf9d08fb21617d6203ee41a845a4d2e4e8b45d5d42b583d06e95",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 10,
+          "lastLine": 10,
+          "rawText": "Annual Fees                                         200 1                              Free                              1000 2                                        399                                                       \u202bاﻟﺮﺳﻮم اﻟﺴﻨﻮﻳﺔ\u202c",
+          "rawTextSha256": "1ec6c3471718c1a865c7fa632a36b668f5bfd5de43f7716182759c248d6a5516"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Platinum Credit Card",
+          "unit": "VAT added once",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 2; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 102,
+          "lastLine": 104,
+          "rawText": "* All fees mentioned above and on www.aafaq.ae are exclusive of Value Added Tax (VAT). A VAT of 5% shall be applicable to all fees levied by aafaq, and it\nwill be billed in your monthly card statement.\n* All fees & charges are in UAE Dirhams (d ) unless specified otherwise.",
+          "rawTextSha256": "51953cc8f46de545b8d0602d86af009a13e4c2007d8b2218b63d60dd8036d235"
+        }
+      ]
+    },
+    "_dataIssues": {
+      "annualFee": "This is the primary annual fee, not the total cost of the card. Separate charges can apply.",
+      "eligibility": "Aafaq publishes income bands by tier for salaried applicants and a separate turnover test for the self-employed. These are not interchangeable.",
+      "fxFee": "Check the issuer’s currency charges and any additional network fees before spending abroad.",
+      "earnRates": "No rewards value or welcome offer has been assumed."
+    },
+    "_lastScraped": null,
+    "_lastReviewed": "2026-12-24"
+  },
+  "aafaq-titanium": {
+    "bank": "aafaq",
+    "publicIssuerReferences": {
+      "mode": "text-only",
+      "documents": [
+        {
+          "title": "Aafaq Covered Cards Key Facts Statement",
+          "detail": "Page 1 lists the annual fee, the income bands and the footnotes. Page 2 explains VAT."
+        },
+        {
+          "title": "Aafaq Schedule of Charges",
+          "detail": "Use the personal card columns on the first page and the fee notes on the next page."
+        },
+        {
+          "title": "Aafaq Credit Card Terms and Conditions",
+          "detail": "See the definition of a credit card on page 2."
+        }
+      ]
+    },
+    "name": "Aafaq Titanium Credit Card",
+    "network": "Mastercard",
+    "categories": [
+      "Islamic"
+    ],
+    "sharia": true,
+    "annualFee": {
+      "amount": 210,
+      "currency": "AED"
+    },
+    "vatPolicy": "inclusive",
+    "standardFeeConditions": "waiver-terms",
+    "annualFeeWaiver": "Aafaq bills the fee after activation on the first statement, then reverses it for AED 5,000 spent within 12 months of issue. The annual fee applies at renewal.",
+    "fxFee": null,
+    "earnRates": {
+      "everythingElse": null
+    },
+    "eligibility": {
+      "minSalary": null,
+      "salaryTransferRequired": null,
+      "residencyRequired": null,
+      "employmentTypes": []
+    },
+    "kfsUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+    "lastVerified": "2026-12-24",
+    "sources": [
+      "https://aafaq.ae/card/titanium-credit-cards/",
+      "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+      "https://aafaq.ae/wp-content/uploads/2026/11/Schedule-of-Charges-1.pdf",
+      "https://aafaq.ae/wp-content/uploads/2026/03/CreditCardsTCs-EN-2.pdf"
+    ],
+    "refreshMode": "manual-primary",
+    "_provenance": {
+      "bank": "editor-confirmed",
+      "name": "editor-confirmed",
+      "network": "editor-confirmed",
+      "sharia": "editor-confirmed",
+      "annualFee": "editor-confirmed",
+      "vatPolicy": "editor-confirmed",
+      "annualFeeWaiver": "editor-confirmed",
+      "joiningFee": "needs-review",
+      "fxFee": "needs-review",
+      "earnRates": "needs-review",
+      "loyaltyProgram": "needs-review",
+      "eligibility.minSalary": "needs-review",
+      "eligibility.salaryTransferRequired": "needs-review",
+      "eligibility.residencyRequired": "needs-review",
+      "eligibility.employmentTypes": "needs-review",
+      "interestRate": "needs-review",
+      "cashAdvanceFee": "needs-review",
+      "minPayment": "needs-review",
+      "welcomeBonus": "needs-review",
+      "_features": "needs-review",
+      "perks": "needs-review",
+      "partnerBrands": "needs-review"
+    },
+    "_fieldEvidence": {
+      "name": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Titanium Credit Card",
+          "unit": "Named credit card",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/card/titanium-credit-cards/",
+          "capturedAt": "2026-12-24T09:38:19.637Z",
+          "sourceBodySha256": "69a91eb9e9f0c1fd88b4c4bce763117f6f4820eb0ac49c82d00ae50837fcf675",
+          "sourceTextSha256": "69a91eb9e9f0c1fd88b4c4bce763117f6f4820eb0ac49c82d00ae50837fcf675",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 531,
+          "sourceEndByte": 600,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 12,
+          "lastLine": 12,
+          "rawText": "<title>Titanium Credit Cards - Aafaq Islamic Finance (P.S.C.)</title>",
+          "rawTextSha256": "4a51d8a2efc8f3a852565f98d7bf2338baa0cdbff5196bc5bcc34863fff2d00d"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Titanium Credit Card",
+          "unit": "Application invitation, not approval",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/card/titanium-credit-cards/",
+          "capturedAt": "2026-12-24T09:38:19.637Z",
+          "sourceBodySha256": "69a91eb9e9f0c1fd88b4c4bce763117f6f4820eb0ac49c82d00ae50837fcf675",
+          "sourceTextSha256": "69a91eb9e9f0c1fd88b4c4bce763117f6f4820eb0ac49c82d00ae50837fcf675",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 97769,
+          "sourceEndByte": 97911,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 767,
+          "lastLine": 768,
+          "rawText": "<button class=\"btn primary mw_192 trigger-app\" type=\"button\" data-popup=\"appPopup\">\n                                    <span>Apply Now</span>",
+          "rawTextSha256": "251f253aeb47d240b6694a89ed5001b634282f0bf89601bdf4a9a8e68f51d2b1"
+        }
+      ],
+      "network": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Titanium Credit Card",
+          "unit": "Linked terms",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/card/titanium-credit-cards/",
+          "capturedAt": "2026-12-24T09:38:19.637Z",
+          "sourceBodySha256": "69a91eb9e9f0c1fd88b4c4bce763117f6f4820eb0ac49c82d00ae50837fcf675",
+          "sourceTextSha256": "69a91eb9e9f0c1fd88b4c4bce763117f6f4820eb0ac49c82d00ae50837fcf675",
+          "sourceRepresentation": "http-decoded-response-body",
+          "captureMethod": "public-http-reader",
+          "sourceStartByte": 119577,
+          "sourceEndByte": 119651,
+          "sourceExtraction": "http-decoded-html-excerpt",
+          "firstLine": 1140,
+          "lastLine": 1140,
+          "rawText": "href=\"https://aafaq.ae/wp-content/uploads/2026/03/CreditCardsTCs-EN-2.pdf\"",
+          "rawTextSha256": "10d365dadcf33531c32a785c7b5fb40cc44b3a3e0e2ec45af4320d32d6834838"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Titanium Credit Card",
+          "unit": "Covered card scheme",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/CreditCardsTCs-EN-2.pdf",
+          "capturedAt": "2026-12-24T09:40:05.552Z",
+          "sourceBodySha256": "8e2f6f33deee4f11a718006d2acba239cc30fa63749061f64ca980be05c3a90f",
+          "sourceTextSha256": "a4abb29800aec498b185c698ed4af4c7b13a91f5409d300fd949269b4490e58b",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 2; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 99,
+          "lastLine": 101,
+          "rawText": "Card or Credit Card means, in relation to a Cardholder, each Aafaq MasterCard credit card issued to\na Principal Cardholder or Supplementary Cardholder from time to time and shall include any\nsubsequently issued, renewed or replaced card (if any).",
+          "rawTextSha256": "f98b9d8dcd0f7eedeb1d4f17d28b3d11b19caaa48b0ba78c86f6271fff3004cd"
+        }
+      ],
+      "sharia": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Titanium Credit Card",
+          "unit": "Covered card structure",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 9,
+          "lastLine": 12,
+          "rawText": "    Product Definition And Sharia Structure\n    The Credit Card (Covered Card) is a cashless payment instrument compliant with Islamic Sharia principles, enabling cardholders to make purchase\n    transactions at approved merchants and settle outstanding amounts in accordance with the payment due date stated in the monthly card statement.\n    Aafaq Islamic Finance offers multiple covered card variants to meet customer needs, which may include lifestyle benefits, reward programs, and services",
+          "rawTextSha256": "d0001d464b5274aa687e4f4616a11d40fa27a01c8fd50200e79f2f3c615f69bb"
+        }
+      ],
+      "vatPolicy": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Titanium Credit Card",
+          "unit": "VAT basis",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 2; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 102,
+          "lastLine": 104,
+          "rawText": "* All fees mentioned above and on www.aafaq.ae are exclusive of Value Added Tax (VAT). A VAT of 5% shall be applicable to all fees levied by aafaq, and it\nwill be billed in your monthly card statement.\n* All fees & charges are in UAE Dirhams (d ) unless specified otherwise.",
+          "rawTextSha256": "51953cc8f46de545b8d0602d86af009a13e4c2007d8b2218b63d60dd8036d235"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Titanium Credit Card",
+          "unit": "VAT rate",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/11/Schedule-of-Charges-1.pdf",
+          "capturedAt": "2026-12-24T09:38:33.388Z",
+          "sourceBodySha256": "2bf3ec04c88f89839619737feb482af140c2a4f1c6e51629a7049a4406035ed1",
+          "sourceTextSha256": "fd75f9254cb6bf9d08fb21617d6203ee41a845a4d2e4e8b45d5d42b583d06e95",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 2; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 147,
+          "lastLine": 147,
+          "rawText": "\u202b\u202a5% VAT applicable on all fees and charges.\u202c\u202c                                                                         \u202bﺗُﻄﺒﻖ ﺿﺮﻳﺒﺔ اﻟﻘﻴﻤﺔ اﻟﻤﻀﺎﻓﺔ ﺑﻨﺴﺒﺔ \u202a %5\u202cﻋﲆ ﺟﻤﻴﻊ اﻟﺮﺳﻮم واﻟﻤﺼﺎرﻳﻒ\u202a .\u202cﺟﻤﻴﻊ اﻟﻤﺒﺎﻟﻎ اﻟﻮاردة ﻓﻲ\u202c",
+          "rawTextSha256": "1835a7cd0d2a173bf493c0fb3ac3e6c5b25901bbe2cd05265ec558865ecc217c"
+        }
+      ],
+      "annualFee": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Titanium Credit Card",
+          "unit": "KFS columns",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 29,
+          "lastLine": 29,
+          "rawText": "                                                                           Aafaq Titanium Card                    Aafaq Platinum Card                      World Elite Card",
+          "rawTextSha256": "aa0fe615f8157109798b229779bc556214f1f1d475e9395a55aca58c4152898b"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Titanium Credit Card",
+          "unit": "Schedule columns",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/11/Schedule-of-Charges-1.pdf",
+          "capturedAt": "2026-12-24T09:38:33.388Z",
+          "sourceBodySha256": "2bf3ec04c88f89839619737feb482af140c2a4f1c6e51629a7049a4406035ed1",
+          "sourceTextSha256": "fd75f9254cb6bf9d08fb21617d6203ee41a845a4d2e4e8b45d5d42b583d06e95",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 7,
+          "lastLine": 7,
+          "rawText": "                                           Titanium Card                      Platinum Card                  World Elite Card                              Business Card                             \u202bوﺻﻒ اﻟﺮﺳﻮم و اﻟﺨﺪﻣﺎت\u202c",
+          "rawTextSha256": "ff0e59e5318caaa5f8c2688ebda2d678f8be37873254795536d466908481f643"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Titanium Credit Card",
+          "unit": "KFS primary annual fee in AED",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 31,
+          "lastLine": 31,
+          "rawText": "Annual Fees                                                                         2001                                   Free                                 10003",
+          "rawTextSha256": "bf1c7dcaaf56bd14992e8bca4cd928642fd2d8914f31550e99b8ba3bd0abad4d"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Titanium Credit Card",
+          "unit": "Tariff annual fee in AED",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/11/Schedule-of-Charges-1.pdf",
+          "capturedAt": "2026-12-24T09:38:33.388Z",
+          "sourceBodySha256": "2bf3ec04c88f89839619737feb482af140c2a4f1c6e51629a7049a4406035ed1",
+          "sourceTextSha256": "fd75f9254cb6bf9d08fb21617d6203ee41a845a4d2e4e8b45d5d42b583d06e95",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 10,
+          "lastLine": 10,
+          "rawText": "Annual Fees                                         200 1                              Free                              1000 2                                        399                                                       \u202bاﻟﺮﺳﻮم اﻟﺴﻨﻮﻳﺔ\u202c",
+          "rawTextSha256": "1ec6c3471718c1a865c7fa632a36b668f5bfd5de43f7716182759c248d6a5516"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Titanium Credit Card",
+          "unit": "VAT added once",
+          "vatTreatment": "exclusive",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 2; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 102,
+          "lastLine": 104,
+          "rawText": "* All fees mentioned above and on www.aafaq.ae are exclusive of Value Added Tax (VAT). A VAT of 5% shall be applicable to all fees levied by aafaq, and it\nwill be billed in your monthly card statement.\n* All fees & charges are in UAE Dirhams (d ) unless specified otherwise.",
+          "rawTextSha256": "51953cc8f46de545b8d0602d86af009a13e4c2007d8b2218b63d60dd8036d235"
+        }
+      ],
+      "annualFeeWaiver": [
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Titanium Credit Card",
+          "unit": "Fee conditions: titanium-note",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 1; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 63,
+          "lastLine": 64,
+          "rawText": "    Annual fee on Titanium Credit Card will be billed after card activation in the first card statement and will be reversed if customer spends d 5,000 within 12 months of card\nissuance. Thereafter the fee will be billed annually every year on card renewal.",
+          "rawTextSha256": "0a8d4217fb21a2f1dded09f62ce4b7182cc05b996457bb0de03e1e974a1e6a22"
+        },
+        {
+          "parserId": "uae/arab-aafaq-primary/v1",
+          "productScope": "Aafaq Titanium Credit Card",
+          "unit": "Fee conditions: tax",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+          "capturedAt": "2026-12-24T09:38:33.253Z",
+          "sourceBodySha256": "9871ad1af17b8c6d86b1115b22686117af31d48c7480d35c48b4d71c5f618c80",
+          "sourceTextSha256": "6efb2e28095fb95d93a03b021ec07df784fa2a3214e1fcd897f1fddb19e48f30",
+          "sourceRepresentation": "pdftotext-layout",
+          "captureMethod": "public-http-reader",
+          "sourceScope": "PDF page 2; Poppler pdftotext -layout, document lines",
+          "sourceExtraction": "pdftotext-layout",
+          "firstLine": 102,
+          "lastLine": 104,
+          "rawText": "* All fees mentioned above and on www.aafaq.ae are exclusive of Value Added Tax (VAT). A VAT of 5% shall be applicable to all fees levied by aafaq, and it\nwill be billed in your monthly card statement.\n* All fees & charges are in UAE Dirhams (d ) unless specified otherwise.",
+          "rawTextSha256": "51953cc8f46de545b8d0602d86af009a13e4c2007d8b2218b63d60dd8036d235"
+        }
+      ]
+    },
+    "_dataIssues": {
+      "annualFee": "This is the primary annual fee, not the total cost of the card. Separate charges can apply.",
+      "eligibility": "Aafaq publishes income bands by tier for salaried applicants and a separate turnover test for the self-employed. These are not interchangeable.",
+      "fxFee": "Check the issuer’s currency charges and any additional network fees before spending abroad.",
+      "earnRates": "No rewards value or welcome offer has been assumed."
+    },
+    "_lastScraped": null,
+    "_lastReviewed": "2026-12-24"
+  },
   "ajman-bank-life-cashback-platinum": {
     "bank": "ajman-bank",
     "publicIssuerReferences": {
