@@ -43,7 +43,12 @@ function pathSignal(html, pattern) {
 }
 
 async function observe(url, fetchPage) {
-  const page = await inspectPage(url, fetchPage);
+  // These two release indexes can take longer than a product document.
+  // One request only; retain inspectPage's byte, host and redirect guards.
+  const read = url === FAB || url === ENBD
+    ? (input, init) => fetchPage(input, { ...init, signal: AbortSignal.timeout(30_000) })
+    : fetchPage;
+  const page = await inspectPage(url, read);
   if (page.state !== 'read') return gap(page.httpStatus ? 'http-' + page.httpStatus : page.reason);
   const html = page.html.replace(/<!--[\s\S]*?-->/g, ' ')
     .replace(/<(script|style|template|noscript)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi, ' ');

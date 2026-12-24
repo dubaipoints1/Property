@@ -73,3 +73,17 @@ test('bank signals have no provider secret, dispatch or live writes in preview; 
   assert.match(job, /git fetch origin refs\/heads\/automation-state[\s\S]*git ls-tree FETCH_HEAD[\s\S]*git restore --source=FETCH_HEAD/);
   assert.match(job, /post-digest\.sh[\s\S]*!inputs.dry_run\s+run: bash scripts\/ci\/automation-state.sh save [^\n]+ data\/bank-signals\/latest.json/);
 });
+
+test('a slow press index never resets the last good observation or causes retries', async () => {
+  const first = await scanBanks(undefined, fixture());
+  let calls = 0;
+  const lost = await scanBanks(first, fixture({ [fab]: () => {
+    calls++;
+    throw new DOMException('timeout', 'TimeoutError');
+  }}));
+  const row = lost.rows.find(r => r.url === fab);
+  assert.equal(calls, 1);
+  assert.equal(row.reason, 'timeout');
+  assert.equal(row.hash, first.rows.find(r => r.url === fab).hash);
+  assert.equal(row.alert, true);
+});
