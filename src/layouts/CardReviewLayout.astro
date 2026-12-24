@@ -272,6 +272,8 @@ const vatQualifier = !annualFeePending && annualFee > 0 ? (cardData?.vatPolicy =
 
 // Only the exact issuer image belongs in the card's identity slot.
 const cardArt = slug ? getCardArt(slug) : undefined;
+const reviewHeading = heading ?? title;
+const edition = activeCard && !cardArt && reviewHeading.match(/ (?:source profile|review) \([A-Za-z]+ \d{4}\)$/)?.[0];
 const cardArtSources = slug && cardArt ? cardArtSrcset(slug, cardArt) : undefined;
 
 // JSON-LD: every card review emits a Product entity with a FinancialProduct
@@ -354,7 +356,7 @@ const schema = {
       </figure>
     ) : null}
 
-    <div class="dp-card-summary">
+    <div class="dp-card-summary" data-text-profile={activeCard && !cardArt ? true : undefined}>
       <nav class="dp-utility-kicker" aria-label="Breadcrumb">
         {/* 10 June 2026 SEO audit: the bank segment links to /banks/<slug>/ so
             every review carries a visible inbound link to its issuer hub. */}
@@ -364,7 +366,7 @@ const schema = {
           <li>{bankSlug ? <a href={`/banks/${bankSlug}/`}>{bankName}</a> : bankName}</li>
         </ol>
       </nav>
-      <h1>{heading ?? title}</h1>
+      <h1>{edition ? <>{reviewHeading.slice(0, -edition.length)}{" "}<span class="dp-profile-edition">{edition.trim()}</span></> : reviewHeading}</h1>
       <dl class:list={["dp-card-summary-facts", { "dp-card-summary-facts--fee-pair": joiningFeeSummary !== null }]}>
         {joiningFeeSummary !== null && (
           <div>
@@ -661,6 +663,40 @@ const schema = {
 </BaseLayout>
 
 <style>
+  [data-text-profile] h1 {
+    max-inline-size: 24ch;
+    text-wrap: balance;
+    margin-block-start: 1.25rem;
+  }
+  .dp-profile-edition {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin-block-start: .875rem;
+    font: 650 .6875rem/1.5 var(--font-ui);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--green);
+  }
+  .dp-profile-edition::before {
+    content: "";
+    inline-size: 2rem;
+    border-block-start: 2px solid;
+  }
+  [data-text-profile] .dp-card-summary-facts > div:first-child {
+    background: color-mix(in srgb, var(--green) 9%, transparent);
+    border-start-start-radius: inherit;
+    border-end-start-radius: inherit;
+  }
+  [data-text-profile] .dp-card-summary-proof {
+    font-size: .8125rem;
+  }
+  [data-text-profile] .dp-card-summary-facts { margin-block-end: .625rem; }
+  [data-text-profile] [data-issuer-art-unavailable] {
+    display: block;
+    margin-block-start: .125rem;
+    font-size: .75rem;
+  }
   .dp-related-art-slot { display: block; aspect-ratio: 16 / 10; overflow: hidden; }
   .dp-card-summary :global(nav ol) { display: flex; flex-wrap: wrap; column-gap: .45rem; list-style: none; padding: 0; margin: 0; }
   .dp-card-summary :global(nav li + li::before) { content: "/"; margin-inline-end: .45rem; color: var(--ink-soft); }

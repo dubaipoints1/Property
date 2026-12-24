@@ -1,11 +1,13 @@
 ---
-// CardImage — show the verified face for this exact card, or a plain
+// CardImage — show the verified face for this exact card, or a typographic
 // disclosure. Editorial photography is not a substitute for product art.
 //
 // 9 Oct 2026, Chairman: "for the cards pull the actual images". The card
 // sits centred on a quiet panel that takes the same class as the image it
 // replaces, so every grid keeps its dimensions.
 import { getCardArt } from "../lib/cardArt";
+import { getCardData } from "../lib/cardsData";
+import { cardTypeLabel } from "../lib/cardTypeLabel";
 import { cardArtSrcset } from "../lib/stockDerivatives";
 
 interface Props {
@@ -21,6 +23,7 @@ interface Props {
 
 const { cardSlug, cardName, bankName, coverSize = "med", class: className, loading = "lazy", sizes } = Astro.props;
 const art = getCardArt(cardSlug);
+const profile = !art ? getCardData(cardSlug) : undefined;
 // A 360w derivative (scripts/images/make-thumbs.mjs) serves the small
 // rows; `sizes` is set only alongside a srcset, never alone.
 const artSrcset = art ? cardArtSrcset(cardSlug, art) : undefined;
@@ -44,7 +47,11 @@ const artSizes = artSrcset ? (sizes ?? "100vw") : undefined;
   </span>
 ) : (
   <span class:list={["dp-card-art-unavailable", className, `is-${coverSize}`]}>
-    Issuer card image unavailable
+    <span class="sr-only">Issuer card image unavailable</span>
+    <span class="dp-type-label" aria-hidden="true">
+      <strong>{cardTypeLabel(profile?.name ?? cardName)}</strong>
+      {profile?.network && <small>{profile.network}</small>}
+    </span>
   </span>
 )}
 
@@ -65,19 +72,37 @@ const artSizes = artSrcset ? (sizes ?? "100vw") : undefined;
   }
   .dp-card-art.is-thumb { padding: 10% 8%; }
   .dp-card-art-unavailable {
+    container-type: inline-size;
     display: grid !important;
-    place-content: center;
+    place-items: center;
+    grid-template-columns: minmax(0, 1fr);
     width: 100%;
     aspect-ratio: 16 / 10;
-    padding: 4px;
     box-sizing: border-box;
-    background: var(--shade-1);
-    color: var(--ink-soft);
+    background: color-mix(in srgb, var(--green) 10%, var(--paper));
+    color: var(--ink);
     text-align: center;
-    font: 500 .75rem/1.25 var(--font-ui);
+  }
+  .dp-type-label {
+    display: grid;
+    justify-items: center;
+    gap: min(5cqi, .8rem);
+    max-inline-size: 96%;
     overflow-wrap: anywhere;
   }
-  .dp-card-art-unavailable.is-thumb { font-size: .625rem; }
+  .dp-type-label strong {
+    font: 600 min(16cqi, 2.25rem)/1 var(--font-display);
+    letter-spacing: -.035em;
+    text-wrap: balance;
+  }
+  .dp-type-label small {
+    border-block-start: 1px solid currentColor;
+    padding-block-start: min(4cqi, .6rem);
+    font: 650 min(9cqi, .75rem)/1.15 var(--font-ui);
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    color: var(--green);
+  }
   /* More specific than `.dp-prose figure img { height: auto }`: the
      image box must fit this panel before object-fit can contain its art. */
   .dp-card-art img[data-card-art] {
