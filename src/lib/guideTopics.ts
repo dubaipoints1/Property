@@ -69,6 +69,7 @@ export const guideTopics = [
     ],
     guideIds: [
       "expat-starter-points-101",
+      "ba-household-avios-children-uae",
       "enoc-skywards-apple-pay",
       "etihad-family-card-vouchers",
       "adcb-touchpoints-flex-digital-jaywan-uae",

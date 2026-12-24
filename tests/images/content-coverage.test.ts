@@ -22,6 +22,13 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-cbd-wallet-bonus-super-saver-infinite": "Text-led. Two competing cards, not one issuer face.",
+  "news-citi-premier-vox-solo-pairs-careem": "Text-led. No mock ticket or checkout.",
+  "news-turkish-miles-expiry-ticket-uae": "Text-led. No simulated miles balance.",
+  "news-hilton-ihg-rollover-nights-year-end": "Text-led. Two loyalty rules, not a property.",
+  "news-jumeirah-beach-hotel-bonus-upgrade": "Text-led. No claim to a particular room or view.",
+  "guide-ba-household-avios-children-uae": "Text-led. No simulated child account.",
+  "news-etihad-a321lr-delhi-bengaluru-schedule": "Text-led. No confirmed image of the revised layout.",
   "news-adib-smiles-spending-bonus": "Text-led. Application window, not a handset promotion.",
   "guide-palm-jumeirah-late-checkout": "Text-led. Two distinct resort policies; neither property guarantees the extension.",
   "news-emirates-casablanca-lounge-access": "Text-led. No cleared photograph of the new Casablanca lounge.",

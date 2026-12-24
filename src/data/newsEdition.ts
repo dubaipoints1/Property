@@ -3,6 +3,11 @@
 // Unlisted, general-interest news stays in the archive. See homeNews.ts for
 // the structured banking, card and loyalty fallbacks.
 export const newsPicks: readonly string[] = [
+  "cbd-wallet-bonus-super-saver-infinite",
+  "citi-premier-vox-solo-pairs-careem",
+  "turkish-miles-expiry-ticket-uae",
+  "hilton-ihg-rollover-nights-year-end",
+  "jumeirah-beach-hotel-bonus-upgrade",
   "enbd-etihad-dining-miles",
   "gha-titanium-brand-stays",
   "emirates-islamic-cashback-thresholds",
@@ -23,6 +28,7 @@ export const newsPicks: readonly string[] = [
 
 // A useful travel detail can fill a supporting slot, never the lead.
 export const newsBriefs: readonly string[] = [
+  "etihad-a321lr-delhi-bengaluru-schedule",
   "emirates-casablanca-lounge-access",
   "etihad-gothenburg-chauffeur-ticket-eligibility",
   "etihad-abu-dhabi-malta-summer-2027",
