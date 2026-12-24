@@ -1,4 +1,173 @@
 {
+  "al-hilal-cashback-credit-card": {
+    "bank": "al-hilal",
+    "publicIssuerReferences": {
+      "mode": "text-only",
+      "documents": [
+        {
+          "title": "Al Hilal Bank Schedule of Fees",
+          "detail": "Find Al Hilal Cashback Credit Card and read the Annual Fee row. Additional supplementary cards have a separate row."
+        }
+      ]
+    },
+    "name": "Al Hilal Cashback Credit Card",
+    "network": "Mastercard",
+    "categories": [],
+    "annualFee": {
+      "amount": 0,
+      "currency": "AED"
+    },
+    "vatPolicy": "inclusive",
+    "fxFee": null,
+    "earnRates": {
+      "everythingElse": null
+    },
+    "eligibility": {
+      "minSalary": null,
+      "salaryTransferRequired": null,
+      "residencyRequired": null,
+      "employmentTypes": []
+    },
+    "kfsUrl": "https://www.alhilalbank.ae/en/multimedia/pdfs/docs/ahb-sof.pdf",
+    "lastVerified": "2026-12-24",
+    "sources": [
+      "https://www.alhilalbank.ae/en/personal/cards/credit-cards/cashback-credit-card.aspx",
+      "https://www.alhilalbank.ae/en/multimedia/pdfs/docs/ahb-lounge-access-en.pdf",
+      "https://www.alhilalbank.ae/en/multimedia/pdfs/docs/ahb-sof.pdf"
+    ],
+    "refreshMode": "manual-primary",
+    "_provenance": {
+      "bank": "editor-confirmed",
+      "name": "editor-confirmed",
+      "network": "editor-confirmed",
+      "sharia": "needs-review",
+      "annualFee": "editor-confirmed",
+      "vatPolicy": "editor-confirmed",
+      "joiningFee": "needs-review",
+      "fxFee": "needs-review",
+      "earnRates": "needs-review",
+      "loyaltyProgram": "needs-review",
+      "eligibility.minSalary": "needs-review",
+      "eligibility.salaryTransferRequired": "needs-review",
+      "eligibility.residencyRequired": "needs-review",
+      "eligibility.employmentTypes": "needs-review",
+      "interestRate": "needs-review",
+      "cashAdvanceFee": "needs-review",
+      "minPayment": "needs-review",
+      "welcomeBonus": "needs-review",
+      "_features": "needs-review",
+      "perks": "needs-review",
+      "partnerBrands": "needs-review"
+    },
+    "_dataIssues": {
+      "annualFee": "The annual fee applies to the primary card. Check the separate charges for additional cards.",
+      "eligibility": "Check the issuer’s income requirement for your employment type. This fee profile does not match applicants by salary.",
+      "fxFee": "Check the foreign transaction charges before spending abroad.",
+      "earnRates": "Rewards and welcome offers are not valued here."
+    },
+    "_lastScraped": null,
+    "_lastReviewed": "2026-12-24",
+    "_fieldEvidence": {
+      "name": [
+        {
+          "parserId": "al-hilal/cashback-annual/v1",
+          "productScope": "Al Hilal Cashback Credit Card",
+          "unit": "Product name",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.alhilalbank.ae/en/multimedia/pdfs/docs/ahb-sof.pdf",
+          "capturedAt": "2026-12-24T18:40:04Z",
+          "sourceTextSha256": "727da3d8952be7769299d276cdf02851a48615fdea3732994edc93ee1192c5e6",
+          "sourceBodySha256": "5979fbb59ca5fce5f342c61c5c2fa132683e41b37b0d93264e2b6fa7680bddcd",
+          "sourceRepresentation": "pypdf-plain",
+          "captureMethod": "public-http-reader",
+          "sourceExtraction": "pypdf-plain",
+          "sourceScope": "PDF page 14",
+          "firstLine": 1,
+          "lastLine": 4,
+          "rawText": "AL HILAL CASHBACK\nCREDIT CARD\n14\nV3.9 - Nov - 2026",
+          "rawTextSha256": "727da3d8952be7769299d276cdf02851a48615fdea3732994edc93ee1192c5e6"
+        }
+      ],
+      "network": [
+        {
+          "parserId": "al-hilal/cashback-annual/v1",
+          "productScope": "Al Hilal Cashback Credit Card",
+          "unit": "Card network",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.alhilalbank.ae/en/multimedia/pdfs/docs/ahb-lounge-access-en.pdf",
+          "capturedAt": "2026-12-24T18:40:44Z",
+          "sourceTextSha256": "0bbe151eca8e8b03f2b0da968f0f582f5f3a501a3608c7beffe090f68d446bfb",
+          "sourceBodySha256": "e9c71b046addadf76c623f17f369090bd7f2705573413f973deece1cce540185",
+          "sourceRepresentation": "pypdf-plain",
+          "captureMethod": "public-http-reader",
+          "sourceExtraction": "pypdf-plain",
+          "sourceScope": "PDF page 1",
+          "firstLine": 1,
+          "lastLine": 1,
+          "rawText": "1. Al Hilal Bank Mastercard Platinum Cashback Credit Card",
+          "rawTextSha256": "637c52afff197e2c83ed58ba6a0219910acfa1dae8d123a4c7faa958259579ee"
+        }
+      ],
+      "annualFee": [
+        {
+          "parserId": "al-hilal/cashback-annual/v1",
+          "productScope": "Al Hilal Cashback Credit Card",
+          "unit": "Tariff section",
+          "vatTreatment": "not-applicable",
+          "sourceUrl": "https://www.alhilalbank.ae/en/multimedia/pdfs/docs/ahb-sof.pdf",
+          "capturedAt": "2026-12-24T18:40:04Z",
+          "sourceTextSha256": "727da3d8952be7769299d276cdf02851a48615fdea3732994edc93ee1192c5e6",
+          "sourceBodySha256": "5979fbb59ca5fce5f342c61c5c2fa132683e41b37b0d93264e2b6fa7680bddcd",
+          "sourceRepresentation": "pypdf-plain",
+          "captureMethod": "public-http-reader",
+          "sourceExtraction": "pypdf-plain",
+          "sourceScope": "PDF page 14",
+          "firstLine": 1,
+          "lastLine": 4,
+          "rawText": "AL HILAL CASHBACK\nCREDIT CARD\n14\nV3.9 - Nov - 2026",
+          "rawTextSha256": "727da3d8952be7769299d276cdf02851a48615fdea3732994edc93ee1192c5e6"
+        },
+        {
+          "parserId": "al-hilal/cashback-annual/v1",
+          "productScope": "Al Hilal Cashback Credit Card",
+          "unit": "AED per year",
+          "vatTreatment": "inclusive",
+          "sourceUrl": "https://www.alhilalbank.ae/en/multimedia/pdfs/docs/ahb-sof.pdf",
+          "capturedAt": "2026-12-24T18:40:04Z",
+          "sourceTextSha256": "0d763e49556c224136dc1826ebe0693ebc04a2ccf5c037950b04c7ebc1269f97",
+          "sourceBodySha256": "5979fbb59ca5fce5f342c61c5c2fa132683e41b37b0d93264e2b6fa7680bddcd",
+          "sourceRepresentation": "pypdf-plain",
+          "captureMethod": "public-http-reader",
+          "sourceExtraction": "pypdf-plain",
+          "sourceScope": "PDF page 15",
+          "firstLine": 1,
+          "lastLine": 2,
+          "rawText": "Particulars Fees\nAnnual Fee  Free",
+          "rawTextSha256": "643031c7873e76294ab0fd15023d1123b6cfde456a48cadf014149f4c350c800"
+        }
+      ],
+      "vatPolicy": [
+        {
+          "parserId": "al-hilal/cashback-annual/v1",
+          "productScope": "Al Hilal Cashback Credit Card",
+          "unit": "VAT basis",
+          "vatTreatment": "inclusive",
+          "sourceUrl": "https://www.alhilalbank.ae/en/multimedia/pdfs/docs/ahb-sof.pdf",
+          "capturedAt": "2026-12-24T18:40:04Z",
+          "sourceTextSha256": "0d763e49556c224136dc1826ebe0693ebc04a2ccf5c037950b04c7ebc1269f97",
+          "sourceBodySha256": "5979fbb59ca5fce5f342c61c5c2fa132683e41b37b0d93264e2b6fa7680bddcd",
+          "sourceRepresentation": "pypdf-plain",
+          "captureMethod": "public-http-reader",
+          "sourceExtraction": "pypdf-plain",
+          "sourceScope": "PDF page 15",
+          "firstLine": 44,
+          "lastLine": 44,
+          "rawText": "All Charges are inclusive of VAT",
+          "rawTextSha256": "8e55327215d80ec3743b8b600bcd6c2b578873e9892c0dcc001d45209ae99037"
+        }
+      ]
+    }
+  },
   "american-express-gold-credit-card": {
     "bank": "american-express",
     "publicIssuerReferences": {

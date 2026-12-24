@@ -3,6 +3,30 @@
   "refreshMode": "manual-primary",
   "cards": [
     {
+      "slug": "al-hilal-cashback-credit-card",
+      "bank": "al-hilal",
+      "productUrl": "https://www.alhilalbank.ae/en/multimedia/pdfs/docs/ahb-lounge-access-en.pdf",
+      "kfsUrl": "https://www.alhilalbank.ae/en/multimedia/pdfs/docs/ahb-sof.pdf",
+      "sourceFixtureIds": [
+        "network",
+        "title",
+        "fee",
+        "vat"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_al-hilal-cashback.ts",
+        "export": "parseAlHilalCashback",
+        "sha256": "41eb864ea2c5adafc67cb4c64dc6ccedba6c34b89171003cc1be2f6d8fd4ee92",
+        "dependencies": []
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-al-hilal.json",
+          "sha256": "09afaa4c30bd50c467edc2a354853e36fb54dbf7e3e38f432c192d75e1ea2a15"
+        }
+      ]
+    },
+    {
       "slug": "american-express-gold-credit-card",
       "bank": "american-express",
       "productUrl": "https://www.americanexpress.ae/en-ae/cards/the-american-express-gold-credit-card/",
