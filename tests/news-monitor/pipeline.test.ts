@@ -341,3 +341,12 @@ test("fast checks keep full receipts intact; oversized digests retain an actiona
     assert.match(digestNotice("🚀".repeat(20000), h), /Full digest and diagnostics/);
   } finally { rmSync(cwd, {recursive:true, force:true}); }
 });
+
+test("Arabic locality and exclusions survive the pilot migration", () => {
+  assert.equal(relevanceFor(primary, "طيران الإمارات تطلق رحلات مباشرة من دبي إلى أبوظبي").keep, true);
+  assert.equal(relevanceFor(primary, "إلغاء الرحلات من دبي").keep, false);
+  assert.equal(relevanceFor(primary, "حادث في دبي").keep, false);
+  assert.equal(relevanceFor(primary, "Dubai flights", "https://news.hotel.com/route-to-latakia/").keep, false);
+  assert.equal(relevanceFor(primary, "طيران الإمارات", "https://news.hotel.com/دمشق").keep, false);
+  assert.equal(relevanceFor(primary, "Dubai flight disruptions").keep, false);
+});

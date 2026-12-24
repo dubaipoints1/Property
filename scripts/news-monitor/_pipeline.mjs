@@ -120,7 +120,7 @@ export async function discover({ feeds, state, now, fetchImpl = fetch, limits = 
           const link = articleUrl(feed, item.link);
           if (!title || !link) { result.rejected++; continue; }
           result.usable++;
-          const relevance = relevanceFor(feed, title);
+          const relevance = relevanceFor(feed, title, link);
           if (!relevance.keep) { if (relevance.reason.startsWith("Passed over")) result.passedOver++; continue; }
           result.relevant++;
           const date = plainText(item.date, 120);

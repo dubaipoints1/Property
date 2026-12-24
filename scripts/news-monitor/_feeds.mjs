@@ -153,13 +153,17 @@ export const RELEVANT = /\b(uae|dubai|abu dhabi|sharjah|dxb|auh|dwc|shj|emirates
 // and corporate results. Require an actionable loyalty-change/promo signal.
 const HOTEL_PROGRAMME = /\b(hilton hono[u]?rs|world of hyatt|ihg(?: one rewards)?|accor(?: all)?|all accor|all - accor|all – accor)\b/i;
 const PROGRAMME_ACTION = /\b(bonus|promotion|promo|buy points|purchase points|points sale|status match|status challenge|fast track|elite nights?|award (?:nights?|stays?|pricing|charts?|categor(?:y|ies))|redeem|redemption|devaluation|points expir(?:y|ation)|register|registration)\b|\b(?:double|triple)\b.{0,40}\b(?:points|miles|elite nights?)\b|\b(?:transfer|conversion|convert)\b.{0,40}\b(?:points|miles|avios|skywards)\b|\b(?:points|miles|avios|skywards)\b.{0,40}\b(?:transfer|conversion|convert)\b/i;
-const SENSITIVE = /\b(syria|syrian|damascus|aleppo|accident|emergency|emergencies|diversion|diverted|hijack|terror|violence|assault|crash|security incident|safety incident|crew misconduct|staff misconduct)\b/i;
+const SENSITIVE = /\b(?:syria(?:n)?|damascus|aleppo|latakia|accident|crash|emergenc(?:y|ies)|diversion|diverted|hijack\w*|terror\w*|violence|assault|safety incident|security incident|(?:staff|crew) misconduct)\b|سوري[اة]|دمشق|حلب|اللاذقية|حادث|تحطم|طوارئ|اختطاف|اعتداء|إرهاب/i;
+const needsScope = /\b(?:disruptions?|suspend(?:s|ed|ing)?|suspension|closure|cancel(?:s|led|lation)?)\b/i;
+const locality = /\b(?:UAE|United Arab Emirates|Dubai|Abu Dhabi|Sharjah|Ajman|Ras Al Khaimah|RAK|Fujairah|Umm Al Quwain|Al Ain|DXB|AUH|SHJ|DWC|Yas Island)\b|الإمارات|دبي|أبو ظبي|أبوظبي|الشارقة|عجمان|رأس الخيمة|الفجيرة|أم القيوين/i;
 
-export function relevanceFor(feed, title) {
-  if (SENSITIVE.test(title)) return { keep: false, reason: "Passed over: possible incident/safety/security story; 1 October 2026 exclusion. Human review still required for all leads." };
+export function relevanceFor(feed, title, link = "") {
+  let path = "";
+  try { path = decodeURIComponent(new URL(link).pathname); } catch { /* malformed escapes: title still checked */ }
+  if (SENSITIVE.test(title) || SENSITIVE.test(path) || needsScope.test(title) || /تعليق الرحلات|إلغاء الرحلات|إغلاق المطار/.test(title)) return { keep: false, reason: "Passed over: excluded location, incident/safety/security or disruption story; 1 October 2026 exclusion. Human review still required for all leads." };
   if (feed.latinOnly && !hasLatin(title)) return { keep: false, reason: "Non-Latin edition omitted by this feed's existing language rule." };
   if (feed.filter === false) return { keep: true, reason: "UAE transport newsroom; title relevance only, not editorial verification." };
-  if (RELEVANT.test(title)) return { keep: true, reason: "Matched existing UAE/regional/programme title terms; eligibility not established." };
+  if (RELEVANT.test(title) || locality.test(title)) return { keep: true, reason: "Matched existing UAE/regional/programme title terms; eligibility not established." };
   if (HOTEL_PROGRAMME.test(title) && PROGRAMME_ACTION.test(title)) return {
     keep: true, reason: "Global hotel-programme action candidate; UAE-resident/property eligibility and full terms are UNCONFIRMED.",
   };
