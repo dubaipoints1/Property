@@ -3,6 +3,180 @@
   "refreshMode": "manual-primary",
   "cards": [
     {
+      "slug": "arab-bank-visa-classic",
+      "bank": "arab-bank",
+      "productUrl": "https://www.arabbank.ae/mainmenu/home/Consumer-Banking/cards/card-type/Visa-Classic-Credit-Card",
+      "kfsUrl": "https://www.arabbank.ae/docs/default-source/uae-documents/key-facts-statement/credt-card-en-web.pdf",
+      "sourceFixtureIds": [
+        "classic-title",
+        "classic-apply",
+        "arab-kfs",
+        "arab-tariff",
+        "arab-tax",
+        "arab-vat"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_arab-aafaq.ts",
+        "export": "parseArabAafaq",
+        "sha256": "dcf44893a260a725a1cb44af5c8930e829302c0cd0d80bd7f812796453dae5cb",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-arab-aafaq.json",
+          "sha256": "9b1b5286f56dba4cb3d36ec1c98c70119e47fee15029cfc016ed72622aafe919"
+        }
+      ]
+    },
+    {
+      "slug": "arab-bank-visa-platinum",
+      "bank": "arab-bank",
+      "productUrl": "https://www.arabbank.ae/mainmenu/home/Consumer-Banking/cards/card-type/visa-platinum-credit-card",
+      "kfsUrl": "https://www.arabbank.ae/docs/default-source/uae-documents/key-facts-statement/credt-card-en-web.pdf",
+      "sourceFixtureIds": [
+        "platinum-title",
+        "platinum-apply",
+        "arab-kfs",
+        "arab-tariff",
+        "arab-tax",
+        "arab-vat"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_arab-aafaq.ts",
+        "export": "parseArabAafaq",
+        "sha256": "dcf44893a260a725a1cb44af5c8930e829302c0cd0d80bd7f812796453dae5cb",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-arab-aafaq.json",
+          "sha256": "9b1b5286f56dba4cb3d36ec1c98c70119e47fee15029cfc016ed72622aafe919"
+        }
+      ]
+    },
+    {
+      "slug": "aafaq-world-elite",
+      "bank": "aafaq",
+      "productUrl": "https://aafaq.ae/card/world-elite-credit-card/",
+      "kfsUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+      "sourceFixtureIds": [
+        "aafaq-world-elite",
+        "world-elite-app",
+        "annual",
+        "fees",
+        "tax",
+        "vat",
+        "world-elite-terms",
+        "network",
+        "covered",
+        "tiers",
+        "columns",
+        "world-note",
+        "world-waiver",
+        "retail"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_arab-aafaq.ts",
+        "export": "parseArabAafaq",
+        "sha256": "dcf44893a260a725a1cb44af5c8930e829302c0cd0d80bd7f812796453dae5cb",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-arab-aafaq.json",
+          "sha256": "9b1b5286f56dba4cb3d36ec1c98c70119e47fee15029cfc016ed72622aafe919"
+        }
+      ]
+    },
+    {
+      "slug": "aafaq-platinum",
+      "bank": "aafaq",
+      "productUrl": "https://aafaq.ae/card/platinum-credit-card/",
+      "kfsUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+      "sourceFixtureIds": [
+        "aafaq-platinum",
+        "platinum-app",
+        "annual",
+        "fees",
+        "tax",
+        "vat",
+        "platinum-terms",
+        "network",
+        "covered",
+        "tiers",
+        "columns"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_arab-aafaq.ts",
+        "export": "parseArabAafaq",
+        "sha256": "dcf44893a260a725a1cb44af5c8930e829302c0cd0d80bd7f812796453dae5cb",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-arab-aafaq.json",
+          "sha256": "9b1b5286f56dba4cb3d36ec1c98c70119e47fee15029cfc016ed72622aafe919"
+        }
+      ]
+    },
+    {
+      "slug": "aafaq-titanium",
+      "bank": "aafaq",
+      "productUrl": "https://aafaq.ae/card/titanium-credit-cards/",
+      "kfsUrl": "https://aafaq.ae/wp-content/uploads/2026/03/KFS_Credit_Card-EN.pdf",
+      "sourceFixtureIds": [
+        "aafaq-titanium",
+        "titanium-app",
+        "annual",
+        "fees",
+        "tax",
+        "vat",
+        "titanium-terms",
+        "network",
+        "covered",
+        "tiers",
+        "columns",
+        "titanium-note"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_arab-aafaq.ts",
+        "export": "parseArabAafaq",
+        "sha256": "dcf44893a260a725a1cb44af5c8930e829302c0cd0d80bd7f812796453dae5cb",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-arab-aafaq.json",
+          "sha256": "9b1b5286f56dba4cb3d36ec1c98c70119e47fee15029cfc016ed72622aafe919"
+        }
+      ]
+    },
+    {
       "slug": "ajman-bank-life-cashback-platinum",
       "bank": "ajman-bank",
       "productUrl": "https://www.ajmanbank.ae/site/LIFE_creditcard/en",
