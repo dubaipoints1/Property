@@ -297,6 +297,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
         return (
           <li
             class="cards-row"
+            data-text-card={!getCardArt(f.card.slug) || undefined}
             data-card-row
             data-cashback={f.card.categories.includes("cashback") ? "" : undefined}
             data-travel={f.card.categories.includes("travel") || f.card.categories.includes("co-brand") ? "" : undefined}
@@ -1050,6 +1051,23 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
       width: 96px;
       height: 60px;
     }
+    [data-text-card] .cards-row-link { align-items: start; }
+    [data-text-card] .cards-row-bonus {
+      grid-column: 1 / -1;
+      border-block-start: 1px solid var(--line);
+      padding-block-start: 12px;
+    }
+    [data-text-card] .cards-row-fee { grid-column: 1; }
+    [data-text-card] .cards-row-earn { grid-column: 2; }
+    [data-text-card] .cards-row-cta {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    [data-text-card] .cards-row-verified { color: var(--ink-soft); }
     /* Hide perk chips on very small viewports — bonus + fee + earn
        are the load-bearing decision facts at this width. */
     @media (max-width: 480px) {
