@@ -3,7 +3,7 @@
 import { isIP } from "node:net";
 import { scanMetadata, relevanceFor, suggestedDesk } from "./_feeds.mjs";
 
-export const LIMITS = Object.freeze({ bytes: 4 * 1024 * 1024, timeoutMs: 20_000, redirects: 3, items: 25, seen: 300, url: 4096, title: 500 });
+export const LIMITS = Object.freeze({ bytes: 4 * 1024 * 1024, timeoutMs: 20_000, redirects: 3, seen: 300, url: 4096, title: 500 });
 const TRACKING = /^(?:utm_.+|fbclid|gclid|dclid|msclkid|mc_cid|mc_eid)$/i;
 
 export function plainText(value, limit = LIMITS.title) {
@@ -33,6 +33,15 @@ export function canonicalUrl(value) {
 // feed URL can break out of its link or become an issue/team mention.
 export function markdownUrl(url) {
   return url.replace(/[()\[\]<>@]/g, (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
+}
+
+// IHG syndicates legacy HTTP article identifiers. Upgrade only this known
+// path. Never expand the feed fetch or redirect allowlist.
+function articleUrl(feed, value) {
+  if (feed.id === "ihg-emeaa-newsroom" &&
+      /^http:\/\/www\.ihgplc\.com\/en\/news-and-media\/news-releases\/\d{4}\/[a-z0-9][a-z0-9-]*\/?$/i.test(value))
+    return canonicalUrl(value.replace(/^http:/i, "https:"));
+  return canonicalUrl(value);
 }
 
 export function feedShape(xml) {
@@ -85,64 +94,79 @@ export async function discover({ feeds, state, now, fetchImpl = fetch, limits = 
     Object.values(state.seen).some((keys) => !Array.isArray(keys) || keys.some((key) => typeof key !== "string"))) throw new Error("Invalid existing news state; refusing to reset deduplication history");
   const sightings = new Map();
   const results = [];
-  for (const feed of feeds) {
-    const result = { sourceId: feed.id, source: plainText(feed.name), feedUrl: feed.url, tier: feed.tier,
-      status: "failed", parsed: 0, inspected: 0, usable: 0, relevant: 0, newSightings: 0, alreadySeen: 0, passedOver: 0, rejected: 0, undated: 0, bytes: 0 };
-    try {
-      const { xml, bytes } = await fetchFeed(feed, fetchImpl, limits);
-      result.bytes = bytes;
-      const scanned = scanMetadata(xml, { maxBytes: limits.bytes, maxItems: limits.items });
-      const shape = scanned.status;
-      if (shape !== "items") { result.status = shape; result.reason = shape === "empty" ? "Feed envelope has no items; coverage unconfirmed, not a no-new result." : "Body is not a supported complete RSS/Atom feed."; results.push(result); continue; }
-      const parsed = scanned.items;
-      result.parsed = scanned.count;
-      const seen = new Set((state.seen[feed.id] ?? []).map(canonicalUrl).filter(Boolean));
-      const bucket = state.seen[feed.id] ?? [];
-      for (const item of parsed.slice(0, limits.items)) {
-        result.inspected++;
-        const title = plainText(item.title);
-        const link = canonicalUrl(item.link);
-        if (!title || !link) { result.rejected++; continue; }
-        result.usable++;
-        const relevance = relevanceFor(feed, title);
-        if (!relevance.keep) { if (relevance.reason.startsWith("Passed over")) result.passedOver++; continue; }
-        result.relevant++;
-        const date = plainText(item.date, 120);
-        const parsedDate = Date.parse(date);
-        const publishedAt = Number.isFinite(parsedDate) ? new Date(parsedDate).toISOString() : null;
-        if (!publishedAt) result.undated++;
-        const isNew = !seen.has(link);
-        if (isNew) {
-          bucket.push(link);
-          seen.add(link);
-          result.newSightings++;
-        } else result.alreadySeen++;
-        let lead = sightings.get(link);
-        if (!lead) {
-          lead = { status: "discovered-unread", verified: false, discoveredAt: now.toISOString(), desk: suggestedDesk(title),
-            title, link, publishedAt, reportedDate: date || null, relevanceReason: relevance.reason, sources: [], newThisRun: false };
-          sightings.set(link, lead);
+  // Bound simultaneous bodies; consume results in registry order for stable provenance.
+  for (let start = 0; start < feeds.length; start += 5) {
+    const batch = feeds.slice(start, start + 5);
+    const reads = await Promise.allSettled(batch.map(feed => fetchFeed(feed, fetchImpl, limits)));
+    for (const [index, feed] of batch.entries()) {
+      const result = { sourceId: feed.id, source: plainText(feed.name), feedUrl: feed.url, tier: feed.tier,
+        status: "failed", parsed: 0, inspected: 0, usable: 0, relevant: 0, newSightings: 0, alreadySeen: 0, passedOver: 0, rejected: 0, undated: 0, bytes: 0 };
+      try {
+        const read = reads[index];
+        if (read.status === "rejected") throw read.reason;
+        const { xml, bytes } = read.value;
+        result.bytes = bytes;
+        const scanned = scanMetadata(xml, { maxBytes: limits.bytes });
+        const shape = scanned.status;
+        if (shape !== "items") { result.status = shape; result.reason = shape === "empty" ? "Feed envelope has no items; coverage unconfirmed, not a no-new result." : "Body is not a supported complete RSS/Atom feed."; results.push(result); continue; }
+        const parsed = scanned.items;
+        result.parsed = scanned.count;
+        const seen = new Set((state.seen[feed.id] ?? []).map(canonicalUrl).filter(Boolean));
+        const initial = feed.baselineOnJoin && !Object.hasOwn(state.seen, feed.id);
+        const current = new Set();
+        for (const item of parsed) {
+          result.inspected++;
+          const title = plainText(item.title);
+          const link = articleUrl(feed, item.link);
+          if (!title || !link) { result.rejected++; continue; }
+          result.usable++;
+          const relevance = relevanceFor(feed, title);
+          if (!relevance.keep) { if (relevance.reason.startsWith("Passed over")) result.passedOver++; continue; }
+          result.relevant++;
+          const date = plainText(item.date, 120);
+          const parsedDate = Date.parse(date);
+          const publishedAt = Number.isFinite(parsedDate) ? new Date(parsedDate).toISOString() : null;
+          if (!publishedAt) result.undated++;
+          current.add(link);
+          if (initial) continue;
+          const isNew = !seen.has(link);
+          if (isNew) {
+            seen.add(link);
+            result.newSightings++;
+          } else result.alreadySeen++;
+          let lead = sightings.get(link);
+          if (!lead) {
+            lead = { status: "discovered-unread", verified: false, discoveredAt: now.toISOString(), desk: suggestedDesk(title),
+              title, link, publishedAt, reportedDate: date || null, relevanceReason: relevance.reason, sources: [], newThisRun: false };
+            sightings.set(link, lead);
+          }
+          lead.newThisRun ||= isNew;
+          if (!lead.sources.some((source) => source.sourceId === feed.id)) lead.sources.push({ sourceId: feed.id, source: plainText(feed.name),
+            tier: feed.tier, feedUrl: feed.url, reportedLink: item.link, reportedDate: date || null, publishedAt });
         }
-        lead.newThisRun ||= isNew;
-        if (!lead.sources.some((source) => source.sourceId === feed.id)) lead.sources.push({ sourceId: feed.id, source: plainText(feed.name),
-          tier: feed.tier, feedUrl: feed.url, reportedLink: item.link, reportedDate: date || null, publishedAt });
+        if (result.usable) {
+          // Never evict the tail of a still-present feed, even above 300 entries.
+          const recent = [...seen].filter(key => !current.has(key));
+          const retain = Math.max(0, limits.seen - current.size);
+          state.seen[feed.id] = [...recent.slice(Math.max(0, recent.length - retain)), ...current];
+          if (initial) result.baseline = true;
+        }
+        result.status = result.usable ? (result.rejected || result.undated ? "degraded" : "ok") : "invalid";
+        if (!result.usable) result.reason = "No usable title/public HTTPS article links in the inspected window.";
+        else if (result.rejected || result.undated) result.reason = "Some metadata was unsafe, incomplete or undated; inspect coverage before relying on this source.";
+      } catch (error) {
+        // Never persist raw exception text, which can include an untrusted URL.
+        result.reason = /^(HTTP \d+|incomplete\/unexpected HTTP \d+|feed exceeds response-byte limit|empty response body|unexpected feed redirect; verify destination before accepting it|feed redirect limit exceeded|invalid configured HTTPS feed URL)$/.test(error.message)
+          ? error.message : error.name === "TimeoutError" || error.name === "AbortError" ? "Feed request timed out." : "Feed transport/read failed; check source availability from the runner.";
       }
-      if (bucket.length) state.seen[feed.id] = bucket.slice(-limits.seen);
-      result.status = result.usable ? (result.rejected || result.undated ? "degraded" : "ok") : "invalid";
-      if (!result.usable) result.reason = "No usable title/public HTTPS article links in the inspected window.";
-      else if (result.rejected || result.undated) result.reason = "Some metadata was unsafe, incomplete or undated; inspect coverage before relying on this source.";
-    } catch (error) {
-      // Never persist raw exception text, which can include an untrusted URL.
-      result.reason = /^(HTTP \d+|incomplete\/unexpected HTTP \d+|feed exceeds response-byte limit|empty response body|unexpected feed redirect; verify destination before accepting it|feed redirect limit exceeded|invalid configured HTTPS feed URL)$/.test(error.message)
-        ? error.message : error.name === "TimeoutError" || error.name === "AbortError" ? "Feed request timed out." : "Feed transport/read failed; check source availability from the runner.";
+      results.push(result);
     }
-    results.push(result);
   }
   const items = [...sightings.values()].filter((lead) => lead.newThisRun).map(({ newThisRun, ...lead }) => lead);
   const usableFeeds = results.filter((result) => result.status === "ok" || result.status === "degraded").length;
   const coverageGaps = results.filter((result) => result.status !== "ok");
   return { state, health: { schemaVersion: 1, checkedAt: now.toISOString(), status: usableFeeds === 0 ? "failed" : coverageGaps.length ? "degraded" : "ok", usableFeeds, configuredFeeds: feeds.length,
-    newLeads: items.length, inspectedWindowPerFeed: limits.items, results }, triage: { schemaVersion: 1, checkedAt: now.toISOString(), status: "discovered-unread", verified: false,
+    newLeads: items.length, baselines: results.filter(row => row.baseline).length, inspectedWindowPerFeed: null, results }, triage: { schemaVersion: 1, checkedAt: now.toISOString(), status: "discovered-unread", verified: false,
     note: "Latest-run snapshot only, not a managed backlog. Read full sources, resolve UAE eligibility and desk/currency ownership, fact-check and obtain existing Council approval before drafting/publishing. No newsletter.", items },
     exitCode: usableFeeds === 0 ? 1 : 0 };
 }
@@ -153,8 +177,8 @@ export function renderDigest({ health, triage }) {
     "All items are DISCOVERED / UNREAD / NOT VERIFIED. A primary feed is source provenance, not a verified story. Secondary news may be cited only after reading, with named inline attribution under the 27 September 2026 amendment. Primary first when readable; original wording; state what remains unconfirmed.", "",
     "The Chairman removed numerical weekly news ceilings on 7 November 2026. Publish only useful, original, source-checked stories; no volume quota. Existing Fact-Checker/Council/Chairman publication gates and incident/safety/security exclusion remain. No automatic article, publication, paid activation or newsletter.", "", "## Feed health", "",
     "| Feed | Outcome | Parsed / inspected | Relevant / new sightings | Coverage note |", "|---|---|---|---|---|"];
-  for (const row of health.results) lines.push(`| ${markdownText(row.source)} | ${row.status} | ${row.parsed} / ${row.inspected} | ${row.relevant} / ${row.newSightings} | ${markdownText(row.reason ?? "Healthy read; zero new sightings means no new lead, not a failure.")} |`);
-  lines.push("", `Only the first ${health.inspectedWindowPerFeed} items per feed are inspected (existing bounded window). Parsed totals are not full coverage. Rejected metadata, missing dates and passed-over incident candidates are counted in latest-health.json.`, "");
+  for (const row of health.results) lines.push(`| ${markdownText(row.source)} | ${row.status} | ${row.parsed} / ${row.inspected} | ${row.relevant} / ${row.newSightings} | ${markdownText(row.reason ?? (row.baseline ? "Initial baseline only; not fresh leads." : "Healthy read; zero new sightings means no new lead, not a failure."))} |`);
+  lines.push("", `All entries returned in complete, byte-bounded feeds are inspected. Publisher history outside the feed is not covered. Initial baselines: ${health.baselines ?? 0}. Rejected metadata, missing dates and passed-over incident candidates are counted in latest-health.json.`, "");
   if (health.status !== "ok") lines.push("## Coverage gaps — action required", "", "Check the affected public feed from the runner; distinguish transport/blocked access from a dead source. Do not reset state, provision a monitor, retry a paid route or substitute a guessed URL. Zero usable feeds makes this run fail after saving diagnostics.", "");
   for (const item of triage.items) {
     lines.push(`## ${markdownText(item.title)}`, "", `Suggested desk: ${item.desk} · state: discovered-unread · NOT VERIFIED`, "",

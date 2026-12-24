@@ -58,7 +58,7 @@ function openingTag(text) {
   return { name, attrs, self: false };
 }
 
-export function scanMetadata(xml, { maxBytes = 4 * 1024 * 1024, maxItems = 25 } = {}) {
+export function scanMetadata(xml, { maxBytes = 4 * 1024 * 1024, maxItems = Infinity } = {}) {
   if (typeof xml !== "string" || Buffer.byteLength(xml, "utf8") > maxBytes) return INVALID();
   const stack = [], items = [];
   let index = xml.charCodeAt(0) === 0xfeff ? 1 : 0, root, roots = 0, count = 0, record = null, capture = null;

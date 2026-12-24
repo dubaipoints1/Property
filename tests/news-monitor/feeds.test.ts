@@ -67,13 +67,16 @@ test("hasLatin keeps the English edition and drops the Arabic twin", () => {
 });
 
 test("every feed declares a tier, and primary feeds are issuer-owned", () => {
-  assert.ok(RSS_FEEDS.length > 0);
+  assert.equal(RSS_FEEDS.length, 44);
+  assert.equal(RSS_FEEDS.filter(f => f.id !== "omaat").length, 43);
+  assert.equal(new Set(RSS_FEEDS.map(f => f.url)).size, 44);
+  assert.equal(new Set(RSS_FEEDS.map(f => f.id)).size, 44);
   for (const f of RSS_FEEDS) {
     assert.ok(["primary", "aggregator"].includes(f.tier), `${f.id} has no valid tier`);
     assert.ok(f.url.startsWith("https://"), `${f.id} url must be https`);
   }
   const primary = RSS_FEEDS.filter((f) => f.tier === "primary").map((f) => f.id);
-  assert.deepEqual(primary.sort(), ["flydubai", "hilton-stories", "hyatt-newsroom"]);
+  assert.deepEqual(primary.sort(), ["abu-dhabi-media-office-arts-and-culture","abu-dhabi-media-office-tourism","abu-dhabi-media-office-transport","air-arabia-newsroom","cathay-pacific","dnata-travel-group-newsroom","dubai-airports-newsroom","dusit-hotels-and-resorts","flydubai","hilton-stories","hyatt-newsroom","ihg-emeaa-newsroom","klm","lufthansa-group","miral-yas-island-and-abu-dhabi-attractions","schiphol-airport","united-airlines","wyndham-hotels-and-resorts"]);
 });
 
 // A global chain's feed is mostly properties we never cover, so it must

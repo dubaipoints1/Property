@@ -53,7 +53,87 @@ export const RSS_FEEDS = [
   { id: "omaat", name: "One Mile at a Time", url: "https://onemileatatime.com/feed/", tier: "aggregator", filter: true },
   { id: "lfal", name: "Live From A Lounge", url: "https://livefromalounge.com/feed/", tier: "aggregator", filter: true },
   { id: "tpg", name: "The Points Guy", url: "https://thepointsguy.com/feed/", tier: "aggregator", filter: true },
+  // Reviewed November roster, including the OAG and Hospitality Net replacements.
+  { id: "air-arabia-newsroom", name: "Air Arabia Newsroom", url: "https://press.airarabia.com/feed/en",
+    tier: "primary", filter: false, baselineOnJoin: true },
+  { id: "dubai-airports-newsroom", name: "Dubai Airports Newsroom", url: "https://media.dubaiairports.ae/feed/en",
+    tier: "primary", filter: false, baselineOnJoin: true },
+  { id: "lufthansa-group", name: "Lufthansa Group", url: "https://newsroom.lufthansagroup.com/feed/en",
+    tier: "primary", filter: true, baselineOnJoin: true },
+  { id: "cathay-pacific", name: "Cathay Pacific (bilingual)", url: "https://news.cathaypacific.com/feed",
+    tier: "primary", filter: true, baselineOnJoin: true },
+  { id: "klm", name: "KLM", url: "https://nieuws.klm.com/feed/en",
+    tier: "primary", filter: true, baselineOnJoin: true },
+  { id: "united-airlines", name: "United Airlines (UAE routes and partners only)", url: "https://united.mediaroom.com/news-releases?pagetemplate=rss",
+    tier: "primary", filter: true, baselineOnJoin: true },
+  { id: "schiphol-airport", name: "Schiphol Airport (UAE connections only)", url: "https://nieuws.schiphol.nl/tagfeed/en/tags/news",
+    tier: "primary", filter: true, baselineOnJoin: true },
+  { id: "aeroroutes", name: "AeroRoutes", url: "https://www.aeroroutes.com/eng?format=rss",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "oag-aviation-analysis", name: "OAG Aviation Market Analysis", url: "https://www.oag.com/blog/rss.xml",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "al-khaleej-tourism-and-aviation", name: "Al Khaleej Tourism and Aviation (Arabic)", url: "https://www.alkhaleej.ae/rssFeed/158/7",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "future-travel-experience", name: "Future Travel Experience", url: "https://www.futuretravelexperience.com/feed/",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "ihg-emeaa-newsroom", name: "IHG EMEAA Newsroom (legacy article links)", url: "https://www.ihgplc.com/en/rss/rss-news/emeaa?async=1&content-type=text%2Fxml&rss=emeaa",
+    tier: "primary", filter: true, baselineOnJoin: true },
+  { id: "dusit-hotels-and-resorts", name: "Dusit Hotels and Resorts", url: "https://www.dusit.com/feed/",
+    tier: "primary", filter: true, baselineOnJoin: true },
+  { id: "wyndham-hotels-and-resorts", name: "Wyndham Hotels and Resorts", url: "https://corporate.wyndhamhotels.com/feed/press-release/",
+    tier: "primary", filter: true, baselineOnJoin: true },
+  { id: "loyaltylobby", name: "LoyaltyLobby", url: "https://loyaltylobby.com/feed/",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "frequent-flyer-bonuses", name: "Frequent Flyer Bonuses", url: "https://blog.frequentflyerbonuses.com/feed",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "awardwallet", name: "AwardWallet", url: "https://awardwallet.com/blog/feed/",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "mainly-miles", name: "Mainly Miles (Asia and Gulf connections)", url: "https://mainlymiles.com/feed/",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "frequent-miler", name: "Frequent Miler (US)", url: "https://frequentmiler.com/feed/",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "turning-left-for-less", name: "Turning Left for Less (UK)", url: "https://www.turningleftforless.com/feed/",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "hospitality-net-middle-east-africa", name: "Hospitality Net - Middle East & Africa", url: "https://www.hospitalitynet.org/rss/news/mea.xml",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "hospitality-net-hotel-openings", name: "Hospitality Net - Hotel Openings", url: "https://www.hospitalitynet.org/rss/announcements/openings.xml",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "abu-dhabi-media-office-tourism", name: "Abu Dhabi Media Office - Tourism", url: "https://www.mediaoffice.abudhabi/en/tourism/rss/",
+    tier: "primary", filter: true, baselineOnJoin: true },
+  { id: "abu-dhabi-media-office-transport", name: "Abu Dhabi Media Office - Transport", url: "https://www.mediaoffice.abudhabi/en/transport/rss/",
+    tier: "primary", filter: true, baselineOnJoin: true },
+  { id: "abu-dhabi-media-office-arts-and-culture", name: "Abu Dhabi Media Office - Arts and Culture", url: "https://www.mediaoffice.abudhabi/en/arts-culture/rss/",
+    tier: "primary", filter: true, baselineOnJoin: true },
+  { id: "miral-yas-island-and-abu-dhabi-attractions", name: "Miral - Yas Island and Abu Dhabi attractions", url: "https://miral.ae/feed/",
+    tier: "primary", filter: true, baselineOnJoin: true },
+  { id: "dnata-travel-group-newsroom", name: "dnata Travel Group Newsroom (low frequency)", url: "https://dnatatravel.presspage.com/feed/en",
+    tier: "primary", filter: true, baselineOnJoin: true },
+  { id: "what-s-on-uae", name: "What's On UAE", url: "https://whatson.ae/feed/",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "time-out-dubai", name: "Time Out Dubai", url: "https://www.timeoutdubai.com/feed",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "emirates-24-7-business", name: "Emirates 24|7 - Business", url: "https://www.emirates247.com/rss/mobile/v2/business.rss",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "fintech-news-middle-east", name: "Fintech News Middle East", url: "https://fintechnews.ae/feed/",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "finance-middle-east-banking-and-insurance", name: "Finance Middle East - Banking and Insurance", url: "https://www.financemiddleeast.com/banking-and-insurance/feed/",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "economy-middle-east-banking-and-finance", name: "Economy Middle East - Banking and Finance", url: "https://economymiddleeast.com/newscategories/banking-finance/feed/",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "entrepreneur-middle-east", name: "Entrepreneur Middle East (payments leads only)", url: "https://mena.entrepreneur.com/feed",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "ch-aviation", name: "ch-aviation (headline discovery; article access varies)", url: "https://www.ch-aviation.com/news/feed",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "aerotime", name: "AeroTime", url: "https://www.aerotime.aero/feed",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
+  { id: "simple-flying", name: "Simple Flying", url: "https://simpleflying.com/feed/",
+    tier: "aggregator", filter: true, baselineOnJoin: true },
 ];
+
+// Short publisher windows need more frequent polls, not deeper article fetches.
+const fastIds = new Set(["aeroroutes", "loyaltylobby", "what-s-on-uae",
+  "time-out-dubai", "fintech-news-middle-east", "simple-flying"]);
+export const FAST_FEEDS = RSS_FEEDS.filter(feed => fastIds.has(feed.id));
 
 // RSS and Atom share one structure-aware bounded scanner. Comments and
 // markup-looking CDATA are never reparsed as actual feed elements.
@@ -73,12 +153,12 @@ export const RELEVANT = /\b(uae|dubai|abu dhabi|sharjah|dxb|auh|dwc|shj|emirates
 // and corporate results. Require an actionable loyalty-change/promo signal.
 const HOTEL_PROGRAMME = /\b(hilton hono[u]?rs|world of hyatt|ihg(?: one rewards)?|accor(?: all)?|all accor|all - accor|all – accor)\b/i;
 const PROGRAMME_ACTION = /\b(bonus|promotion|promo|buy points|purchase points|points sale|status match|status challenge|fast track|elite nights?|award (?:nights?|stays?|pricing|charts?|categor(?:y|ies))|redeem|redemption|devaluation|points expir(?:y|ation)|register|registration)\b|\b(?:double|triple)\b.{0,40}\b(?:points|miles|elite nights?)\b|\b(?:transfer|conversion|convert)\b.{0,40}\b(?:points|miles|avios|skywards)\b|\b(?:points|miles|avios|skywards)\b.{0,40}\b(?:transfer|conversion|convert)\b/i;
-const SENSITIVE = /\b(accident|emergency|emergencies|diversion|diverted|hijack|terror|violence|assault|crash|security incident|safety incident|crew misconduct|staff misconduct)\b/i;
+const SENSITIVE = /\b(syria|syrian|damascus|aleppo|accident|emergency|emergencies|diversion|diverted|hijack|terror|violence|assault|crash|security incident|safety incident|crew misconduct|staff misconduct)\b/i;
 
 export function relevanceFor(feed, title) {
   if (SENSITIVE.test(title)) return { keep: false, reason: "Passed over: possible incident/safety/security story; 1 October 2026 exclusion. Human review still required for all leads." };
   if (feed.latinOnly && !hasLatin(title)) return { keep: false, reason: "Non-Latin edition omitted by this feed's existing language rule." };
-  if (feed.filter === false) return { keep: true, reason: "UAE carrier newsroom; title relevance only, not editorial verification." };
+  if (feed.filter === false) return { keep: true, reason: "UAE transport newsroom; title relevance only, not editorial verification." };
   if (RELEVANT.test(title)) return { keep: true, reason: "Matched existing UAE/regional/programme title terms; eligibility not established." };
   if (HOTEL_PROGRAMME.test(title) && PROGRAMME_ACTION.test(title)) return {
     keep: true, reason: "Global hotel-programme action candidate; UAE-resident/property eligibility and full terms are UNCONFIRMED.",
