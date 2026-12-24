@@ -3,6 +3,7 @@
 // Unlisted, general-interest news stays in the archive. See homeNews.ts for
 // the structured banking, card and loyalty fallbacks.
 export const newsPicks: readonly string[] = [
+  "cbd-wallet-bonus-super-saver-infinite",
   "citi-premier-vox-solo-pairs-careem",
   "turkish-miles-expiry-ticket-uae",
   "hilton-ihg-rollover-nights-year-end",
