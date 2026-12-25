@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-25T07:37:26.216Z",
+  "checkedAt": "2026-12-25T16:29:24.544Z",
   "status": "degraded",
   "usableFeeds": 6,
   "configuredFeeds": 6,
-  "newLeads": 2,
+  "newLeads": 3,
   "baselines": 0,
   "inspectedWindowPerFeed": null,
   "results": [
@@ -17,13 +17,13 @@
       "parsed": 20,
       "inspected": 20,
       "usable": 20,
-      "relevant": 1,
+      "relevant": 2,
       "newSightings": 0,
-      "alreadySeen": 1,
-      "passedOver": 2,
+      "alreadySeen": 2,
+      "passedOver": 3,
       "rejected": 0,
       "undated": 0,
-      "bytes": 29367
+      "bytes": 28857
     },
     {
       "sourceId": "loyaltylobby",
@@ -34,13 +34,13 @@
       "parsed": 14,
       "inspected": 14,
       "usable": 14,
-      "relevant": 1,
-      "newSightings": 0,
+      "relevant": 2,
+      "newSightings": 1,
       "alreadySeen": 1,
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 114058
+      "bytes": 107231
     },
     {
       "sourceId": "what-s-on-uae",
@@ -52,12 +52,12 @@
       "inspected": 12,
       "usable": 12,
       "relevant": 11,
-      "newSightings": 0,
-      "alreadySeen": 11,
+      "newSightings": 1,
+      "alreadySeen": 10,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 18106
+      "bytes": 18178
     },
     {
       "sourceId": "time-out-dubai",
@@ -67,14 +67,14 @@
       "status": "degraded",
       "parsed": 100,
       "inspected": 100,
-      "usable": 7,
-      "relevant": 7,
-      "newSightings": 2,
-      "alreadySeen": 5,
+      "usable": 8,
+      "relevant": 8,
+      "newSightings": 1,
+      "alreadySeen": 7,
       "passedOver": 0,
-      "rejected": 93,
+      "rejected": 92,
       "undated": 0,
-      "bytes": 106430,
+      "bytes": 106530,
       "directFailure": "HTTP 405",
       "reason": "HTTP 405 direct; Google News only, incomplete coverage. Check for duplicates."
     },
@@ -107,14 +107,14 @@
       "relevant": 0,
       "newSightings": 0,
       "alreadySeen": 0,
-      "passedOver": 1,
+      "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 21387
+      "bytes": 19961
     }
   ],
   "scope": "fast",
-  "runId": "51748680435",
+  "runId": "51814672646",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
