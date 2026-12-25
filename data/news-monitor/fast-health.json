@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-25T16:29:24.544Z",
+  "checkedAt": "2026-12-25T21:55:31.369Z",
   "status": "degraded",
   "usableFeeds": 6,
   "configuredFeeds": 6,
-  "newLeads": 3,
+  "newLeads": 0,
   "baselines": 0,
   "inspectedWindowPerFeed": null,
   "results": [
@@ -23,7 +23,7 @@
       "passedOver": 3,
       "rejected": 0,
       "undated": 0,
-      "bytes": 28857
+      "bytes": 28842
     },
     {
       "sourceId": "loyaltylobby",
@@ -35,12 +35,12 @@
       "inspected": 14,
       "usable": 14,
       "relevant": 2,
-      "newSightings": 1,
-      "alreadySeen": 1,
+      "newSightings": 0,
+      "alreadySeen": 2,
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 107231
+      "bytes": 107168
     },
     {
       "sourceId": "what-s-on-uae",
@@ -52,8 +52,8 @@
       "inspected": 12,
       "usable": 12,
       "relevant": 11,
-      "newSightings": 1,
-      "alreadySeen": 10,
+      "newSightings": 0,
+      "alreadySeen": 11,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
@@ -69,12 +69,12 @@
       "inspected": 100,
       "usable": 8,
       "relevant": 8,
-      "newSightings": 1,
-      "alreadySeen": 7,
+      "newSightings": 0,
+      "alreadySeen": 8,
       "passedOver": 0,
       "rejected": 92,
       "undated": 0,
-      "bytes": 106530,
+      "bytes": 106578,
       "directFailure": "HTTP 405",
       "reason": "HTTP 405 direct; Google News only, incomplete coverage. Check for duplicates."
     },
@@ -107,14 +107,14 @@
       "relevant": 0,
       "newSightings": 0,
       "alreadySeen": 0,
-      "passedOver": 0,
+      "passedOver": 2,
       "rejected": 0,
       "undated": 0,
-      "bytes": 19961
+      "bytes": 23001
     }
   ],
   "scope": "fast",
-  "runId": "51814672646",
+  "runId": "51853685779",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
