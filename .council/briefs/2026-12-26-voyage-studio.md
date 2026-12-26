@@ -6,8 +6,9 @@ research-status: pass
 seo-status: pass
 draft-status: complete
 factcheck-status: pass
-tech-status: pending
-chairman-status: pending
+tech-status: pass
+chairman-status: approved
+chairman-date: 2026-12-26
 target-publish: 2026-12-26
 ---
 
@@ -18,6 +19,10 @@ Mostafa approved the A+B design on 26 December and directed completion of the 44
 - [Release review](../research/2026-12/2026-12-26-voyage-release.md): 44/44 read, 12 of these archived. 46 archive-only in total, 15 unrelated news routes withdrawn, 204 articles remain. The separate Modcare guide, artwork and recommendation are withdrawn.
 - Preserve evidence, direct access to historical editions and ownership of data. Do not recertify gated source claims. Verify discovery, responsive navigation and photographer hit areas on the final build.
 - Gate: independent T3 review, tested hosted preview, exact-head CI, production checks after release.
+
+## Stage 7 · Chairman
+
+Owner direction in-session, 26 December 2026; independent Chairman approved A+B, dated maintenance and withdrawals at 2b2c485, hosted preview 2ea0acea. Approval covers this documentation-only sign-off too. Protected checks and live QA remain separate obligations.
 
 ## Prior preview record
 
