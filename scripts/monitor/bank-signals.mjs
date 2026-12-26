@@ -43,10 +43,13 @@ function pathSignal(html, pattern) {
 }
 
 async function observe(url, fetchPage) {
-  // These two release indexes can take longer than a product document.
-  // One request only; retain inspectPage's byte, host and redirect guards.
-  const read = url === FAB || url === ENBD
-    ? (input, init) => fetchPage(input, { ...init, signal: AbortSignal.timeout(30_000) })
+  // The four FAB products lost on 25 Dec exceeded the inventory scan's
+  // 8-second ceiling. Preserve a single request, all byte limits and the
+  // per-bank serial queue. Leave the inventory scan itself unchanged.
+  const timeout = url === FAB || url === ENBD ? 30_000 :
+    url.startsWith('https://www.bankfab.com/en-ae/personal/credit-cards/') ? 20_000 : null;
+  const read = timeout
+    ? (input, init) => fetchPage(input, { ...init, signal: AbortSignal.timeout(timeout) })
     : fetchPage;
   const page = await inspectPage(url, read);
   if (page.state !== 'read') return gap(page.httpStatus ? 'http-' + page.httpStatus : page.reason);
@@ -126,7 +129,11 @@ export function renderSignals(report) {
       .map(key => key + ': ' + rows.filter(r => r.state === key).length).join('; '));
   }
   lines.push('');
-  for (const row of report.rows.filter(r => r.alert)) lines.push('- ' + (row.reason ?? row.state) + ': <' + row.url + '>');
+  // Include continuing holes in the summary without re-alerting each run.
+  // Otherwise a report with 16 gaps can show only the four new failures.
+  for (const row of report.rows.filter(r => r.alert || r.state === 'gap')) {
+    lines.push('- ' + (row.reason ?? row.state) + (row.alert ? '' : ' (ongoing)') + ': <' + row.url + '>');
+  }
   return lines.join('\n') + '\n';
 }
 
