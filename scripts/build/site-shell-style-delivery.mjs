@@ -2,7 +2,7 @@ import path from "node:path";
 import { fileURLToPath,pathToFileURL } from "node:url";
 import { parseFragment } from "parse5";
 import { inlineExactRouteStyles } from "./programme-style-delivery.mjs";
-import { transformManualCardStyles } from "./home-style-delivery.mjs";
+import { transformGuideMediaStyles, transformManualCardStyles } from "./home-style-delivery.mjs";
 
 // These are the six remaining measured, non-editorial, text-first misses.
 export const smallShellHeadings=Object.freeze({
@@ -23,9 +23,22 @@ export function isMeasuredShell(body,route){
     cls?.includes(route==="/search/"?"dp-utility-head":"dp-trust-head")&&
     text(heads[0]).replace(/\s+/g," ").trim()===smallShellHeadings[route];
 }
-export function inlineSmallShellStyles(dist){
-  return inlineExactRouteStyles(dist,{routes:Object.keys(smallShellHeadings),label:"Small-site shell",
+// The Guides index missed 95 on two hosted builds. Inline its existing
+// styles in cascade order without changing the feature image or guide pages.
+export function isGuidesIndex(body,route){
+  if(route!=="/guides/")return false;
+  const doc=[...nodes(parseFragment(body))],heads=doc.filter(x=>x.tagName==="h1");
+  const parent=heads[0]?.parentNode;
+  return heads.length===1&&text(heads[0]).trim()==="UAE points and banking guides"&&
+    parent?.attrs?.some(a=>a.name==="class"&&a.value.split(/\s+/).includes("intel-pagehead-inner"))&&
+    doc.some(x=>x.tagName==="section"&&x.attrs.some(a=>a.name==="data-guide-topic"));
+}
+export async function inlineSmallShellStyles(dist){
+  const shells=await inlineExactRouteStyles(dist,{routes:Object.keys(smallShellHeadings),label:"Small-site shell",
     transform:transformManualCardStyles,isExpectedBody:isMeasuredShell});
+  const guides=await inlineExactRouteStyles(dist,{routes:["/guides/"],label:"Guides index",
+    transform:transformGuideMediaStyles,isExpectedBody:isGuidesIndex});
+  return [...shells,...guides];
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){
   const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"../..");

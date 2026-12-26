@@ -7,6 +7,11 @@ const emirates = {
   caption: "File photo: Emirates A380",
 };
 const files = new Map([
+  ["adib-visa-debit-draw-conflicting-dates", {
+    slug: "deal-emirates-islamic-switch-cashback-welcome-aed500",
+    caption: "File photo: card payment, not an ADIB card",
+  }],
+  ["emirates-kuala-lumpur-ek346-a380-may", emirates],
   // An unbranded phone, not a plastic card: only wallet transactions qualify.
   ["cbd-wallet-bonus-super-saver-infinite", {
     slug: "card-wio-credit",

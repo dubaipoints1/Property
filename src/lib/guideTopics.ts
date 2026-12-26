@@ -9,6 +9,7 @@ export const guideTopics = [
     links: [{ href: "/cards/finder/", label: "Find cards for your salary" }],
     guideIds: [
       "expat-starter-first-credit-card",
+      "emirates-nbd-balance-transfer-early-settlement",
       "aecb-credit-report-walkthrough",
       "best-cashback-cards-uae-2026",
       "best-dining-cards-uae-2026",
@@ -52,6 +53,8 @@ export const guideTopics = [
     ],
     guideIds: [
       "salary-transfer-mechanics-2026",
+      "emirates-nbd-close-dormant-salary-account",
+      "hsbc-uae-direct-debit-change-biller",
       "choosing-first-uae-bank",
       "expat-starter-avoid-mistakes",
       "expat-starter-banking-basics",
@@ -69,6 +72,9 @@ export const guideTopics = [
     ],
     guideIds: [
       "expat-starter-points-101",
+      "qatar-british-airways-avios-refund-account",
+      "marriott-bonvoy-five-nights-one-reservation",
+      "hilton-honors-family-rooms-one-bill",
       "ba-household-avios-children-uae",
       "enoc-skywards-apple-pay",
       "etihad-family-card-vouchers",
@@ -104,6 +110,7 @@ export const guideTopics = [
       "air-arabia-uae-basic-value-ultimate-baggage",
       "air-arabia-poland-choose-your-airport",
       "dubai-city-check-in-emirates-flydubai",
+      "emirates-economy-seat-fees-skywards-companions",
       "dxb-emirates-flydubai-pushchair-check-in",
       "emirates-flydubai-codeshare-extra-baggage",
       "emirates-inflight-wifi",
