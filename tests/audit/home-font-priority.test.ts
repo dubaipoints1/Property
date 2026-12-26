@@ -5,7 +5,7 @@ import test from "node:test";
 
 const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
 
-test("retain the italic subset without preloading it on the upright Photo Edition", () => {
+test("retain the italic subset without preloading it on the Voyage cover", () => {
   const layout = read("src/layouts/BaseLayout.astro");
   const module = read("src/lib/fontDelivery.ts");
   const css = read("src/styles/home-global.css");
@@ -41,5 +41,8 @@ test("home face is licensed, smaller and uses only the exact proved same-axis cm
   assert.ok(manifest.shaping.stringsCompared > 2000);
   assert.ok(manifest.shaping.glyphsCompared > 20000);
   assert.ok(read("src/styles/home-global.css").includes(`unicode-range: ${manifest.invariants.unicodeRange};`));
+  const covers = [...read("src/components/HomePhotoEdition.astro").matchAll(/focus: "([^"]+)"/g)];
+  assert.equal(covers.length, 3);
+  for (const [, phrase] of covers) assert.ok(manifest.corpus.texts.includes(phrase), phrase);
   for (const text of manifest.corpus.texts) for (const char of text) assert.ok(manifest.corpus.inputCodepoints.includes(char.codePointAt(0)));
 });

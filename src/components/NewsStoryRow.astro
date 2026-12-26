@@ -6,7 +6,8 @@ import { listingPhoto } from "~/lib/editionPhotos";
 import { getStockEntry } from "~/lib/stockManifest";
 import { newsDeskLabel, newsCategoryLabel, newsListingNotice, placementStop } from "~/lib/homeNews";
 
-const { post, now = new Date(), promoted = false } = Astro.props as { post: CollectionEntry<"news">; now?: Date; promoted?: boolean };
+const { post, now = new Date(), promoted = false, archive = false } = Astro.props as { post: CollectionEntry<"news">; now?: Date; promoted?: boolean; archive?: boolean };
+const reportSizes = "(max-width: 819px) min(31vw, 158px), (max-width: 1435px) 30vw, 425px";
 const { title, description, category, publishedAt } = post.data;
 const review = newsListingNotice(post, now.getTime());
 const listing = promoted ? listingPhoto(post.id) : undefined;
@@ -17,8 +18,10 @@ const date = publishedAt.toLocaleDateString("en-GB", { day: "numeric", month: "s
 
 <li class="dp-news-row" data-news-row data-edition-stop={promoted ? placementStop(post) : undefined}>
   <a href={`/news/${post.id}/`} aria-labelledby={`headline-${post.id}`} aria-describedby={review ? `review-${post.id}` : undefined} class:list={[{ "dp-report": promoted }]}>
-    {photo && <HomeEditionPicture photo={photo} priority={false} class="dp-report-photo"
-      sizes="(max-width: 819px) min(31vw, 158px), (max-width: 1435px) 30vw, 425px" />}
+    {photo && <span class="dp-report-photo" data-dp-news-supporting-photo>
+      <template data-dp-news-photo-template><HomeEditionPicture photo={photo} priority={false} class="dp-report-picture" sizes={reportSizes} /></template>
+      <noscript><HomeEditionPicture photo={photo} priority={false} class="dp-report-picture" sizes={reportSizes} /></noscript>
+    </span>}
     <div class="dp-news-row-copy">
       <div class="dp-news-row-meta">
         <span>{label}</span>
@@ -29,7 +32,7 @@ const date = publishedAt.toLocaleDateString("en-GB", { day: "numeric", month: "s
       <p>{review?.note ?? description}</p>
       {photo && <span class="dp-credit">{listing?.caption ? `${listing.caption} · ` : "Photo: "}{photo.photographer} via {photo.source === "pexels" ? "Pexels" : "Unsplash"}</span>}
     </div>
-    {!photo && <NewsListingVisual id={post.id} compact />}
+    {!photo && <NewsListingVisual id={post.id} compact archive={archive} />}
   </a>
 </li>
 

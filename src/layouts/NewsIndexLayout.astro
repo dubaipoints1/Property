@@ -154,7 +154,7 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
               {archive.length > 0 && <details class="dp-news-archive" data-news-archive>
                 <summary class="dp-ui-action dp-ui-secondary"><span class="dp-news-archive-closed">Open the full archive</span><span class="dp-news-archive-open">Full archive is open</span> <span>({archive.length} more {archive.length === 1 ? "story" : "stories"})</span></summary>
                 <div class="dp-news-archive-range"><p>Recorded publication dates: <time datetime={archive[archive.length - 1].data.publishedAt.toISOString()}>{fmt(archive[archive.length - 1].data.publishedAt)}</time> to <time datetime={archive[0].data.publishedAt.toISOString()}>{fmt(archive[0].data.publishedAt)}</time>. Newest first.</p><a class="dp-ui-action dp-ui-quiet" href="#news-edition-top">{backLabel}</a></div>
-                <ol>{archive.map((post) => <NewsStoryRow post={post} now={now} />)}</ol>
+                <ol>{archive.map((post) => <NewsStoryRow post={post} now={now} archive />)}</ol>
                 <a class="dp-ui-action dp-ui-secondary" href="#news-edition-top">{backLabel}</a>
               </details>}
             </section>
@@ -181,6 +181,7 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
   <script>
     import "../scripts/editionClock";
   </script>
+  {(latest.length > 0 || more.length > 0) && <script is:inline type="module" src="/scripts/news-supporting-photo.mjs"></script>}
 </BaseLayout>
 
 <style>

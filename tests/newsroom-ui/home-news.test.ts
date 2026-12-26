@@ -145,12 +145,26 @@ test("archive source exposes original-date preview before native closed details 
   assert.doesNotMatch(source, /posts\.slice\(0, 6\)\.find|sameDayFromAnotherDesk|latest\[1\]\s*=/, "photographs must not reorder stories");
   const clock = /<script>\s*import "\.\.\/scripts\/editionClock";\s*<\/script>/;
   assert.match(source, clock);
-  assert.doesNotMatch(source.replace(clock, ""), /<script|onclick=|on:click|client:/, "archive uses native keyboard/no-JS behaviour");
+  const loader = '<script is:inline type="module" src="/scripts/news-supporting-photo.mjs"></script>';
+  assert.ok(source.includes(loader));
+  assert.doesNotMatch(source.replace(clock, "").replace(loader, ""), /<script|onclick=|on:click|client:/, "archive uses native keyboard/no-JS behaviour");
   assert.equal(find(history[0], node => has(node, "promoted") || has(node, "data-edition-stop")).length, 0);
   assert.equal(find(root, node => node.name === "NewsStoryRow" && has(node, "promoted")).length, 2);
   assert.equal(find(root, node => has(node, "data-past-row")).length, 1);
   const visual = readFileSync("src/components/NewsListingVisual.astro", "utf8");
   assert.match(visual, /loading=\{featured \? "eager" : "lazy"\}/);
+});
+
+test("only secondary report photos wait for the viewport; no-script art and accessible text survive", () => {
+  const row = readFileSync("src/components/NewsStoryRow.astro", "utf8");
+  const desk = readFileSync("src/layouts/NewsIndexLayout.astro", "utf8");
+  assert.match(desk, /<HomeEditionPhoto[^>]+priority/);
+  assert.match(desk, /archive\.map\(\(post\) => <NewsStoryRow post=\{post\} now=\{now\} archive \/>/);
+  const picture = row.match(/<template data-dp-news-photo-template>([^\n]+)<\/template>/)?.[1];
+  assert.ok(picture?.includes("priority={false}"));
+  assert.equal(row.match(/<noscript>([^\n]+)<\/noscript>/)?.[1], picture);
+  assert.match(row, /data-dp-news-supporting-photo>[\s\S]*<\/noscript>[\s\S]*<h3[^>]+>\{title\}<\/h3>[\s\S]*class="dp-credit"/);
+  assert.match(row, /<p>\{review\?\.note \?\? description\}<\/p>/);
 });
 
 test("lead selection ignores imagery and excludes future and review-due posts without losing the archive", () => {
