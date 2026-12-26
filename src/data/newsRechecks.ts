@@ -1,7 +1,7 @@
 import { isNewsSourceReviewDue } from "../lib/newsSourceReview.mjs";
 
 // Dated, individual editorial judgements. Do not infer expiry from a review date.
-// Evidence: .council/research/2026-12/2026-12-{13,14,21}-news-rechecks.md
+// Evidence: .council/research/2026-12/2026-12-{13,14,21,26}-news-rechecks.md
 export const reviewLabels = {
   ended: "Ended",
   bookingClosed: "Booking closed",
@@ -16,10 +16,71 @@ type Review = { deadline: string; kind: keyof typeof reviewLabels; note: string;
 const initialCheck = "2026-12-13T00:00:00+04:00";
 const december14 = "2026-12-14T22:28:00+04:00";
 const december21 = "2026-12-21T22:29:48+04:00";
+const december26 = "2026-12-26T14:35:00+04:00";
 const checkDate = new Intl.DateTimeFormat("en-GB", {
   day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dubai",
 });
 export const newsRechecks: Readonly<Record<string, Review>> = {
+  "marriott-bonvoy-upgrade-list-app-beta-not-yet-uae": {
+    deadline: "2026-11-30", kind: "unconfirmed", checkedAt: december26,
+    note: "Reports described a trial and plans to expand it. We still cannot confirm a UAE rollout. Ask the hotel about upgrades rather than relying on an app list.",
+  },
+  "legoland-dubai-hotel-uae-national-day-theme-park-tickets-2026": {
+    deadline: "2026-12-02", kind: "ended", checkedAt: december26,
+    note: "The National Day booking and stay windows ended on 2 December. We withdrew the guest restriction because eligibility remains unconfirmed.",
+  },
+  "emirates-casablanca-lounge-access": {
+    deadline: "2026-12-22", kind: "record", checkedAt: december26,
+    note: "Emirates opened its lounge in Casablanca’s Terminal 2. Skywards Silver alone does not include complimentary lounge access there.",
+  },
+  "emirates-islamic-barca-cashback-card-free-for-life-up-to-4-percent": {
+    deadline: "2026-12-22", kind: "dates", checkedAt: december26,
+    note: "The Barça ticket draw’s spending period ended on 22 December. The card’s cashback and annual fee terms are separate from the draw.",
+  },
+  "emirates-skywards-buy-miles-bonus-december-2026": {
+    deadline: "2026-12-22", kind: "ended", checkedAt: december26,
+    note: "The invitation to buy or gift Skywards Miles with a bonus ended on 22 December. The first phase closed on 10 December.",
+  },
+  "address-winter-uae-one-night-book-by-23-december": {
+    deadline: "2026-12-23", kind: "dates", checkedAt: december26,
+    note: "The December dates below applied to the original Address offer. The hotel group has since listed later booking and stay dates.",
+  },
+  "anantara-palm-year-end-sale-resident-rate-december-2026": {
+    deadline: "2026-12-23", kind: "bookingClosed", checkedAt: december26,
+    note: "Both advertised booking deadlines have passed. The resort plans to reopen the pool and deck on 1 April 2027. The lagoons and beach remain open.",
+  },
+  "gha-discovery-dollar-purchase": {
+    deadline: "2026-12-23", kind: "correction", checkedAt: december26,
+    note: "GHA excludes online travel agent and tour operator rates. We withdrew our broader statement about all wholesale rates. The purchase offer has ended.",
+  },
+  "rove-at-the-park-dubai-one-park-ticket-stay-december-2026": {
+    deadline: "2026-12-23", kind: "dates", checkedAt: december26,
+    note: "Rove has since listed a later stay window for direct bookings. The December prices below are not a quote for a new booking.",
+  },
+  "six-senses-palm-dubai-december-wellness-package": {
+    deadline: "2026-12-23", kind: "ended", checkedAt: december26,
+    note: "The advertised booking deadline was 23 December and the stay period ended on 24 December. Those dates applied to the opening package only.",
+  },
+  "abu-dhabi-family-forum-al-bahia-square-december-2026": {
+    deadline: "2026-12-24", kind: "ended", checkedAt: december26,
+    note: "The announced dates for Al Bahia Square were 12 to 23 December. The programme does not confirm dates for another edition.",
+  },
+  "emirates-nbd-salary-transfer-cashback-up-to-aed-6000-24-december": {
+    deadline: "2026-12-24", kind: "dates", checkedAt: december26,
+    note: "Applications closed on 24 December. Later salary, card and cashback deadlines can still matter for customers who joined in time.",
+  },
+  "festival-city-brunch-refunds": {
+    deadline: "2026-12-24", kind: "ended", checkedAt: december26,
+    note: "The 25 December brunches at Anise and Zaytoun have passed. Their published conditions did not promise a partial refund for absent guests.",
+  },
+  "western-sydney-mashreq-avios": {
+    deadline: "2026-12-24", kind: "schedule", checkedAt: december26,
+    note: "Qatar Airways plans its first Western Sydney flight for 15 December 2027. Check award seats before making an irreversible transfer from Mashreq.",
+  },
+  "adib-smiles-spending-bonus": {
+    deadline: "2026-12-25", kind: "dates", checkedAt: december26,
+    note: "The January spending bonus requires an application from 25 to 31 December 2026. January is a spending window, not an extension for applications.",
+  },
   "accor-qatar-airways-linking-bonus-qualifying-stay-december-2026": {
     deadline: "2026-12-15", kind: "dates", checkedAt: december21,
     note: "The linking deadline has passed. Members who linked in time still need to complete a qualifying Accor stay by 1 February 2027.",
@@ -243,14 +304,6 @@ export const newsRechecks: Readonly<Record<string, Review>> = {
   "kempinski-downtown-dubai-black-friday-flexible-2026": {
     deadline: "2026-12-02", kind: "ended",
     note: "The booking window ended on 2 December. A later stay date does not mean the flexible sale rate is still available.",
-  },
-  "legoland-dubai-hotel-uae-national-day-theme-park-tickets-2026": {
-    deadline: "2026-12-02", kind: "unconfirmed",
-    note: "The National Day package ended on 2 December. We could not reconcile the guest eligibility wording, so we have withdrawn that detail.",
-  },
-  "marriott-bonvoy-upgrade-list-app-beta-not-yet-uae": {
-    deadline: "2026-11-30", kind: "unconfirmed",
-    note: "October reports described a trial and plans to expand it. We could not confirm a UAE rollout. Do not rely on an upgrade appearing in the app.",
   },
   "mercato-eid-al-etihad-workshop-timetable-2026": {
     deadline: "2026-12-03", kind: "ended",

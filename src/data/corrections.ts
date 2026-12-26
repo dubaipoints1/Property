@@ -55,6 +55,14 @@ export const corrections: readonly Correction[] = [
     corrected: "eligible return fares included EK or FZ flights operated by either Emirates or flydubai. The exclusion applied to other codeshares and interline journeys. The promotion has ended.",
   },
   {
+    date: new Date("2026-12-26"),
+    title: "GHA DISCOVERY: booking channels",
+    cardsAffected: [],
+    pagesAffected: ["/news/gha-discovery-dollar-purchase/"],
+    original: 'our <a href="/news/gha-discovery-dollar-purchase/">DISCOVERY Dollars report</a> said that all wholesale rates were excluded.',
+    corrected: "the programme rules exclude online travel agent and tour operator rates. We withdrew the broader claim about wholesale rates.",
+  },
+  {
     date: new Date("2026-12-13"),
     title: "Aeroplan inactivity date",
     cardsAffected: [],

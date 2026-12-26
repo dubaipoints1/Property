@@ -7,11 +7,12 @@ test("review findings attach only to the exact dated edition, not to subsequent 
   const entries = Object.entries(newsRechecks);
   // Two 13 December records left with the withdrawn Guggenheim and Liwa stories.
   // Salzburg was rechecked against the revised 24 December edition.
-  assert.equal(entries.filter(([, r]) => !r.checkedAt).length, 50);
-  assert.equal(entries.filter(([, r]) => r.checkedAt?.startsWith("2026-12-26T")).length, 1);
+  // LEGOLAND and Marriott now carry 26 December reviews, superseding two earlier notices.
+  assert.equal(entries.filter(([, r]) => !r.checkedAt).length, 48);
+  assert.equal(entries.filter(([, r]) => r.checkedAt?.startsWith("2026-12-26T")).length, 16);
   assert.equal(entries.filter(([, r]) => r.checkedAt?.startsWith("2026-12-14T")).length, 4);
   assert.equal(entries.filter(([, r]) => r.checkedAt?.startsWith("2026-12-21T")).length, 13);
-  assert.equal(entries.length, 68);
+  assert.equal(entries.length, 81);
   for (const [slug, finding] of entries) {
     const checked = Date.parse(finding.checkedAt ?? "2026-12-13T00:00:00+04:00");
     const raw = readFileSync(new URL("../../src/content/news/" + slug + ".mdx", import.meta.url), "utf8");
@@ -47,16 +48,16 @@ test("review findings attach only to the exact dated edition, not to subsequent 
 
 test("date checks and unconfirmed wording are not treated as live or automatically expired", () => {
   const rows = Object.values(newsRechecks);
-  const latest = rows.filter(r => r.checkedAt?.startsWith("2026-12-21T"));
-  assert.equal(rows.filter(r => r.kind === "ended" && !latest.includes(r)).length, 34);
-  assert.equal(latest.filter(r => r.kind === "ended").length, 5);
+  const december21 = rows.filter(r => r.checkedAt?.startsWith("2026-12-21T"));
+  assert.equal(rows.filter(r => r.kind === "ended" && !december21.includes(r) && !r.checkedAt?.startsWith("2026-12-26T")).length, 34);
+  assert.equal(december21.filter(r => r.kind === "ended").length, 5);
   const booking = newsRechecks["all-accor-double-points-uae-hotels-book-by-13-december"];
   assert.equal(booking.kind, "bookingClosed");
   assert.match(booking.note, /31 March 2027/);
   assert.equal(newsRecheckFor("all-accor-double-points-uae-hotels-book-by-13-december", {
     publishedAt: new Date("2026-12-01"), staleAfter: new Date("2026-12-13"),
   }, Date.parse("2026-12-14T01:00:00+04:00")), undefined, "CET booking still open");
-  assert.equal(rows.filter(r => r.kind === "unconfirmed").length, 2);
+  assert.equal(rows.filter(r => r.kind === "unconfirmed").length, 1);
   assert.equal(newsRechecks["aeroplan-points-expiry-resumes-november-2026"].kind, "correction");
   assert.equal(newsRechecks["dubai-shopping-festival-bay-free-concert-registration"].kind, "dates");
 });
@@ -71,4 +72,33 @@ test("21 December notices distinguish the booking, loyalty and flight windows", 
   assert.match(newsRechecks["flydubai-five-december-routes-check-return-flight"].note, /25 December.*29 December/);
   assert.match(newsRechecks["air-arabia-sharjah-frankfurt-duesseldorf-rail-december-2026"].note, /both routes have launched/);
   assert.match(newsRechecks["etihad-abu-dhabi-gothenburg-year-round-december-2026"].note, /launched.*17 December/);
+});
+
+test("26 December: a closed package does not confirm eligibility or a UAE rollout", () => {
+  const reviews = Object.values(newsRechecks).filter(r => r.checkedAt?.startsWith("2026-12-26T"));
+  assert.equal(reviews.filter(r => r.kind === "ended").length, 5);
+  const lego = newsRechecks["legoland-dubai-hotel-uae-national-day-theme-park-tickets-2026"];
+  assert.equal(lego.kind, "ended");
+  assert.match(lego.note, /eligibility remains unconfirmed/);
+  assert.equal(newsRechecks["marriott-bonvoy-upgrade-list-app-beta-not-yet-uae"].kind, "unconfirmed");
+  assert.match(newsRechecks["adib-smiles-spending-bonus"].note, /application from 25 to 31 December.*January is a spending window/);
+  assert.match(newsRechecks["western-sydney-mashreq-avios"].note, /15 December 2027.*award seats/);
+});
+
+test("new hotel terms do not revive older packages or unsupported claims", () => {
+  const article = (slug: string) => readFileSync(new URL("../../src/content/news/" + slug + ".mdx", import.meta.url), "utf8");
+  for (const [slug, later] of [
+    ["address-winter-uae-one-night-book-by-23-december", /31 March 2027.*until 1 April 2027/],
+    ["rove-at-the-park-dubai-one-park-ticket-stay-december-2026", /before 23 January 2027/],
+  ] as const) {
+    assert.equal(newsRechecks[slug].kind, "dates");
+    assert.match(article(slug), /Archive update, 26 December 2026/);
+    assert.match(article(slug), later);
+    assert.match(article(slug), /^staleAfter: 2026-12-23$/m);
+  }
+  assert.equal(newsRechecks["gha-discovery-dollar-purchase"].kind, "correction");
+  assert.doesNotMatch(article("gha-discovery-dollar-purchase"), /Wholesale rates are out/);
+  const palm = article("anantara-palm-year-end-sale-resident-rate-december-2026");
+  assert.doesNotMatch(palm, /end-of-year-special/);
+  assert.match(palm, /On 21 December, Anantara’s December sale page/);
 });
