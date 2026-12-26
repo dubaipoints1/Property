@@ -1,4 +1,5 @@
 ---
+import "~/styles/card-studio-tools.css";
 // Salary-transfer tracker — Phase C tools template (Claude Design handoff).
 // Reference: dubaipoints/project/templates/tools.jsx::Tracker.
 // Preserves the existing Preact island for live filtering/sorting; wraps
@@ -97,11 +98,11 @@ const schema = breadcrumbGraph(siteUrl, [{ name: "Salary-transfer tracker", path
   fullWidth
   schema={schema}
 >
-  <div class="st-page">
+  <div class="st-page" data-studio-tool>
   <div class="dp-pagehead">
-    <div class="crumb">DubaiPoints / Salary-transfer tracker</div>
-    <h1>The salary-transfer tracker.</h1>
-    <p>Find listed UAE salary-transfer offers by salary band. Some routes are shown for reference and aren’t ranked. Check the bank terms before switching.</p>
+    <div class="crumb">UAE bank offers</div>
+    <h1>Salary transfer tracker</h1>
+    <p>Choose a salary band to compare offers. Reference-only options aren’t ranked. Check the bank’s terms before switching.</p>
 
     <div class="dp-tools-stats">
       {/* Phones get the short labels so the three stats fit one line
@@ -148,7 +149,7 @@ const schema = breadcrumbGraph(siteUrl, [{ name: "Salary-transfer tracker", path
           ))} are not open yet and are not included in the table.</>
         )}
         {lapsedOffers.map((o) => (
-          <>{" "}{bankName.get(o.bankSlug) ?? o.bankSlug}&rsquo;s {o.name} {getSalaryTransferTimeline(o)?.endDate === "published" ? "ended" : "is no longer listed following our review date of"} {fmtFull(new Date(o.validUntil))}.</>
+          <>{" "}<a href={`/salary-transfer/${o.bankSlug}/`}>{o.name}</a> {getSalaryTransferTimeline(o)?.endDate === "published" ? "ended" : "is no longer listed following our review date of"} {fmtFull(new Date(o.validUntil))}.</>
         ))}
         {" "}Absence from the table is not evidence that no offer exists.
       </p>
@@ -229,6 +230,7 @@ const schema = breadcrumbGraph(siteUrl, [{ name: "Salary-transfer tracker", path
   /* The tracker island renders inside <astro-island> (display: contents),
      so the width rule has to reach the island's own root. */
   .st-page :global(.dpst) {
+    border-color: var(--studio-edge);
     max-width: calc(var(--container-listing) - 64px);
     margin-inline: auto;
     width: auto; /* with side margins, a width of 100% overran by 40px */
@@ -241,10 +243,14 @@ const schema = breadcrumbGraph(siteUrl, [{ name: "Salary-transfer tracker", path
     .st-page :global(.dpst) { margin-inline: 0; }
   }
   .st-page > :global(.dp-pagehead) {
+    border-block-end: 0;
     max-width: none;
     padding-inline: max(20px, calc((100% - var(--container-listing)) / 2 + 32px));
   }
   .st-coverage { padding-inline: 20px; }
+  .st-page :global(.dpst::before) { display: none; }
+  .st-page :global(.dpst-bands) { background: var(--paper); }
+  .st-page :global(.dpst-band) { font-weight: 600; }
   .st-coverage summary { min-block-size: var(--dp-ui-control, 44px); align-content: center; }
   .st-short { display: none; }
   @media (max-width: 640px) {

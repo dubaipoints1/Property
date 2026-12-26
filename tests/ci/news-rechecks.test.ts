@@ -5,24 +5,31 @@ import { newsRechecks, newsRecheckFor } from "../../src/data/newsRechecks.ts";
 
 test("review findings attach only to the exact dated edition, not to subsequent updates", () => {
   const entries = Object.entries(newsRechecks);
-  assert.equal(entries.filter(([, r]) => !r.checkedAt).length, 53);
+  // Two 13 December records left with the withdrawn Guggenheim and Liwa stories.
+  // Salzburg was rechecked against the revised 24 December edition.
+  assert.equal(entries.filter(([, r]) => !r.checkedAt).length, 50);
+  assert.equal(entries.filter(([, r]) => r.checkedAt?.startsWith("2026-12-26T")).length, 1);
   assert.equal(entries.filter(([, r]) => r.checkedAt?.startsWith("2026-12-14T")).length, 4);
   assert.equal(entries.filter(([, r]) => r.checkedAt?.startsWith("2026-12-21T")).length, 13);
-  assert.equal(entries.length, 70);
+  assert.equal(entries.length, 68);
   for (const [slug, finding] of entries) {
     const checked = Date.parse(finding.checkedAt ?? "2026-12-13T00:00:00+04:00");
     const raw = readFileSync(new URL("../../src/content/news/" + slug + ".mdx", import.meta.url), "utf8");
     const date = raw.match(/^staleAfter: ["']?(\d{4}-\d\d-\d\d)/m)?.[1];
     if (slug === "flydubai-december-europe-returns") {
-      // Preserve the 13 December review as history, never serve it on the revised edition.
-      assert.equal(finding.deadline, "2026-12-10");
+      assert.equal(finding.deadline, "2026-12-24");
+      assert.match(finding.note, /now agree/);
       assert.equal(date, "2026-12-24");
       assert.match(raw, /^publishedAt: 2026-11-11$/m);
       assert.match(raw, /^updatedAt: 2026-12-17$/m);
       assert.equal(newsRecheckFor(slug, {
         publishedAt: new Date("2026-11-11"), updatedAt: new Date("2026-12-17"),
+        staleAfter: new Date("2026-12-10"),
+      }, checked), undefined);
+      assert.equal(newsRecheckFor(slug, {
+        publishedAt: new Date("2026-11-11"), updatedAt: new Date("2026-12-17"),
         staleAfter: new Date(date),
-      }, Date.parse("2026-12-26T00:00:00Z")), undefined);
+      }, checked)?.note, finding.note);
     } else {
       assert.equal(finding.deadline, date, slug);
     }

@@ -2,6 +2,7 @@
 import { getCollection, render } from "astro:content";
 import ArticleLayout from "~/layouts/ArticleLayout.astro";
 import { isNewsSourceReviewDue } from "~/lib/newsSourceReview.mjs";
+import { retiredNews } from "~/data/retiredNews";
 import { newsRecheckFor } from "~/data/newsRechecks";
 
 export async function getStaticPaths() {
@@ -14,6 +15,9 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
+const archived = retiredNews.has(post.id);
+const displayTitle = archived ? `Archive: ${post.data.title}` : post.data.title;
+const archiveDeck = archived ? `This report was published on ${post.data.publishedAt.toLocaleDateString("en-GB", { day:"numeric", month:"long", year:"numeric", timeZone:"Asia/Dubai" })}. The dates it covered have passed.` : undefined;
 const sourceReviewDue = isNewsSourceReviewDue(post.data, Date.now());
 const review = newsRecheckFor(post.id, post.data);
 
@@ -25,9 +29,10 @@ const category = post.data.category.replaceAll("-", " ").toUpperCase();
 ---
 
 <ArticleLayout
-  title={`${post.data.title} | DubaiPoints`}
-  heading={post.data.title}
-  description={review?.note ?? post.data.description}
+  archived={archived}
+  title={`${displayTitle} | DubaiPoints`}
+  heading={displayTitle}
+  description={archiveDeck ?? review?.note ?? post.data.description}
   crumb="DubaiPoints / News"
   eyebrow={post.data.category === "news" ? undefined : category}
   articleSection={category}
@@ -41,7 +46,7 @@ const category = post.data.category.replaceAll("-", " ").toUpperCase();
   heroSlug={`news-${post.id}`}
   photoLead={post.id === "flydubai-dubai-skopje-three-weekly-from-1-april-2027"}
 >
-  {sourceReviewDue && (
+  {archived ? <aside slot="before-hero" class="dp-news-review-note" role="note" data-pagefind-ignore><strong>From the archive.</strong> The original instructions no longer apply. <a href="/news/">Read the latest news</a>.</aside> : sourceReviewDue && (
     <aside slot="before-hero" class="dp-news-review-note" role="note" aria-label="Check current details" data-news-source-review data-pagefind-ignore>
       {review ? (
         <>

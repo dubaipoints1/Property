@@ -117,7 +117,6 @@ export const guideTopics = [
       "palm-jumeirah-late-checkout",
       "hilton-confirmed-connecting-rooms",
       "hotel-best-price-guarantee-uae-accor-ihg",
-      "paint-protection-film-dubai",
       "uae-airline-credit-etihad-money-flydubai-voucher",
       "uae-car-hire-card-deposit-preauthorisation-check",
       "uae-flight-ticket-same-passenger-name-correction",

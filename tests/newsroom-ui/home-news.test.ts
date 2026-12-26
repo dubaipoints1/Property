@@ -103,10 +103,10 @@ test("one static Photo Edition news section keeps its anchor and all reading ind
   assert.equal(find(root, node => node.name === "HomePhotoEdition").length, 1);
   const grid = find(latest[0], node => node.name === "div" && node.attributes?.some(attribute => attribute.name === "class" && attribute.value === "dp-photo-newsgrid") === true);
   assert.equal(grid.length, 1);
-  assert.equal(find(grid[0], node => node.name === "HomeEditionPhoto" && has(node, "priority")).length, 1);
-  assert.equal(find(grid[0], node => node.name === "article").length, 2, "one lead plus one shared row template");
+  assert.equal(find(stripRoot, node => node.name === "HomeEditionPhoto" && has(node, "priority")).length, 1);
+  assert.equal(find(grid[0], node => node.name === "article").length, 1, "shared chronological story template below the guide carousel");
   assert.equal(find(grid[0], node => has(node, "data-editorial-track")).length, 0);
-  assert.doesNotMatch(strip, /overflow-x|scroll-snap-type|tabindex="0"/);
+  assert.doesNotMatch(strip.slice(strip.indexOf('id="latest"')), /overflow-x|scroll-snap-type|tabindex="0"/);
   assert.doesNotMatch(strip, /is-pending|client:|autoplay|setInterval|scrollIntoView|<video\b/);
   assert.doesNotMatch(strip.slice(0, strip.indexOf("</section>")), /<script\b/,
     "news remains visible without the below-the-fold image loader");
@@ -116,9 +116,10 @@ test("one static Photo Edition news section keeps its anchor and all reading ind
   const picture = readFileSync("src/components/HomeEditionPicture.astro", "utf8");
   assert.match(picture, /loading=\{priority \? "eager" : "lazy"\}/);
   assert.match(picture, /delivery="feature"/);
-  assert.match(strip, /frontEdition\(allNews, allGuides, now\)/);
+  assert.match(strip, /orderNews\(currentReporting\(allNews, now\)\)\.slice\(0, 3\)/);
   assert.match(strip, /stories\.map\(/);
-  assert.match(strip, /<h1><a href=\{lead.href\}>\{lead.title\}<\/a><\/h1>/);
+  assert.match(strip, /<h1 class="sr-only">DubaiPoints/);
+  assert.match(strip, /priority=\{i===0\}/);
   assert.doesNotMatch(strip, /dp-photo-mast/);
   assert.doesNotMatch(strip, /dp-photo-pair|emirates-nbd-u-by-emaar|localCover|flightPicked/);
   assert.equal(find(root, node => node.name === "HomeJourneyHero").length, 0);
@@ -144,12 +145,26 @@ test("archive source exposes original-date preview before native closed details 
   assert.doesNotMatch(source, /posts\.slice\(0, 6\)\.find|sameDayFromAnotherDesk|latest\[1\]\s*=/, "photographs must not reorder stories");
   const clock = /<script>\s*import "\.\.\/scripts\/editionClock";\s*<\/script>/;
   assert.match(source, clock);
-  assert.doesNotMatch(source.replace(clock, ""), /<script|onclick=|on:click|client:/, "archive uses native keyboard/no-JS behaviour");
+  const loader = '<script is:inline type="module" src="/scripts/news-supporting-photo.mjs"></script>';
+  assert.ok(source.includes(loader));
+  assert.doesNotMatch(source.replace(clock, "").replace(loader, ""), /<script|onclick=|on:click|client:/, "archive uses native keyboard/no-JS behaviour");
   assert.equal(find(history[0], node => has(node, "promoted") || has(node, "data-edition-stop")).length, 0);
   assert.equal(find(root, node => node.name === "NewsStoryRow" && has(node, "promoted")).length, 2);
   assert.equal(find(root, node => has(node, "data-past-row")).length, 1);
   const visual = readFileSync("src/components/NewsListingVisual.astro", "utf8");
   assert.match(visual, /loading=\{featured \? "eager" : "lazy"\}/);
+});
+
+test("only secondary report photos wait for the viewport; no-script art and accessible text survive", () => {
+  const row = readFileSync("src/components/NewsStoryRow.astro", "utf8");
+  const desk = readFileSync("src/layouts/NewsIndexLayout.astro", "utf8");
+  assert.match(desk, /<HomeEditionPhoto[^>]+priority/);
+  assert.match(desk, /archive\.map\(\(post\) => <NewsStoryRow post=\{post\} now=\{now\} archive \/>/);
+  const picture = row.match(/<template data-dp-news-photo-template>([^\n]+)<\/template>/)?.[1];
+  assert.ok(picture?.includes("priority={false}"));
+  assert.equal(row.match(/<noscript>([^\n]+)<\/noscript>/)?.[1], picture);
+  assert.match(row, /data-dp-news-supporting-photo>[\s\S]*<\/noscript>[\s\S]*<h3[^>]+>\{title\}<\/h3>[\s\S]*class="dp-credit"/);
+  assert.match(row, /<p>\{review\?\.note \?\? description\}<\/p>/);
 });
 
 test("lead selection ignores imagery and excludes future and review-due posts without losing the archive", () => {

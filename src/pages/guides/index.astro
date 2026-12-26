@@ -38,13 +38,11 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
   <!-- ── 1. Page header ─────────────────────────────────────────────── -->
   <header class="intel-pagehead">
     <div class="intel-pagehead-inner">
-      <div class="crumb">DubaiPoints / Guides</div>
       <h1>UAE points and banking guides</h1>
-      <p>Choose a card, switch salary accounts, use points or plan a trip from the UAE.</p>
 
       <div class="intel-tools">
         {groups.length > 0 && <nav class="intel-tabs" aria-label="Jump to a guide topic">
-          {groups.map((group) => <a href={`#${group.id}`} class="dp-ui-action dp-ui-secondary">{group.navLabel}</a>)}
+          {groups.map((group) => <a href={`#${group.id}`}>{group.navLabel}</a>)}
         </nav>}
         <form class="intel-search" action="/search/" method="get" role="search" aria-label="Site search from guides">
           <label class="intel-search-label" for="intel-search-input">Search DubaiPoints</label>
@@ -75,15 +73,15 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
           <div class="intel-featured-body">
             <span class="intel-featured-eyebrow">{featured.id === "expat-starter" ? "Start here" : "Featured guide"}</span>
             <h2 id="featured-guide-heading">{featured.data.title}</h2>
-            <p>{featured.data.description}</p>
+            <span class="dp-read-guide" aria-hidden="true">Read guide ↗</span>
             <time class="intel-featured-meta" datetime={featured.data.updatedAt.toISOString().slice(0, 10)}>
               Updated {fmt(featured.data.updatedAt)}
             </time>
           </div>
           {featuredPhoto && (
             <span class="dp-guide-feature-art" data-guide-feature-art>
-              <StockImage slug={`guide-${featured.id}`} class="intel-featured-image" delivery="feature" sizes="(max-width: 619px) calc(100vw - 56px), 340px" loading="eager" />
-              <span class="dp-guide-photo-credit">Photo: {featuredPhoto.photographer}</span>
+              <StockImage slug={`guide-${featured.id}`} class="intel-featured-image" delivery="feature" sizes="(max-width: 699px) 92vw, (max-width: 1059px) 49vw, (max-width: 1435px) 37vw, 510px" loading="eager" />
+              <span class="dp-guide-photo-credit">Photo: {featuredPhoto.photographer}{featuredPhoto.source === "pexels" ? " via Pexels" : featuredPhoto.source === "unsplash" ? " via Unsplash" : ""}</span>
             </span>
           )}
         </a>
@@ -137,18 +135,9 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
 
 <style>
   .intel-pagehead {
-    padding: clamp(24px, 4vw, 44px) clamp(16px, 3vw, 32px) clamp(16px, 3vw, 28px);
-    border-bottom: 1px solid var(--line);
-    background: var(--paper);
+    padding-top: clamp(12px, 2.4vw, 28px);
   }
-  .intel-pagehead-inner { max-width: var(--container-listing); margin-inline: auto; }
-  .intel-pagehead .crumb {
-    margin-block-end: 10px;
-    color: var(--green);
-    font: 700 .6875rem/1.4 var(--font-ui);
-    letter-spacing: .14em;
-    text-transform: uppercase;
-  }
+  .intel-pagehead-inner { width: min(92%, 1320px); margin-inline: auto; }
   .intel-pagehead h1 {
     margin: 0 0 8px;
     color: var(--ink);
@@ -156,16 +145,12 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
     letter-spacing: -.035em;
     text-wrap: balance;
   }
-  .intel-pagehead p {
-    max-width: 65ch;
-    margin: 0 0 clamp(14px, 2.5vw, 24px);
-    color: var(--ink-soft);
-    font-size: .9375rem;
-    line-height: 1.5;
-  }
   .intel-tools, .intel-tabs, .intel-search { display: flex; align-items: center; gap: 8px; }
   .intel-tools, .intel-tabs { flex-wrap: wrap; }
-  .intel-tools { justify-content: space-between; gap: 10px 18px; }
+  .intel-tools { justify-content: space-between; gap: 6px 18px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+  .intel-tabs { gap: 0 clamp(16px, 2.2vw, 32px); }
+  .intel-tabs a { min-block-size: 44px; display: inline-flex; align-items: center; color: var(--green); font: 620 .9375rem/1.3 var(--font-ui); text-decoration: none; }
+  .intel-tabs a:hover { text-decoration: underline; text-underline-offset: .25em; }
   .intel-search { min-width: 0; }
   .intel-search-label {
     position: absolute;
@@ -182,58 +167,56 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    gap: var(--dp-ui-gap);
-    max-width: var(--container-listing);
-    margin: clamp(18px, 3vw, 36px) auto var(--dp-ui-section);
-    padding-inline: clamp(16px, 3vw, 32px);
+    width: auto;
+    margin: clamp(14px, 2.5vw, 28px) auto var(--dp-ui-section);
+    gap: clamp(24px, 3vw, 42px);
   }
   .intel-main { min-width: 0; display: grid; gap: var(--dp-ui-gap); }
   .intel-featured {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(10px, 2vw, 20px);
-    padding: clamp(12px, 2vw, 20px);
-    border: 1px solid var(--line);
+    --cover: #122f38;
+    overflow: clip;
     border-radius: 14px;
-    background: var(--paper);
-    color: inherit;
+    background: var(--cover);
+    color: white;
     text-decoration: none;
   }
-  .intel-featured:hover { border-color: var(--green); }
+  .dp-read-guide { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 16px; border-radius: 28px; width: fit-content; color: var(--cover); background: white; font: 640 .875rem/1 var(--font-ui); }
+  .intel-featured:hover .dp-read-guide { background: #bfeddf; }
   .intel-featured:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
   .dp-guide-feature-art {
-    display: block;
-    min-width: 0;
-    border: 1px solid var(--line);
-    border-radius: var(--dp-ui-radius);
+    position: relative;
+    width: 100%;
+    grid-row: 1;
+    aspect-ratio: 1.95;
     overflow: hidden;
   }
-  .dp-guide-photo-credit { display: block; padding: 7px 2px 0; color: var(--ink-soft); font: 400 .6875rem/1.4 var(--font-ui); }
+  .dp-guide-feature-art::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(transparent 66%, var(--cover)); }
+  .dp-guide-photo-credit { position: absolute; bottom: 0; right: 0; z-index: 2; padding: 5px 12px; background: rgb(7 26 34 / 80%); color: white; border-radius: 6px 0 0 0; font: 450 .6875rem/1.4 var(--font-ui); }
   .dp-guide-feature-art :global(.intel-featured-image) {
     display: block;
     width: 100%;
-    height: auto;
-    aspect-ratio: 1.6;
+    position: absolute;
+    inset: 0;
+    height: 100%;
     object-fit: cover;
   }
-  .intel-featured-body { display: grid; min-width: 0; gap: 6px; }
+  .intel-featured-body { align-self: center; padding: 12px 20px 22px; min-width: 0; }
   .intel-featured-eyebrow {
-    color: var(--green);
+    color: #bfeddf;
     font: 700 .75rem/1.35 var(--font-ui);
     letter-spacing: .1em;
     text-transform: uppercase;
   }
   .intel-featured h2 {
-    margin: 0;
-    color: var(--ink);
-    font: 550 clamp(1.375rem, 3vw, 2.125rem)/1.16 var(--font-display);
+    margin: 12px 0 18px;
+    color: inherit;
+    font: 520 clamp(1.7rem, 3.25vw, 2.8rem)/1.07 var(--font-display);
     letter-spacing: -.02em;
     text-wrap: pretty;
   }
-  .intel-featured:hover h2 { color: var(--green); text-decoration: underline; text-underline-offset: .14em; }
-  .intel-featured p { margin: 0; color: var(--ink-soft); font-size: .9375rem; line-height: 1.48; }
-  .intel-featured-meta { color: var(--ink-soft); font: 600 .75rem/1.35 var(--font-ui); }
+  .intel-featured-meta { display: inline-block; margin: 8px 0 0 12px; color: white; font: 500 .75rem/1.35 var(--font-ui); }
 
   .dp-guide-topic {
     min-inline-size: 0;
@@ -274,10 +257,8 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
   .dp-guide-topic-links a { padding-inline: 0 10px; }
 
   .intel-trending {
-    padding: clamp(14px, 2vw, 22px);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: var(--paper);
+    padding-block: 14px;
+    border-top: 2px solid var(--green);
   }
   .intel-trending .dp-rail-heading {
     margin: 0 0 7px;
@@ -292,23 +273,26 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
     display: flex;
     align-items: center;
     min-block-size: var(--dp-ui-control);
-    padding-block: 7px;
+    padding-block: 14px;
     color: var(--ink);
-    font: 550 1rem/1.2 var(--font-display);
+    font: 550 1.18rem/1.2 var(--font-display);
     text-decoration: none;
   }
   .intel-trending a:hover { color: var(--green); text-decoration: underline; }
 
-  @media (min-width: 620px) {
-    .intel-featured.has-art { grid-template-columns: minmax(0, 1fr) minmax(0, 42%); }
+  @media (min-width: 700px) {
+    .intel-featured.has-art { grid-template-columns: 53% 47%; min-height: 320px; }
+    .intel-featured-body { padding: clamp(22px, 3vw, 42px); }
+    .dp-guide-feature-art { grid-column: 2; aspect-ratio: auto; }
+    .dp-guide-feature-art::before { background: linear-gradient(90deg, var(--cover), transparent 25%); }
   }
   @media (min-width: 1060px) {
     .intel-grid { grid-template-columns: minmax(0, 2.75fr) minmax(0, 1fr); }
     .intel-aside { position: sticky; top: calc(var(--dp-sticky-header-height) + 16px); }
   }
   @media (max-width: 640px) {
-    .intel-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex-basis: 100%; gap: 6px; }
-    .intel-tabs .dp-ui-action { font-size: .8125rem; padding-inline: .7em; }
+    .intel-tabs { flex-basis: 100%; }
+    .intel-tabs a { font-size: .875rem; }
     .intel-search { flex: 1 1 100%; }
     .intel-search input { flex: 1; width: 0; }
   }

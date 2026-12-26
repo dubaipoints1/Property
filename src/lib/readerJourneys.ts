@@ -76,10 +76,6 @@ const GUIDE_JOURNEYS: Readonly<Record<string, EditorialJourney>> = {
     actions: [{ href: "/transfer-finder/", label: "Find a bank-points transfer route", kind: "tool" }],
     guides: ["expat-starter-points-101"],
   },
-  "paint-protection-film-dubai": {
-    actions: [{ href: "/guides/expat-starter-car-costs/", label: "Read the UAE car-costs guide", kind: "guide" }],
-    guides: ["expat-starter-car-costs"],
-  },
   "expat-starter-avoid-mistakes": {
     actions: [{ href: "/guides/expat-starter/", label: "Start with the UAE banking and cards guide", kind: "guide" }],
     guides: ["expat-starter-banking-basics"],

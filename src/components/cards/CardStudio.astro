@@ -1,0 +1,163 @@
+---
+import CardImage from "../CardImage.astro";
+import { getCardArt } from "../../lib/cardArt";
+import { getActiveCards } from "../../lib/cardsData";
+
+// Examples, never ranked picks. An inactive or unpictured example must
+// disappear, not link to an old review or be replaced by generic artwork.
+const cards = getActiveCards();
+const goals = [
+  { id: "miles", label: "Air miles", title: "Compare miles cards", href: "/cards/miles/", example: "emirates-nbd-skywards-infinite", icon: "M21 4c-1-1-2-1-3 0l-5 5-9-2-2 2 8 4-4 4-3-1-1 1 5 5 1-1-1-3 4-4 4 8 2-2-2-9 6-5q1-1 0-2Z" },
+  { id: "cash", label: "Cashback", title: "Compare cashback cards", href: "/cards/cashback/", example: "citi-cashback", icon: "M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15V8M20 12h-5v4h5" },
+  { id: "hotel", label: "Hotels", title: "Explore hotel points cards", href: "/guides/best-uae-cards-hotel-points-2026/", example: "emirates-nbd-marriott-bonvoy-world-elite", icon: "M3 21h18M5 21V3h14v18M10 21v-5h4v5M9 7h1m4 0h1M9 11h1m4 0h1" },
+].map(goal => ({ ...goal, card: cards.find(c => c.slug === goal.example && getCardArt(c.slug)) }));
+const issuers = [...new Set(goals.flatMap(({card}) => card ? [card.slug === "citi-cashback" ? "Citi UAE" : "Emirates NBD"] : []))];
+const tools = [
+  { label: "Find cards by salary", href: "/cards/finder/", icon: "M4 6h8m4 0h4M12 3v6M4 17h4m4 0h8M12 14v6" },
+  { label: "Compare cards", href: "/cards/compare/", icon: "M3 5h7v14H3zM14 5h7v14h-7z" },
+  { label: "Browse all cards", href: "#all-cards", icon: "M3 5h18v14H3zM3 10h18M7 15h3" },
+];
+---
+
+<header class="dp-card-studio">
+  <div class="studio">
+    <div>
+      <h1><span class="key">UAE credit cards</span> Make every<br />dirham <em>count.</em></h1>
+    </div>
+    <div class="fan">
+      {goals.map(({ card, id }) => card && (
+        <a class={id} href={`/cards/${card.slug}/`} aria-label={`Review ${card.name}`}>
+          <CardImage cardSlug={card.slug} cardName={card.name} sizes="(max-width: 720px) 48vw, 320px" loading="eager" />
+        </a>
+      ))}
+    </div>
+    <div class="goals">
+      {issuers.length > 0 && <small>Card images: {issuers.join(" and ")} · Examples, not a ranking</small>}
+      <fieldset>
+        <legend>What would you like to earn?</legend>
+        <div class="options">
+          {goals.map(({ label, id, icon }, index) => (
+            <label>
+              <input type="radio" name="card-goal" value={id} checked={index === 0} />
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
+              {label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {goals.map(({ id, title, href }) => (
+        <a class={id} href={href}>{title}<span aria-hidden="true">→</span></a>
+      ))}
+    </div>
+  </div>
+  <nav aria-label="Credit card tools">
+    {tools.map(({ href, label, icon }) => (
+      <a href={href}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
+        {label}<span aria-hidden="true">→</span>
+      </a>
+    ))}
+  </nav>
+</header>
+
+<style>
+  .goals small { display:block; font:500 .72rem/1.35 var(--font-ui); margin-bottom:12px; }
+  .dp-card-studio {
+    --field: #d6f6e9;
+    --deep: #0d342d;
+    --action: #09694f;
+    container-type: inline-size;
+    box-sizing: content-box;
+    max-inline-size: var(--dp-discovery-width, 1280px);
+    padding-inline: var(--dp-discovery-gutter, 20px);
+    margin: clamp(14px, 2.5vw, 32px) auto 0;
+    font-family: var(--font-ui);
+  }
+  :global([data-theme="dark"]) .dp-card-studio {
+    --field: #143f38;
+    --deep: #e6fff6;
+    --action: #85ebc4;
+  }
+  .studio {
+    display: grid;
+    grid-template-columns: 51% 49%;
+    align-items: center;
+    border-radius: 22px;
+    padding: clamp(28px, 3.6cqi, 52px) clamp(24px, 4.5cqi, 68px);
+    background: var(--field);
+    color: var(--deep);
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .key { display: block; color: var(--action); font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .11em; margin: 0 0 16px; }
+  .studio h1 { color: inherit; font: 650 clamp(2.45rem, 5.6cqi, 4.7rem)/1.01 var(--font-ui); margin: 0; letter-spacing: -.06em; }
+  .studio em { color: var(--action); font-style: normal; }
+  .fan { grid-area: 1/2/3/3; width: 100%; max-width: 490px; aspect-ratio: 1.32; position: relative; justify-self: center; }
+  .fan::before,.fan::after {
+    content: ""; position: absolute; border: 1px solid color-mix(in srgb, var(--action) 17%, transparent);
+    width: 115%; aspect-ratio: 1; border-radius: 50%; top: 50%; left: 50%;
+    transform: translate(-50%, -50%); pointer-events: none; z-index: -1;
+  }
+  .fan::after { width: 93%; }
+  .fan a {
+    display: block; position: absolute; width: 68%; top: 50%; left: 50%;
+    transform: var(--pose); border-radius: 5% / 8%;
+    filter: drop-shadow(0 14px 13px rgb(0 43 37 / .2));
+  }
+  .fan a :global(.dp-card-art) { background: none; padding: 0; border-radius: inherit; }
+  .fan a :global(.dp-card-art img[data-card-art]) { filter: none; }
+  .fan .miles, .studio:has([value="cash"]:checked) .fan .cash, .studio:has([value="hotel"]:checked) .fan .hotel {
+    z-index: 3; --pose: translate(-46%, -22%) rotate(-7deg);
+  }
+  .fan .cash, .studio:has([value="cash"]:checked) .fan .hotel, .studio:has([value="hotel"]:checked) .fan .miles {
+    z-index: 2; --pose: translate(-59%, -57%) rotate(-17deg);
+  }
+  .fan .hotel, .studio:has([value="cash"]:checked) .fan .miles, .studio:has([value="hotel"]:checked) .fan .cash {
+    z-index: 1; --pose: translate(-37%, -72%) rotate(12deg);
+  }
+  .studio .fan a:focus-visible { z-index: 5; outline: 3px solid var(--deep); outline-offset: 4px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .fan a { transition: transform .32s ease; }
+    .fan a:hover { transform: var(--pose) translateY(-5px); }
+  }
+  .goals { margin-top: 24px; }
+  fieldset { border: 0; padding: 0; margin: 0; min-inline-size: 0; }
+  legend { padding: 0; font-size: .92rem; font-weight: 500; }
+  .options { display: flex; flex-wrap: wrap; margin: 10px 0 16px; gap: 6px; }
+  a { text-decoration: none; }
+  svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+  label,.goals a, nav a {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 44px; gap: 6px;
+    border-radius: 32px; padding: 4px clamp(10px, 1.2cqi, 18px); font-size: .875rem; font-weight: 600;
+  }
+  label { position: relative; cursor: pointer; border: 1px solid color-mix(in srgb, var(--deep) 42%, transparent); }
+  label input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+  label:has(:focus-visible), .goals a:focus-visible { outline: 3px solid var(--deep); outline-offset: 3px; }
+  label:hover { border-color: var(--deep); }
+  label:has(:checked), .goals a:hover { background: var(--deep); color: var(--field); }
+  .goals a { background: var(--action); color: var(--paper); justify-content: space-between; min-width: 225px; min-height: 50px; padding-inline: 20px; font-size: .94rem; }
+  a span { font-size: 1.25rem; }
+  @supports selector(:has(*)) {
+    .goals a { display: none; }
+    .goals:has([value="miles"]:checked) .miles, .goals:has([value="cash"]:checked) .cash, .goals:has([value="hotel"]:checked) .hotel { display: inline-flex; }
+  }
+  @supports not selector(:has(*)) { fieldset { display: none; } }
+  nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18px; gap: 16px; }
+  nav a { border: 1px solid var(--line); border-radius: 14px; background: var(--paper); color: var(--ink); justify-content: start; padding: 16px; gap: 10px; font-size: 1rem; }
+  nav a:hover { border-color: var(--green); }
+  nav svg { background: var(--field); color: var(--action); padding: 9px; box-sizing: content-box; border-radius: 11px; flex: none; }
+  nav span { margin-inline-start: auto; }
+  @container (max-width: 900px) { label svg, nav span { display: none; } }
+  @container (max-width: 720px) {
+    .studio { display: flex; flex-direction: column; padding: 23px 12px 20px; text-align: center; border-radius: 18px; }
+    .key { margin-bottom: 10px; }
+    .studio h1 { font-size: clamp(2rem, 10.5cqi, 2.9rem); }
+    .fan { width: min(75%, 285px); margin: 15px auto; }
+    .goals { width: min(100%, 360px); margin-top: 5px; }
+    .options { margin-bottom: 12px; gap: 5px; }
+    label { padding-inline: 4px; font-size: .8125rem; flex: 1 0 auto; }
+    .goals a { width: 100%; min-width: 0; }
+    nav { gap: 7px; margin-top: 12px; }
+    nav a { text-align: center; text-wrap: balance; flex-direction: column; padding: 12px 4px; font-size: .8125rem; line-height: 1.25; overflow-wrap: anywhere; }
+  }
+</style>

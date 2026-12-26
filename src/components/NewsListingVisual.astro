@@ -4,10 +4,12 @@ import { getCardArt } from "~/lib/cardArt";
 import { LISTING_SIZES, stockSrcset } from "~/lib/stockDerivatives";
 import { getStockEntry } from "~/lib/stockManifest";
 
-interface Props { id: string; featured?: boolean; compact?: boolean; }
-const { id, featured = false, compact = false } = Astro.props;
+interface Props { id: string; featured?: boolean; compact?: boolean; archive?: boolean; }
+const { id, featured = false, compact = false, archive = false } = Astro.props;
 const slug = `news-${id}`;
-const photo = getStockEntry(slug);
+// The full archive is a reading list. Keep the distinct correction art and
+// explanatory diagrams, not a second photo gallery inside closed details.
+const photo = archive ? undefined : getStockEntry(slug);
 const livCorrectionArt = id === "uae-card-change-log-liv-eligibility-vat-correction"
   ? getCardArt("liv-cashback-plus") : undefined;
 // Listing treatment only. These stories deliberately have no article hero.

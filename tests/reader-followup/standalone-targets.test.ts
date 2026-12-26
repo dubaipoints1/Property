@@ -51,7 +51,7 @@ test("the retained editorial strip and the new Photo Edition keep house-sized li
   houseTarget(rule(strip, ".dp-home-editorial-links a"));
   assert.match(strip, /a:focus-visible(?:\s*,[^{}]*)?\s*\{[^}]*outline:/);
   assert.match(rule(photo, ".dp-photo-title h3 a"), /display:\s*inline-block;[^}]*min-height:\s*44px/);
-  assert.match(rule(photo, ":is(.dp-photo-verify, .dp-photo-section-head a, .dp-photo-all-guides)"), /display:\s*inline-flex;[^}]*min-height:\s*44px/);
+  assert.match(rule(photo, ":is(.dp-photo-verify, .dp-photo-section-head a, .dp-photo-all-guides, .dp-photo-links a)"), /display:\s*inline-flex;[^}]*min-height:\s*44px/);
   assert.match(rule(photo, ".dp-photo-tools a"), /display:\s*flex;[^}]*min-height:\s*47px/);
   assert.match(rule(photo, ":is(a, button, [tabindex]):focus-visible"), /outline: 2px solid var\(--green\)/);
 });

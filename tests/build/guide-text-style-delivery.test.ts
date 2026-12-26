@@ -25,8 +25,8 @@ const original=(route:string,deck:string)=>'<html><head><link rel="canonical" hr
 const marker=(href:string,css:string)=>'<style data-dp-manual-card-css="'+href+'" data-dp-css-sha256="'
   +createHash("sha256").update(css).digest("hex")+'">'+css+'</style>';
 
-test("29 exact text guides change delivery only; comparison guides, first-card and index untouched",async t=>{
-  assert.equal(new Set(routes).size,29);
+test("28 exact text guides change delivery only; comparison guides, first-card and index untouched",async t=>{
+  assert.equal(new Set(routes).size,28);
   assert.ok(routes.every(r=>!GUIDE_COMPARISON_ART_ROUTES.includes(r)&&!r.includes("first-credit-card")));
   const d=await mkdtemp(path.join(tmpdir(),"dp-text-guides-fixture-"));
   t.after(()=>rm(d,{recursive:true,force:true}));
@@ -43,7 +43,7 @@ test("29 exact text guides change delivery only; comparison guides, first-card a
   await writeFile(path.join(d,assetA),cssA);
   await writeFile(path.join(d,assetB),cssB);
   const first=await inlineTextGuideStyles(d);
-  assert.equal(first.length,29);
+  assert.equal(first.length,28);
   assert.ok(first.every(r=>r.inlinedCount===3));
   assert.ok((await inlineTextGuideStyles(d)).every(r=>r.inlinedCount===0));
   for(const route of routes){

@@ -1,4 +1,5 @@
 ---
+import "~/styles/card-studio-tools.css";
 // Card finder — filter-driven chooser for every UAE card we cover.
 //
 // Stage 4–7 (Tech) workstream of the card-data-audit-and-ui-programme.
@@ -155,8 +156,8 @@ const lastRefreshed = new Date(
   fullWidth
   systemTypography
 >
-  <div class="dp-pagehead dp-finder-head">
-    <div class="crumb">DubaiPoints / Cards / Finder</div>
+  <div class="dp-pagehead dp-finder-head" data-studio-tool>
+    <div class="crumb">Card Finder</div>
     <h1>Find your card</h1>
     <p>Shortlist UAE cards by salary, rewards and the way you spend.</p>
     {/* Stage 5.5 UX Fix #6: visual anchor above the fold. Matches the
@@ -183,7 +184,7 @@ const lastRefreshed = new Date(
 
   <CardJourney />
 
-  <section class="dp-finder">
+  <section class="dp-finder" data-studio-tool>
     {/* Compact layouts can collapse the filters; a sidebar always shows
         them, including when the window is resized from a collapsed view. */}
     <details class="dp-finder-formwrap" id="finder-filters">
@@ -489,7 +490,7 @@ const lastRefreshed = new Date(
 </script>
 
 <style>
-  .dp-finder-coverage { margin-block-start: 10px; }
+  .dp-finder-coverage { margin-block-start: 2px; }
   .dp-finder-coverage > summary, .dp-finder-ranking-details > summary {
     min-height: 44px; align-content: center; cursor: pointer; color: var(--green); font: 600 .8125rem/1.4 var(--font-ui);
   }
@@ -615,11 +616,11 @@ const lastRefreshed = new Date(
     position: sticky;
     top: 24px;
     display: grid;
-    gap: 24px;
-    padding: 24px;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    gap: 20px;
+    padding: 20px;
+    background: var(--studio-surface);
+    border: 1px solid var(--studio-edge);
+    border-radius: 16px;
     font-family: var(--font-ui);
   }
   /* Stage 5.5 UX Fix #8: combined network + fee fieldsets share a row. */
@@ -882,10 +883,9 @@ const lastRefreshed = new Date(
       border-bottom: 0;
     }
     .dp-finder-formwrap-title {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
+      font-size: .94rem;
+      font-weight: 650;
+      letter-spacing: -.02em;
       color: var(--ink);
     }
     .dp-finder-formwrap-hint {

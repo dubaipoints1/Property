@@ -33,6 +33,7 @@ import { verifiedMonthStamp } from "~/lib/cardsDataFormat";
 import { cardsTracked, banksCovered } from "~/lib/trustFacts";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import CardImage from "~/components/CardImage.astro";
+import CardStudio from "~/components/cards/CardStudio.astro";
 import CardsIndexDeferredArt from "~/components/CardsIndexDeferredArt.astro";
 import { getCardArt } from "~/lib/cardArt";
 import { getEntry } from "astro:content";
@@ -148,48 +149,35 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
 ---
 
 <BaseLayout
-  title={`The best UAE credit cards${verifiedStamp ? ` (${verifiedStamp})` : ""} | DubaiPoints`}
+  title={`Compare UAE credit cards${verifiedStamp ? ` (${verifiedStamp})` : ""} | DubaiPoints`}
   description={description}
   fullWidth
   schema={schema}
 >
   <!-- ── 1. Page header ─────────────────────────────────────────────── -->
-  <header class="cards-pagehead">
-    <div class="cards-pagehead-inner">
-      <div class="crumb">DubaiPoints / Cards</div>
-      <h1>The best UAE credit cards.</h1>
+  <CardStudio />
+  <div class="dp-cards-coverage">
       <p>
-        Browse our primary-source card profiles, compare the recorded fees and
-        reward units, then open each review for its conditions and source notes.
-        Partial profiles show which terms still need confirmation; coverage is
-        not an approval guarantee or a claim that every field is verified.
-      </p>
-      <p class="cards-pagehead-snapshot">
         <strong>{cardsTracked()}</strong> cards
         <span class="sep">·</span>
         <strong>{banksCovered()}</strong> banks
         {verifiedStamp && (
           <>
             <span class="sep">·</span>
-            latest source-record month <strong>{verifiedStamp}</strong>
+            Latest source record: <strong>{verifiedStamp}</strong>
           </>
         )}
         <span class="sep">·</span>
-        <a href="/cards/fees/">fee index</a>
+        <a href="/cards/fees/">Fee index</a>
       </p>
-      <nav class="cards-pagehead-actions" aria-label="Credit card tools">
-        <a href="/cards/finder/" class="dp-ui-action dp-ui-primary">Find cards by salary</a>
-        <a href="/cards/compare/" class="dp-ui-action dp-ui-secondary">Compare cards side by side</a>
-      </nav>
-    </div>
-  </header>
+      <p>Reviews flag unconfirmed terms. A listing doesn’t guarantee approval.</p>
+  </div>
 
   <!-- ── 2. Top Picks ─────────────────────────────────────────────────── -->
   {topPicks.length > 0 && (
     <section class="cards-top-picks" aria-labelledby="cards-top-picks-title" data-top-picks>
       <div class="cards-section-head">
-        <span class="cards-section-eyebrow">Featured cards</span>
-        <h2 id="cards-top-picks-title">Compare welcome benefits.</h2>
+        <h2 id="cards-top-picks-title">Compare welcome benefits</h2>
         <p>Ordered by listed welcome value, not by overall return. Check the spending rules and voucher restrictions before you apply.</p>
       </div>
       {topPicks.length > 1 && (
@@ -249,9 +237,9 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
   )}
 
   <!-- ── 3. Compare All Cards header ─────────────────────────────────── -->
-  <section class="cards-compare-section">
+  <section class="cards-compare-section" id="all-cards">
     <div class="cards-compare-head">
-      <h2>Compare all cards.</h2>
+      <h2>Compare all cards</h2>
 
       <div class="cards-compare-tools">
         <span class="cards-quick-label">Comparison tables</span>
@@ -504,37 +492,24 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
 
 <style>
   /* ── Page header ─────────────────────────────────────────────────── */
-  .cards-pagehead-actions { display: flex; flex-wrap: wrap; gap: var(--dp-ui-gap, 8px); margin-block-start: 16px; }
-  .cards-pagehead {
-    background: var(--paper);
-    padding: 48px 32px 32px;
-  }
-  .cards-pagehead-inner {
-    max-width: 880px; margin: 0 auto;
-    text-align: center;
-  }
-  .cards-pagehead .crumb {
-    font-family: var(--font-ui);
-    font-size: 11px; font-weight: 700;
-    letter-spacing: 2.5px; text-transform: uppercase;
-    color: var(--green);
-    margin-bottom: 18px;
-  }
-  .cards-pagehead h1 {
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: clamp(32px, 5vw, 56px);
-    letter-spacing: -1.4px;
-    line-height: 1.06;
-    color: var(--ink);
-    margin: 0 auto 16px;
-    text-wrap: balance;
-    max-width: 22ch;
-  }
-  .cards-pagehead p {
-    max-width: 60ch; margin: 0 auto;
-    font-size: 15px; line-height: 1.6;
+  .dp-cards-coverage {
+    box-sizing: content-box;
+    max-width: var(--dp-discovery-width, 1280px);
+    margin: 16px auto;
+    padding-inline: var(--dp-discovery-gutter, 20px);
+    display: flex;
+    justify-content: space-between;
+    gap: 4px 20px;
+    flex-wrap: wrap;
+    font: 400 .8125rem/1.55 var(--font-ui);
     color: var(--ink-soft);
+  }
+  .dp-cards-coverage p { margin: 0; }
+  .dp-cards-coverage a { color: var(--green); text-decoration: underline; }
+  .dp-cards-coverage .sep { margin-inline: 4px; }
+  .cards-top-picks .cards-section-head h2, .cards-compare-section .cards-compare-head h2,
+  .cards-top-picks .cards-top-card h3, .cards-compare-section .cards-row-name {
+    font-family: var(--font-ui); font-weight: 650; letter-spacing: -.035em;
   }
 
   /* ── Top Picks ──────────────────────────────────────────────────── */
@@ -753,17 +728,6 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
   .cards-compare-pills {
     display: flex; flex-wrap: wrap; gap: 8px;
   }
-  .cards-pagehead-snapshot {
-    margin-top: 12px;
-    font-size: 13px;
-    color: var(--ink-soft);
-    font-feature-settings: 'tnum';
-  }
-  .cards-pagehead-snapshot strong { color: var(--ink); font-weight: 600; }
-  .cards-pagehead-snapshot .sep { margin: 0 6px; color: var(--line); }
-  /* Underlined: a coloured link inside body text fails axe's
-     link-in-text-block (1.06:1 against the surrounding grey). */
-  .cards-pagehead-snapshot a { color: var(--link); text-decoration: underline; text-underline-offset: 2px; }
   .cards-compare-sort {
     font-family: var(--font-ui);
     font-size: 13px;
@@ -1039,7 +1003,6 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
     .cards-callout-ctas { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {
-    .cards-pagehead { padding: 32px 20px 24px; }
     .cards-top-picks, .cards-compare-section { padding-inline: 20px; }
     .cards-callout { padding: 40px 20px 48px; }
     .cards-row-link {

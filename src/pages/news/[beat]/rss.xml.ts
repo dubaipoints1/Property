@@ -8,6 +8,7 @@
 // already on. Shares the renderer with the site-wide feed.
 
 import type { APIRoute, GetStaticPaths } from "astro";
+import { inNewsDesks } from "~/data/retiredNews";
 import { getCollection } from "astro:content";
 import { renderFeed, type FeedItem } from "~/lib/rssFeed";
 import { newsRecheckFor } from "~/data/newsRechecks";
@@ -42,7 +43,7 @@ export const GET: APIRoute = async ({ params }) => {
   const config = key ? BEATS[key] : undefined;
   if (!config) return new Response("Not found", { status: 404 });
 
-  const news = await getCollection("news");
+  const news = await getCollection("news", inNewsDesks);
   const items: FeedItem[] = news
     .filter((p) => p.data.beat === config.beat)
     .map((p) => ({

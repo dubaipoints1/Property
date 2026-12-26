@@ -233,6 +233,7 @@ const publicationRows: SubRow[] = [
         </svg>
         <span class="dp-search-pill-text" aria-hidden="true">Search DubaiPoints…</span>
       </a>
+      <a class="dp-studio-finder" href="/cards/finder/">Find a card <span aria-hidden="true">↗</span></a>
       <ThemeToggle />
     </div>
 
@@ -842,18 +843,20 @@ const publicationRows: SubRow[] = [
   .dp-search-pill svg { color: var(--ink-soft); flex-shrink: 0; }
   .dp-search-pill-text { display: none; }
   @media (min-width: 1280px) {
-    .dp-search-pill { padding: 0 14px; min-width: 190px; }
-    .dp-search-pill-text { display: inline; }
+    .dp-search-pill { border-color: transparent; background: transparent; }
+    .dp-header-actions .dp-studio-finder { display:inline-flex; }
   }
+  .dp-studio-finder { display:none; gap:12px; align-items:center; min-height:44px; padding:0 18px; border-radius:30px; background:var(--dp-runway-solid); color:white; text-decoration:none; font:650 .875rem var(--font-ui); }
+  .dp-studio-finder:hover { background:var(--dp-runway-solid-hover); color:white; }
   .dp-tracker-strip-inner { padding-inline: 24px; }
 }
 
 @media (min-width: 1024px) {
   .dp-header-inner {
-    height: 80px;
+    height: 72px;
     padding-inline: 32px;
   }
-  .dp-header-nav { gap: 32px; font-size: 14px; }
+  .dp-header-nav { gap: clamp(16px, 2vw, 32px); font-size: 14px; }
   .dp-tracker-strip-inner { padding-inline: 32px; }
 }
 

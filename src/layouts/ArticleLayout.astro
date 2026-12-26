@@ -15,6 +15,7 @@ import { programmeHref } from "~/lib/programmes";
 import { resolveReaderJourney, type ReaderContext } from "~/lib/readerJourneys";
 
 interface Props {
+  archived?: boolean;
   title: string;
   /** On-page H1; falls back to `title`. Pass this without the
    * "| DubaiPoints" brand suffix — that belongs only in the meta title. */
@@ -174,7 +175,8 @@ const schema = {
 };
 ---
 
-<BaseLayout title={title} description={description} fullWidth schema={schema} systemTypography={systemTypography}>
+<BaseLayout title={title} description={description} fullWidth schema={schema} systemTypography={systemTypography} excludeFromSearch={Astro.props.archived}>
+  {Astro.props.archived && <meta slot="head" name="robots" content="noindex,follow" />}
   <article class="dp-reading-shell">
     <header class="dp-pagehead dp-reading-head">
       <div class="dp-reading-column">

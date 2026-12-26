@@ -1,17 +1,27 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import NewsListingVisual from "./NewsListingVisual.astro";
+import HomeEditionPicture from "./HomeEditionPicture.astro";
+import { listingPhoto } from "~/lib/editionPhotos";
+import { getStockEntry } from "~/lib/stockManifest";
 import { newsDeskLabel, newsCategoryLabel, newsListingNotice, placementStop } from "~/lib/homeNews";
 
-const { post, now = new Date(), promoted = false } = Astro.props as { post: CollectionEntry<"news">; now?: Date; promoted?: boolean };
+const { post, now = new Date(), promoted = false, archive = false } = Astro.props as { post: CollectionEntry<"news">; now?: Date; promoted?: boolean; archive?: boolean };
+const reportSizes = "(max-width: 819px) min(31vw, 158px), (max-width: 1435px) 30vw, 425px";
 const { title, description, category, publishedAt } = post.data;
 const review = newsListingNotice(post, now.getTime());
+const listing = promoted ? listingPhoto(post.id) : undefined;
+const photo = listing ? getStockEntry(listing.slug) : undefined;
 const label = category === "news" && post.data.beat ? newsDeskLabel(post.data.beat) : newsCategoryLabel(category);
 const date = publishedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 ---
 
 <li class="dp-news-row" data-news-row data-edition-stop={promoted ? placementStop(post) : undefined}>
-  <a href={`/news/${post.id}/`} aria-labelledby={`headline-${post.id}`} aria-describedby={review ? `review-${post.id}` : undefined}>
+  <a href={`/news/${post.id}/`} aria-labelledby={`headline-${post.id}`} aria-describedby={review ? `review-${post.id}` : undefined} class:list={[{ "dp-report": promoted }]}>
+    {photo && <span class="dp-report-photo" data-dp-news-supporting-photo>
+      <template data-dp-news-photo-template><HomeEditionPicture photo={photo} priority={false} class="dp-report-picture" sizes={reportSizes} /></template>
+      <noscript><HomeEditionPicture photo={photo} priority={false} class="dp-report-picture" sizes={reportSizes} /></noscript>
+    </span>}
     <div class="dp-news-row-copy">
       <div class="dp-news-row-meta">
         <span>{label}</span>
@@ -20,8 +30,9 @@ const date = publishedAt.toLocaleDateString("en-GB", { day: "numeric", month: "s
       </div>
       <h3 id={`headline-${post.id}`}>{title}</h3>
       <p>{review?.note ?? description}</p>
+      {photo && <span class="dp-credit">{listing?.caption ? `${listing.caption} · ` : "Photo: "}{photo.photographer} via {photo.source === "pexels" ? "Pexels" : "Unsplash"}</span>}
     </div>
-    <NewsListingVisual id={post.id} compact />
+    {!photo && <NewsListingVisual id={post.id} compact archive={archive} />}
   </a>
 </li>
 
@@ -37,6 +48,19 @@ const date = publishedAt.toLocaleDateString("en-GB", { day: "numeric", month: "s
     text-decoration: none;
   }
   .dp-news-row-copy { min-width: 0; }
+  .dp-news-row .dp-report { align-items: center; }
+  .dp-report :global(.dp-report-photo) {
+    position: relative; min-width: 0; flex: 0 0 min(31vw, 158px); aspect-ratio: 1.15;
+    overflow: clip; border-radius: 10px;
+  }
+  .dp-report :global(.dp-report-photo img) { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .dp-credit { display: block; font: 430 .6875rem/1.4 var(--font-ui); color: var(--ink-soft); margin-top: 7px; }
+  .dp-report .dp-news-row-meta { text-transform: uppercase; letter-spacing: .06em; font-size: .6875rem; }
+  @media (min-width: 820px) {
+    :global(.dp-news-latest > ol:not(:has(> :only-child))) .dp-report { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-bottom: 0; }
+    :global(.dp-news-latest > ol:not(:has(> :only-child))) .dp-report :global(.dp-report-photo) { width: 100%; aspect-ratio: 2.12; }
+    :global(.dp-news-latest) .dp-news-row h3 { font-size: clamp(1.375rem, 2.15vw, 1.85rem); letter-spacing: -.02em; }
+  }
   .dp-news-row-meta {
     display: flex;
     flex-wrap: wrap;
@@ -67,5 +91,7 @@ const date = publishedAt.toLocaleDateString("en-GB", { day: "numeric", month: "s
   }
   @media (max-width: 640px) {
     .dp-news-row p { display: none; }
+    .dp-report h3 { font-size: clamp(1.125rem, 4.9vw, 1.375rem); letter-spacing: -.015em; }
+    .dp-report .dp-news-row-meta { column-gap: 8px; }
   }
 </style>

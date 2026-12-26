@@ -83,9 +83,31 @@ def main():
     html = (args.dist / "index.html").read_text()
     corpus = ItalicText()
     corpus.feed(html)
-    if not corpus.texts or "Pay less." not in corpus.texts:
+    if not {"Skywards", "hotel points", "UAE credit card"}.issubset(corpus.texts):
         raise ValueError("Expected complete homepage italic corpus missing")
-    texts = sorted(set(corpus.texts + ["0123456789", "0 1 2 3 4 5 6 7 8 9", "00 01 02 03 04 05 06 07 08 09", "1,234.56"]))
+    # Retain the previous home strings as regression fixtures and cover
+    # every italic phrase on the current carousel, including hidden slides.
+    previous = [
+        "0 1 2 3 4 5 6 7 8 9",
+        "00 01 02 03 04 05 06 07 08 09",
+        "01",
+        "0123456789",
+        "02",
+        "03",
+        "04",
+        "1,234.56",
+        "AED",
+        "Every figure dated, sourced and",
+        "Pay less.",
+        "Three to start.",
+        "a tool.",
+        "in dirhams.",
+        "on DubaiPoints.",
+        "optimising for?",
+        "right now.",
+        "the desk."
+    ]
+    texts = sorted(set(corpus.texts + previous))
     codepoints = sorted({ord(ch) for text in texts for ch in text} | {32})
     source = package_dir / "files/newsreader-latin-wght-italic.woff2"
     with tempfile.TemporaryDirectory(prefix="dp-home-italic-proof-") as temporary:

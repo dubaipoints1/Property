@@ -52,9 +52,7 @@ const ALLOWED_MISSING: Record<string, string> = {
   "news-gha-titanium-brand-stays": "Text-led. Brand qualification rules, not a room offer.",
   "news-western-sydney-mashreq-avios": "Text-led. No speculative aircraft or award inventory on an unlaunched route.",
   "guide-enoc-skywards-apple-pay": "Text-led. No simulated payment screen or claim about a specific station.",
-  "news-abu-dhabi-dune-exhibition": "Text-led. No cleared photo of either distinct display.",
   "news-festival-city-brunch-refunds": "Text-led. Cancellation terms, not a restaurant review.",
-  "news-dxb-festive-market": "Text-led. No verified image of this specific Concourse B market.",
   "guide-emirates-nbd-statement-date": "Text-led. No customer statement or simulated bank interface.",
   "guide-fab-travel-flight-voucher": "Text-led. No guaranteed airport, route or airline to depict.",
   "guide-hilton-digital-key": "Text-led. No fabricated app screen or guest details.",
@@ -76,7 +74,6 @@ const ALLOWED_MISSING: Record<string, string> = {
   "news-qatar-avios-sharjah-privilege-deals-december-2026": "Text-led. Award terms only; no verified screenshot of bookable flights.",
   "news-dib-school-fees-instalments-conversion-january-2027": "Text-led. Payment-channel rules, not an endorsement of a specific card or a banking screen.",
   "news-legoland-hotel-dubai-stay-deadline-december-2026": "Text-led. Package conditions; no image implying park tickets are automatically included.",
-  "news-topgolf-yas-island-opening-bay-membership-december-2026": "Text-led. Pre-opening tariffs; no photograph of the Dubai venue standing in for Yas Island.",
   "news-rove-expo-city-winter-city-brunch-december-2026": "Text-led. Brunch and stay dates; no licensed package-specific imagery.",
   "news-yas-island-disney-concert-tickets-abu-dhabi-december-2026": "Text-led. Ticket-holder instructions; no licensed film stills or private QR codes.",
   "guide-royal-air-maroc-avios-availability-search": "Text-led. Search workflow, not a screenshot of live reward availability.",
@@ -86,7 +83,6 @@ const ALLOWED_MISSING: Record<string, string> = {
   "guide-skywards-miles-dubai-duty-free": "Text-led account and outlet requirements; no cleared photograph of a participating till or member information.",
   "guide-enbd-visa-split-payment-protection": "Text-led payment eligibility across multiple card tiers; no single-card image presented as the rule.",
   "guide-samsung-uae-etihad-guestpay": "Text-led checkout guidance; no unverified checkout screen or product photographed as eligible.",
-  "news-souk-al-freej-dates": "Official venue and schedule coverage; no cleared visitor or event image.",
   "news-enbd-visa-winter-cashback": "Text-led card offer terms; no private invitation, card image or award depicted.",
   "news-city-walk-collectors-hub": "Text-led venue timetable distinction; no cleared car-show or market imagery.",
   "news-rakbank-jaywan-mastercard": "No image is used to represent an unissued credit card.",
@@ -106,12 +102,8 @@ const ALLOWED_MISSING: Record<string, string> = {
     "Text-led two-programme campaign terms, without a cleared image claiming eligibility or stock.",
   "news-rove-at-the-park-dubai-one-park-ticket-stay-december-2026":
     "Text-led official package conditions; no room, park admission, or photographed stay represented.",
-  "news-expo-city-terra-winter-camp-standard-prices-december-2026":
-    "Text-led official timetable and pricing; no cleared camp photography or participant identity shown.",
   "guide-adcb-touchpoints-flex-digital-jaywan-uae":
     "Text-led issuer guidance; no banking screen, digital card artwork or account details depicted.",
-  "news-dawahi-festival-sharjah-al-qarayen-park-5-december-2026":
-    "Text-led organiser dates, hours and venue; no licensed event photo or individual attraction availability asserted.",
   "news-qatar-privilege-club-indigo-earn-avios-uae":
     "Text-led loyalty eligibility reporting; a pictured aircraft would not prove an eligible itinerary or fare.",
   "news-accor-ennismore-uae-first-stay-points-december-2026":
@@ -121,7 +113,6 @@ const ALLOWED_MISSING: Record<string, string> = {
   "guide-etihad-cash-upgrade-bid-original-ticket-terms":
     "Text-led cash bid and fare-rule guide; no verified cabin, ticket, account or upgrade inventory depicted.",
   "news-adcb-hayyak-touchpoints-code-card-issuance-december-2026": "Exact issuer offer rules with no bank onboarding screen or depicted approval.",
-  "news-beach-canteen-nessnass-free-sunday-sunset-sessions-2026": "Free event and venue distinction; no cleared recent event photo or misrepresented entrance.",
   "news-qantas-december-status-rollover-emirates-flight-number": "Text-led partner eligibility and rollout; no photograph implies tier credit or an eligible flight.",
   "news-qatar-airways-canberra-via-melbourne-dubai-2026": "Published itinerary comparison with no claimed flown service or live inventory image.",
   "news-sharjah-desert-theatre-december-2026-venue-and-times": "Official place, hours and caveats; no event photograph or confirmed attendee admission.",
@@ -150,8 +141,6 @@ const ALLOWED_MISSING: Record<string, string> = {
     "Text-led primary-source terms; no cleared subject-specific image or implied availability.",
   "news-al-hilal-sharaf-dg-december-card-direct-2026":
     "Text-led, first-party terms; no cleared subject-specific imagery or depicted availability.",
-  "news-liwa-village-admission-separate-activities-december-2026":
-    "Text-led, first-party terms; no cleared subject-specific imagery or depicted availability.",
   "guide-etihad-shuttle-dubai-al-ain-before-booking":
     "Text-led, first-party terms; no cleared subject-specific imagery or depicted availability.",
   "news-dubai-eid-al-etihad-metro-and-public-parking-2026":
@@ -160,8 +149,6 @@ const ALLOWED_MISSING: Record<string, string> = {
     "Text-led stopover terms; no hotel image or route image claims an available room or changed flight.",
   "news-adib-talabat-eid-al-etihad-app-card-checkout-2026":
     "Text-led issuer checkout rules; no unlicensed card or app imagery or checked transaction.",
-  "news-yas-winter-spectacular-check-two-park-ticket-dates":
-    "Text-led organiser ticket comparison; no cleared character or event art and no visit claimed.",
   "news-address-winter-uae-one-night-book-by-23-december":
     "Text-led operator offer conditions without a pictured room, first-hand stay or checked inventory.",
   "news-adib-temporary-covered-card-limit-increase-ends-20-december":
@@ -356,8 +343,6 @@ const ALLOWED_MISSING: Record<string, string> = {
     "Deliberately text-led: the official account-transition notice is the evidence; an aircraft photo would not illustrate the pooling or transfer rules.",
   "news-emirates-skywards-buy-miles-bonus-december-2026":
     "Deliberately text-led: the public campaign terms establish both bonus windows; no private email, checkout or unrelated photograph is published.",
-  "news-dxb-winter-festival-south-gate-ticket-2026":
-    "Deliberately text-led: this ticket and entrance comparison rests on the organisers' public terms; no cleared event-specific image is republished.",
   "news-riverland-pinoy-fest-date-ticket-check-2026":
     "Deliberately text-led: the venue's dated ticket listing is the evidence; no event photograph or generic park image is republished.",
   "news-emirates-durban-seasonal-return-flight-check":
@@ -380,8 +365,6 @@ const ALLOWED_MISSING: Record<string, string> = {
     "Deliberately text-led: the airline's fee table is the evidence; aircraft or route imagery would not verify the fee or waiver.",
   "news-hyatt-delta-bonus-tier-night-december-2026":
     "Text-led review candidate; a property photo would not establish offer eligibility.",
-  "news-emaar-dubai-countdown-cirque-burj-park-2026":
-    "Text-led review candidate; no event photography or artist likeness has been cleared.",
   "guide-dubai-city-check-in-emirates-flydubai":
     "Text-led review candidate; the carrier service table is the evidence.",
   "guide-expo-winter-city-choose-ticket-date":
@@ -400,8 +383,6 @@ const ALLOWED_MISSING: Record<string, string> = {
     "Deliberately text-led: Official claim-route instructions are the evidence; no private membership or account image.",
   "news-dxb-concourse-b-business-lounge-opening":
     "Deliberately text-led: Named reporting and airline access guidance, not unverified photography of the new lounge.",
-  "news-madinat-jumeirah-festive-market-free-entry-2026":
-    "Deliberately text-led: Operator dates, access and transport are the evidence. No licensed current-season event photo was cleared.",
   "news-skywards-miles-mall-online-shopping-bonus-ends-6-december-2026":
     "Deliberately text-led: Portal conditions and reward timing are the evidence, not an aircraft image or an account screenshot.",
   "news-al-hilal-amazon-app-december-code-2026":
@@ -418,14 +399,10 @@ const ALLOWED_MISSING: Record<string, string> = {
     "Deliberately text-led: Dated carrier and airport statements establish the intended schedule. No licensed inaugural-flight or route-specific image exists in this release.",
   "news-oneandonly-royal-mirage-new-year-resident-gala-2026":
     "Deliberately text-led: The current hotel package terms are the evidence. No licensed image of this gala was cleared.",
-  "news-rak-eats-manar-mall-promenade-december-2026":
-    "Deliberately text-led: Venue and tourism authority listings verify the dates, location, and hours. No licensed current-festival image was cleared.",
   "guide-uae-hotel-points-booking-cancellation-cash-charge":
     "Deliberately text-led: Compares two programmes' written charge and refund rules; no fabricated booking or card statement.",
   "guide-skywards-missing-flight-miles-emirates-flydubai-uae":
     "Deliberately text-led: Official claim channels and the programme rules provide the evidence without private account imagery.",
-  "news-guggenheim-abu-dhabi-opening-ticket-time-december-2026":
-    "Deliberately text-led: The museum announcement and entry terms are the evidence. No licensed current gallery imagery was cleared.",
   "news-ms-foodhall-dubai-festival-city-blue-rewards":
     "Deliberately text-led: The retailer opening notice and separate rewards rules are the evidence. No private checkout or receipt imagery is used.",
   "news-taj-dubai-december-breakfast-offer-2026":
@@ -434,8 +411,6 @@ const ALLOWED_MISSING: Record<string, string> = {
     "Deliberately text-led: The published airline dates and two airport transport arrangements are the evidence, not an unverified route or train image.",
   "guide-uae-grocery-cashback-merchant-category-checkout":
     "Deliberately text-led: Issuer merchant-classification terms support the guide without simulated statements, checkouts or card art.",
-  "news-motn-abu-dhabi-corniche-ticket-options-2026":
-    "Deliberately text-led: the dated Corniche listing and ticket categories are the evidence; no licensed current-venue photography was cleared.",
   "news-emirates-christmas-festive-menu-check-your-flight-2026":
     "Deliberately text-led: the airline's selected-flight and lounge menus are the evidence without suggesting a particular meal or seat was inspected.",
   "guide-uae-hotel-paying-for-another-guest-card-check-in":
