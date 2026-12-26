@@ -60,7 +60,8 @@ export const PRESS_PAGES = Object.freeze([
   // 2026: both publish RSS that scripts/news-monitor/_feeds.mjs already
   // reads daily as a primary source at no credit cost, so paying Firecrawl
   // to diff the same index was duplicate spend.
-  "https://www.qatarairways.com/press-releases/en-ww",
+  // The lower-case path returned a stable 404 in the 25 Dec press check.
+  "https://www.qatarairways.com/press-releases/en-WW/",
   "https://news.marriott.com/",
   "https://press.accor.com/",
   "https://www.emiratesnbd.com/en/media-center",

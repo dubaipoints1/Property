@@ -506,13 +506,14 @@ test("salary/news/offers get explicit digest outputs and never auto-scrape", asy
 test("press coverage compares real targets; manual links never clear a skip or trigger collection", async () => {
   assert.equal(new Set(PRESS_PAGES).size, 8);
   const old = PRESS_PAGES.map(url => url
+    .replace("/press-releases/en-WW/", "/press-releases/en-ww")
     .replace("/group/in-the-media", "/group/news")
     .replace("/en/media-center", "/en/media-centre"));
   const monitor = "press-rooms";
   const drift = await poll({ monitor, targets: old, checks: [GOOD] });
   assert.equal(drift.code, 1);
   const warning = drift.health.errors.find(e => e.kind === "unwatched");
-  assert.match(warning.note, /^2 expected URL/);
+  assert.match(warning.note, /^3 expected URL/);
   for (const url of PRESS_PAGES.filter(url => !old.includes(url))) {
     assert.ok(warning.note.includes(url));
   }

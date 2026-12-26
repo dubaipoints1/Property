@@ -18,6 +18,7 @@ import path from "node:path";
 import {
   AUTO_SCRAPE,
   NEWS,
+  PRESS_PAGES,
   SALARY_TRANSFER,
   OFFERS_REGISTRY,
   SALARY_TRANSFER_REGISTRY,
@@ -172,6 +173,12 @@ const PRESS = [
 test("an identical URL list is unchanged, whatever its order", () => {
   assert.equal(sameUrlSet(PRESS, [...PRESS].reverse()), true);
   assert.equal(sameUrlSet(PRESS, [...PRESS, PRESS[0]]), true);
+});
+
+test("the Qatar press target preserves the newsroom locale and is distinct from the 404 page", () => {
+  const targets = PRESS_PAGES.filter(url => new URL(url).hostname === "www.qatarairways.com");
+  assert.deepEqual(targets, ["https://www.qatarairways.com/press-releases/en-WW/"]);
+  assert.equal(sameUrlSet(targets, ["https://www.qatarairways.com/press-releases/en-ww"]), false);
 });
 
 test("adding, removing or swapping a URL is a change", () => {
