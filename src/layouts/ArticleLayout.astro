@@ -176,7 +176,22 @@ const schema = {
 ---
 
 <BaseLayout title={title} description={description} fullWidth schema={schema} systemTypography={systemTypography} excludeFromSearch={Astro.props.archived}>
-  {Astro.props.archived && <meta slot="head" name="robots" content="noindex,follow" />}
+  <Fragment slot="head">
+    {Astro.props.archived && <meta name="robots" content="noindex,follow" />}
+    {/* On a cold phone the Hilton headline loses a line after the fonts
+        arrive. Use the site's local stacks inside this article only. */}
+    {currentPath === "/news/hilton-honors-more-points-to-play-uae-hotels-31-december/" && (
+      <style is:inline>
+        @media (max-width: 719.98px) {
+          .dp-reading-shell {
+            --font-display: Georgia, "Times New Roman", serif;
+            --font-ui: system-ui, -apple-system, sans-serif;
+            font-family: var(--font-ui);
+          }
+        }
+      </style>
+    )}
+  </Fragment>
   <article class="dp-reading-shell">
     <header class="dp-pagehead dp-reading-head">
       <div class="dp-reading-column">
