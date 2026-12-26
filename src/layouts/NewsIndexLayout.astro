@@ -6,6 +6,8 @@ import { collectionPageGraph, siteUrlFrom } from "~/lib/schema";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import HomeEditionPhoto from "~/components/HomeEditionPhoto.astro";
 import NewsStoryRow from "~/components/NewsStoryRow.astro";
+import { getStockEntry } from "~/lib/stockManifest";
+import { stockAvifSrcset } from "~/lib/stockDerivatives";
 import { listingPhoto } from "~/lib/editionPhotos";
 import { getCollection } from "astro:content";
 import {
@@ -41,6 +43,11 @@ const fmt = (d: Date) =>
 // Choose the lead before looking for its own photograph. No guide stand-in.
 const { featured, latest, more, earlier, archive } = edition;
 const photo = featured && listingPhoto(featured.id);
+// Match HomeEditionPicture's narrow-phone source exactly, including its 800w cap.
+const leadSizes = "(max-width: 819px) 92vw, (max-width: 1435px) 52vw, 740px";
+const leadStock = photo && import.meta.env.PROD ? getStockEntry(photo.slug) : undefined;
+const phoneLead = leadStock && stockAvifSrcset(leadStock, "feature")
+  ?.split(", ").filter(candidate => / (?:400|800)w$/.test(candidate)).join(", ");
 const backLabel = edition.current.length ? "Back to current edition ↑" : "Back to top ↑";
 const olderCount = earlier.length + archive.length;
 const oldest = archive.at(-1) ?? earlier.at(-1);
@@ -73,13 +80,11 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
 ---
 
 <BaseLayout title={title} description={description} fullWidth schema={schema}>
-  <link
-    slot="head"
-    rel="alternate"
-    type="application/rss+xml"
-    title={feedLabel}
-    href={feedHref}
-  />
+  <Fragment slot="head">
+    {phoneLead && <link rel="preload" as="image" type="image/avif" media="(max-width: 480px)"
+      imagesrcset={phoneLead} imagesizes={leadSizes} fetchpriority="high" />}
+    <link rel="alternate" type="application/rss+xml" title={feedLabel} href={feedHref} />
+  </Fragment>
   <div class="dp-desk">
     <header id="news-edition-top">
       <div class="dp-desk-heading">
@@ -111,7 +116,7 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
           {featured && (
             <article class="dp-desk-lead" data-news-feature={photo ? "photo" : "text"} data-edition-stop={placementStop(featured, true)}>
               {photo && <HomeEditionPhoto slug={photo.slug} caption={photo.caption} priority
-                sizes="(max-width: 819px) 92vw, (max-width: 1435px) 52vw, 740px" />}
+                sizes={leadSizes} />}
               <div class="dp-desk-lead-copy">
                 <div class="dp-desk-meta">
                   <span>{featured.data.beat ? newsDeskLabel(featured.data.beat) : formatCategory(featured.data.category)}</span>

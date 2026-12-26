@@ -39,6 +39,14 @@ export interface Correction {
 
 export const corrections: readonly Correction[] = [
   {
+    date: new Date("2026-12-26"),
+    title: "Emirates Skywards Mile-a-Minute flight eligibility",
+    cardsAffected: [],
+    pagesAffected: ["/news/emirates-skywards-mile-a-minute-dubai-book-by-5-november/"],
+    original: 'our <a href="/news/emirates-skywards-mile-a-minute-dubai-book-by-5-november/">Mile-a-Minute report</a> said the promotion excluded all codeshare flights.',
+    corrected: "eligible return fares included EK or FZ flights operated by either Emirates or flydubai. The exclusion applied to other codeshares and interline journeys. The promotion has ended.",
+  },
+  {
     date: new Date("2026-12-13"),
     title: "Aeroplan inactivity date",
     cardsAffected: [],
