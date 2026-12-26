@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-26T02:55:40.114Z",
+  "checkedAt": "2026-12-26T09:46:09.035Z",
   "status": "degraded",
-  "usableFeeds": 6,
+  "usableFeeds": 5,
   "configuredFeeds": 6,
-  "newLeads": 0,
+  "newLeads": 2,
   "baselines": 0,
   "inspectedWindowPerFeed": null,
   "results": [
@@ -40,7 +40,7 @@
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 107168
+      "bytes": 108432
     },
     {
       "sourceId": "what-s-on-uae",
@@ -52,31 +52,31 @@
       "inspected": 12,
       "usable": 12,
       "relevant": 11,
-      "newSightings": 0,
-      "alreadySeen": 11,
+      "newSightings": 2,
+      "alreadySeen": 9,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 18178
+      "bytes": 18235
     },
     {
       "sourceId": "time-out-dubai",
-      "source": "Time Out Dubai via Google News",
-      "feedUrl": "https://news.google.com/rss/search?q=site%3Atimeoutdubai.com&hl=en-AE&gl=AE&ceid=AE:en",
+      "source": "Time Out Dubai",
+      "feedUrl": "https://www.timeoutdubai.com/feed",
       "tier": "aggregator",
-      "status": "degraded",
-      "parsed": 100,
-      "inspected": 100,
-      "usable": 8,
-      "relevant": 8,
+      "status": "failed",
+      "parsed": 0,
+      "inspected": 0,
+      "usable": 0,
+      "relevant": 0,
       "newSightings": 0,
-      "alreadySeen": 8,
+      "alreadySeen": 0,
       "passedOver": 0,
-      "rejected": 92,
+      "rejected": 0,
       "undated": 0,
-      "bytes": 106530,
-      "directFailure": "HTTP 403",
-      "reason": "HTTP 403 direct; Google News only, incomplete coverage. Check for duplicates."
+      "bytes": 0,
+      "directFailure": "HTTP 405",
+      "reason": "HTTP 429"
     },
     {
       "sourceId": "fintech-news-middle-east",
@@ -110,11 +110,11 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 22363
+      "bytes": 21269
     }
   ],
   "scope": "fast",
-  "runId": "51886879100",
+  "runId": "51930128068",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
