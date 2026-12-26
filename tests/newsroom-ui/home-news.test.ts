@@ -158,7 +158,10 @@ test("archive source exposes original-date preview before native closed details 
 test("only secondary report photos wait for the viewport; no-script art and accessible text survive", () => {
   const row = readFileSync("src/components/NewsStoryRow.astro", "utf8");
   const desk = readFileSync("src/layouts/NewsIndexLayout.astro", "utf8");
-  assert.match(desk, /<HomeEditionPhoto[^>]+priority/);
+  assert.match(desk, /<HomeEditionPhoto[^>]+priority[^>]+sizes=\{leadSizes\}/);
+  assert.match(desk, /phoneLead && <link rel="preload" as="image" type="image\/avif" media="\(max-width: 480px\)"\s+imagesrcset=\{phoneLead\} imagesizes=\{leadSizes\}/);
+  const loader = readFileSync("public/scripts/news-supporting-photo.mjs", "utf8");
+  assert.match(loader, /rootMargin: desk \? "0px" : "96px 0px"/);
   assert.match(desk, /archive\.map\(\(post\) => <NewsStoryRow post=\{post\} now=\{now\} archive \/>/);
   const picture = row.match(/<template data-dp-news-photo-template>([^\n]+)<\/template>/)?.[1];
   assert.ok(picture?.includes("priority={false}"));
