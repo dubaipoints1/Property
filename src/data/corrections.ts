@@ -40,6 +40,14 @@ export interface Correction {
 export const corrections: readonly Correction[] = [
   {
     date: new Date("2026-12-26"),
+    title: "Emirates Islamic salary cashback reversal period",
+    cardsAffected: [],
+    pagesAffected: ["/news/emirates-islamic-banded-salary-cashback-30-september/"],
+    original: 'our <a href="/news/emirates-islamic-banded-salary-cashback-30-september/">September salary cashback report</a> said three consecutive months without a salary credit could trigger reversal.',
+    corrected: "the bank could reverse the salary cashback if more than three consecutive calendar months passed without an eligible salary credit during the year following the cashback month.",
+  },
+  {
+    date: new Date("2026-12-26"),
     title: "Emirates Skywards Mile-a-Minute flight eligibility",
     cardsAffected: [],
     pagesAffected: ["/news/emirates-skywards-mile-a-minute-dubai-book-by-5-november/"],
