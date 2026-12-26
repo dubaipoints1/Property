@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isSkopjeNewsBody, planNewsSupportingPhoto, SKOPJE_ARTICLE, skopjeItalicFace, transformSkopjeNewsStyles } from "../../scripts/build/news-archive-mobile-delivery.mjs";
+import { isAllNewsIndex, isSkopjeNewsBody, planNewsSupportingPhoto, SKOPJE_ARTICLE, skopjeItalicFace, transformSkopjeNewsStyles } from "../../scripts/build/news-archive-mobile-delivery.mjs";
 import { transformNewsArchiveStyles } from "../../scripts/build/home-style-delivery.mjs";
 import skopjeProof from "../../scripts/build/news-skopje-italic-proof.json" with { type: "json" };
 import scope from "../../scripts/build/news-archive-mobile-routes.json" with { type: "json" };
@@ -61,4 +61,14 @@ test("Skopje only: reuse the verified same-source italic without changing eager 
   assert.equal(transformSkopjeNewsStyles(result.html,()=>{throw Error("CSS reopened")},face).html,result.html);
   assert.throws(()=>transformSkopjeNewsStyles(old,()=>css,face),/original italic fallback drift/);
   assert.throws(()=>transformSkopjeNewsStyles(doc(body),()=>source,face),/canonical mismatch/);
+});
+
+test("News index CSS is limited to the all-news desk, including a quiet edition", () => {
+  const markup = '<div class="dp-desk"><header><h1>Points, cards and travel news</h1><nav class="dp-desk-tabs"><a href="/news/" aria-current="page">All news</a></nav></header></div>';
+  assert.equal(isAllNewsIndex(markup), true);
+  assert.equal(isAllNewsIndex(markup.replace('/news/', '/news/banking/')), false);
+  assert.equal(isAllNewsIndex(markup.replace('dp-desk-tabs', 'other')), false);
+  assert.equal(isAllNewsIndex(markup.replace('Points, cards and travel news', 'Bank news')), false);
+  assert.equal(isAllNewsIndex(markup + markup), false);
+  assert.equal(isAllNewsIndex('<template>' + markup + '</template>'), false);
 });

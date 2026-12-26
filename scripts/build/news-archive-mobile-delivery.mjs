@@ -51,7 +51,18 @@ function hasSkopjeCorpus(article) {
   return exactLead && decks.length===1 && decks[0]===skopjeProof.deck &&
     JSON.stringify(emphasis)===JSON.stringify(skopjeProof.emphasis);
 }
+// Only the all-news index missed its public phone target. Give it the same
+// exact, ordered head CSS delivery, not the article photo or font exceptions.
+export function isAllNewsIndex(body) {
+  const dom = [...nodes(parseFragment(body))];
+  const desks = dom.filter(n=>n.tagName==="div" && cls(n,"dp-desk"));
+  const headings = dom.filter(n=>n.tagName==="h1");
+  const tabs = dom.filter(n=>n.tagName==="a" && cls(n.parentNode,"dp-desk-tabs") && attr(n,"aria-current")==="page");
+  return desks.length===1 && headings.length===1 && clean(text(headings[0]))==="Points, cards and travel news"
+    && tabs.length===1 && attr(tabs[0],"href")==="/news/" && desks[0]===tabs[0].parentNode.parentNode?.parentNode;
+}
 const expectedBody = (body,route) => {
+  if (route==="/news/") return isAllNewsIndex(body);
   const articles=[...nodes(parseFragment(body))].filter(n=>n.tagName==="article"&&cls(n,"dp-reading-shell"));
   return articles.length===1 && (route!==SKOPJE_ARTICLE || hasSkopjeCorpus(articles[0]));
 };
@@ -99,6 +110,7 @@ export function transformSkopjeNewsStyles(html,readCss,face) {
 export async function deliverNewsStyles(dist) {
   const routes=Object.keys(scope);
   routes.forEach(getEntry);
+  routes.push("/news/");
   const face=await skopjeItalicFace(), build=await realpath(dist);
   // The Poland build step already emitted the content-addressed same-source
   // asset. Confirm both compiled resources rather than creating a second copy.
