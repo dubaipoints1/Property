@@ -54,6 +54,7 @@ export const guideTopics = [
     guideIds: [
       "salary-transfer-mechanics-2026",
       "emirates-nbd-close-dormant-salary-account",
+      "hsbc-uae-direct-debit-change-biller",
       "choosing-first-uae-bank",
       "expat-starter-avoid-mistakes",
       "expat-starter-banking-basics",

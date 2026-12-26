@@ -44,6 +44,7 @@ const ALLOWED_MISSING: Record<string, string> = {
   "guide-emirates-nbd-balance-transfer-early-settlement": "Text-led. No simulated card statement or transfer quote.",
   "guide-hilton-honors-family-rooms-one-bill": "Text-led. A programme rule, not a featured hotel.",
   "guide-qatar-british-airways-avios-refund-account": "Text-led. No simulated linked account or refund receipt.",
+  "guide-hsbc-uae-direct-debit-change-biller": "Text-led. No simulated mandate or customer statement.",
   "news-cbd-wallet-bonus-super-saver-infinite": "Text-led. Two competing cards, not one issuer face.",
   "news-citi-premier-vox-solo-pairs-careem": "Text-led. No mock ticket or checkout.",
   "news-turkish-miles-expiry-ticket-uae": "Text-led. No simulated miles balance.",

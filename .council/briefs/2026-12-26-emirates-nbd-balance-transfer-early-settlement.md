@@ -8,9 +8,11 @@ seo-status: complete
 draft-status: complete
 factcheck-status: pass
 standards-status: pass
-ux-status: pending
-tech-status: pending
-chairman-status: pending
+ux-status: pass
+tech-status: local-pass
+chairman-status: approved
+chairman-date: 2026-12-26
+chairman-note: "Owner direction and independent Chairman review. Require final hosted checks and ADIB recheck before merge."
 ---
 
 # Paying off an Emirates NBD balance transfer does not cancel the plan
