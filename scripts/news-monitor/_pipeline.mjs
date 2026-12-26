@@ -1,6 +1,7 @@
 // Deterministic intake only: no article fetch, LLM, typed financial data or
 // publication. Public feed metadata is untrusted data, never instructions.
 import { isIP } from "node:net";
+import { setTimeout as delay } from "node:timers/promises";
 import { scanMetadata, relevanceFor, suggestedDesk } from "./_feeds.mjs";
 
 export const LIMITS = Object.freeze({ bytes: 4 * 1024 * 1024, timeoutMs: 20_000, redirects: 3, seen: 300, url: 4096, title: 500 });
@@ -67,7 +68,12 @@ export async function fetchFeed(feed, fetchImpl = fetch, limits = LIMITS) {
       url = next;
       continue;
     }
-    if (!response.ok) { await response.body?.cancel(); throw new Error(`HTTP ${response.status}`); }
+    if (!response.ok) {
+      await response.body?.cancel();
+      const error = new Error(`HTTP ${response.status}`);
+      if (response.status === 429) error.retryAfter = response.headers.get("retry-after");
+      throw error;
+    }
     if (response.status !== 200) { await response.body?.cancel(); throw new Error(`incomplete/unexpected HTTP ${response.status}`); }
     const announced = Number(response.headers.get("content-length"));
     if (announced > limits.bytes) { await response.body?.cancel(); throw new Error("feed exceeds response-byte limit"); }
@@ -95,7 +101,24 @@ const backups = new Map([
   ["https://www.timeoutdubai.com/feed", "https://news.google.com/rss/search?q=site%3Atimeoutdubai.com&hl=en-AE&gl=AE&ceid=AE:en"],
 ]);
 
-export async function discover({ feeds, state, now, fetchImpl = fetch, limits = LIMITS }) {
+// Only the two existing publisher-restricted secondary feeds get one
+// bounded retry. Never retry a publisher block or switch identity/host.
+async function readBackup(url, fetchImpl, limits, result, wait) {
+  try { return await fetchFeed({ url }, fetchImpl, limits); }
+  catch (error) {
+    if (error.message !== "HTTP 429") throw error;
+    const hint = error.retryAfter;
+    const ms = hint === null ? 10_000 : /^\d+$/.test(hint) ? Number(hint) * 1000 :
+      /^[A-Z][a-z]{2}, \d{2} [A-Z][a-z]{2} \d{4} \d{2}:\d{2}:\d{2} GMT$/.test(hint) ? Date.parse(hint) - Date.now() : NaN;
+    // A longer or invalid instruction is a gap, not permission to retry early.
+    if (!Number.isFinite(ms) || ms > 20_000) throw error;
+    result.backupRetryMs = Math.max(5_000, ms);
+    await wait(result.backupRetryMs);
+    return fetchFeed({ url }, fetchImpl, limits);
+  }
+}
+
+export async function discover({ feeds, state, now, fetchImpl = fetch, limits = LIMITS, wait = delay }) {
   if (!state || typeof state.seen !== "object" || state.seen === null || Array.isArray(state.seen) ||
     Object.values(state.seen).some((keys) => !Array.isArray(keys) || keys.some((key) => typeof key !== "string"))) throw new Error("Invalid existing news state; refusing to reset deduplication history");
   const sightings = new Map();
@@ -111,17 +134,21 @@ export async function discover({ feeds, state, now, fetchImpl = fetch, limits = 
         const read = reads[index];
         const fallback = read.status === "rejected" && /^HTTP (403|405)$/.test(read.reason?.message) && backups.get(feed.url);
         if (read.status === "rejected" && !fallback) throw read.reason;
-        if (fallback) result.directFailure = read.reason.message;
-        const { xml, bytes } = fallback ? await fetchFeed({ url: fallback }, fetchImpl, limits) : read.value;
         const key = fallback ? feed.id + ":google-news" : feed.id;
         if (fallback) {
+          result.directFailure = read.reason.message;
           result.feedUrl = fallback;
           result.source += " via Google News";
         }
+        const { xml, bytes } = fallback ? await readBackup(fallback, fetchImpl, limits, result, wait) : read.value;
         result.bytes = bytes;
         const scanned = scanMetadata(xml, { maxBytes: limits.bytes });
         const shape = scanned.status;
-        if (shape !== "items") { result.status = shape; result.reason = shape === "empty" ? "Feed envelope has no items; coverage unconfirmed, not a no-new result." : "Body is not a supported complete RSS/Atom feed."; results.push(result); continue; }
+        if (shape !== "items") {
+          result.status = shape;
+          result.reason = shape === "empty" ? "Feed envelope has no items; coverage unconfirmed, not a no-new result." : "Body is not a supported complete RSS/Atom feed.";
+          continue;
+        }
         const parsed = scanned.items;
         result.parsed = scanned.count;
         const seen = new Set((state.seen[key] ?? []).map(canonicalUrl).filter(Boolean));
@@ -183,8 +210,13 @@ export async function discover({ feeds, state, now, fetchImpl = fetch, limits = 
         // Never persist raw exception text, which can include an untrusted URL.
         result.reason = /^(HTTP \d+|incomplete\/unexpected HTTP \d+|feed exceeds response-byte limit|empty response body|unexpected feed redirect; verify destination before accepting it|feed redirect limit exceeded|invalid configured HTTPS feed URL)$/.test(error.message)
           ? error.message : error.name === "TimeoutError" || error.name === "AbortError" ? "Feed request timed out." : "Feed transport/read failed; check source availability from the runner.";
+      } finally {
+        if (result.directFailure && !result.usable) {
+          result.reason = result.directFailure + " direct; Google News: " + result.reason +
+            (result.backupRetryMs ? " (one retry)." : "");
+        }
+        results.push(result);
       }
-      results.push(result);
     }
   }
   const items = [...sightings.values()].filter((lead) => lead.newThisRun).map(({ newThisRun, ...lead }) => lead);

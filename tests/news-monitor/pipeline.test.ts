@@ -41,6 +41,63 @@ test("blocked publishers use isolated, dated and publisher-matched discovery wit
   }
 });
 
+test("a rate-limited secondary feed backs off once, keeps provenance, and cannot reset a prior window", async () => {
+  const url = "https://www.timeoutdubai.com/feed";
+  const feed = { ...aggregator, url };
+  const backup = "https://news.google.com/rss/search?q=site%3Atimeoutdubai.com&hl=en-AE&gl=AE&ceid=AE:en";
+  const old = "https://news.google.com/rss/articles/old";
+  const state = { seen: { blog: ["https://www.timeoutdubai.com/old"], "blog:google-news": [old] } };
+  const valid = rss(item("Dubai tourism", old).replace("</item>", '<source url="https://www.timeoutdubai.com">Publisher</source></item>'));
+  async function run(retryAfter: string | null, recovered = false, direct = 405) {
+    const calls: string[] = [], pause: number[] = [];
+    const result = await discover({ feeds: [feed], state, now, wait: async (ms: number) => { pause.push(ms); },
+      fetchImpl: async (input: string) => {
+        calls.push(input);
+        if (input === url) return new Response(null, { status: direct });
+        if (recovered && calls.length === 3) return new Response(valid);
+        return new Response(null, { status: 429, headers: retryAfter === null ? {} : { "Retry-After": retryAfter } });
+      } });
+    return { ...result, row: result.health.results[0], calls, pause };
+  }
+  const success = await run("12", true);
+  assert.deepEqual(success.calls, [url, backup, backup]);
+  assert.deepEqual(success.pause, [12000]);
+  assert.equal(success.row.status, "degraded");
+  assert.equal(success.row.directFailure, "HTTP 405");
+  assert.equal(success.row.alreadySeen, 1);
+  assert.equal(success.triage.items.length, 0);
+  const failure = await run(null);
+  assert.deepEqual(failure.pause, [10000]);
+  assert.deepEqual(failure.calls, [url, backup, backup]);
+  assert.equal(failure.row.feedUrl, backup);
+  assert.equal(failure.exitCode, 1);
+  assert.match(renderDigest(failure), /HTTP 405 direct; Google News: HTTP 429/);
+  for (const hint of ["120", "Sun, 01 Jan 2090 00:00:00 GMT", "nonsense", "-3"]) {
+    const deferred = await run(hint);
+    assert.deepEqual(deferred.calls, [url, backup]);
+    assert.deepEqual(deferred.pause, []);
+  }
+  assert.deepEqual((await run(null, false, 429)).calls, [url]);
+  assert.deepEqual(state.seen, { blog: ["https://www.timeoutdubai.com/old"], "blog:google-news": [old] });
+});
+
+test("an empty or malformed fallback after a retry keeps the direct failure and final diagnosis in the digest", async () => {
+  const feed = { ...aggregator, url: "https://www.alkhaleej.ae/rssFeed/158/7" };
+  for (const [body, status, reason] of [[rss(""), "empty", "Feed envelope has no items"], ["<rss>", "invalid", "Body is not a supported complete RSS/Atom feed"]]) {
+    const replies = [new Response(null, {status: 403}), new Response(null, {status: 429}), new Response(body)];
+    let calls = 0;
+    const outcome = await discover({ feeds: [feed], state: { seen: {} }, now, wait: async () => {},
+      fetchImpl: async () => replies[calls++] });
+    assert.equal(calls, 3);
+    assert.equal(outcome.health.results.length, 1);
+    assert.equal(outcome.health.results[0].status, status);
+    assert.equal(outcome.exitCode, 1);
+    const digest = renderDigest(outcome);
+    assert.ok(digest.includes("HTTP 403 direct; Google News: " + reason));
+    assert.ok(digest.includes("(one retry)"));
+  }
+});
+
 test("canonical dedup removes only explicit tracking keys and preserves identity parameters/fragments", () => {
   assert.equal(canonicalUrl("https://news.hotel.com/promo?id=2&ref=partner&lang=en&utm_source=rss&fbclid=x#terms"), "https://news.hotel.com/promo?id=2&ref=partner&lang=en#terms");
   assert.notEqual(canonicalUrl("https://news.hotel.com/promo?id=1"), canonicalUrl("https://news.hotel.com/promo?id=2"));

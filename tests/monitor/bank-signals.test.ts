@@ -49,6 +49,8 @@ test('free signals distinguish baselines, changes and gaps; unavailable never ad
   assert.doesNotMatch(renderSignals(second), /example.org|<script>|350%/);
   const repeat = await scanBanks(second, errors);
   assert.ok(repeat.rows.every(r => !r.alert));
+  assert.equal(renderSignals(repeat).match(/\(ongoing\)/g)?.length, 4);
+  assert.ok(renderSignals(repeat).includes('http-403 (ongoing): <' + products[0] + '>'));
   const next = await scanBanks(repeat, fixture());
   assert.equal(byUrl(next,products[0]).state, 'same');
   assert.equal(byUrl(next,products[0]).comparedWith, byUrl(first,products[0]).lastRead);
@@ -72,6 +74,32 @@ test('bank signals have no provider secret, dispatch or live writes in preview; 
   assert.doesNotMatch(job, /data\/monitor/);
   assert.match(job, /git fetch origin refs\/heads\/automation-state[\s\S]*git ls-tree FETCH_HEAD[\s\S]*git restore --source=FETCH_HEAD/);
   assert.match(job, /post-digest\.sh[\s\S]*!inputs.dry_run\s+run: bash scripts\/ci\/automation-state.sh save [^\n]+ data\/bank-signals\/latest.json/);
+});
+
+test('FAB product observation widens the deadline only for those pages, never retries a timeout', async t => {
+  const seen = new Map();
+  const original = AbortSignal.timeout;
+  const deadlines = new WeakMap();
+  t.mock.method(AbortSignal, 'timeout', (ms: number) => {
+    const signal = original(ms);
+    deadlines.set(signal, ms);
+    return signal;
+  });
+  const fetchPage = fixture();
+  const results = await scanBanks(undefined, async (url, init) => {
+    const list = seen.get(url) ?? [];
+    seen.set(url, [...list, deadlines.get(init.signal)]);
+    if (url.includes('/cashback-credit-card') && url.startsWith('https://www.bankfab.com/')) {
+      throw new DOMException('timeout', 'TimeoutError');
+    }
+    return fetchPage(url, init);
+  });
+  const cards = products.filter(url => url.startsWith('https://www.bankfab.com/en-ae/personal/credit-cards/'));
+  assert.equal(cards.length, 4);
+  for (const url of cards) assert.deepEqual(seen.get(url), [20000]);
+  assert.deepEqual(seen.get(fab), [30000]);
+  assert.deepEqual(seen.get(products.find(url => url.includes('www.adcb.com/'))), [8000]);
+  assert.equal(results.rows.filter(r => r.reason === 'timeout').length, 1);
 });
 
 test('a slow press index never resets the last good observation or causes retries', async () => {
