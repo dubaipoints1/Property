@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-25T21:55:31.369Z",
+  "checkedAt": "2026-12-26T02:55:40.114Z",
   "status": "degraded",
   "usableFeeds": 6,
   "configuredFeeds": 6,
@@ -74,9 +74,9 @@
       "passedOver": 0,
       "rejected": 92,
       "undated": 0,
-      "bytes": 106578,
-      "directFailure": "HTTP 405",
-      "reason": "HTTP 405 direct; Google News only, incomplete coverage. Check for duplicates."
+      "bytes": 106530,
+      "directFailure": "HTTP 403",
+      "reason": "HTTP 403 direct; Google News only, incomplete coverage. Check for duplicates."
     },
     {
       "sourceId": "fintech-news-middle-east",
@@ -107,14 +107,14 @@
       "relevant": 0,
       "newSightings": 0,
       "alreadySeen": 0,
-      "passedOver": 2,
+      "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 23001
+      "bytes": 22363
     }
   ],
   "scope": "fast",
-  "runId": "51853685779",
+  "runId": "51886879100",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
