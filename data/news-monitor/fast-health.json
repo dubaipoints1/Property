@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-26T09:46:09.035Z",
+  "checkedAt": "2026-12-26T16:49:52.045Z",
   "status": "degraded",
-  "usableFeeds": 5,
+  "usableFeeds": 6,
   "configuredFeeds": 6,
-  "newLeads": 2,
+  "newLeads": 1,
   "baselines": 0,
   "inspectedWindowPerFeed": null,
   "results": [
@@ -40,7 +40,7 @@
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 108432
+      "bytes": 109278
     },
     {
       "sourceId": "what-s-on-uae",
@@ -52,31 +52,31 @@
       "inspected": 12,
       "usable": 12,
       "relevant": 11,
-      "newSightings": 2,
-      "alreadySeen": 9,
+      "newSightings": 0,
+      "alreadySeen": 11,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 18235
+      "bytes": 18652
     },
     {
       "sourceId": "time-out-dubai",
-      "source": "Time Out Dubai",
-      "feedUrl": "https://www.timeoutdubai.com/feed",
+      "source": "Time Out Dubai via Google News",
+      "feedUrl": "https://news.google.com/rss/search?q=site%3Atimeoutdubai.com&hl=en-AE&gl=AE&ceid=AE:en",
       "tier": "aggregator",
-      "status": "failed",
-      "parsed": 0,
-      "inspected": 0,
-      "usable": 0,
-      "relevant": 0,
+      "status": "degraded",
+      "parsed": 100,
+      "inspected": 100,
+      "usable": 7,
+      "relevant": 7,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 7,
       "passedOver": 0,
-      "rejected": 0,
+      "rejected": 93,
       "undated": 0,
-      "bytes": 0,
+      "bytes": 106415,
       "directFailure": "HTTP 405",
-      "reason": "HTTP 429"
+      "reason": "HTTP 405 direct; Google News only, incomplete coverage. Check for duplicates."
     },
     {
       "sourceId": "fintech-news-middle-east",
@@ -104,17 +104,17 @@
       "parsed": 10,
       "inspected": 10,
       "usable": 10,
-      "relevant": 0,
-      "newSightings": 0,
+      "relevant": 1,
+      "newSightings": 1,
       "alreadySeen": 0,
-      "passedOver": 0,
+      "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 21269
+      "bytes": 20458
     }
   ],
   "scope": "fast",
-  "runId": "51930128068",
+  "runId": "51977943600",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
