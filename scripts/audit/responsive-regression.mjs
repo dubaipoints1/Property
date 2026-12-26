@@ -455,11 +455,8 @@ try {
   assert.equal(await archiveStory.isVisible(), false);
   await newsArchive.locator("summary").press("Space");
   assert.ok(await archiveStory.isVisible());
-  await navigate(page, "/guides/paint-protection-film-dubai/");
-  const stageCredit = page.locator("main [data-reading-media] .dp-ai-label");
-  assert.equal(await stageCredit.count(), 1);
-  assert.ok(await stageCredit.isVisible());
-  assert.equal(await stageCredit.innerText(), "Image: Modcare");
+  await navigate(page, "/guides/expat-starter-car-costs/");
+  assert.ok(await page.locator("main h1").isVisible());
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 880 });
     await navigate(page, "/hotels/");

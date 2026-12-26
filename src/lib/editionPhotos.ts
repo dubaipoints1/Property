@@ -7,6 +7,36 @@ const emirates = {
   caption: "File photo: Emirates A380",
 };
 const files = new Map([
+  // An unbranded phone, not a plastic card: only wallet transactions qualify.
+  ["cbd-wallet-bonus-super-saver-infinite", {
+    slug: "card-wio-credit",
+    caption: "File photo: mobile wallet payment",
+  }],
+  ["citi-premier-vox-solo-pairs-careem", {
+    slug: "deal-mashreq-cinepolis-50pct-tickets",
+    caption: "File photo: cinema seating",
+  }],
+  ["hilton-ihg-rollover-nights-year-end", {
+    slug: "news-hilton-honors-more-points-to-play-uae-hotels-31-december",
+    caption: "File photo: Hilton hotel",
+  }],
+  ["turkish-miles-expiry-ticket-uae", {
+    slug: "news-rakbank-salary-cash-reward-closes-31-august",
+    caption: "File photo: hourglass",
+  }],
+  ["jumeirah-beach-hotel-bonus-upgrade", {
+    slug: "guide-best-uae-cards-hotel-points-2026",
+    caption: "File photo: room key, not the featured hotel",
+  }],
+  ["enbd-etihad-dining-miles", {
+    slug: "card-fab-etihad-guest-infinite",
+    caption: "File photo: Etihad Airways",
+  }],
+  ["emirates-casablanca-lounge-access", emirates],
+  ["etihad-a321lr-delhi-bengaluru-schedule", {
+    slug: "card-emirates-nbd-etihad-guest-inspire",
+    caption: "File photo: Etihad 787, not the A321LR",
+  }],
   ["etihad-december-promo-seats", {
     slug: "news-etihad-miles-rate-holds-2-94-fils-second-sale",
     caption: "File photo: Etihad 787",

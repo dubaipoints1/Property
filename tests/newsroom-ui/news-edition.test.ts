@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
 import { newsBriefs, newsPicks } from "../../src/data/newsEdition";
+import { inNewsDesks, retiredNews } from "../../src/data/retiredNews";
 import { frontEdition } from "../../src/lib/homeFront";
 import {
   canLead, currentReporting, newsListingNotice, orderNews, partitionNewsEdition,
@@ -24,11 +25,11 @@ test("the current desk card is an ordered set of real published paths", () => {
 
 test("the lead and supporting rows reflect editorial relevance, not filenames, photos or a desk alone", () => {
   const background = [
-    report("abu-dhabi-dune-exhibition"),
-    report("dxb-festive-market", 0, { beat: "airline" }),
+    report("test-exhibition"),
+    report("test-festive-market", 0, { beat: "airline" }),
     report("festival-city-brunch-refunds", 0, { beat: "hotel" }),
     report("marina-festive-market-pass", 1, { beat: "hotel" }),
-    report("topgolf-yas-island-opening-bay-membership-december-2026", 2),
+    report("test-venue", 2),
     report("yas-island-disney-concert-tickets-abu-dhabi-december-2026", 2),
     report("a-new-event", 0, { beat: "hotel", title: "Miles, points and cards" }),
   ];
@@ -122,4 +123,16 @@ test("a seasonal guide cannot displace a more recent illustrated guide", () => {
     id, data: { publishedAt: new Date(+today - 20 * day), updatedAt: new Date(+today - (10 - i) * day) },
   }));
   assert.equal(frontEdition([], guides, today, () => undefined, () => true).guideLead?.id, guides[1].id);
+});
+
+test("each retired one-off exists but cannot enter a desk or current recommendations", () => {
+  assert.equal(retiredNews.size, 46);
+  const review = new Date("2026-12-26T11:00:00+04:00");
+  const expired = [...retiredNews].map(id => {
+    assert.ok(existsSync(`src/content/news/${id}.mdx`), id);
+    return report(id, 0, {beat: "banking"});
+  });
+  assert.equal(partitionNewsEdition(expired, review).total, 0);
+  assert.deepEqual(currentReporting(expired,review), []);
+  assert.ok(inNewsDesks(report("citi-uae-premier-rewards-airport-dining-january-2027")));
 });

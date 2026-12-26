@@ -103,10 +103,10 @@ test("one static Photo Edition news section keeps its anchor and all reading ind
   assert.equal(find(root, node => node.name === "HomePhotoEdition").length, 1);
   const grid = find(latest[0], node => node.name === "div" && node.attributes?.some(attribute => attribute.name === "class" && attribute.value === "dp-photo-newsgrid") === true);
   assert.equal(grid.length, 1);
-  assert.equal(find(grid[0], node => node.name === "HomeEditionPhoto" && has(node, "priority")).length, 1);
-  assert.equal(find(grid[0], node => node.name === "article").length, 2, "one lead plus one shared row template");
+  assert.equal(find(stripRoot, node => node.name === "HomeEditionPhoto" && has(node, "priority")).length, 1);
+  assert.equal(find(grid[0], node => node.name === "article").length, 1, "shared chronological story template below the guide carousel");
   assert.equal(find(grid[0], node => has(node, "data-editorial-track")).length, 0);
-  assert.doesNotMatch(strip, /overflow-x|scroll-snap-type|tabindex="0"/);
+  assert.doesNotMatch(strip.slice(strip.indexOf('id="latest"')), /overflow-x|scroll-snap-type|tabindex="0"/);
   assert.doesNotMatch(strip, /is-pending|client:|autoplay|setInterval|scrollIntoView|<video\b/);
   assert.doesNotMatch(strip.slice(0, strip.indexOf("</section>")), /<script\b/,
     "news remains visible without the below-the-fold image loader");
@@ -116,9 +116,10 @@ test("one static Photo Edition news section keeps its anchor and all reading ind
   const picture = readFileSync("src/components/HomeEditionPicture.astro", "utf8");
   assert.match(picture, /loading=\{priority \? "eager" : "lazy"\}/);
   assert.match(picture, /delivery="feature"/);
-  assert.match(strip, /frontEdition\(allNews, allGuides, now\)/);
+  assert.match(strip, /orderNews\(currentReporting\(allNews, now\)\)\.slice\(0, 3\)/);
   assert.match(strip, /stories\.map\(/);
-  assert.match(strip, /<h1><a href=\{lead.href\}>\{lead.title\}<\/a><\/h1>/);
+  assert.match(strip, /<h1 class="sr-only">DubaiPoints/);
+  assert.match(strip, /priority=\{i===0\}/);
   assert.doesNotMatch(strip, /dp-photo-mast/);
   assert.doesNotMatch(strip, /dp-photo-pair|emirates-nbd-u-by-emaar|localCover|flightPicked/);
   assert.equal(find(root, node => node.name === "HomeJourneyHero").length, 0);

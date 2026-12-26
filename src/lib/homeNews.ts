@@ -1,3 +1,4 @@
+import { inEdition } from "../data/retiredNews";
 import { newsBriefs, newsPicks } from "../data/newsEdition";
 import { newsRecheckFor } from "../data/newsRechecks";
 import { dealDeadlineMs } from "./dealWindow.mjs";
@@ -104,6 +105,7 @@ function rankedReports<T extends NewsItem>(ordered: readonly T[], at: Date) {
   if (!Number.isFinite(now)) throw new Error("Invalid edition date");
   const ranked: { post: T; rank: number; lead: boolean }[] = [];
   for (const post of ordered) {
+    if (!inEdition(post, at)) continue;
     const { publishedAt, staleAfter, category } = post.data;
     const age = now - publishedAt.getTime();
     if (age < 0 || !(now < placementStop(post))) continue;
@@ -128,7 +130,7 @@ export function editionGuide<T extends PublishedEntry & UpdatedEntry>(
 }
 
 export function partitionNewsEdition<T extends NewsItem>(entries: readonly T[], at: Date) {
-  const ordered = orderNews(entries).filter(post => post.data.publishedAt <= at);
+  const ordered = orderNews(entries).filter(post => inEdition(post, at) && post.data.publishedAt <= at);
   const current = rankedReports(ordered, at).slice(0, NEWS_EDITION_SIZE);
   const remaining = ordered.filter(post => !current.includes(post));
   const first = current[0];

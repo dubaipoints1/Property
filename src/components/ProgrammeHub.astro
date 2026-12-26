@@ -1,4 +1,5 @@
 ---
+import { inNewsDesks } from "~/data/retiredNews";
 import { getCollection } from "astro:content";
 import { selectProgrammeHub } from "~/lib/programmeHub";
 import NewsStoryRow from "~/components/NewsStoryRow.astro";
@@ -12,7 +13,7 @@ interface Props {
   hasCards: boolean;
 }
 const { programme, name, section, transferHref, hasCalculator, hasCards } = Astro.props;
-const [news, guides, deals] = await Promise.all([getCollection("news"), getCollection("guides"), getCollection("deals")]);
+const [news, guides, deals] = await Promise.all([getCollection("news", inNewsDesks), getCollection("guides"), getCollection("deals")]);
 const coverage = selectProgrammeHub(programme, { news, guides, deals });
 const fmt = (date: Date) => date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const desk = section === "hotels" ? "hotels" : "airlines";

@@ -28,7 +28,7 @@ export async function textGuideItalicFace() {
   const binary = await readFile(new URL(file,dir));
   const licence = await readFile(new URL("newsreader-OFL.txt",dir));
   const range = proof.invariants?.unicodeRange;
-  if (routes.length !== 29 || new Set(routes).size !== 29 || routes.some(r =>
+  if (routes.length !== 28 || new Set(routes).size !== 28 || routes.some(r =>
       !/^\/guides\/[a-z0-9-]+\/$/.test(r) || GUIDE_COMPARISON_ART_ROUTES.includes(r) || r.includes("first-credit-card"))
       || proof.version !== 1 || proof.family !== "Newsreader Variable" || proof.style !== "italic"
       || proof.file !== file || proof.sourceSha256 !== sourceSha || proof.licence?.spdx !== "OFL-1.1"

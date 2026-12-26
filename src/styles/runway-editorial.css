@@ -1,16 +1,15 @@
-/* Runway Editorial — shared interior surfaces. The homepage never links
-   this asset. Keep existing typography and semantic status colours. */
+/* Voyage × Studio: shared palette, preserving separate status colours. */
 html[data-design="runway"] {
-  --bg: #f2f6f6;
+  --bg: #f6f9f8;
   --paper: #ffffff;
-  --shade-1: #e5eeed;
+  --shade-1: #e1f6ef;
   --shade-2: #d8e6e5;
   --ink: #11242d;
   --ink-soft: #3d535c;
   --muted: #4d6069;
   --line: #b6c8ca;
   --line-soft: #d8e4e5;
-  --green: #145a57;
+  --green: #0f6057;
   --green-band: #183b44;
   --navy: #193c48;
   --navy-deep: #0e2530;
@@ -18,7 +17,7 @@ html[data-design="runway"] {
   --navy-lift-soft: #e0efeb;
   --link: #125e5a;
   --link-deep: #0b4a46;
-  --link-soft: #e5f2ef;
+  --link-soft: #dbf5ed;
   --gold-soft: #fbf1db;
   --gold-ink: #755018;
   --brand: var(--link);
@@ -102,3 +101,21 @@ html[data-design="runway"] .dpst-row:hover td.col-bank { background: var(--shade
 html[data-design="runway"] .dpst-row.is-open td.col-bank { background: var(--paper); }
 html[data-design="runway"] .dpst-badge:is(.cash, .cashback, .points) { background: var(--link-soft); color: var(--link-deep); }
 html[data-design="runway"] .dpst-badge.voucher { background: var(--gold-soft); color: var(--gold-ink); }
+
+/* A: newspaper-style reading surfaces. B: a compact UI face for decisions. */
+html[data-design="runway"] #main-content :is(.dp-reading-head, .dp-trust-head, .dp-prog-head) {
+  background:var(--paper);
+  border-block-end:1px solid var(--line-soft);
+}
+html[data-design="runway"] #main-content :is(.dp-reading-head,.dp-prog-head,.dp-trust-head) h1 {
+  font-family:var(--font-display); font-weight:530; letter-spacing:-.04em; text-wrap:balance;
+}
+html[data-design="runway"] #main-content :is(.dp-card-review-head,.is-bank.dp-utility-head,.dp-compare-picker-head,.dp-pagehead:not(.is-narrow,.dp-reading-head,.dp-prog-head,.dp-trust-head)):not([data-studio-tool]) h1 {
+  font-family:var(--font-ui); font-weight:670; letter-spacing:-.045em; line-height:1.09;
+}
+html[data-design="runway"] #main-content :is(.dp-card-review-head,.is-bank.dp-utility-head,.dp-compare-picker-head) { background:var(--link-soft); }
+html[data-design="runway"] #main-content :is(.dp-reading-shell, .dp-cr-body, .dp-prog-body, .dp-bank-prose) .dp-prose h2 { letter-spacing:-.025em; text-wrap:pretty; }
+html[data-design="runway"] #main-content :is(.dp-reading-toc,.dp-article-sources,.dp-card-summary-facts,.dp-dir-tile,.dp-prog-figure img,.dp-reading-media img) { border-radius:14px; }
+html[data-design="runway"] #main-content :is(.dp-reading-head,.dp-prog-head,.dp-card-review-head,.dp-trust-head) .crumb { color:var(--green); font:650 .72rem/1.45 var(--font-ui); letter-spacing:.1em; }
+
+html[data-design="runway"] #main-content :is(.dp-cover,.dp-desk-lead) figcaption .dp-image-credit a { color:#fff; text-decoration-color:currentColor; }

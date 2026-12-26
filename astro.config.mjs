@@ -1,3 +1,4 @@
+import { retiredNews } from "./src/data/retiredNews.ts";
 import { defineConfig } from "astro/config";
 import mdx from "@astrojs/mdx";
 import preact from "@astrojs/preact";
@@ -42,6 +43,7 @@ export default defineConfig({
     // by Search Console (design spike, style guide, dev pages, 404).
     sitemap({
       filter: (page) =>
+        !retiredNews.has(/^\/news\/([^/]+)\/?$/.exec(new URL(page).pathname)?.[1]) &&
         !page.includes("/design-spike") &&
         !page.includes("/style-guide") &&
         !page.includes("/dev/") &&

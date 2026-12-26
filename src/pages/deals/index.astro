@@ -1,4 +1,5 @@
 ---
+import "~/styles/card-studio-tools.css";
 // Deals index — Phase F.11 (May 2026 mockup-fidelity rebuild).
 // Same composition as /guides/ (F.3), /news/ (F.4), /airlines/ (F.5):
 // page header with tabs + search, 2-col grid (main feed +
@@ -114,15 +115,15 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
   fullWidth
   schema={schema}
 >
-  <header class="intel-pagehead runway-deals-head">
+  <header class="intel-pagehead runway-deals-head" data-studio-tool>
     <div class="intel-pagehead-inner">
-      <div class="crumb">DubaiPoints / Deals</div>
-      <h1>Current deals.</h1>
-      <p>UAE bank and card offers, with recorded expiry dates and links to the terms.</p>
+      <div class="crumb">UAE banks and cards</div>
+      <h1>Current deals</h1>
+      <p>Check the deadline, eligibility and terms before you spend.</p>
     </div>
   </header>
 
-  <div class="intel-grid runway-deals-grid" data-deal-directory>
+  <div class="intel-grid runway-deals-grid" data-deal-directory data-studio-tool>
     <div class="intel-main">
       {dealReport && (
         <section class="deals-dsf" aria-labelledby="deal-reporting-heading" data-deal-reporting>
@@ -770,8 +771,8 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
   /* Runway Deals: split lead, compact secondaries and a restrained rail.
      The offer facts, asset sources and filters remain shared and unchanged. */
   .runway-deals-head {
-    padding: clamp(26px, 4vw, 55px) clamp(16px, 4vw, 48px) clamp(22px, 3vw, 34px);
-    background: var(--bg);
+    padding: clamp(22px, 3.5vw, 38px) clamp(16px, 4vw, 48px) 20px;
+    background: var(--paper);
   }
   .runway-deals-head .intel-pagehead-inner { max-width: 1280px; }
   .runway-deals-head .crumb { margin-bottom: 10px; }
@@ -795,8 +796,9 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: start;
     gap: 7px 10px;
-    padding: 12px 0 14px;
-    border-block: 1px solid var(--line);
+    padding: 12px clamp(10px, 1.4vw, 18px);
+    border: 1px solid var(--studio-edge);
+    border-radius: 14px;
   }
   .runway-deals-grid .deals-filters[hidden] { display: none; }
   /* Reserve the real controls' height during module loading, never a fixed
@@ -825,6 +827,8 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
     gap: clamp(9px, 1.2vw, 16px);
   }
   .runway-deals-grid .intel-featured-body h2 {
+    font-family: var(--font-ui);
+    font-weight: 650;
     font-size: clamp(1.65rem, 2.7vw, 2.55rem);
     line-height: 1.06;
     letter-spacing: -.038em;

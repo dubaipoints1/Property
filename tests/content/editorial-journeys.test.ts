@@ -80,7 +80,7 @@ test("news explainers are story-specific, regardless of shared bank, card or pro
 test("no invented next step for unrelated announcements; explicit matches survive", () => {
   const journey = (id: string) => resolveReaderJourney({ section: "news", id }, catalogue);
   for (const id of [
-    "flydubai-dubai-weddings", "dxb-festive-market", "etihad-gothenburg-chauffeur-ticket-eligibility",
+    "flydubai-dubai-weddings", "dubaipoints-newsroom-launch", "etihad-gothenburg-chauffeur-ticket-eligibility",
     "arabian-days-tickets", "festival-city-brunch-refunds", "gha-discovery-dollar-purchase",
     "anantara-palm-year-end-sale-resident-rate-december-2026",
   ]) {

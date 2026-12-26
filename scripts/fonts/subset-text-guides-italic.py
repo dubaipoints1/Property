@@ -37,7 +37,7 @@ def main():
         raise ValueError("Fontsource version, binary, or OFL notice has drifted")
     routes = json.loads((ROOT / "scripts/build/guide-text-speed-routes.json").read_bytes())
     art_scope = (ROOT / "src/lib/guideComparisonArtwork.mjs").read_text()
-    if len(routes) != 29 or len(set(routes)) != 29 or any(
+    if len(routes) != 28 or len(set(routes)) != 28 or any(
         not re.fullmatch(r"/guides/[a-z0-9-]+/", route) or route in art_scope or "first-credit-card" in route
         for route in routes
     ):

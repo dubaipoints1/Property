@@ -14,12 +14,12 @@ test("the phone AVIF cover reuses only same-photo 400/800w candidates; wide and 
   assert.match(delivery, /<source type="image\/avif" media="\(max-width: 480px\)" srcset=\{phoneAvif\} sizes=\{sizes\}/);
   assert.match(delivery, /<source type="image\/avif" srcset=\{avif\} sizes=\{sizes\}/);
   assert.match(delivery, /<StockImage slug=\{photo\.slug\} delivery="feature" sizes=\{sizes\} loading=\{priority \? "eager" : "lazy"\}/);
-  assert.match(edition, /<HomeEditionPhoto slug=\{lead\.photo\} sizes=\{leadSizes\} caption=\{lead\.caption\} priority \/>/);
+  assert.match(edition, /<HomeEditionPhoto slug=\{item\.photo\} sizes="[^"]+" priority=\{i===0\}/);
 });
 
-test("only the programme slots are inert before scroll, with identical real-photo no-script fallback and persistent credits", () => {
+test("only secondary guide slots are inert before scroll, with identical real-photo no-script fallback and persistent credits", () => {
   assert.equal((edition.match(/<HomeEditionPhoto[^>]+\bnearViewport\b/g) ?? []).length, 1);
-  assert.match(edition, /<HomeEditionPhoto slug=\{entry\.slug\} sizes=\{programmesSizes\} caption=\{entry\.caption\} nearViewport \/>/);
+  assert.match(edition, /<HomeEditionPhoto slug=\{item\.photo\} [^>]+nearViewport=\{i>0\}/);
   assert.match(edition, /<script is:inline type="module" src="\/scripts\/home-feature-photo\.mjs"><\/script>/);
   const template = photo.match(/<template data-home-edition-picture>([^\n]+)<\/template>/)?.[1];
   assert.ok(template);

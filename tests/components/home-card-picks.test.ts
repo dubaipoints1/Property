@@ -13,9 +13,9 @@ test("the homepage mounts one compact picks rail following Quick tools without r
   const transformed = await transform(source, { filename });
   assert.equal(transformed.diagnostics.filter(diagnostic => diagnostic.severity === 1).length, 0);
   assert.equal((home.match(/<HomeCardPicks \/>/g) ?? []).length, 1);
-  assert.ok(home.indexOf('id="tools"') < home.indexOf('id="latest"'));
-  assert.ok(home.indexOf('id="latest"') < home.indexOf("<HomeCardPicks />"));
-  assert.ok(home.indexOf("<HomeCardPicks />") < home.indexOf('aria-labelledby="photo-programmes-h"'));
+  assert.ok(home.indexOf('id="latest"') < home.indexOf('id="tools"'));
+  assert.ok(home.indexOf('id="tools"') < home.indexOf("<HomeCardPicks />"));
+  assert.ok(home.indexOf("<HomeCardPicks />") < home.indexOf('aria-label="Explore DubaiPoints"'));
   assert.doesNotMatch(home, /<Home(?:JourneyHero|Quadrants|Reporting|GuideQuadrant|SalaryQuadrant|CardExamples)\b/);
   assert.doesNotMatch(source, /data-home-quadrant|id="latest"|id="tools"/);
 });

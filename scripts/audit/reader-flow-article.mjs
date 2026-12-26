@@ -33,14 +33,13 @@ const server=await startStaticServer({distDir:dist});
 const browser=await chromium.launch({executablePath:process.env.DP_CHROME_PATH||undefined});
 const samples=[
  ['/guides/uae-credit-card-eligibility-2026/','/cards/finder/'],
- ['/guides/paint-protection-film-dubai/','/guides/expat-starter-car-costs/'],
  ['/guides/uae-hotel-card-incidental-hold-versus-charge/',null],
  ['/news/skywards-miles-expiry-birthday-month-rule-ends-2027/','/airlines/skywards/'],
  ['/news/emirates-nbd-salary-transfer-cashback-up-to-aed-6000-24-december/','/salary-transfer/'],
  ['/deals/citi-dnata-travel-5pct-citibank/','/banks/citi/'],
  ['/news/dubaipoints-newsroom-launch/',null],
  ['/news/flydubai-dubai-weddings/',null],
- ['/news/dxb-festive-market/',null],
+ ['/news/anantara-palm-year-end-sale-resident-rate-december-2026/',null],
  ['/news/etihad-gothenburg-chauffeur-ticket-eligibility/',null],
 ];
 try{

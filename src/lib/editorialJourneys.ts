@@ -32,7 +32,6 @@ const news: Readonly<Record<string, Journey>> = {
   "enbd-etihad-dining-miles": { programmes: ["etihad-guest"], guides: ["uae-grocery-cashback-merchant-category-checkout"] },
   "gha-titanium-brand-stays": { guides: ["gha-discovery-titanium-breakfast-second-room-dubai"] },
   "western-sydney-mashreq-avios": { programmes: ["qatar-privilege-club"], action: cashOrMiles },
-  "abu-dhabi-dune-exhibition": { guides: ["saadiyat-museums-pass-bundle-versus-single-ticket"] },
   "etihad-guest-milesbooster": { programmes: ["etihad-guest"], hideFromHubAt: "2026-12-19T00:00:00+04:00" },
   "dib-emirati-covered-card-launch-offer-january-2027": { bank: "dib" },
   "etihad-abu-dhabi-malta-summer-2027": { guides: [etihadCoach] },

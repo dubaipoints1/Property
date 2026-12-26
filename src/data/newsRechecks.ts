@@ -217,8 +217,8 @@ export const newsRechecks: Readonly<Record<string, Review>> = {
     note: "These are the announced launch times. Check the arrival date on the Lahore leg before booking a transfer.",
   },
   "flydubai-december-europe-returns": {
-    deadline: "2026-12-10", kind: "schedule",
-    note: "The Salzburg route page and launch announcement show different weekly frequencies. Check the timetable for both legs before paying for a hotel.",
+    deadline: "2026-12-24", kind: "schedule", checkedAt: "2026-12-26T11:59:00+04:00",
+    note: "Both Salzburg route pages now agree with flydubai’s announced weekly frequency. Check the timetable for both legs before paying for a hotel.",
   },
   "flydubai-dubai-budapest-daily-from-25-october": {
     deadline: "2026-11-30", kind: "schedule",
@@ -231,10 +231,6 @@ export const newsRechecks: Readonly<Record<string, Review>> = {
   "global-village-taylor-swift-tribute-november-25-2026": {
     deadline: "2026-11-25", kind: "ended",
     note: "Both advertised performances were on 25 November. A park admission ticket does not guarantee another performance.",
-  },
-  "guggenheim-abu-dhabi-opening-ticket-time-december-2026": {
-    deadline: "2026-12-11", kind: "dates",
-    note: "The inauguration and public admission were separate. Check the date and entry time on your museum ticket before travelling.",
   },
   "hatta-art-creator-camp-december-family-sessions": {
     deadline: "2026-12-03", kind: "ended",
@@ -251,10 +247,6 @@ export const newsRechecks: Readonly<Record<string, Review>> = {
   "legoland-dubai-hotel-uae-national-day-theme-park-tickets-2026": {
     deadline: "2026-12-02", kind: "unconfirmed",
     note: "The National Day package ended on 2 December. We could not reconcile the guest eligibility wording, so we have withdrawn that detail.",
-  },
-  "liwa-village-admission-separate-activities-december-2026": {
-    deadline: "2026-12-11", kind: "dates",
-    note: "The organiser lists 11 December to 2 January. Check online admission before travelling and budget separately for any paid activities.",
   },
   "marriott-bonvoy-upgrade-list-app-beta-not-yet-uae": {
     deadline: "2026-11-30", kind: "unconfirmed",

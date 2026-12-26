@@ -9,6 +9,7 @@
 // (per .council/04_content_taxonomy.md).
 
 import type { APIRoute } from "astro";
+import { inNewsDesks } from "~/data/retiredNews";
 import { getCollection } from "astro:content";
 import { isLive } from "~/lib/deals";
 import { renderFeed, type FeedItem } from "~/lib/rssFeed";
@@ -17,7 +18,7 @@ import { newsRecheckFor } from "~/data/newsRechecks";
 export const GET: APIRoute = async () => {
   const todayMs = Date.now();
 
-  const news = await getCollection("news");
+  const news = await getCollection("news", inNewsDesks);
   const guides = await getCollection("guides");
   const deals = await getCollection("deals");
 
