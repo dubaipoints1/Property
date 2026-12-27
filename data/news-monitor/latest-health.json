@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-27T11:42:50.011Z",
+  "checkedAt": "2026-12-27T18:26:13.013Z",
   "status": "degraded",
-  "usableFeeds": 41,
+  "usableFeeds": 44,
   "configuredFeeds": 44,
-  "newLeads": 5,
+  "newLeads": 7,
   "baselines": 0,
   "inspectedWindowPerFeed": null,
   "results": [
@@ -69,12 +69,12 @@
       "inspected": 30,
       "usable": 30,
       "relevant": 9,
-      "newSightings": 2,
-      "alreadySeen": 7,
+      "newSightings": 0,
+      "alreadySeen": 9,
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 485287
+      "bytes": 485744
     },
     {
       "sourceId": "omaat",
@@ -85,13 +85,13 @@
       "parsed": 25,
       "inspected": 25,
       "usable": 25,
-      "relevant": 2,
-      "newSightings": 0,
-      "alreadySeen": 2,
+      "relevant": 1,
+      "newSightings": 1,
+      "alreadySeen": 0,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 349814
+      "bytes": 321552
     },
     {
       "sourceId": "lfal",
@@ -125,7 +125,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 369813
+      "bytes": 383185
     },
     {
       "sourceId": "air-arabia-newsroom",
@@ -289,13 +289,13 @@
       "parsed": 100,
       "inspected": 100,
       "usable": 100,
-      "relevant": 28,
-      "newSightings": 3,
-      "alreadySeen": 25,
-      "passedOver": 3,
+      "relevant": 29,
+      "newSightings": 5,
+      "alreadySeen": 24,
+      "passedOver": 2,
       "rejected": 0,
       "undated": 0,
-      "bytes": 292281,
+      "bytes": 291560,
       "directFailure": "HTTP 403",
       "reason": "HTTP 403 direct; Google News only, incomplete coverage. Check for duplicates."
     },
@@ -376,13 +376,13 @@
       "parsed": 14,
       "inspected": 14,
       "usable": 14,
-      "relevant": 2,
-      "newSightings": 0,
+      "relevant": 3,
+      "newSightings": 1,
       "alreadySeen": 2,
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 117673
+      "bytes": 115552
     },
     {
       "sourceId": "frequent-flyer-bonuses",
@@ -416,7 +416,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 13615
+      "bytes": 13495
     },
     {
       "sourceId": "mainly-miles",
@@ -433,7 +433,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 198976
+      "bytes": 198977
     },
     {
       "sourceId": "frequent-miler",
@@ -450,7 +450,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 353167
+      "bytes": 353114
     },
     {
       "sourceId": "turning-left-for-less",
@@ -467,7 +467,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 299374
+      "bytes": 436813
     },
     {
       "sourceId": "hospitality-net-middle-east-africa",
@@ -508,54 +508,51 @@
       "source": "Abu Dhabi Media Office - Tourism",
       "feedUrl": "https://www.mediaoffice.abudhabi/en/tourism/rss/",
       "tier": "primary",
-      "status": "failed",
-      "parsed": 0,
-      "inspected": 0,
-      "usable": 0,
-      "relevant": 0,
+      "status": "ok",
+      "parsed": 24,
+      "inspected": 24,
+      "usable": 24,
+      "relevant": 21,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 21,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 0,
-      "reason": "Feed transport/read failed; check source availability from the runner."
+      "bytes": 24931
     },
     {
       "sourceId": "abu-dhabi-media-office-transport",
       "source": "Abu Dhabi Media Office - Transport",
       "feedUrl": "https://www.mediaoffice.abudhabi/en/transport/rss/",
       "tier": "primary",
-      "status": "failed",
-      "parsed": 0,
-      "inspected": 0,
-      "usable": 0,
-      "relevant": 0,
+      "status": "ok",
+      "parsed": 24,
+      "inspected": 24,
+      "usable": 24,
+      "relevant": 21,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 21,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 0,
-      "reason": "Feed transport/read failed; check source availability from the runner."
+      "bytes": 26319
     },
     {
       "sourceId": "abu-dhabi-media-office-arts-and-culture",
       "source": "Abu Dhabi Media Office - Arts and Culture",
       "feedUrl": "https://www.mediaoffice.abudhabi/en/arts-culture/rss/",
       "tier": "primary",
-      "status": "failed",
-      "parsed": 0,
-      "inspected": 0,
-      "usable": 0,
-      "relevant": 0,
+      "status": "ok",
+      "parsed": 24,
+      "inspected": 24,
+      "usable": 24,
+      "relevant": 17,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 17,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 0,
-      "reason": "Feed transport/read failed; check source availability from the runner."
+      "bytes": 24812
     },
     {
       "sourceId": "miral-yas-island-and-abu-dhabi-attractions",
@@ -624,8 +621,8 @@
       "rejected": 96,
       "undated": 0,
       "bytes": 106415,
-      "directFailure": "HTTP 405",
-      "reason": "HTTP 405 direct; Google News only, incomplete coverage. Check for duplicates."
+      "directFailure": "HTTP 403",
+      "reason": "HTTP 403 direct; Google News only, incomplete coverage. Check for duplicates."
     },
     {
       "sourceId": "emirates-24-7-business",
@@ -639,10 +636,10 @@
       "relevant": 8,
       "newSightings": 0,
       "alreadySeen": 8,
-      "passedOver": 0,
+      "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 94175
+      "bytes": 78169
     },
     {
       "sourceId": "fintech-news-middle-east",
@@ -758,14 +755,14 @@
       "relevant": 0,
       "newSightings": 0,
       "alreadySeen": 0,
-      "passedOver": 2,
+      "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 20149
+      "bytes": 20466
     }
   ],
   "scope": "full",
-  "runId": "52103274825",
+  "runId": "52152175855",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
