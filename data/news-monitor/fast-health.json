@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-28T00:57:27.130Z",
+  "checkedAt": "2026-12-28T07:59:19.993Z",
   "status": "degraded",
   "usableFeeds": 6,
   "configuredFeeds": 6,
-  "newLeads": 1,
+  "newLeads": 2,
   "baselines": 0,
   "inspectedWindowPerFeed": null,
   "results": [
@@ -17,13 +17,13 @@
       "parsed": 20,
       "inspected": 20,
       "usable": 20,
-      "relevant": 3,
-      "newSightings": 1,
+      "relevant": 2,
+      "newSightings": 0,
       "alreadySeen": 2,
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 21378
+      "bytes": 21414
     },
     {
       "sourceId": "loyaltylobby",
@@ -51,13 +51,13 @@
       "parsed": 12,
       "inspected": 12,
       "usable": 12,
-      "relevant": 11,
-      "newSightings": 0,
-      "alreadySeen": 11,
+      "relevant": 12,
+      "newSightings": 2,
+      "alreadySeen": 10,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 18652
+      "bytes": 18542
     },
     {
       "sourceId": "time-out-dubai",
@@ -75,8 +75,8 @@
       "rejected": 96,
       "undated": 0,
       "bytes": 106331,
-      "directFailure": "HTTP 405",
-      "reason": "HTTP 405 direct; Google News only, incomplete coverage. Check for duplicates."
+      "directFailure": "HTTP 403",
+      "reason": "HTTP 403 direct; Google News only, incomplete coverage. Check for duplicates."
     },
     {
       "sourceId": "fintech-news-middle-east",
@@ -110,11 +110,11 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 21222
+      "bytes": 21300
     }
   ],
   "scope": "fast",
-  "runId": "52198624066",
+  "runId": "52252382039",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
