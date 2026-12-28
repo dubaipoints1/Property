@@ -1,12 +1,35 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-27T19:39:18.371Z",
+  "checkedAt": "2026-12-28T00:57:27.130Z",
   "status": "discovered-unread",
   "verified": false,
   "note": "Latest-run snapshot only, not a managed backlog. Read full sources, resolve UAE eligibility and desk/currency ownership, fact-check and obtain existing Council approval before drafting/publishing. No newsletter.",
-  "items": [],
+  "items": [
+    {
+      "status": "discovered-unread",
+      "verified": false,
+      "discoveredAt": "2026-12-28T00:57:27.130Z",
+      "desk": "airline-news-editor",
+      "title": "Emirates Adds A350 Brisbane Service in 1Q27",
+      "link": "https://www.aeroroutes.com/eng/261227-ek1q27bne",
+      "publishedAt": "2026-12-27T21:00:49.000Z",
+      "reportedDate": "Sun, 27 Dec 2026 21:00:49 +0000",
+      "relevanceReason": "Matched existing UAE/regional/programme title terms; eligibility not established.",
+      "sources": [
+        {
+          "sourceId": "aeroroutes",
+          "source": "AeroRoutes",
+          "tier": "aggregator",
+          "feedUrl": "https://www.aeroroutes.com/eng?format=rss",
+          "reportedLink": "https://www.aeroroutes.com/eng/261227-ek1q27bne",
+          "reportedDate": "Sun, 27 Dec 2026 21:00:49 +0000",
+          "publishedAt": "2026-12-27T21:00:49.000Z"
+        }
+      ]
+    }
+  ],
   "scope": "fast",
-  "runId": "52161060812",
+  "runId": "52198624066",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
