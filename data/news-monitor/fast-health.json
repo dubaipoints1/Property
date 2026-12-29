@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-29T15:44:47.222Z",
+  "checkedAt": "2026-12-29T22:41:40.278Z",
   "status": "degraded",
   "usableFeeds": 6,
   "configuredFeeds": 6,
-  "newLeads": 6,
+  "newLeads": 1,
   "baselines": 0,
   "inspectedWindowPerFeed": null,
   "results": [
@@ -17,13 +17,13 @@
       "parsed": 20,
       "inspected": 20,
       "usable": 20,
-      "relevant": 5,
-      "newSightings": 1,
-      "alreadySeen": 4,
+      "relevant": 1,
+      "newSightings": 0,
+      "alreadySeen": 1,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 25694
+      "bytes": 25952
     },
     {
       "sourceId": "loyaltylobby",
@@ -34,13 +34,13 @@
       "parsed": 14,
       "inspected": 14,
       "usable": 14,
-      "relevant": 1,
+      "relevant": 0,
       "newSightings": 0,
-      "alreadySeen": 1,
+      "alreadySeen": 0,
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 152330
+      "bytes": 161967
     },
     {
       "sourceId": "what-s-on-uae",
@@ -52,12 +52,12 @@
       "inspected": 12,
       "usable": 12,
       "relevant": 11,
-      "newSightings": 4,
-      "alreadySeen": 7,
+      "newSightings": 1,
+      "alreadySeen": 10,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 18312
+      "bytes": 18023
     },
     {
       "sourceId": "time-out-dubai",
@@ -104,17 +104,17 @@
       "parsed": 10,
       "inspected": 10,
       "usable": 10,
-      "relevant": 1,
-      "newSightings": 1,
+      "relevant": 0,
+      "newSightings": 0,
       "alreadySeen": 0,
-      "passedOver": 0,
+      "passedOver": 2,
       "rejected": 0,
       "undated": 0,
-      "bytes": 20465
+      "bytes": 21841
     }
   ],
   "scope": "fast",
-  "runId": "52555611458",
+  "runId": "52629619246",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
