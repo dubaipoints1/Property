@@ -1,7 +1,7 @@
 {
-  "runId": "52304658995",
-  "attemptedAt": "2026-12-28T13:27:10.123Z",
-  "asOf": "2026-12-28T13:27:10.123Z",
+  "runId": "52524226388",
+  "attemptedAt": "2026-12-29T12:50:21.376Z",
+  "asOf": "2026-12-29T12:50:21.376Z",
   "dryRun": false,
   "healthy": false,
   "inspectedWindowPerQuery": 100,
@@ -10,7 +10,7 @@
   "scope": "Free reads of existing checks only; no new collection, provisioning or card verification.",
   "monitors": {
     "fee-docs": {
-      "attemptedAt": "2026-12-28T13:27:10.123Z",
+      "attemptedAt": "2026-12-29T12:50:21.376Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -27,7 +27,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-28T13:27:10.123Z",
+        "asOf": "2026-12-29T12:50:21.376Z",
         "schedule": {
           "cron": "0 12 1 * *",
           "timezone": "UTC"
@@ -43,7 +43,7 @@
       }
     },
     "product-pages": {
-      "attemptedAt": "2026-12-28T13:27:10.123Z",
+      "attemptedAt": "2026-12-29T12:50:21.376Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -60,7 +60,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-28T13:27:10.123Z",
+        "asOf": "2026-12-29T12:50:21.376Z",
         "schedule": {
           "cron": "0 9 1,15 * *",
           "timezone": "UTC"
@@ -76,7 +76,7 @@
       }
     },
     "salary-transfer": {
-      "attemptedAt": "2026-12-28T13:27:10.123Z",
+      "attemptedAt": "2026-12-29T12:50:21.376Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -93,7 +93,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-28T13:27:10.123Z",
+        "asOf": "2026-12-29T12:50:21.376Z",
         "schedule": {
           "cron": "0 11 8,22 * *",
           "timezone": "UTC"
@@ -109,43 +109,43 @@
       }
     },
     "press-rooms": {
-      "attemptedAt": "2026-12-28T13:27:10.123Z",
+      "attemptedAt": "2026-12-29T12:50:21.376Z",
       "listComplete": true,
-      "newChecks": 0,
-      "readableChecks": 0,
+      "newChecks": 1,
+      "readableChecks": 1,
       "latestObservedCheck": {
-        "id": "01a2ad83-f9f6-7749-9e9d-144a21ae925e",
+        "id": "01a2bcf6-fdae-707b-a5d7-728fe10f2230",
         "status": "completed",
-        "scheduledFor": "2026-12-25 14:00:00+00"
+        "scheduledFor": "2026-12-28 14:00:00+00"
       },
       "latestSuccessfulCheck": {
-        "id": "01a2ad83-f9f6-7749-9e9d-144a21ae925e",
+        "id": "01a2bcf6-fdae-707b-a5d7-728fe10f2230",
         "status": "completed",
-        "scheduledFor": "2026-12-25 14:00:00+00",
+        "scheduledFor": "2026-12-28 14:00:00+00",
         "totalPages": 8
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-28T13:27:10.123Z",
+        "asOf": "2026-12-29T12:50:21.376Z",
         "schedule": {
           "cron": "0 14 * * 1,3,5",
           "timezone": "UTC"
         },
-        "nextRunAt": "2026-12-28 14:00:00+00",
-        "lastRunAt": "2026-12-25 14:04:21.394+00",
+        "nextRunAt": "2026-12-30 14:00:00+00",
+        "lastRunAt": "2026-12-28 14:05:05.134+00",
         "currentCheckId": null,
-        "latestDueSlot": "2026-12-25T14:00:00.000Z",
+        "latestDueSlot": "2026-12-28T14:00:00.000Z",
         "reportedPages": 8,
         "targetCount": 8,
-        "state": "current-complete",
-        "reason": "A completed non-empty error-free check covers the latest due slot; not proof of comparison or whole-card verification"
+        "state": "current-baseline",
+        "reason": "All pages are new. Collection succeeded, but there is no comparison yet. Confirm overlap on a later check."
       }
     },
     "offers": {
-      "attemptedAt": "2026-12-28T13:27:10.123Z",
+      "attemptedAt": "2026-12-29T12:50:21.376Z",
       "listComplete": true,
-      "newChecks": 1,
-      "readableChecks": 1,
+      "newChecks": 0,
+      "readableChecks": 0,
       "latestObservedCheck": {
         "id": "01a2bcbe-b646-77e9-8be5-0cac892883d9",
         "status": "completed",
@@ -159,7 +159,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-28T13:27:10.123Z",
+        "asOf": "2026-12-29T12:50:21.376Z",
         "schedule": {
           "cron": "0 13 * * 1,4",
           "timezone": "UTC"
@@ -175,7 +175,7 @@
       }
     },
     "programme-offers": {
-      "attemptedAt": "2026-12-28T13:27:10.123Z",
+      "attemptedAt": "2026-12-29T12:50:21.376Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -192,7 +192,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-28T13:27:10.123Z",
+        "asOf": "2026-12-29T12:50:21.376Z",
         "schedule": {
           "cron": "0 10 * * 3",
           "timezone": "UTC"
@@ -208,7 +208,7 @@
       }
     },
     "press-rooms-weekly": {
-      "attemptedAt": "2026-12-28T13:27:10.123Z",
+      "attemptedAt": "2026-12-29T12:50:21.376Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -225,7 +225,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-28T13:27:10.123Z",
+        "asOf": "2026-12-29T12:50:21.376Z",
         "schedule": {
           "cron": "0 10 * * 4",
           "timezone": "UTC"
@@ -247,6 +247,12 @@
       "kind": "collection_current_baseline",
       "note": "All pages are new. Collection succeeded, but there is no comparison yet. Confirm overlap on a later check.",
       "checkId": "01a2a793-3a69-7695-81d6-7775c7de51d9"
+    },
+    {
+      "monitor": "press-rooms",
+      "kind": "collection_current_baseline",
+      "note": "All pages are new. Collection succeeded, but there is no comparison yet. Confirm overlap on a later check.",
+      "checkId": "01a2bcf6-fdae-707b-a5d7-728fe10f2230"
     }
   ]
 }
