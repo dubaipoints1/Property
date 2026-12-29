@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-29T03:37:59.494Z",
+  "checkedAt": "2026-12-29T15:44:47.222Z",
   "status": "degraded",
   "usableFeeds": 6,
   "configuredFeeds": 6,
@@ -18,12 +18,12 @@
       "inspected": 20,
       "usable": 20,
       "relevant": 5,
-      "newSightings": 4,
-      "alreadySeen": 1,
+      "newSightings": 1,
+      "alreadySeen": 4,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 21931
+      "bytes": 25694
     },
     {
       "sourceId": "loyaltylobby",
@@ -37,10 +37,10 @@
       "relevant": 1,
       "newSightings": 0,
       "alreadySeen": 1,
-      "passedOver": 0,
+      "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 140595
+      "bytes": 152330
     },
     {
       "sourceId": "what-s-on-uae",
@@ -51,13 +51,13 @@
       "parsed": 12,
       "inspected": 12,
       "usable": 12,
-      "relevant": 10,
-      "newSightings": 0,
-      "alreadySeen": 10,
-      "passedOver": 1,
+      "relevant": 11,
+      "newSightings": 4,
+      "alreadySeen": 7,
+      "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 18451
+      "bytes": 18312
     },
     {
       "sourceId": "time-out-dubai",
@@ -69,12 +69,12 @@
       "inspected": 100,
       "usable": 4,
       "relevant": 4,
-      "newSightings": 2,
-      "alreadySeen": 2,
+      "newSightings": 0,
+      "alreadySeen": 4,
       "passedOver": 0,
       "rejected": 96,
       "undated": 0,
-      "bytes": 106328,
+      "bytes": 106276,
       "directFailure": "HTTP 405",
       "reason": "HTTP 405 direct; Google News only, incomplete coverage. Check for duplicates."
     },
@@ -104,17 +104,17 @@
       "parsed": 10,
       "inspected": 10,
       "usable": 10,
-      "relevant": 0,
-      "newSightings": 0,
+      "relevant": 1,
+      "newSightings": 1,
       "alreadySeen": 0,
-      "passedOver": 2,
+      "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 22349
+      "bytes": 20465
     }
   ],
   "scope": "fast",
-  "runId": "52442421067",
+  "runId": "52555611458",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
