@@ -285,11 +285,11 @@ export async function readCheckHistory(
 }
 
 /**
- * Detail reads use the proven skip parameter. Never fetch the provider's
- * `next` URL: real responses contain an internal-service URL. Construct
+ * Detail reads (changed only, or all statuses) use the proven skip parameter.
+ * Never fetch the provider's `next` URL: real responses contain an internal-service URL. Construct
  * each request against the caller's already trusted public API endpoint.
  */
-export async function readChangedPages(
+export async function readCheckPages(
   fetchPage,
   { limit = 100, maxResults = 1000, expected = 0 } = {},
 ) {
@@ -315,11 +315,11 @@ export async function readChangedPages(
         page.length > limit ||
         page.some((item) => typeof item?.url !== "string" || !item.url)
       )
-        throw new Error("Malformed or oversized changed-page response");
+        throw new Error("Malformed or oversized check-page response");
       const ids = page.map((item) => item.id ?? item.url);
       if (ids.some((id) => seen.has(id)) || new Set(ids).size !== ids.length)
         throw new Error(
-          "Repeated changed-page identity; skip may have been ignored",
+          "Repeated check-page identity; skip may have been ignored",
         );
       if (pages.length + page.length > maxResults)
         throw new Error(`Detail exceeds ${maxResults}-page safety bound`);
@@ -340,6 +340,46 @@ export async function readChangedPages(
       requests,
     };
   }
+}
+
+export const readChangedPages = readCheckPages;
+
+// Firecrawl can report a successful comparison of two blocked responses.
+// Never use a provider's title or other untrusted text in a health digest.
+export function pressPageGap(page) {
+  if (page.error || !["same", "new", "changed"].includes(page.status))
+    return "failed-or-removed";
+  if (page.statusCode !== 200) return "unexpected-http-status";
+  const title = page.metadata?.title;
+  if (typeof title !== "string" || !title.trim()) return "missing-title";
+  if (/access denied|forbidden|request (?:rejected|blocked)|just a moment|checking your browser|security check|attention required|verify (?:you are|that you are) human|captcha|page (?:not found|unavailable)|\b(?:403|404|5\d\d)\b/i.test(title))
+    return "blocked-or-error-title";
+  return null;
+}
+
+/** Evidence for one daily press check, not a verification of release body text. */
+export function pressCoverage(check, detail) {
+  const gaps = [];
+  const baselines = [];
+  let usable = 0;
+  for (const url of PRESS_PAGES) {
+    const rows = detail.pages.filter(page => page.url === url);
+    const reason = rows.length !== 1
+      ? (rows.length ? "duplicate-url" : "missing-url")
+      : pressPageGap(rows[0]);
+    if (reason) gaps.push({ url, reason });
+    else {
+      usable++;
+      if (rows[0].status === "new") baselines.push(url);
+    }
+  }
+  if (!detail.complete || detail.pages.length !== pageCount(check.summary?.totalPages))
+    gaps.push({ reason: "incomplete-page-details" });
+  else if (["changed", "new", "same", "removed", "error"].some(status =>
+    check.summary[status] != null &&
+    pageCount(check.summary[status]) !== detail.pages.filter(page => page.status === status).length))
+    gaps.push({ reason: "page-status-count-mismatch" });
+  return { expected: PRESS_PAGES.length, usable, baselines, gaps };
 }
 
 /** Prune expired IDs only after complete history enumeration, never by age/order. */

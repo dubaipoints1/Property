@@ -18,6 +18,7 @@ const fixture = (override = {}) => async (url, init) => {
   if (url === enbd) return html('News', 'Media Center');
   if (url === fab) return html('<a href="' + fab + '/example">Example</a>');
   if (url === 'https://www.hsbc.ae/credit-cards/products/live-plus/') return html('Credit card terms '.repeat(25), 'Apply for Live+ Credit Card Online - HSBC UAE');
+  if (url.endsWith('/adcb-lulu-titanium-gold-credit-card')) return html('ADCB LuLu Titanium Credit Card ' + 'Credit card terms '.repeat(25), '5 Lulu Points | ADCB UAE');
   assert.ok(products.includes(url));
   return html('Credit card terms '.repeat(25) + '3.50%');
 };
@@ -54,6 +55,30 @@ test('free signals distinguish baselines, changes and gaps; unavailable never ad
   const next = await scanBanks(repeat, fixture());
   assert.equal(byUrl(next,products[0]).state, 'same');
   assert.equal(byUrl(next,products[0]).comparedWith, byUrl(first,products[0]).lastRead);
+});
+
+test('ADCB LuLu requires a product match, never substitutes an access error or a generic page', async () => {
+  const url = 'https://www.adcb.com/en/personal/cards/credit-cards/adcb-lulu-titanium-gold-credit-card';
+  const title = '5 Lulu Points | ADCB UAE';
+  const content = 'Benefits and exclusions of the credit card. '.repeat(10);
+  const name = 'ADCB LuLu Titanium Credit Card';
+  const good = await scanBanks(undefined, fixture({
+    [url]: () => html(name + ' ' + content, title),
+    [products.find(u => u.endsWith('/touchpoint-ic'))!]: () => html(name + ' ' + content, title),
+  }));
+  assert.equal(good.rows.find(r => r.url === url).state, 'baseline');
+  assert.equal(good.rows.find(r => r.url.endsWith('/touchpoint-ic')).state, 'gap');
+  for (const bad of [
+    () => html(content + '<script>' + name + '</script>', title),
+    () => html(content, title),
+    () => html('Compare our popular cashback credit cards and apply today. '.repeat(10), 'Credit Cards | ADCB'),
+    () => new Response(null, { status: 403 }),
+  ]) {
+    const next = await scanBanks(good, fixture({ [url]: bad }));
+    const row = next.rows.find(r => r.url === url);
+    assert.equal(row.state, 'gap');
+    assert.equal(row.lastRead, good.rows.find(r => r.url === url).lastRead);
+  }
 });
 
 test('reject invalid saved fingerprints and non-comparable pages', async () => {
