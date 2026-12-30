@@ -9,10 +9,12 @@ test("review findings attach only to the exact dated edition, not to subsequent 
   // Salzburg was rechecked against the revised 24 December edition.
   // LEGOLAND and Marriott now carry 26 December reviews, superseding two earlier notices.
   assert.equal(entries.filter(([, r]) => !r.checkedAt).length, 48);
-  assert.equal(entries.filter(([, r]) => r.checkedAt?.startsWith("2026-12-26T")).length, 16);
+  // Marriott's follow-up supersedes its 26 December notice.
+  assert.equal(entries.filter(([, r]) => r.checkedAt?.startsWith("2026-12-26T")).length, 15);
+  assert.equal(entries.filter(([, r]) => r.checkedAt?.startsWith("2026-12-30T")).length, 9);
   assert.equal(entries.filter(([, r]) => r.checkedAt?.startsWith("2026-12-14T")).length, 4);
   assert.equal(entries.filter(([, r]) => r.checkedAt?.startsWith("2026-12-21T")).length, 13);
-  assert.equal(entries.length, 81);
+  assert.equal(entries.length, 89);
   for (const [slug, finding] of entries) {
     const checked = Date.parse(finding.checkedAt ?? "2026-12-13T00:00:00+04:00");
     const raw = readFileSync(new URL("../../src/content/news/" + slug + ".mdx", import.meta.url), "utf8");
@@ -49,7 +51,7 @@ test("review findings attach only to the exact dated edition, not to subsequent 
 test("date checks and unconfirmed wording are not treated as live or automatically expired", () => {
   const rows = Object.values(newsRechecks);
   const december21 = rows.filter(r => r.checkedAt?.startsWith("2026-12-21T"));
-  assert.equal(rows.filter(r => r.kind === "ended" && !december21.includes(r) && !r.checkedAt?.startsWith("2026-12-26T")).length, 34);
+  assert.equal(rows.filter(r => r.kind === "ended" && (!r.checkedAt || r.checkedAt.startsWith("2026-12-14T"))).length, 34);
   assert.equal(december21.filter(r => r.kind === "ended").length, 5);
   const booking = newsRechecks["all-accor-double-points-uae-hotels-book-by-13-december"];
   assert.equal(booking.kind, "bookingClosed");
@@ -57,7 +59,7 @@ test("date checks and unconfirmed wording are not treated as live or automatical
   assert.equal(newsRecheckFor("all-accor-double-points-uae-hotels-book-by-13-december", {
     publishedAt: new Date("2026-12-01"), staleAfter: new Date("2026-12-13"),
   }, Date.parse("2026-12-14T01:00:00+04:00")), undefined, "CET booking still open");
-  assert.equal(rows.filter(r => r.kind === "unconfirmed").length, 1);
+  assert.equal(rows.filter(r => r.kind === "unconfirmed").length, 2);
   assert.equal(newsRechecks["aeroplan-points-expiry-resumes-november-2026"].kind, "correction");
   assert.equal(newsRechecks["dubai-shopping-festival-bay-free-concert-registration"].kind, "dates");
 });
@@ -72,6 +74,22 @@ test("21 December notices distinguish the booking, loyalty and flight windows", 
   assert.match(newsRechecks["flydubai-five-december-routes-check-return-flight"].note, /25 December.*29 December/);
   assert.match(newsRechecks["air-arabia-sharjah-frankfurt-duesseldorf-rail-december-2026"].note, /both routes have launched/);
   assert.match(newsRechecks["etihad-abu-dhabi-gothenburg-year-round-december-2026"].note, /launched.*17 December/);
+});
+
+test("30 December: distinguish deadlines from unresolved entry and rollout terms", () => {
+  const rows = Object.entries(newsRechecks).filter(([, r]) => r.checkedAt?.startsWith("2026-12-30T"));
+  const ids = (kind: string) => rows.filter(([, r]) => r.kind === kind).map(([id]) => id).sort();
+  assert.deepEqual(ids("ended"), ["emirates-christmas-festive-menu-check-your-flight-2026"]);
+  const taj = "taj-dubai-december-breakfast-offer-2026";
+  assert.equal(newsRechecks[taj].kind, "dates");
+  assert.match(readFileSync("src/content/news/" + taj + ".mdx", "utf8"), /31 March 2027.*29 December 2026.*could not verify an extension/);
+  assert.deepEqual(ids("unconfirmed"), ["adib-visa-debit-draw-conflicting-dates", "marriott-bonvoy-upgrade-list-app-beta-not-yet-uae"]);
+  assert.deepEqual(ids("bookingClosed"), ["accor-ennismore-uae-first-stay-points-december-2026"]);
+  assert.match(newsRechecks[ids("bookingClosed")[0]].note, /27 December 2026.*28 February 2027/);
+  assert.match(newsRechecks["uae-salary-switch-scorecard"].note, /first qualifying salary.*31 December/);
+  const marina = readFileSync("src/content/news/marina-festive-market-pass.mdx", "utf8");
+  assert.doesNotMatch(marina, /intercontinental\.com\/en\/hotel\/marina-festive-market/);
+  assert.match(marina, /no longer available/);
 });
 
 test("26 December: a closed package does not confirm eligibility or a UAE rollout", () => {
