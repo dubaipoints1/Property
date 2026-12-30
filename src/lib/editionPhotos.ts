@@ -7,6 +7,11 @@ const emirates = {
   caption: "File photo: Emirates A380",
 };
 const files = new Map([
+  ["emirates-nbd-plus-saver-new-money-january-2027", {
+    slug: "news-enbd-bonus-interest-salary-transfer-explained",
+    caption: "File photo: saving money",
+  }],
+  ["emirates-airlink-cape-town-skywards-extra-baggage", emirates],
   ["adib-visa-debit-draw-conflicting-dates", {
     slug: "deal-emirates-islamic-switch-cashback-welcome-aed500",
     caption: "File photo: card payment, not an ADIB card",

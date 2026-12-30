@@ -3,6 +3,9 @@
 // Unlisted, general-interest news stays in the archive. See homeNews.ts for
 // the structured banking, card and loyalty fallbacks.
 export const newsPicks: readonly string[] = [
+  "emirates-nbd-plus-saver-new-money-january-2027",
+  "hsbc-uae-wego-careem-flight-hotel",
+  "emirates-airlink-cape-town-skywards-extra-baggage",
   "adib-visa-debit-draw-conflicting-dates",
   "hsbc-uae-eea-residents-january-offers",
   "cbd-wallet-bonus-super-saver-infinite",
