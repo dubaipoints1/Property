@@ -8,6 +8,7 @@ import { inspectPage } from './card-coverage.mjs';
 
 // The legacy comparison route redirects to a generic comparison page.
 const LIVE_PLUS = 'https://www.hsbc.ae/credit-cards/products/live-plus/';
+const ADCB_LULU = 'https://www.adcb.com/en/personal/cards/credit-cards/adcb-lulu-titanium-gold-credit-card';
 const ENBD = 'https://www.emiratesnbd.com/en/media-center';
 const FAB = 'https://www.bankfab.com/en-ae/about-fab/group/in-the-media';
 const ENBD_MAP = 'https://www.emiratesnbd.com/sitemap-en.xml';
@@ -69,7 +70,14 @@ async function observe(url, fetchPage) {
   const body = html.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] ?? '';
   const text = body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   if (url === LIVE_PLUS && !/live\+/i.test(title)) return gap('unexpected-live-plus-title');
-  const productTitle = /\b(cards?|credit)\b/i.test(title) ||
+  // The ADCB page can use “5 Lulu Points | ADCB UAE” as its title.
+  // Require the exact product in the visible body too. A 403, empty page,
+  // generic rewards page or script-only product name is still a gap.
+  if (url === ADCB_LULU && !/\bADCB LuLu Titanium Credit Card\b/i.test(text)) {
+    return gap('missing-lulu-product-name');
+  }
+  const luluTitle = url === ADCB_LULU && /^\d+ Lulu Points \| ADCB UAE$/i.test(title.trim());
+  const productTitle = luluTitle || /\b(cards?|credit)\b/i.test(title) ||
     (url === 'https://www.sc.com/ae/credit-cards/platinum-x-cashback/' && /^Platinum X\b/i.test(title));
   if (text.length < 250 || !productTitle || !/\b(cards?|credit)\b/i.test(text)) {
     return gap('insufficient-product-content');

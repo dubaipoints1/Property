@@ -16,7 +16,7 @@ import path from "node:path";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
-import { PRESS_PAGES, PROMO_PAGES, TIER2_PRESS_PAGES } from "../../scripts/monitor/_routing.mjs";
+import { PRESS_PAGES, PROMO_PAGES, TIER2_PRESS_PAGES, pressCoverage } from "../../scripts/monitor/_routing.mjs";
 
 const run = promisify(execFile);
 const REPO = path.resolve(
@@ -56,6 +56,7 @@ const PAGES = [
 type Options = {
   checks?: any[];
   pages?: any[];
+  pressReceipt?: any[];
   key?: string;
   config?: string;
   monitor?: string;
@@ -72,6 +73,7 @@ type Options = {
   targets?: string[];
   malformedTarget?: boolean;
   savedFullReceipt?: boolean;
+  savedPressReceipt?: boolean;
 };
 
 async function poll(
@@ -104,7 +106,14 @@ async function poll(
       }
       const requestedId = decodeURIComponent(url.pathname.split("/").pop()!);
       const summary = checks.find((check) => check.id === requestedId)?.summary;
-      const pages = options.pages ?? (summary?.changed === 0 ? [] : PAGES);
+      if (status !== "changed" && !(monitor === "press-rooms" && !status)) {
+        res.statusCode = 400;
+        res.end("{}");
+        return;
+      }
+      const pages = options.pressReceipt
+        ? options.pressReceipt.filter(page => !status || page.status === status)
+        : options.pages ?? (summary?.changed === 0 ? [] : PAGES);
       const skip = Number(url.searchParams.get("skip") ?? 0);
       const pageSize =
         options.detailPageSize ?? Number(url.searchParams.get("limit"));
@@ -179,8 +188,10 @@ async function poll(
       ...(options.config === "corrupt-second" ? { "fee-docs": "invalid" } : {}),
     },
     baselined: { [monitor]: true },
-    ...(options.savedFullReceipt ? { latestSuccessfulChecks: {
-      [monitor]: { id: GOOD.id, status: GOOD.status, scheduledFor: GOOD.scheduledFor, totalPages: GOOD.summary.totalPages },
+    ...(options.savedFullReceipt || options.savedPressReceipt ? { latestSuccessfulChecks: {
+      [monitor]: { id: GOOD.id, status: GOOD.status, scheduledFor: GOOD.scheduledFor,
+        totalPages: options.savedPressReceipt ? PRESS_PAGES.length : GOOD.summary.totalPages,
+        ...(options.savedPressReceipt ? { pressPagesChecked: true } : {}) },
     } } : {}),
     lastPolled: "2026-11-01T00:00:00.000Z",
     creditsReported: {},
@@ -496,7 +507,10 @@ test("salary/news/offers get explicit digest outputs and never auto-scrape", asy
     ["press-rooms", "digest-", "news_digest_path"],
     ["offers", "card-change-", "card_digest_path"],
   ]) {
-    const result = await poll({ monitor });
+    const result = await poll({ monitor, ...(monitor === "press-rooms" ? {
+      pages: PAGES.map((page, i) => ({ ...page, url: PRESS_PAGES[i], statusCode: 200,
+        metadata: { title: "Press releases" } })),
+    } : {}) });
     assert.ok(digest(result, prefix));
     assert.ok(result.output[output].includes(prefix));
     assert.equal(result.output.banks, "");
@@ -532,6 +546,141 @@ test("press coverage compares real targets; manual links never clear a skip or t
   for (const url of PRESS_PAGES) assert.ok(report.includes("<" + url + ">"));
   assert.ok(skipped.calls.every(req => req.startsWith("GET ")));
   assert.equal(skipped.output.banks, "");
+});
+
+const pressMonitor = "press-rooms";
+const pressTargets = [...PRESS_PAGES];
+const qatar = pressTargets.find(url => url.includes("qatarairways.com"))!;
+const pressCheck = {
+  ...GOOD, id: "daily-press", scheduledFor: "2026-11-08 12:00:00+00",
+  summary: { totalPages: 8, same: 8, new: 0, changed: 0, error: 0 },
+};
+const pressReceipt = pressTargets.map(url => ({
+  url, status: "same", statusCode: 200, metadata: { title: "Press centre" },
+}));
+const daily = { monitor: pressMonitor, targets: pressTargets, checks: [pressCheck], pressReceipt };
+
+test("legacy summary-only press success cannot survive as a receipt on an early return", async () => {
+  const result = await poll({ ...daily, savedFullReceipt: true, config: "missing-id" });
+  assert.equal(result.code, 1);
+  assert.deepEqual(result.calls, []);
+  assert.equal(result.health.monitors[pressMonitor].latestSuccessfulCheck, null);
+  assert.equal(result.pending.latestSuccessfulChecks[pressMonitor], undefined);
+  assert.equal(result.pending.legacyPressSummary.id, GOOD.id);
+});
+
+test("failed history cannot certify visible press results or hide their useful changes", async () => {
+  const changes = {
+    ...daily,
+    checks: [{ ...pressCheck, summary: { ...pressCheck.summary, same: 7, changed: 1 } }],
+    pressReceipt: pressReceipt.map((row, i) => i === 0 ?
+      { ...row, status: "changed", diff: { text: "visible news" } } : row),
+  };
+  for (const failList of ["unfiltered", "partial"]) {
+    const result = await poll({ ...changes, failList, savedFullReceipt: true });
+    assert.equal(result.code, 1);
+    const health = result.health.monitors[pressMonitor];
+    assert.equal(health.historyComplete, false);
+    assert.equal(health.latestObservedCheck.id, pressCheck.id);
+    assert.equal(health.collection.state, "incomplete-history");
+    assert.equal(health.latestSuccessfulCheck, null);
+    assert.equal(result.pending.latestSuccessfulChecks[pressMonitor], undefined);
+    assert.equal(result.pending.legacyPressSummary.id, GOOD.id);
+    assert.ok(!result.pending.seenChecks[pressMonitor].includes(pressCheck.id));
+    assert.match(digest(result, "digest-"), /visible news/);
+    assert.equal(result.output.card_digest_path, "");
+    assert.equal(result.output.banks, "");
+  }
+  const prior = await poll({ ...changes, failList: "unfiltered", savedPressReceipt: true });
+  assert.equal(prior.health.monitors[pressMonitor].latestSuccessfulCheck.id, GOOD.id);
+  assert.equal(prior.pending.latestSuccessfulChecks[pressMonitor].id, GOOD.id);
+});
+
+test("press page counts accept integer strings without additional reads or alerts", async () => {
+  const detail = { complete: true, pages: pressReceipt };
+  const expected = pressCoverage(pressCheck, detail);
+  const strings = { totalPages: "8", same: "8", new: "0", changed: "0", removed: "0", error: "0" };
+  for (const summary of [strings, { totalPages: 8, same: "8" }, { totalPages: "8", same: 8 }]) {
+    assert.deepEqual(pressCoverage({ summary }, detail), expected);
+  }
+  for (const value of ["", true, "8.0", "8x", "-1", "7"]) {
+    assert.equal(pressCoverage({ summary: { ...strings, totalPages: value } }, detail).gaps[0].reason,
+      "incomplete-page-details");
+    assert.equal(pressCoverage({ summary: { ...strings, same: value } }, detail).gaps[0].reason,
+      "page-status-count-mismatch");
+  }
+  const result = await poll({ ...daily, checks: [{ ...pressCheck, summary: strings }] });
+  assert.equal(result.code, 0);
+  assert.equal(result.calls.filter(call => call.includes("/checks/daily-press?")).length, 1);
+  assert.equal(result.output.health_digest_path, "");
+  assert.equal(result.output.news_digest_path, "");
+  assert.equal(result.output.card_digest_path, "");
+  assert.equal(result.output.banks, "");
+});
+
+test("daily press checks all eight existing receipts, even after acknowledgement", async () => {
+  const seen = [pressCheck.id];
+  const good = await poll({ ...daily, seen, detailPageSize: 3 });
+  assert.equal(good.code, 0);
+  assert.equal(good.health.monitors[pressMonitor].pressCoverage.usable, 8);
+  assert.equal(good.pending.latestSuccessfulChecks[pressMonitor].pressPagesChecked, true);
+  assert.equal(good.calls.filter(call => call.includes("/checks/daily-press?limit=")).length, 3);
+  assert.equal(good.output.banks, "");
+
+  for (const bad of [
+    { metadata: { title: null } }, { metadata: { title: "   " } },
+    { metadata: { title: "Just a moment..." } }, { statusCode: 403 },
+    { status: "removed" }, { error: "blocked" },
+  ]) {
+    const result = await poll({ ...daily, seen, pressReceipt:
+      pressReceipt.map(row => row.url === qatar ? { ...row, ...bad } : row) });
+    assert.equal(result.code, 1);
+    const monitor = result.health.monitors[pressMonitor];
+    assert.equal(monitor.collection.state, "incomplete-press");
+    assert.equal(monitor.pressCoverage.usable, 7);
+    assert.equal(monitor.pressCoverage.gaps[0].url, qatar);
+    assert.equal(monitor.latestSuccessfulCheck, null);
+    assert.equal(result.pending.lastPolled, "2026-11-01T00:00:00.000Z");
+    assert.match(digest(result, "monitor-health-"), /7\/8 usable page receipts/);
+    assert.equal(result.output.news_digest_path, "");
+    assert.equal(result.output.card_digest_path, "");
+    assert.equal(result.output.banks, "");
+  }
+});
+
+test("empty, failed, duplicate or short press detail cannot certify comparison", async () => {
+  for (const options of [
+    { pressReceipt: [] },
+    { pressReceipt: pressReceipt.slice(1) },
+    { pressReceipt: [...pressReceipt.slice(1), pressReceipt[1]] },
+    { failDetail: "http" },
+  ]) {
+    const result = await poll({ ...daily, ...options });
+    assert.equal(result.code, 1);
+    assert.equal(result.health.monitors[pressMonitor].collection.state, "incomplete-press");
+    assert.equal(result.pending.latestSuccessfulChecks[pressMonitor], undefined);
+  }
+});
+
+test("one new press target is a baseline; a neighbouring gap does not discard valid findings", async () => {
+  const latest = { ...pressCheck, summary: { ...pressCheck.summary, same: 7, new: 1 } };
+  const baseline = await poll({ ...daily, checks: [latest], pressReceipt:
+    pressReceipt.map(row => row.url === qatar ? { ...row, status: "new" } : row) });
+  assert.equal(baseline.code, 1);
+  assert.deepEqual(baseline.health.monitors[pressMonitor].pressCoverage.baselines, [qatar]);
+  assert.equal(baseline.health.monitors[pressMonitor].collection.state, "current-baseline");
+  assert.equal(baseline.output.news_digest_path, "");
+
+  const mixed = await poll({ ...daily, checks: [{ ...pressCheck,
+    summary: { ...pressCheck.summary, same: 6, changed: 2 } }],
+    pressReceipt: pressReceipt.map((row, i) => row.url === qatar ?
+      { ...row, status: "changed", metadata: { title: null }, diff: { text: "blocked result" } } :
+      i === 0 ? { ...row, status: "changed", diff: { text: "release changed" } } : row) });
+  assert.equal(mixed.code, 1);
+  assert.match(digest(mixed, "digest-"), /release changed/);
+  assert.doesNotMatch(digest(mixed, "digest-"), /blocked result/);
+  assert.equal(mixed.output.card_digest_path, "");
+  assert.equal(mixed.output.banks, "");
 });
 
 test("weekly press and programme target drift reaches health only, without extra requests", async () => {

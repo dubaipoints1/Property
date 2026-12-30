@@ -55,7 +55,9 @@ import {
   checkListQueries,
   healthListQueries,
   readCheckHistory,
-  readChangedPages,
+  readCheckPages,
+  pressCoverage,
+  pressPageGap,
   retainedAcknowledgements,
   collectionFreshness,
   IN_PROGRESS_CHECK_STATUSES,
@@ -213,6 +215,14 @@ try {
   let pollingComplete = true;
 
   for (const [key, mon] of Object.entries(monitors)) {
+    const dailyPress = key === "press-rooms";
+    // A legacy summary is historical evidence, not a page-level receipt.
+    // Keep it apart from validated successes even on a missing-ID return.
+    if (dailyPress && Object.hasOwn(state.latestSuccessfulChecks, key) &&
+        state.latestSuccessfulChecks[key]?.pressPagesChecked !== true) {
+      state.legacyPressSummary ??= state.latestSuccessfulChecks[key];
+      delete state.latestSuccessfulChecks[key];
+    }
     const monitorHealth = (health.monitors[key] = {
       attemptedAt,
       listComplete: false,
@@ -333,6 +343,43 @@ try {
       checks,
       health.asOf,
     );
+    const latest = checks[0];
+    let latestPressChanges;
+    // Re-read even an acknowledged result: the history summary counts a
+    // 200 response with a missing title as a page. The regular changed-only
+    // request cannot see this for "same" or "new" rows. This GET reads an
+    // existing check only; no new scrape, target change or schedule change.
+    if (dailyPress && latest && isReadableCheck(latest)) {
+      const detail = await readCheckPages(
+        (limit, skip) =>
+          api(`/${monitorId}/checks/${encodeURIComponent(latest.id)}?limit=${limit}&skip=${skip}`),
+        { limit: LIST_LIMIT, maxResults: DETAIL_CAP, expected: latest.summary?.totalPages ?? 0 },
+      );
+      const evidence = pressCoverage(latest, detail);
+      monitorHealth.pressCoverage = evidence;
+      // Reuse complete evidence; fall back to the normal changed-only read
+      // on missing details so that useful changes can still reach the desk.
+      if (evidence.gaps.some(gap => !gap.url)) monitorComplete = false;
+      else latestPressChanges = {
+        complete: true,
+        pages: detail.pages.filter(page => page.status === "changed"),
+      };
+      if (evidence.gaps.length || evidence.baselines.length) {
+        const reasons = [
+          ...evidence.gaps.map(gap => gap.url ? `${gap.reason}: ${gap.url}` : gap.reason),
+          ...evidence.baselines.map(url => `new, no comparison: ${url}`),
+        ];
+        fault(key, "press_coverage", `${evidence.usable}/${evidence.expected} usable page receipts. ${reasons.join("; ")}.`, latest.id);
+        if (monitorHealth.collection.state === "current-complete") {
+          monitorHealth.collection.state = evidence.gaps.length ? "incomplete-press" : "current-baseline";
+          monitorHealth.collection.reason = "Not every expected press URL returned usable evidence of a comparison.";
+        }
+      }
+    }
+    if (dailyPress && !historyComplete && monitorHealth.collection.state === "current-complete") {
+      monitorHealth.collection.state = "incomplete-history";
+      monitorHealth.collection.reason = "An incomplete check listing could hide a newer press result. Visible changes remain available for review.";
+    }
     if (monitorHealth.collection.state !== "current-complete") {
       fault(
         key,
@@ -353,18 +400,22 @@ try {
     // behind a later skip. Preserve prior saved history and usable diffs.
     const targetCount = liveTargetCount(definition);
     // A missing or empty definition cannot establish the denominator.
+    // A readable press receipt can only establish current coverage if the
+    // full history confirms it is the latest.
     const successful = targetCount > 0 && checks.find(
       (check) =>
+        (!dailyPress || (historyComplete && check === latest && monitorHealth.collection.state === "current-complete")) &&
         isSuccessfulCollection(check) && check.summary.totalPages >= targetCount,
     );
     if (successful) {
-      const previous = state.latestSuccessfulChecks[key];
+      const previous = monitorHealth.latestSuccessfulCheck;
       if (!previous || newestFirst(successful, previous) < 0) {
         state.latestSuccessfulChecks[key] = {
           id: successful.id,
           status: successful.status,
           scheduledFor: successful.scheduledFor ?? successful.createdAt ?? null,
           totalPages: successful.summary.totalPages,
+          ...(dailyPress ? { pressPagesChecked: true } : {}),
         };
       }
       monitorHealth.latestSuccessfulCheck = state.latestSuccessfulChecks[key];
@@ -381,7 +432,6 @@ try {
         "no_successful_collection",
         "No completed, error-free collection meeting the current target count is visible in the inspected history or acknowledged state.",
       );
-    const latest = checks[0];
     if (latest?.status === "partial" || latest?.summary?.error > 0) {
       fault(
         key,
@@ -481,7 +531,7 @@ try {
         continue;
       }
 
-      const detail = await readChangedPages(
+      const detail = (check === latest && latestPressChanges) || await readCheckPages(
         (limit, skip) =>
           api(
             `/${monitorId}/checks/${encodeURIComponent(check.id)}?status=changed&limit=${limit}&skip=${skip}`,
@@ -560,6 +610,13 @@ try {
       }
 
       for (const page of changedPages) {
+        // An access wall is not a release. Keep it in monitor health, not
+        // in a card digest or the news queue, even if the judge likes it.
+        if (dailyPress && pressPageGap(page)) {
+          if (check !== latest)
+            fault(key, "press_coverage", "A changed press page lacked usable metadata.", check.id);
+          continue;
+        }
         // The judge is advisory only. When it explicitly rules a change
         // meaningless we skip the alert; we never let it assert a value.
         if (page?.judgment && page.judgment.meaningful === false) {
