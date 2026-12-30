@@ -81,6 +81,29 @@ const menuLabels: Record<string, string> = {
   "best-sweet-spot-redemptions": "Sweet spots",
 };
 const contents = headings.filter(heading => heading.depth === 2).map(heading => ({ id: heading.slug, label: menuLabels[heading.slug] ?? heading.text }));
+const earnSection = contents.find(item => item.id.startsWith("how-to-earn"))?.id;
+const valueSection = contents.find(item => item.id.startsWith("what-") && item.id.endsWith("-worth"))?.id;
+const tasks = [
+  {
+    title: "Earn",
+    href: relatedCards.length ? "#programme-cards" : `#${earnSection ?? "programme-guide"}`,
+    detail: relatedCards.length
+      ? `See ${relatedCards.length} UAE earning ${relatedCards.length === 1 ? "card" : "cards"} in this guide.`
+      : `How to earn ${currencyName} from the UAE.`,
+  },
+  {
+    title: "Spend",
+    href: hasEmbeddedCalculator ? "#programme-calculator" : valueSection ? `#${valueSection}` : primaryAction.href,
+    detail: hasEmbeddedCalculator
+      ? "Cash or points? Compare your two quotes."
+      : valueSection ? `Check the value of your ${currencyName}.` : primaryAction.label,
+  },
+  {
+    title: "Check expiry",
+    href: `#${expirySection ?? "programme-expiry"}`,
+    detail: "See when your balance could expire.",
+  },
+];
 if (slug) contents.unshift({ id: "programme-hub", label: "News, guides & offers" });
 const insertAfter = (test: RegExp, item: { id: string; label: string }) => {
   const index = contents.findIndex(section => test.test(section.id));
@@ -130,10 +153,16 @@ const schema = {
   <UtilityPageHead variant="programme" class="dp-prog-head">
     <p class="dp-utility-kicker">{region} · <a href={sectionPath}>{section === "hotels" ? "Hotel programmes" : "Airline programmes"}</a></p>
     <h1>{programName}</h1>
-    <p class="dp-utility-deck">How to earn and spend <strong>{currencyName}</strong> from the UAE, with transfer routes, redemption examples and expiry rules.</p>
-    <div class="dp-utility-actions">
+    <p class="dp-utility-deck">
+      {section === "hotels"
+        ? "Compare the same room and dates with cash and points. Check the fees and cancellation terms on both rates."
+        : transferTo
+          ? "Before you move points, price the flight you’d actually book. Include taxes and fees in both quotes."
+          : "Price the same flight with cash and rewards. Count the taxes and fees you’d still pay on the reward ticket."}
+    </p>
+    <div class="dp-utility-actions dp-prog-actions">
       <a class="dp-ui-action dp-ui-primary" href={primaryAction.href}>{primaryAction.label}</a>
-      <a class="dp-ui-action dp-ui-secondary" href={secondaryAction.href}>{secondaryAction.label}</a>
+      <a class="dp-ui-action dp-ui-quiet dp-prog-link" href={secondaryAction.href}>{secondaryAction.label} <span class="dp-action-arrow" aria-hidden="true">→</span></a>
     </div>
 
     {hero && heroEntry && (
@@ -141,7 +170,7 @@ const schema = {
         <StockImage
           slug={hero.slug}
           class="dp-prog-image"
-          sizes="(max-width: 719px) calc(100vw - 32px), 336px"
+          sizes="(max-width: 533px) calc(100vw - 32px), (max-width: 719px) 94vw, (max-width: 1180px) 39.2vw, (max-width: 1600px) 465px, (max-width: 2400px) calc(17.4vw + 186px), 604px"
           delivery="feature"
           loading="eager"
         />
@@ -153,28 +182,15 @@ const schema = {
         )}
       </figure>
     )}
-
-    <dl slot="facts" class="dp-metric-strip dp-prog-facts">
-      <div class="metric">
-        <dt class="l">Sweet spots</dt>
-        <dd class="v">{sweetSpots.length}<span class="sub">documented</span></dd>
-      </div>
-      <div class="metric">
-        <dt class="l">Transfer partners</dt>
-        <dd class="v">{transferPartners.length}<span class="sub">programmes</span></dd>
-      </div>
-      <div class="metric">
-        <dt class="l">UAE earning cards</dt>
-        <dd class="v">{relatedCards.length}</dd>
-      </div>
-      <div class="metric">
-        <dt class="l">Region</dt>
-        <dd class="v">{region}</dd>
-      </div>
-    </dl>
   </UtilityPageHead>
 
-  {slug && <ProgrammeHub programme={slug} name={programName} section={section} transferHref={transferHref} hasCalculator={hasEmbeddedCalculator} hasCards={relatedCards.length > 0} />}
+  {slug && <ProgrammeHub programme={slug} name={programName} section={section} tasks={tasks}>
+    <p class="dp-prog-facts">
+      {currencyName} · In this guide: {sweetSpots.length} redemption {sweetSpots.length === 1 ? "example" : "examples"},
+      {" "}{transferPartners.length} transfer {transferPartners.length === 1 ? "partner" : "partners"} and
+      {" "}{relatedCards.length} UAE earning {relatedCards.length === 1 ? "card" : "cards"}.
+    </p>
+  </ProgrammeHub>}
 
   <div class="dp-prog-grid" id="programme-guide">
     <aside class="dp-prog-aside" aria-label="Programme quick reference">
@@ -194,12 +210,19 @@ const schema = {
     --programme-gutter: clamp(16px, 3vw, 32px);
     scroll-margin-block-start: calc(var(--dp-sticky-header-height, 81px) + 16px);
   }
+  :global(header.dp-utility-head.is-programme.dp-prog-head) {
+    --utility-width: var(--container-listing);
+    --utility-media-width: minmax(0, .77fr);
+  }
+  .dp-utility-actions.dp-prog-actions { gap: 4px 16px; }
+  .dp-utility-actions .dp-prog-link { padding-inline: 0; text-decoration: underline; text-underline-offset: .2em; }
   .dp-prog-figure { margin: 0; max-inline-size: 100%; }
   .dp-prog-figure :global(.dp-prog-image) {
     display: block;
     inline-size: 100%;
-    block-size: clamp(104px, 30vw, 186px);
+    block-size: clamp(140px, 22vw, 252px);
     object-fit: cover;
+    object-position: 50% 55%;
     border-radius: var(--dp-ui-radius, 12px);
   }
   .dp-prog-figure :global(.dp-ai-figure) { border-radius: var(--dp-ui-radius, 12px); overflow: hidden; }
@@ -210,17 +233,7 @@ const schema = {
     line-height: 1.4;
   }
   .dp-prog-photo-credit :global(.dp-image-credit) { display: inline; margin: 0; }
-  .dp-prog-facts.dp-metric-strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0;
-    margin: 0;
-    padding-block: 8px 0;
-    border-block-end: 0;
-  }
-  .dp-prog-facts.dp-metric-strip .metric { min-inline-size: 0; padding: 5px 12px; }
-  .dp-prog-facts.dp-metric-strip .metric:first-child { padding-inline-start: 0; }
-  .dp-prog-facts.dp-metric-strip .l { margin: 0 0 4px; letter-spacing: .05em; color: var(--ink-soft); }
-  .dp-prog-facts.dp-metric-strip .v { margin: 0; font-size: clamp(1.125rem, 2vw, 1.45rem); }
+  .dp-prog-facts { margin: 6px 0 0; font: 400 .875rem/1.5 var(--font-ui); color: var(--ink-soft); }
   .dp-prog-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -242,13 +255,8 @@ const schema = {
     .dp-prog-body { grid-column: 1; grid-row: 1; }
     .dp-prog-aside { grid-column: 2; grid-row: 1; }
   }
-  @media (max-width: 719.98px) {
-    .dp-prog-facts.dp-metric-strip {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .dp-prog-facts.dp-metric-strip .metric { border-block-end: 0; }
-    .dp-prog-facts.dp-metric-strip .metric:nth-child(odd) { padding-inline-start: 0; }
-    .dp-prog-facts.dp-metric-strip .metric:nth-child(even) { border-inline-end: 0; }
+  @media (max-width: 719px) {
+    .dp-prog-figure :global(.dp-prog-image) { block-size: clamp(142px, 43vw, 235px); }
   }
   @media (max-width: 640px) {
     .dp-prog-grid { padding-block: 28px 56px; gap: 28px; }

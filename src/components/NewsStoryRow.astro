@@ -6,11 +6,11 @@ import { listingPhoto } from "~/lib/editionPhotos";
 import { getStockEntry } from "~/lib/stockManifest";
 import { newsDeskLabel, newsCategoryLabel, newsListingNotice, placementStop } from "~/lib/homeNews";
 
-const { post, now = new Date(), promoted = false, archive = false } = Astro.props as { post: CollectionEntry<"news">; now?: Date; promoted?: boolean; archive?: boolean };
+const { post, now = new Date(), promoted = false, archive = false, headlineOnly = false } = Astro.props as { post: CollectionEntry<"news">; now?: Date; promoted?: boolean; archive?: boolean; headlineOnly?: boolean };
 const reportSizes = "(max-width: 819px) min(31vw, 158px), (max-width: 1435px) 30vw, 425px";
 const { title, description, category, publishedAt } = post.data;
 const review = newsListingNotice(post, now.getTime());
-const listing = promoted ? listingPhoto(post.id) : undefined;
+const listing = promoted && !headlineOnly ? listingPhoto(post.id) : undefined;
 const photo = listing ? getStockEntry(listing.slug) : undefined;
 const label = category === "news" && post.data.beat ? newsDeskLabel(post.data.beat) : newsCategoryLabel(category);
 const date = publishedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -29,10 +29,10 @@ const date = publishedAt.toLocaleDateString("en-GB", { day: "numeric", month: "s
         {review && <span id={`review-${post.id}`}>{review.label}</span>}
       </div>
       <h3 id={`headline-${post.id}`}>{title}</h3>
-      <p>{review?.note ?? description}</p>
+      {(!headlineOnly || review) && <p>{review?.note ?? description}</p>}
       {photo && <span class="dp-credit">{listing?.caption ? `${listing.caption} · ` : "Photo: "}{photo.photographer} via {photo.source === "pexels" ? "Pexels" : "Unsplash"}</span>}
     </div>
-    {!photo && <NewsListingVisual id={post.id} compact archive={archive} />}
+    {!photo && !headlineOnly && <NewsListingVisual id={post.id} compact archive={archive} />}
   </a>
 </li>
 
@@ -57,9 +57,7 @@ const date = publishedAt.toLocaleDateString("en-GB", { day: "numeric", month: "s
   .dp-credit { display: block; font: 430 .6875rem/1.4 var(--font-ui); color: var(--ink-soft); margin-top: 7px; }
   .dp-report .dp-news-row-meta { text-transform: uppercase; letter-spacing: .06em; font-size: .6875rem; }
   @media (min-width: 820px) {
-    :global(.dp-news-latest > ol:not(:has(> :only-child))) .dp-report { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-bottom: 0; }
-    :global(.dp-news-latest > ol:not(:has(> :only-child))) .dp-report :global(.dp-report-photo) { width: 100%; aspect-ratio: 2.12; }
-    :global(.dp-news-latest) .dp-news-row h3 { font-size: clamp(1.375rem, 2.15vw, 1.85rem); letter-spacing: -.02em; }
+    :global(.dp-news-latest) .dp-news-row h3 { font-size: clamp(1.3rem, 1.85vw, 1.75rem); letter-spacing: -.02em; }
   }
   .dp-news-row-meta {
     display: flex;

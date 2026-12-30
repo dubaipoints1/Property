@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isAllNewsIndex, isSkopjeNewsBody, planNewsSupportingPhoto, SKOPJE_ARTICLE, skopjeItalicFace, transformSkopjeNewsStyles } from "../../scripts/build/news-archive-mobile-delivery.mjs";
+import { isNewsDeskIndex, isSkopjeNewsBody, planNewsSupportingPhoto, SKOPJE_ARTICLE, skopjeItalicFace, transformSkopjeNewsStyles } from "../../scripts/build/news-archive-mobile-delivery.mjs";
 import { transformNewsArchiveStyles } from "../../scripts/build/home-style-delivery.mjs";
 import skopjeProof from "../../scripts/build/news-skopje-italic-proof.json" with { type: "json" };
 import scope from "../../scripts/build/news-archive-mobile-routes.json" with { type: "json" };
@@ -63,12 +63,38 @@ test("Skopje only: reuse the verified same-source italic without changing eager 
   assert.throws(()=>transformSkopjeNewsStyles(doc(body),()=>source,face),/canonical mismatch/);
 });
 
-test("News index CSS is limited to the all-news desk, including a quiet edition", () => {
-  const markup = '<div class="dp-desk"><header><h1>Points, cards and travel news</h1><nav class="dp-desk-tabs"><a href="/news/" aria-current="page">All news</a></nav></header></div>';
+test("News index CSS requires the exact all-news desk, including a quiet edition", () => {
+  const isAllNewsIndex = (body: string) => isNewsDeskIndex(body, "/news/");
+  const markup = '<div class="dp-desk"><header><h1>What’s new in UAE travel and rewards</h1><nav class="dp-desk-tabs"><a href="/news/" aria-current="page">All news</a></nav></header></div>';
   assert.equal(isAllNewsIndex(markup), true);
   assert.equal(isAllNewsIndex(markup.replace('/news/', '/news/banking/')), false);
   assert.equal(isAllNewsIndex(markup.replace('dp-desk-tabs', 'other')), false);
-  assert.equal(isAllNewsIndex(markup.replace('Points, cards and travel news', 'Bank news')), false);
+  assert.equal(isAllNewsIndex(markup.replace('What’s new in UAE travel and rewards', 'Bank news')), false);
   assert.equal(isAllNewsIndex(markup + markup), false);
   assert.equal(isAllNewsIndex('<template>' + markup + '</template>'), false);
+});
+
+test("Airlines index delivery requires its own title and active tab, never an unrelated desk", () => {
+  const desk = "/news/airlines/";
+  const markup = '<div class="dp-desk"><header><h1>Airline news</h1><nav class="dp-desk-tabs"><a href="/news/airlines/" aria-current="page">Airlines</a></nav></header></div>';
+  assert.equal(isNewsDeskIndex(markup, desk), true);
+  assert.equal(isNewsDeskIndex(markup, "/news/"), false);
+  assert.equal(isNewsDeskIndex(markup.replace(desk, "/news/"), desk), false);
+  assert.equal(isNewsDeskIndex(markup.replace("Airline news", "Hotel news"), desk), false);
+  assert.equal(isNewsDeskIndex(markup.replace(desk, "/news/hotels/").replace("Airline news", "Hotel news"), desk), false);
+  assert.equal(isNewsDeskIndex(markup + markup, desk), false);
+  assert.equal(isNewsDeskIndex('<template>' + markup + '</template>', desk), false);
+});
+
+test("Banking and Hotels require their own desk identity, never an arbitrary news slug", () => {
+  const markup = (title: string, path: string) =>
+    `<div class="dp-desk"><header><h1>${title}</h1><nav class="dp-desk-tabs"><a href="${path}" aria-current="page">Current</a></nav></header></div>`;
+  for (const [desk, title] of [["/news/banking/", "Banking news"], ["/news/hotels/", "Hotel news"]]) {
+    assert.equal(isNewsDeskIndex(markup(title, desk), desk), true);
+    assert.equal(isNewsDeskIndex(markup(title, desk), "/news/"), false);
+    assert.equal(isNewsDeskIndex(markup(title, "/news/"), desk), false);
+    assert.equal(isNewsDeskIndex(markup("Airline news", desk), desk), false);
+    assert.equal(isNewsDeskIndex(markup(title, desk).replace("aria-current", "data-current"), desk), false);
+    assert.equal(isNewsDeskIndex(markup(title, route), route), false);
+  }
 });
