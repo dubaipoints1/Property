@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-30T15:00:19.060Z",
+  "checkedAt": "2026-12-30T21:15:49.357Z",
   "status": "degraded",
   "usableFeeds": 6,
   "configuredFeeds": 6,
-  "newLeads": 3,
+  "newLeads": 0,
   "baselines": 0,
   "inspectedWindowPerFeed": null,
   "results": [
@@ -17,13 +17,13 @@
       "parsed": 20,
       "inspected": 20,
       "usable": 20,
-      "relevant": 0,
+      "relevant": 1,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 1,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 28176
+      "bytes": 29346
     },
     {
       "sourceId": "loyaltylobby",
@@ -40,7 +40,7 @@
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 139083
+      "bytes": 139159
     },
     {
       "sourceId": "what-s-on-uae",
@@ -51,13 +51,13 @@
       "parsed": 12,
       "inspected": 12,
       "usable": 12,
-      "relevant": 12,
-      "newSightings": 3,
-      "alreadySeen": 9,
+      "relevant": 10,
+      "newSightings": 0,
+      "alreadySeen": 10,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 17930
+      "bytes": 18418
     },
     {
       "sourceId": "time-out-dubai",
@@ -67,16 +67,16 @@
       "status": "degraded",
       "parsed": 100,
       "inspected": 100,
-      "usable": 4,
-      "relevant": 4,
+      "usable": 3,
+      "relevant": 3,
       "newSightings": 0,
-      "alreadySeen": 4,
+      "alreadySeen": 3,
       "passedOver": 0,
-      "rejected": 96,
+      "rejected": 97,
       "undated": 0,
-      "bytes": 106074,
-      "directFailure": "HTTP 403",
-      "reason": "HTTP 403 direct; Google News only, incomplete coverage. Check for duplicates."
+      "bytes": 106293,
+      "directFailure": "HTTP 405",
+      "reason": "HTTP 405 direct; Google News only, incomplete coverage. Check for duplicates."
     },
     {
       "sourceId": "fintech-news-middle-east",
@@ -104,17 +104,17 @@
       "parsed": 10,
       "inspected": 10,
       "usable": 10,
-      "relevant": 0,
+      "relevant": 1,
       "newSightings": 0,
-      "alreadySeen": 0,
+      "alreadySeen": 1,
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 19780
+      "bytes": 22237
     }
   ],
   "scope": "fast",
-  "runId": "52775653979",
+  "runId": "52841494623",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
