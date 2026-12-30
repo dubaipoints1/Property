@@ -334,7 +334,7 @@ const ALLOWED_MISSING: Record<string, string> = {
   "card-nbk-visa-gold": "Issuer artwork on hold: NBK's current UAE catalogue does not match a Gold row to the older image.",
   "card-nbq-visa-gold": "Text-led, scoped issuer profile; no issuer card artwork is republished.",
   "card-nbq-visa-platinum": "Text-led, scoped issuer profile; no issuer card artwork is republished.",
-  ...Object.fromEntries(["skywards-signature", "barca-cashback", "rta", "amazon-world", "amazon-platinum", "flex-elite", "cashback-plus",
+  ...Object.fromEntries(["skywards-signature", "skywards-black", "barca-cashback", "rta", "amazon-world", "amazon-platinum", "flex-elite", "cashback-plus",
     "etihad-guest-saqer", "etihad-guest-ameera", "etihad-guest-platinum", "emarati"].map(
     slug => [`card-emirates-islamic-${slug}`, "Text-led exact-product issuer profile; no approved card art is republished."],
   )),

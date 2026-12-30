@@ -154,6 +154,43 @@
       ]
     },
     {
+      "slug": "emirates-islamic-skywards-black",
+      "bank": "emirates-islamic",
+      "productUrl": "https://www.emiratesislamic.ae/en/Cards/credit-cards/skywards-black-credit-card",
+      "kfsUrl": "https://www.emiratesislamic.ae/en/key-information/kfs-credit-cards",
+      "sourceFixtureIds": [
+        "product",
+        "invitation",
+        "network",
+        "kfsVat",
+        "columns",
+        "fees",
+        "components",
+        "tariffVat",
+        "scope",
+        "header",
+        "options",
+        "boundary"
+      ],
+      "parser": {
+        "module": "scripts/scrape/_ei-black.ts",
+        "export": "parseEiBlack",
+        "sha256": "f1d961e8bb697f3a48b98d3afbcc1fb7f892a593497c7d22fceca9788df7bdd4",
+        "dependencies": [
+          {
+            "path": "scripts/scrape/_lib.ts",
+            "sha256": "b2108a8ce71b9dd1bd07e92485a0bf921825cbcff78cf865d60798bf49799977"
+          }
+        ]
+      },
+      "fixtures": [
+        {
+          "path": "tests/scrape/fixtures/2026-12-ei-black.json",
+          "sha256": "9a0fba267d8801b69718d2dff08bd12852e588fb5b380110d997d3405ace8f93"
+        }
+      ]
+    },
+    {
       "slug": "emirates-islamic-etihad-guest-saqer",
       "bank": "emirates-islamic",
       "productUrl": "https://www.emiratesislamic.ae/en/cards/credit-cards/etihad-guest-saqer-credit-card",

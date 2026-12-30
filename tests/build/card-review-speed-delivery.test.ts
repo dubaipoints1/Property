@@ -170,6 +170,13 @@ test("both measured LIFE reviews use the proved italic text and inline CSS only"
   }
 });
 
+test("Skywards Black uses the existing Pending font subset without changing CSS or related art", () => {
+  const slug = "emirates-islamic-skywards-black";
+  assert.deepEqual(reviewSpeedPlan(planned)[`/cards/${slug}/`], { slug, italic: true, inlineCss: false });
+  assert.deepEqual(proof.reviews[slug], ["Pending"]);
+  assert.ok(!planned.deferRelatedArt.includes(slug));
+});
+
 test("exact issued font has source equivalence, current corpus coverage and original fallbacks", async () => {
   const checked = await cardReviewItalicFace();
   const codepoints = new Set([...proof.invariants.codepoints, ...proof.fallbackCodepoints]);
