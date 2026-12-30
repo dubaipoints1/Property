@@ -1,7 +1,7 @@
 {
-  "runId": "52524226388",
-  "attemptedAt": "2026-12-29T12:50:21.376Z",
-  "asOf": "2026-12-29T12:50:21.376Z",
+  "runId": "52745534977",
+  "attemptedAt": "2026-12-30T12:00:54.184Z",
+  "asOf": "2026-12-30T12:00:54.184Z",
   "dryRun": false,
   "healthy": false,
   "inspectedWindowPerQuery": 100,
@@ -10,7 +10,7 @@
   "scope": "Free reads of existing checks only; no new collection, provisioning or card verification.",
   "monitors": {
     "fee-docs": {
-      "attemptedAt": "2026-12-29T12:50:21.376Z",
+      "attemptedAt": "2026-12-30T12:00:54.184Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -27,7 +27,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-29T12:50:21.376Z",
+        "asOf": "2026-12-30T12:00:54.184Z",
         "schedule": {
           "cron": "0 12 1 * *",
           "timezone": "UTC"
@@ -43,7 +43,7 @@
       }
     },
     "product-pages": {
-      "attemptedAt": "2026-12-29T12:50:21.376Z",
+      "attemptedAt": "2026-12-30T12:00:54.184Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -60,7 +60,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-29T12:50:21.376Z",
+        "asOf": "2026-12-30T12:00:54.184Z",
         "schedule": {
           "cron": "0 9 1,15 * *",
           "timezone": "UTC"
@@ -76,7 +76,7 @@
       }
     },
     "salary-transfer": {
-      "attemptedAt": "2026-12-29T12:50:21.376Z",
+      "attemptedAt": "2026-12-30T12:00:54.184Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -93,7 +93,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-29T12:50:21.376Z",
+        "asOf": "2026-12-30T12:00:54.184Z",
         "schedule": {
           "cron": "0 11 8,22 * *",
           "timezone": "UTC"
@@ -109,10 +109,10 @@
       }
     },
     "press-rooms": {
-      "attemptedAt": "2026-12-29T12:50:21.376Z",
+      "attemptedAt": "2026-12-30T12:00:54.184Z",
       "listComplete": true,
-      "newChecks": 1,
-      "readableChecks": 1,
+      "newChecks": 0,
+      "readableChecks": 0,
       "latestObservedCheck": {
         "id": "01a2bcf6-fdae-707b-a5d7-728fe10f2230",
         "status": "completed",
@@ -126,7 +126,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-29T12:50:21.376Z",
+        "asOf": "2026-12-30T12:00:54.184Z",
         "schedule": {
           "cron": "0 14 * * 1,3,5",
           "timezone": "UTC"
@@ -142,7 +142,7 @@
       }
     },
     "offers": {
-      "attemptedAt": "2026-12-29T12:50:21.376Z",
+      "attemptedAt": "2026-12-30T12:00:54.184Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -159,7 +159,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-29T12:50:21.376Z",
+        "asOf": "2026-12-30T12:00:54.184Z",
         "schedule": {
           "cron": "0 13 * * 1,4",
           "timezone": "UTC"
@@ -175,32 +175,32 @@
       }
     },
     "programme-offers": {
-      "attemptedAt": "2026-12-29T12:50:21.376Z",
+      "attemptedAt": "2026-12-30T12:00:54.184Z",
       "listComplete": true,
-      "newChecks": 0,
-      "readableChecks": 0,
+      "newChecks": 1,
+      "readableChecks": 1,
       "latestObservedCheck": {
-        "id": "01a2a25b-7287-71d5-b991-b160cf5e40d7",
+        "id": "01a2c667-dfcc-7475-8e7f-26771f5f76f3",
         "status": "completed",
-        "scheduledFor": "2026-12-23 10:00:00+00"
+        "scheduledFor": "2026-12-30 10:00:00+00"
       },
       "latestSuccessfulCheck": {
-        "id": "01a2a25b-7287-71d5-b991-b160cf5e40d7",
+        "id": "01a2c667-dfcc-7475-8e7f-26771f5f76f3",
         "status": "completed",
-        "scheduledFor": "2026-12-23 10:00:00+00",
+        "scheduledFor": "2026-12-30 10:00:00+00",
         "totalPages": 6
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-29T12:50:21.376Z",
+        "asOf": "2026-12-30T12:00:54.184Z",
         "schedule": {
           "cron": "0 10 * * 3",
           "timezone": "UTC"
         },
-        "nextRunAt": "2026-12-30 10:00:00+00",
-        "lastRunAt": "2026-12-23 10:04:17.42+00",
+        "nextRunAt": "2027-01-06 10:00:00+00",
+        "lastRunAt": "2026-12-30 10:04:02.89+00",
         "currentCheckId": null,
-        "latestDueSlot": "2026-12-23T10:00:00.000Z",
+        "latestDueSlot": "2026-12-30T10:00:00.000Z",
         "reportedPages": 6,
         "targetCount": 6,
         "state": "current-complete",
@@ -208,7 +208,7 @@
       }
     },
     "press-rooms-weekly": {
-      "attemptedAt": "2026-12-29T12:50:21.376Z",
+      "attemptedAt": "2026-12-30T12:00:54.184Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -225,7 +225,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-29T12:50:21.376Z",
+        "asOf": "2026-12-30T12:00:54.184Z",
         "schedule": {
           "cron": "0 10 * * 4",
           "timezone": "UTC"
