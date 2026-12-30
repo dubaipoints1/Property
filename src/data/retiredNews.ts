@@ -1,6 +1,6 @@
-// Only the editions reviewed against their own final action dates on 26 December.
+// Only editions checked against their own final action dates.
 // Retain the original URL as a dated record, not a current entry or search result.
-export const retiredNews = new Set([
+const december26 = new Set([
   "emirates-skywards-mile-a-minute-dubai-book-by-5-november",
   "emirates-skywards-season-of-rewards-2026",
   "etihad-fare-sale-book-by-31-july-2026",
@@ -48,7 +48,13 @@ export const retiredNews = new Set([
   "six-senses-palm-dubai-december-wellness-package",
   "yas-island-disney-concert-tickets-abu-dhabi-december-2026"
 ]);
+export const retiredNews = new Set([
+  ...december26,
+  "emirates-christmas-festive-menu-check-your-flight-2026",
+  "taj-dubai-december-breakfast-offer-2026",
+]);
 export const inNewsDesks = (entry: {id: string}) => !retiredNews.has(entry.id);
 // Keep the archive decision from rewriting historical edition replays.
 export const inEdition = (entry: {id:string}, asOf: Date) =>
-  +asOf < Date.parse("2026-12-26T00:00:00+04:00") || inNewsDesks(entry);
+  +asOf < Date.parse("2026-12-26T00:00:00+04:00") ||
+  (+asOf < Date.parse("2026-12-30T21:39:00+04:00") ? !december26.has(entry.id) : inNewsDesks(entry));

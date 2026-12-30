@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
 import { newsBriefs, newsPicks } from "../../src/data/newsEdition";
-import { inNewsDesks, retiredNews } from "../../src/data/retiredNews";
+import { inEdition, inNewsDesks, retiredNews } from "../../src/data/retiredNews";
 import { frontEdition } from "../../src/lib/homeFront";
 import {
   canLead, currentReporting, newsListingNotice, orderNews, partitionNewsEdition,
@@ -126,8 +126,14 @@ test("a seasonal guide cannot displace a more recent illustrated guide", () => {
 });
 
 test("each retired one-off exists but cannot enter a desk or current recommendations", () => {
-  assert.equal(retiredNews.size, 46);
-  const review = new Date("2026-12-26T11:00:00+04:00");
+  assert.equal(retiredNews.size, 48);
+  const review = new Date("2026-12-30T21:39:00+04:00");
+  const earlier = new Date("2026-12-26T11:00:00+04:00");
+  assert.equal([...retiredNews].filter(id => !inEdition({id}, earlier)).length, 46);
+  for (const id of ["emirates-christmas-festive-menu-check-your-flight-2026", "taj-dubai-december-breakfast-offer-2026"]) {
+    assert.equal(inEdition({id}, earlier), true);
+    assert.equal(inEdition({id}, review), false);
+  }
   const expired = [...retiredNews].map(id => {
     assert.ok(existsSync(`src/content/news/${id}.mdx`), id);
     return report(id, 0, {beat: "banking"});

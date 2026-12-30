@@ -1,7 +1,7 @@
 import { isNewsSourceReviewDue } from "../lib/newsSourceReview.mjs";
 
 // Dated, individual editorial judgements. Do not infer expiry from a review date.
-// Evidence: .council/research/2026-12/2026-12-{13,14,21,26}-news-rechecks.md
+// Evidence: .council/research/2026-12/2026-12-{13,14,21,26,30}-news-rechecks.md
 export const reviewLabels = {
   ended: "Ended",
   bookingClosed: "Booking closed",
@@ -17,13 +17,46 @@ const initialCheck = "2026-12-13T00:00:00+04:00";
 const december14 = "2026-12-14T22:28:00+04:00";
 const december21 = "2026-12-21T22:29:48+04:00";
 const december26 = "2026-12-26T14:35:00+04:00";
+const december30 = "2026-12-30T21:39:00+04:00";
 const checkDate = new Intl.DateTimeFormat("en-GB", {
   day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dubai",
 });
 export const newsRechecks: Readonly<Record<string, Review>> = {
   "marriott-bonvoy-upgrade-list-app-beta-not-yet-uae": {
-    deadline: "2026-11-30", kind: "unconfirmed", checkedAt: december26,
-    note: "Reports described a trial and plans to expand it. We still cannot confirm a UAE rollout. Ask the hotel about upgrades rather than relying on an app list.",
+    deadline: "2026-11-30", kind: "unconfirmed", checkedAt: december30,
+    note: "Marriott’s terms make room upgrades subject to availability on arrival. We found no confirmation of an app upgrade list at UAE hotels.",
+  },
+  "emirates-christmas-festive-menu-check-your-flight-2026": {
+    deadline: "2026-12-26", kind: "ended", checkedAt: december30,
+    note: "The advertised Christmas menus ended on 26 December 2026. Check the menu for your flight and date.",
+  },
+  "adib-visa-debit-draw-conflicting-dates": {
+    deadline: "2026-12-27", kind: "unconfirmed", checkedAt: december30,
+    note: "Abu Dhabi Islamic Bank lists the promotion through 31 January 2027. We could not verify whether a purchase during that period earns a draw entry.",
+  },
+  "flydubai-dubai-weddings": {
+    deadline: "2026-12-27", kind: "record", checkedAt: december30,
+    note: "The agreement covers Dubai Weddings participants. The announcement gives no fare amount, booking channel or start date.",
+  },
+  "accor-ennismore-uae-first-stay-points-december-2026": {
+    deadline: "2026-12-28", kind: "bookingClosed", checkedAt: december30,
+    note: "Accor’s 27 December 2026 booking and registration deadlines have passed. If you met both, complete your eligible stay by 28 February 2027.",
+  },
+  "skywards-my-family-pooling-pause": {
+    deadline: "2026-12-28", kind: "dates", checkedAt: december30,
+    note: "Emirates still lists a January 2027 pause without an exact day. Closing the account before January forfeits the remaining pooled miles.",
+  },
+  "uae-salary-switch-payout-calendar": {
+    deadline: "2026-12-28", kind: "record", checkedAt: december30,
+    note: "Emirates Islamic processes rewards after qualification. First Abu Dhabi Bank checks each month. Dubai Islamic Bank times its fee refund separately.",
+  },
+  "uae-salary-switch-scorecard": {
+    deadline: "2026-12-28", kind: "dates", checkedAt: december30,
+    note: "First Abu Dhabi Bank requires the first qualifying salary to reach an eligible account by 31 December 2026. Opening an account by then is not enough.",
+  },
+  "taj-dubai-december-breakfast-offer-2026": {
+    deadline: "2026-12-29", kind: "dates", checkedAt: december30,
+    note: "The original terms end on 29 December 2026. Taj’s banners show later dates, but we could not verify an extension.",
   },
   "legoland-dubai-hotel-uae-national-day-theme-park-tickets-2026": {
     deadline: "2026-12-02", kind: "ended", checkedAt: december26,
