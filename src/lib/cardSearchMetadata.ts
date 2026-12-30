@@ -22,6 +22,12 @@ export function cardSearchMetadata(card: CardData) {
       description: `ADIB Skywards Visa Infinite (Gold fast-track option) partial source profile · Standard annual fee: ${cardFeeAmountLabel(card)} · Terms pending`,
     };
   }
+  if (partial && card.bank === "emirates-islamic" && card.name === "Emirates Islamic Skywards Black Credit Card (without Gold fast track)") {
+    return {
+      kind: "source profile",
+      description: `Emirates Islamic Skywards Black (without Gold fast track) partial source profile · Standard annual fee: ${cardFeeAmountLabel(card)} · Terms pending`,
+    };
+  }
   if (partial && hasUnconfirmedAdvertisedFeeWaiver(card)) {
     return {
       kind: "source profile",

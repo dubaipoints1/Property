@@ -22,7 +22,7 @@ test("partial card search/Product copy retains scope and standard-fee VAT qualif
     assert.doesNotMatch(meta.description, /AED-first verdict|min salary|no min salary/);
     if (card.annualFee.amount > 0) assert.match(meta.description, /including VAT|\+ VAT/);
   }
-  for (const slug of ["adib-exceed-visa-platinum","adib-emirates-skywards-visa-infinite","emirates-nbd-voyager-world-elite","emirates-nbd-mastercard-titanium","rakbank-air-arabia-platinum"]) {
+  for (const slug of ["adib-exceed-visa-platinum","adib-emirates-skywards-visa-infinite","emirates-islamic-skywards-black","emirates-nbd-voyager-world-elite","emirates-nbd-mastercard-titanium","rakbank-air-arabia-platinum"]) {
     const d = cardSearchMetadata(getCardData(slug)!).description;
     assert.ok(d.length <= 155, d);
     if (slug === "adib-exceed-visa-platinum") assert.match(d, /Existing holders only/);
