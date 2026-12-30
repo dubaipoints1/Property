@@ -13,6 +13,9 @@ const { programme, kind } = Astro.props;
 const entry = await getEntry("programs", programme);
 if (!entry) throw new Error(`Unknown programme reference: ${programme}`);
 const { name, currencyName, sweetSpots, expiryPolicy, transferPartners } = entry.data;
+// Skywards and Etihad have their own full expiry section. The other
+// programmes point straight to this policy from the opening task links.
+const hasExpirySection = /^## [^\n]*expiry/im.test(entry.body ?? "");
 const cards = kind === "cards" ? await relatedCardsForProgramme(name, currencyName) : [];
 const unlistedPartnerIds = new Set([
   "british-airways-executive-club", "aer-lingus-aerclub", "iberia-plus", "finnair-plus",
@@ -45,7 +48,7 @@ const partners = kind === "partners" ? await Promise.all(transferPartners.map(as
 )}
 
 {kind === "expiry" && (
-  <details class="dp-prog-inline-reference dp-prog-expiry" id="programme-expiry">
+  <details class="dp-prog-inline-reference dp-prog-expiry" id="programme-expiry" open={!hasExpirySection}>
     <summary>Expiry policy</summary>
     <p>{expiryPolicy}</p>
   </details>

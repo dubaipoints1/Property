@@ -27,6 +27,8 @@ test("the directory keeps its eager lead and first matching tile on the same AVI
 test("the three missed programme hubs, not passing Hilton, Hyatt or airline routes, opt in for licensed same-source mobile images", () => {
   const page = read("src/pages/hotels/[slug].astro");
   const layout = read("src/layouts/AirlineProgramLayout.astro");
+  const sizes = "(max-width: 533px) calc(100vw - 32px), (max-width: 719px) 94vw, (max-width: 1180px) 39.2vw, (max-width: 1600px) 465px, (max-width: 2400px) calc(17.4vw + 186px), 604px";
+  assert.ok(layout.includes(`sizes="${sizes}"`));
   const variant = read("src/components/HotelPhotoVariant.astro");
   assert.doesNotMatch(page, /hotelHeroAvif|HotelPhotoVariant/);
   assert.doesNotMatch(layout, /hotelHeroAvif|HotelPhotoVariant/);
@@ -44,16 +46,17 @@ test("the three missed programme hubs, not passing Hilton, Hyatt or airline rout
     assert.ok(candidate);
     assert.equal(candidate.split(", ")[1], `/images/stock/compact/${slug}-800.avif 800w`);
     assert.equal(candidate.split(", ").at(-1), `/images/stock/compact/${slug}-1200.avif 1200w`);
-    const original = `<img src="/${entry.file}" srcset="/${entry.file} ${entry.width}w" sizes="(max-width: 719px) calc(100vw - 32px), 336px" alt="${entry.alt}" width="${entry.width}" height="${entry.height}" class="dp-prog-image" data-stock-slug="${slug}" data-stock-source="pexels" loading="eager" fetchpriority="high">`;
+    const original = `<img src="/${entry.file}" srcset="/${entry.file} ${entry.width}w" sizes="${sizes}" alt="${entry.alt}" width="${entry.width}" height="${entry.height}" class="dp-prog-image" data-stock-slug="${slug}" data-stock-source="pexels" loading="eager" fetchpriority="high">`;
     const html = `<!doctype html><html><head><link rel="canonical" href="https://dubaipoints.ae${route}"><style>body{color:inherit}</style></head><body><figure class="dp-prog-figure"> ${original} <figcaption>Photo credit</figcaption></figure></body></html>`;
     const wrapped = wrapHotelDetailPhoto(html, route, entry);
-    const addition = `<picture style="display:contents"><source type="image/avif" media="(max-width: 600px) and (max-resolution: 2dppx)" srcset="${candidate}" sizes="(max-width: 719px) calc(100vw - 32px), 336px">${original}</picture>`;
+    const addition = `<picture style="display:contents"><source type="image/avif" media="(max-width: 600px) and (max-resolution: 2dppx)" srcset="${candidate}" sizes="${sizes}">${original}</picture>`;
     assert.equal(wrapped.replace(addition, original), html, "every original byte returns when the new wrapper is removed");
     assert.equal(wrapHotelDetailPhoto(wrapped, route, entry), wrapped, "idempotent compiled check");
     assert.deepEqual(referencedCompactAssets(wrapped), [400,800,960,1200].map(w => `images/stock/compact/${slug}-${w}.avif`));
     assert.throws(() => wrapHotelDetailPhoto(html, "/hotels/hilton-honors/", entry), /Unexpected hotel photo route/);
     assert.throws(() => wrapHotelDetailPhoto(html.replace(`href="https://dubaipoints.ae${route}"`, 'href="/airlines/"'), route, entry), /canonical mismatch/);
     assert.throws(() => wrapHotelDetailPhoto(html.replace('loading="eager"', 'loading="lazy"'), route, entry), /eager original photo mismatch/);
+    assert.throws(() => wrapHotelDetailPhoto(html.replace(sizes, "336px"), route, entry), /eager original photo mismatch/);
     assert.throws(() => wrapHotelDetailPhoto(html.replace(original, original + original), route, entry), /eager original photo mismatch/);
     assert.throws(() => wrapHotelDetailPhoto(html, route, {...entry, source: "ai-generated"}), /manifest identity mismatch/);
   }

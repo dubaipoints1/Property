@@ -58,7 +58,7 @@ export function isAllNewsIndex(body) {
   const desks = dom.filter(n=>n.tagName==="div" && cls(n,"dp-desk"));
   const headings = dom.filter(n=>n.tagName==="h1");
   const tabs = dom.filter(n=>n.tagName==="a" && cls(n.parentNode,"dp-desk-tabs") && attr(n,"aria-current")==="page");
-  return desks.length===1 && headings.length===1 && clean(text(headings[0]))==="Points, cards and travel news"
+  return desks.length===1 && headings.length===1 && clean(text(headings[0]))==="What’s new in UAE travel and rewards"
     && tabs.length===1 && attr(tabs[0],"href")==="/news/" && desks[0]===tabs[0].parentNode.parentNode?.parentNode;
 }
 const expectedBody = (body,route) => {

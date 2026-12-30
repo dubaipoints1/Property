@@ -28,6 +28,11 @@ try {
       await page.evaluate(() => document.fonts.ready);
       const hub = page.locator(`[data-programme-hub="${slug}"]`);
       assert.equal(await hub.count(), 1, route);
+      const tasks = hub.locator('.dp-programme-actions a');
+      assert.deepEqual(await tasks.locator('strong').allTextContents(), ['Earn', 'Spend', 'Check expiry'], route);
+      if (await tasks.last().getAttribute('href') === '#programme-expiry') {
+        assert.equal(await page.locator('#programme-expiry').evaluate(node => node.open), true, route);
+      }
       assert.equal(await page.locator('nav[aria-label="Jump to section"]').count(), 1, route);
       const more = hub.locator('[data-programme-more]');
       if (await more.count()) assert.equal(await more.evaluate(node => node.open), false, route + ': extended coverage must not displace the guide initially');
@@ -42,6 +47,10 @@ try {
         await page.setViewportSize({ width, height });
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1), false, route + ' ' + width);
+        const hero = await page.locator('.dp-prog-figure img').boundingBox();
+        const copy = await page.locator('.dp-prog-head .dp-utility-copy').boundingBox();
+        assert.ok(width >= 720 ? hero.x >= copy.x + copy.width : hero.y >= copy.y + copy.height, route + ': hero stacking at ' + width);
+        assert.ok((await tasks.evaluateAll(links => links.every(link => link.getBoundingClientRect().height >= 44))), route + ': task target size');
         const hubBox = await hub.boundingBox();
         if (width === 390) assert.ok(hubBox.height < 900, route + ': compact initial hub height ' + hubBox.height);
         records.push({ route, theme, width, height, documentOverflow: false, initialHubHeight: Math.round(hubBox.height) });

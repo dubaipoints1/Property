@@ -8,32 +8,25 @@ interface Props {
   programme: string;
   name: string;
   section: "airlines" | "hotels";
-  transferHref: string | null;
-  hasCalculator: boolean;
-  hasCards: boolean;
+  tasks: { href: string; title: string; detail: string }[];
 }
-const { programme, name, section, transferHref, hasCalculator, hasCards } = Astro.props;
+const { programme, name, section, tasks } = Astro.props;
 const [news, guides, deals] = await Promise.all([getCollection("news", inNewsDesks), getCollection("guides"), getCollection("deals")]);
 const coverage = selectProgrammeHub(programme, { news, guides, deals });
 const fmt = (date: Date) => date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 const desk = section === "hotels" ? "hotels" : "airlines";
-const actions = [
-  ...(hasCalculator ? [{ href: "#programme-calculator", title: "Cash or points?", detail: "Compare your own fare and reward quote." }] : []),
-  ...(transferHref ? [{ href: transferHref, title: "Find transfer routes", detail: "Check the documented routes and their conditions." }] : []),
-  ...(hasCards ? [{ href: "#programme-cards", title: "Explore UAE earning cards", detail: "Read the product terms before choosing a card." }] : []),
-];
 const [latest, ...earlier] = coverage.news;
 const hasMore = earlier.length > 0 || coverage.guides.length > 0 || coverage.deals.length > 0;
 ---
 
 <section class="dp-programme-hub" id="programme-hub" aria-labelledby="programme-hub-heading" data-programme-hub={programme}>
+  <nav class="dp-programme-actions" aria-label={`${name} reader tasks`}>
+    {tasks.map(task => <a href={task.href}><strong>{task.title}</strong><span>{task.detail}</span><span class="arrow" aria-hidden="true">→</span></a>)}
+  </nav>
   <div class="dp-programme-hub-head">
-    <div><p class="dp-programme-hub-kicker">Your programme desk</p><h2 id="programme-hub-heading">Explore {name}</h2></div>
+    <div><h2 id="programme-hub-heading">Explore {name}</h2><slot /></div>
     <a href="#programme-guide" class="dp-ui-action dp-ui-secondary">Go to the full guide <span aria-hidden="true">↓</span></a>
   </div>
-  {actions.length > 0 && <nav class="dp-programme-actions" aria-label={`${name} reader tasks`}>
-    {actions.map(action => <a href={action.href}><span>{action.title}</span><small>{action.detail}</small><span class="arrow" aria-hidden="true">→</span></a>)}
-  </nav>}
 
   <div class="dp-programme-desk">
     <section class="dp-programme-reporting" aria-labelledby="programme-reporting-heading">
@@ -66,14 +59,13 @@ const hasMore = earlier.length > 0 || coverage.guides.length > 0 || coverage.dea
 </section>
 
 <style>
-  .dp-programme-hub { max-inline-size: var(--container-listing); margin: 0 auto; padding: 24px clamp(16px, 3vw, 32px) 8px; scroll-margin-block-start: calc(var(--dp-sticky-header-height, 81px) + 16px); }
+  .dp-programme-hub { max-inline-size: var(--container-listing); margin: 0 auto; padding: 0 clamp(16px, 3vw, 32px) 8px; scroll-margin-block-start: calc(var(--dp-sticky-header-height, 81px) + 16px); }
   .dp-programme-hub-head { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-block-end: 20px; }
-  .dp-programme-hub-kicker { margin: 0 0 8px; color: var(--green); font: 650 .75rem/1.4 var(--font-ui); letter-spacing: .1em; text-transform: uppercase; }
   .dp-programme-hub h2 { margin: 0; color: var(--ink); font: 550 clamp(1.6rem, 3.2vw, 2.25rem)/1.12 var(--font-display); letter-spacing: -.025em; text-wrap: balance; }
-  .dp-programme-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 0 24px; border-block: 1px solid var(--line); margin-block-end: 24px; }
+  .dp-programme-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; border-block-end: 1px solid var(--line); margin-block-end: 24px; }
   .dp-programme-actions a { position: relative; display: grid; gap: 6px; align-content: start; min-inline-size: 0; min-block-size: 76px; padding: 16px 24px 16px 0; color: var(--ink); text-decoration: none; }
-  .dp-programme-actions a > span:first-child { color: var(--green); font: 650 .9375rem/1.35 var(--font-ui); }
-  .dp-programme-actions small { color: var(--ink-soft); font: 400 .8125rem/1.5 var(--font-ui); }
+  .dp-programme-actions strong { color: var(--green); font: 650 1rem/1.35 var(--font-ui); }
+  .dp-programme-actions a > span:not(.arrow) { color: var(--ink-soft); font: 400 .9375rem/1.45 var(--font-ui); }
   .dp-programme-actions .arrow { position: absolute; inset-inline-end: 0; inset-block-start: 16px; color: var(--green); }
   .dp-programme-desk { padding-block-end: 24px; border-block-end: 1px solid var(--line); }
   .dp-programme-reporting { max-inline-size: 760px; }
@@ -95,11 +87,13 @@ const hasMore = earlier.length > 0 || coverage.guides.length > 0 || coverage.dea
   .dp-programme-hub :is(a, summary):focus-visible { outline: 2px solid var(--green); outline-offset: 4px; border-radius: 3px; }
   .dp-programme-hub a:hover { text-decoration: underline; text-underline-offset: .18em; }
   @media (max-width: 759px) { .dp-programme-desk-grid { grid-template-columns: minmax(0, 1fr); } .dp-programme-side { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
+  @media (max-width: 719px) {
+    .dp-programme-actions { grid-template-columns: minmax(0, 1fr); }
+    .dp-programme-actions a { min-block-size: 44px; padding-block: 12px; gap: 2px; }
+    .dp-programme-actions a + a { border-block-start: 1px solid var(--line-soft); }
+    .dp-programme-actions .arrow { inset-block-start: 12px; }
+  }
   @media (max-width: 479px) {
     .dp-programme-side, .dp-programme-desk-grid > .dp-programme-side:only-child { grid-template-columns: minmax(0, 1fr); }
-    .dp-programme-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
-    .dp-programme-actions a { min-block-size: 44px; padding-inline-end: 0; }
-    .dp-programme-actions a:nth-child(n + 3) { border-block-start: 1px solid var(--line-soft); }
-    .dp-programme-actions .arrow { display: none; }
   }
 </style>

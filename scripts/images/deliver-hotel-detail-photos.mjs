@@ -12,7 +12,10 @@ export const HOTEL_DETAIL_PHOTOS = Object.freeze({
   "/hotels/marriott-bonvoy/": "programme-marriott-bonvoy",
 });
 const manifest = new URL("../../data/stock/manifest.json", import.meta.url);
-const sizes = "(max-width: 719px) calc(100vw - 32px), 336px";
+// Programme hero: full-width below 720px, then 0.77 / 1.77 of the
+// listing frame after gutters and column gap. The frame grows again at
+// 1600px and reaches its maximum at 2400px. Match the original img exactly.
+const sizes = "(max-width: 533px) calc(100vw - 32px), (max-width: 719px) 94vw, (max-width: 1180px) 39.2vw, (max-width: 1600px) 465px, (max-width: 2400px) calc(17.4vw + 186px), 604px";
 const attr = (node, name) => node?.attrs?.find(item => item.name === name)?.value;
 const hasClass = (node, name) => (attr(node, "class") ?? "").split(/\s+/).includes(name);
 function* walk(node) {
