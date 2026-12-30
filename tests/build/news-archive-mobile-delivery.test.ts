@@ -81,7 +81,20 @@ test("Airlines index delivery requires its own title and active tab, never an un
   assert.equal(isNewsDeskIndex(markup, "/news/"), false);
   assert.equal(isNewsDeskIndex(markup.replace(desk, "/news/"), desk), false);
   assert.equal(isNewsDeskIndex(markup.replace("Airline news", "Hotel news"), desk), false);
-  assert.equal(isNewsDeskIndex(markup.replace(desk, "/news/hotels/").replace("Airline news", "Hotel news"), "/news/hotels/"), false);
+  assert.equal(isNewsDeskIndex(markup.replace(desk, "/news/hotels/").replace("Airline news", "Hotel news"), desk), false);
   assert.equal(isNewsDeskIndex(markup + markup, desk), false);
   assert.equal(isNewsDeskIndex('<template>' + markup + '</template>', desk), false);
+});
+
+test("Banking and Hotels require their own desk identity, never an arbitrary news slug", () => {
+  const markup = (title: string, path: string) =>
+    `<div class="dp-desk"><header><h1>${title}</h1><nav class="dp-desk-tabs"><a href="${path}" aria-current="page">Current</a></nav></header></div>`;
+  for (const [desk, title] of [["/news/banking/", "Banking news"], ["/news/hotels/", "Hotel news"]]) {
+    assert.equal(isNewsDeskIndex(markup(title, desk), desk), true);
+    assert.equal(isNewsDeskIndex(markup(title, desk), "/news/"), false);
+    assert.equal(isNewsDeskIndex(markup(title, "/news/"), desk), false);
+    assert.equal(isNewsDeskIndex(markup("Airline news", desk), desk), false);
+    assert.equal(isNewsDeskIndex(markup(title, desk).replace("aria-current", "data-current"), desk), false);
+    assert.equal(isNewsDeskIndex(markup(title, route), route), false);
+  }
 });

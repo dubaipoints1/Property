@@ -56,6 +56,8 @@ function hasSkopjeCorpus(article) {
 const deskHeadings = new Map([
   ["/news/", "What’s new in UAE travel and rewards"],
   ["/news/airlines/", "Airline news"],
+  ["/news/banking/", "Banking news"],
+  ["/news/hotels/", "Hotel news"],
 ]);
 export function isNewsDeskIndex(body, route) {
   if (!deskHeadings.has(route)) return false;
