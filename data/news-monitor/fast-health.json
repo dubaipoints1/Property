@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-29T22:41:40.278Z",
+  "checkedAt": "2026-12-30T03:28:41.608Z",
   "status": "degraded",
   "usableFeeds": 6,
   "configuredFeeds": 6,
-  "newLeads": 1,
+  "newLeads": 0,
   "baselines": 0,
   "inspectedWindowPerFeed": null,
   "results": [
@@ -23,7 +23,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 25952
+      "bytes": 25142
     },
     {
       "sourceId": "loyaltylobby",
@@ -52,8 +52,8 @@
       "inspected": 12,
       "usable": 12,
       "relevant": 11,
-      "newSightings": 1,
-      "alreadySeen": 10,
+      "newSightings": 0,
+      "alreadySeen": 11,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
@@ -107,14 +107,14 @@
       "relevant": 0,
       "newSightings": 0,
       "alreadySeen": 0,
-      "passedOver": 2,
+      "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 21841
+      "bytes": 22045
     }
   ],
   "scope": "fast",
-  "runId": "52629619246",
+  "runId": "52671187205",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
