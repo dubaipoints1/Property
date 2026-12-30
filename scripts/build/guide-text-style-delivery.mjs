@@ -9,6 +9,7 @@ import { GUIDE_COMPARISON_ART_ROUTES } from "../../src/lib/guideComparisonArtwor
 import routes from "./guide-text-speed-routes.json" with { type: "json" };
 import { transformGuideComparisonStyles } from "./guide-comparison-style-delivery.mjs";
 import { inlineExactRouteStyles } from "./programme-style-delivery.mjs";
+import { transformTextGuideStyles } from "./home-style-delivery.mjs";
 
 const file = "newsreader-latin-wght-italic-text-guides.woff2";
 const sourceSha = "48bc8861b9b2ca9300747cad4fd6a3b4ac3028d364df00bd1b72097baa75e509";
@@ -75,9 +76,25 @@ export async function inlineTextGuideStyles(dist) {
   return results;
 }
 
+// This guide is outside the typography subset. Remove the measured
+// stylesheet round trips without opting its deck into a different font.
+export const IHG_POINTS_GUIDE = "/guides/ihg-dubai-bonus-points-package-elite-status/";
+export function inlinePointsGuideStyles(dist) {
+  return inlineExactRouteStyles(dist, {
+    routes: [IHG_POINTS_GUIDE], label: "IHG points guide", transform: transformTextGuideStyles,
+    isExpectedBody(body) {
+      const doc = [...nodes(parse(body))];
+      const articles = doc.filter(n => n.tagName === "article" && cls(n, "dp-reading-shell"));
+      return articles.length === 1 && !doc.some(n => attr(n, "data-dp-guide-comparison-art") !== undefined);
+    },
+  });
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)),"../..");
-  inlineTextGuideStyles(process.argv[2] ?? path.join(root,"dist"))
+  const dist = process.argv[2] ?? path.join(root,"dist");
+  inlineTextGuideStyles(dist)
+    .then(async rows => rows.concat(await inlinePointsGuideStyles(dist)))
     .then(rows => rows.forEach(r => console.log("[guide-text-style-delivery] "+r.route+" "+r.inlinedCount+" exact styles")))
     .catch(error=>{ console.error(error.message);process.exitCode=1; });
 }

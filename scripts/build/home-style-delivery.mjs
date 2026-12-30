@@ -213,6 +213,14 @@ export function transformFirstCardStyles(html, readCss) {
   return transformCompiledStyles(html, readCss, "first-card");
 }
 
+// CSS-only guide delivery. Keep the original fonts and resource hints.
+export function transformTextGuideStyles(html, readCss) {
+  if (/<(?:template|noscript)\b/i.test(splitHead(html).head)) {
+    throw Error("Text guide head contains unsupported inert markup");
+  }
+  return transformCompiledStyles(html, readCss, "text-guide");
+}
+
 // My Family is text-led: preserve the original typography and resource hints.
 export function transformMyFamilyStyles(html, readCss) {
   if (/<(?:template|noscript)\b/i.test(splitHead(html).head)) {
