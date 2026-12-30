@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-30T12:44:07.871Z",
+  "checkedAt": "2026-12-30T20:10:47.995Z",
   "status": "degraded",
   "usableFeeds": 44,
   "configuredFeeds": 44,
-  "newLeads": 19,
+  "newLeads": 6,
   "baselines": 0,
   "inspectedWindowPerFeed": null,
   "results": [
@@ -69,8 +69,8 @@
       "inspected": 30,
       "usable": 30,
       "relevant": 13,
-      "newSightings": 3,
-      "alreadySeen": 10,
+      "newSightings": 0,
+      "alreadySeen": 13,
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
@@ -85,13 +85,13 @@
       "parsed": 25,
       "inspected": 25,
       "usable": 25,
-      "relevant": 3,
+      "relevant": 4,
       "newSightings": 0,
-      "alreadySeen": 3,
+      "alreadySeen": 4,
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 376455
+      "bytes": 392420
     },
     {
       "sourceId": "lfal",
@@ -125,7 +125,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 383159
+      "bytes": 438694
     },
     {
       "sourceId": "air-arabia-newsroom",
@@ -255,13 +255,13 @@
       "parsed": 20,
       "inspected": 20,
       "usable": 20,
-      "relevant": 0,
-      "newSightings": 0,
+      "relevant": 1,
+      "newSightings": 1,
       "alreadySeen": 0,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 28982
+      "bytes": 28755
     },
     {
       "sourceId": "oag-aviation-analysis",
@@ -289,13 +289,13 @@
       "parsed": 100,
       "inspected": 100,
       "usable": 100,
-      "relevant": 35,
-      "newSightings": 5,
+      "relevant": 32,
+      "newSightings": 2,
       "alreadySeen": 30,
-      "passedOver": 3,
+      "passedOver": 4,
       "rejected": 0,
       "undated": 0,
-      "bytes": 295906,
+      "bytes": 296084,
       "directFailure": "HTTP 403",
       "reason": "HTTP 403 direct; Google News only, incomplete coverage. Check for duplicates."
     },
@@ -377,12 +377,12 @@
       "inspected": 14,
       "usable": 14,
       "relevant": 1,
-      "newSightings": 1,
-      "alreadySeen": 0,
+      "newSightings": 0,
+      "alreadySeen": 1,
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 148972
+      "bytes": 139158
     },
     {
       "sourceId": "frequent-flyer-bonuses",
@@ -416,7 +416,7 @@
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 13721
+      "bytes": 13660
     },
     {
       "sourceId": "mainly-miles",
@@ -427,13 +427,13 @@
       "parsed": 70,
       "inspected": 70,
       "usable": 70,
-      "relevant": 9,
+      "relevant": 8,
       "newSightings": 0,
-      "alreadySeen": 9,
+      "alreadySeen": 8,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 199556
+      "bytes": 199371
     },
     {
       "sourceId": "frequent-miler",
@@ -444,13 +444,13 @@
       "parsed": 20,
       "inspected": 20,
       "usable": 20,
-      "relevant": 2,
+      "relevant": 1,
       "newSightings": 0,
-      "alreadySeen": 2,
+      "alreadySeen": 1,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 337368
+      "bytes": 262961
     },
     {
       "sourceId": "turning-left-for-less",
@@ -598,12 +598,12 @@
       "inspected": 12,
       "usable": 12,
       "relevant": 10,
-      "newSightings": 5,
-      "alreadySeen": 5,
+      "newSightings": 1,
+      "alreadySeen": 9,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 18595
+      "bytes": 18418
     },
     {
       "sourceId": "time-out-dubai",
@@ -613,14 +613,14 @@
       "status": "degraded",
       "parsed": 100,
       "inspected": 100,
-      "usable": 4,
-      "relevant": 4,
+      "usable": 3,
+      "relevant": 3,
       "newSightings": 0,
-      "alreadySeen": 4,
+      "alreadySeen": 3,
       "passedOver": 0,
-      "rejected": 96,
+      "rejected": 97,
       "undated": 0,
-      "bytes": 106163,
+      "bytes": 106293,
       "directFailure": "HTTP 405",
       "reason": "HTTP 405 direct; Google News only, incomplete coverage. Check for duplicates."
     },
@@ -633,13 +633,13 @@
       "parsed": 20,
       "inspected": 20,
       "usable": 20,
-      "relevant": 10,
-      "newSightings": 2,
-      "alreadySeen": 8,
+      "relevant": 11,
+      "newSightings": 1,
+      "alreadySeen": 10,
       "passedOver": 2,
       "rejected": 0,
       "undated": 0,
-      "bytes": 103086
+      "bytes": 111257
     },
     {
       "sourceId": "fintech-news-middle-east",
@@ -702,8 +702,8 @@
       "inspected": 10,
       "usable": 10,
       "relevant": 6,
-      "newSightings": 2,
-      "alreadySeen": 4,
+      "newSightings": 0,
+      "alreadySeen": 6,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
@@ -719,12 +719,12 @@
       "inspected": 50,
       "usable": 50,
       "relevant": 2,
-      "newSightings": 1,
-      "alreadySeen": 1,
-      "passedOver": 0,
+      "newSightings": 0,
+      "alreadySeen": 2,
+      "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 97133
+      "bytes": 98567
     },
     {
       "sourceId": "aerotime",
@@ -741,7 +741,7 @@
       "passedOver": 9,
       "rejected": 0,
       "undated": 0,
-      "bytes": 856716
+      "bytes": 859351
     },
     {
       "sourceId": "simple-flying",
@@ -752,17 +752,17 @@
       "parsed": 10,
       "inspected": 10,
       "usable": 10,
-      "relevant": 0,
-      "newSightings": 0,
+      "relevant": 1,
+      "newSightings": 1,
       "alreadySeen": 0,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 20716
+      "bytes": 22335
     }
   ],
   "scope": "full",
-  "runId": "52752508462",
+  "runId": "52830698863",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
