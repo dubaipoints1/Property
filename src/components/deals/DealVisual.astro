@@ -27,6 +27,10 @@ interface Props {
 
 const { dealId, title, logo, merchant, bankSlug, bankName, coverSize = "med", class: className, loading = "lazy", sizes } = Astro.props;
 const bank = bankSlug ? bankMark(bankSlug) : undefined;
+// The directory names the issuer in text and only displays its badge on
+// wider featured tiles. Let the browser fetch that badge when it has a box,
+// including after rotation, without deferring the featured merchant logo.
+const bankLoading = Astro.url.pathname === "/deals/" ? "lazy" : loading;
 const merchantSize = logo ? await logoDimensions(`/logos/partners/${logo}`) : undefined;
 const bankSize = logo && bank ? await logoDimensions(bank.src) : undefined;
 const platedLogo = logo ? isWhiteLogo(logo) : false;
@@ -69,7 +73,7 @@ const avif = stock?.source === "pexels" ? stockAvifSrcset(stock, "feature") : un
     {bank && (
       <span class:list={["dp-deal-logo-bank", { "is-plated": bank.plated }]}>
         <span class="dp-deal-logo-with">with</span>
-        <img src={bank.src} {...bankSize} srcset={bankSrcset} sizes={heroBank?.sizes ?? (bankSrcset ? "90px" : undefined)} alt={bankName ?? ""} loading={loading} decoding="async" />
+        <img src={bank.src} {...bankSize} srcset={bankSrcset} sizes={heroBank?.sizes ?? (bankSrcset ? "90px" : undefined)} alt={bankName ?? ""} loading={bankLoading} decoding="async" />
       </span>
     )}
   </span>

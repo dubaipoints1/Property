@@ -11,7 +11,7 @@ ux-status: pass
 tech-status: local-pass
 chairman-status: approved
 chairman-date: 2026-12-30
-chairman-note: "Dated archives and qualified notices only; no Taj extension or ADIB/Marriott entitlement. Exact-head hosted CI, mobile 95+, under 200 KiB and responsive read-back required before merge."
+chairman-note: "Dated archives, qualified notices and directory badge deferral only. No Taj extension or ADIB/Marriott entitlement. Repeat hosted CI, mobile 95+, under 200 KiB and responsive and no-script checks before merge."
 target-publish: 2026-12-30
 ---
 

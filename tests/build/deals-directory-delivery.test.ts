@@ -13,6 +13,10 @@ test("Deal directory keeps featured original eager, and wraps exactly the second
   const postbuild=JSON.parse(readFileSync("package.json","utf8")).scripts.postbuild;
   const featured=page.slice(page.indexOf("{featured &&"),page.indexOf("{endingSoon.length > 0"));
   assert.match(featured,/<DealVisual[\s\S]+loading="eager"/);
+  const visual=readFileSync("src/components/deals/DealVisual.astro","utf8");
+  assert.match(visual,/const bankLoading = Astro\.url\.pathname === "\/deals\/" \? "lazy" : loading;/);
+  assert.match(visual,/class="dp-deal-logo-mark"[^>]+loading=\{loading\}/);
+  assert.match(visual,/<img src=\{bank\.src\}[^>]+loading=\{bankLoading\}/);
   assert.doesNotMatch(featured,/data-deal-art-slot/);
   assert.equal((page.match(/data-deal-listing-art data-deal-art-slot/g) ?? []).length,2);
   assert.doesNotMatch(page,/<template data-deal-art>/);
