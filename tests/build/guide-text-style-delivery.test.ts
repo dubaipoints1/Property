@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { GUIDE_COMPARISON_ART_ROUTES } from "../../src/lib/guideComparisonArtwork.mjs";
-import { textGuideItalicFace, inlineTextGuideStyles, inlinePointsGuideStyles, IHG_POINTS_GUIDE } from "../../scripts/build/guide-text-style-delivery.mjs";
+import { textGuideItalicFace, inlineTextGuideStyles, inlinePointsGuideStyles, POINTS_GUIDES } from "../../scripts/build/guide-text-style-delivery.mjs";
 const routes: string[] = JSON.parse(readFileSync(new URL("../../scripts/build/guide-text-speed-routes.json",import.meta.url),"utf8"));
 const serif="/_astro/newsreader-latin-wght-normal-site.NORMAL.woff2",italic="/_astro/newsreader-latin-wght-italic-site.ITALIC.woff2";
 const geist="/_astro/geist-latin-wght-normal-site.SANS.woff2";
@@ -25,25 +25,39 @@ const original=(route:string,deck:string)=>'<html><head><link rel="canonical" hr
 const marker=(href:string,css:string)=>'<style data-dp-manual-card-css="'+href+'" data-dp-css-sha256="'
   +createHash("sha256").update(css).digest("hex")+'">'+css+'</style>';
 
-test("IHG points guide: inline only exact CSS in order, retaining fonts, body and other routes", async t => {
+test("Points guides: inline only exact CSS in order, retaining fonts, body and other routes", async t => {
   const d = await mkdtemp(path.join(tmpdir(), "dp-ihg-guide-"));
   t.after(() => rm(d, { recursive: true, force: true }));
-  const leaf = path.join(d, IHG_POINTS_GUIDE, "index.html");
+  assert.deepEqual(POINTS_GUIDES, [
+    "/guides/ihg-dubai-bonus-points-package-elite-status/",
+    "/guides/emirates-nbd-plus-points-replace-transfer-cancel/",
+    "/guides/emirates-skywards-book-classic-reward-for-someone-else/",
+    "/guides/conference-hotel-points-master-bill-ihg-marriott-uae/",
+  ]);
+  const file = (route: string) => path.join(d, route, "index.html");
   const neighbour = path.join(d, "guides/index.html");
-  await mkdir(path.dirname(leaf), { recursive: true });
+  for (const route of POINTS_GUIDES) {
+    await mkdir(path.dirname(file(route)), { recursive: true });
+    await writeFile(file(route), original(route, "Package points"));
+  }
   await mkdir(path.join(d, "_astro"));
   await writeFile(path.join(d, assetA), cssA);
   await writeFile(path.join(d, assetB), cssB);
-  const before = original(IHG_POINTS_GUIDE, "Package points");
-  await writeFile(leaf, before);
   await writeFile(neighbour, "not in scope");
-  assert.equal((await inlinePointsGuideStyles(d))[0].inlinedCount, 2);
-  const actual = await readFile(leaf, "utf8");
-  assert.equal(actual, before.replace('<link rel="stylesheet" href="'+assetA+'">', marker(assetA,cssA).replace("manual-card-css","text-guide-css"))
-    .replace('<link rel="stylesheet" href="'+assetB+'">', marker(assetB,cssB).replace("manual-card-css","text-guide-css")));
-  assert.equal((await inlinePointsGuideStyles(d))[0].inlinedCount, 0);
+  const first = await inlinePointsGuideStyles(d);
+  assert.equal(first.length, POINTS_GUIDES.length);
+  assert.ok(first.every(row => row.inlinedCount === 2));
+  for (const route of POINTS_GUIDES) {
+    const actual = await readFile(file(route), "utf8");
+    assert.equal(actual, original(route, "Package points").replace('<link rel="stylesheet" href="'+assetA+'">', marker(assetA,cssA).replace("manual-card-css","text-guide-css"))
+      .replace('<link rel="stylesheet" href="'+assetB+'">', marker(assetB,cssB).replace("manual-card-css","text-guide-css")));
+  }
+  assert.ok((await inlinePointsGuideStyles(d)).every(row => row.inlinedCount === 0));
   assert.equal(await readFile(neighbour, "utf8"), "not in scope");
-  for (const wrong of [before.replace(IHG_POINTS_GUIDE,"/guides/"),before.replace("dp-reading-shell","another-shell"),before.replace("<head>","<head><template></template>")]) {
+  const last = POINTS_GUIDES.at(-1)!;
+  const leaf = file(last);
+  const before = original(last, "Package points");
+  for (const wrong of [before.replace(last,"/guides/"),before.replace("dp-reading-shell","another-shell"),before.replace("<head>","<head><template></template>")]) {
     await writeFile(leaf, wrong);
     await assert.rejects(inlinePointsGuideStyles(d), /identity|inert markup/);
     assert.equal(await readFile(leaf, "utf8"), wrong);

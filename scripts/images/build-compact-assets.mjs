@@ -9,6 +9,9 @@ import dealHeroDelivery from "../../data/deal-hero-delivery.json" with { type: "
 const project = new URL("../../", import.meta.url);
 const compactUrl = /\/(images\/(?:stock|ai)\/compact\/[a-z0-9-]+-(?:240|400|800|960)\.webp|images\/(?:stock|ai)\/compact\/[a-z0-9-]+-\d+\.avif|images\/cards\/compact\/[a-z0-9-]+-720\.webp|logos\/(?:partners|banks)\/compact\/[a-z0-9-]+-(?:192|360|400)\.png|logos\/partners\/compact\/[a-z0-9-]+-\d+\.webp)(?=[ ,"'&<])/g;
 const AVIF_WIDTHS = new Set([400, 800, 960, 1200, 1365]);
+// Limit the exception to the measured News lead at phone density. Keep the
+// original, fallback, colour sampling and all other AVIF candidates intact.
+const TROLLEY_PHONE = "images/stock/compact/news-dib-consumer-cashback-grocery-school-fee-caps-cut-10-october-800.avif";
 const extraHeroPNGs = new Set(Object.values(dealHeroDelivery.routes)
   .flatMap(policy => policy.merchant && policy.extraPng ? [policy.merchant] : []));
 
@@ -97,8 +100,10 @@ export default function compactAssets() {
             await mkdir(path.dirname(output), { recursive: true });
             let pipeline = sharp(path.join(publicDir, job.source));
             if (job.format === "avif") {
-              pipeline = pipeline.rotate().resize({ width: job.width, withoutEnlargement: true })
-                .avif({ quality: 50, effort: 6, chromaSubsampling: "4:4:4" });
+              pipeline = pipeline.rotate().resize({ width: job.width, withoutEnlargement: true });
+              pipeline = asset === TROLLEY_PHONE
+                ? pipeline.avif({ quality: 45, effort: 6, chromaSubsampling: "4:4:4" })
+                : pipeline.avif({ quality: 50, effort: 6, chromaSubsampling: "4:4:4" });
             } else if (job.logo) {
               // Resize the approved artwork only, retaining proportions
               // and alpha with lossless encoding in the original format.

@@ -63,11 +63,12 @@ test("build hook emits same-source copies and keeps the approved original intact
     "images/stock/compact/programme-skywards-800.webp",
     "logos/partners/compact/mann-marzi-192.png",
     "images/cards/compact/emirates-nbd-skywards-infinite-720.webp",
+    "images/stock/compact/news-dib-consumer-cashback-grocery-school-fee-caps-cut-10-october-800.avif",
   ];
   const logo = "public/logos/partners/mann-marzi.png";
   const before = await readFile(logo);
   const cardOriginal = await readFile("public/images/cards/emirates-nbd-skywards-infinite.webp");
-  const fixture = `<img srcset="/${candidates[0]} 800w, /original.jpg 1400w"><img srcset="/${candidates[1]} 192w"><img srcset="/${candidates[2]} 720w">`;
+  const fixture = `<img srcset="/${candidates[0]} 800w, /original.jpg 1400w"><img srcset="/${candidates[1]} 192w"><img srcset="/${candidates[2]} 720w"><source srcset="/${candidates[3]} 800w">`;
   try {
     assert.deepEqual(referencedCompactAssets(fixture), candidates);
     await writeFile(path.join(out, "index.html"), fixture);
@@ -75,6 +76,11 @@ test("build hook emits same-source copies and keeps the approved original intact
     const photo = await sharp(path.join(out, candidates[0])).metadata();
     assert.equal(photo.format, "webp");
     assert.equal(photo.width, 800);
+    const lead = await readFile(path.join(out, candidates[3]));
+    const leadMeta = await sharp(lead).metadata();
+    assert.equal(leadMeta.width, 800);
+    assert.equal(leadMeta.height, 600);
+    assert.ok(lead.length < 40 * 1024, "News lead exceeds mobile allowance");
     const deliveredLogo = await sharp(path.join(out, candidates[1])).metadata();
     const originalLogo = await sharp(before).metadata();
     assert.equal(deliveredLogo.format, "png");

@@ -76,12 +76,17 @@ export async function inlineTextGuideStyles(dist) {
   return results;
 }
 
-// This guide is outside the typography subset. Remove the measured
-// stylesheet round trips without opting its deck into a different font.
-export const IHG_POINTS_GUIDE = "/guides/ihg-dubai-bonus-points-package-elite-status/";
+// These measured guides are outside the typography subset. Remove the
+// stylesheet round trips without changing their deck fonts.
+export const POINTS_GUIDES = [
+  "/guides/ihg-dubai-bonus-points-package-elite-status/",
+  "/guides/emirates-nbd-plus-points-replace-transfer-cancel/",
+  "/guides/emirates-skywards-book-classic-reward-for-someone-else/",
+  "/guides/conference-hotel-points-master-bill-ihg-marriott-uae/",
+];
 export function inlinePointsGuideStyles(dist) {
   return inlineExactRouteStyles(dist, {
-    routes: [IHG_POINTS_GUIDE], label: "IHG points guide", transform: transformTextGuideStyles,
+    routes: POINTS_GUIDES, label: "Points guides", transform: transformTextGuideStyles,
     isExpectedBody(body) {
       const doc = [...nodes(parse(body))];
       const articles = doc.filter(n => n.tagName === "article" && cls(n, "dp-reading-shell"));
