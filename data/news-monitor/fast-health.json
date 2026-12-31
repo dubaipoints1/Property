@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-31T15:14:32.744Z",
+  "checkedAt": "2026-12-31T22:37:38.022Z",
   "status": "degraded",
   "usableFeeds": 6,
   "configuredFeeds": 6,
-  "newLeads": 0,
+  "newLeads": 1,
   "baselines": 0,
   "inspectedWindowPerFeed": null,
   "results": [
@@ -52,12 +52,12 @@
       "inspected": 12,
       "usable": 12,
       "relevant": 9,
-      "newSightings": 0,
-      "alreadySeen": 9,
+      "newSightings": 1,
+      "alreadySeen": 8,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 18938
+      "bytes": 19019
     },
     {
       "sourceId": "time-out-dubai",
@@ -107,14 +107,14 @@
       "relevant": 0,
       "newSightings": 0,
       "alreadySeen": 0,
-      "passedOver": 1,
+      "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 20400
+      "bytes": 22152
     }
   ],
   "scope": "fast",
-  "runId": "52988587315",
+  "runId": "53049620191",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
