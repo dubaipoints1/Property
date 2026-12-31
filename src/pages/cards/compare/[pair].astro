@@ -66,8 +66,9 @@ const newestVerified = new Date(
       <h1 class="dp-article-title">{left.name} vs {right.name}</h1>
       <p class="lede dp-article-lede">{matchup.deck}</p>
       <VerifiedStamp lastVerified={newestVerified} limited={cardHasUnresolvedTerms(left) || cardHasUnresolvedTerms(right)} />
+      <p class="dp-matchup-take" id="verdict-head"><strong>Our verdict:</strong> {matchup.verdict[0]}</p>
       <div class="dp-matchup-actions">
-        <a href="#verdict-head">Read the verdict ↓</a>
+        <a href="#specs-head">Compare terms ↓</a>
         <a class="dp-ui-action dp-ui-primary" href={`/cards/compare/?cards=${matchup.left},${matchup.right}`}>Edit these cards</a>
       </div>
     </div>
@@ -77,9 +78,9 @@ const newestVerified = new Date(
       <p class="dp-matchup-source">A published minimum does not guarantee approval. See each review for other conditions.</p>
     </section>
 
-    <section class="dp-matchup-verdict" aria-labelledby="verdict-head">
-      <h2 id="verdict-head">Our verdict</h2>
-      {matchup.verdict.map((para) => <p>{para}</p>)}
+    <section class="dp-matchup-verdict" aria-labelledby="more-head">
+      <h2 id="more-head">What else matters</h2>
+      {matchup.verdict.slice(1).map((para) => <p>{para}</p>)}
     </section>
 
     <div class="dp-matchup-value">
@@ -131,6 +132,13 @@ const newestVerified = new Date(
   .dp-matchup-reader .dp-article-title {
     font: 500 clamp(1.65rem, 4vw, 3rem)/1.08 var(--font-display);
     letter-spacing: -.035em;
+  }
+  .dp-matchup-reader .dp-matchup-take {
+    margin: 14px 0 0;
+    padding-inline-start: 12px;
+    border-inline-start: 3px solid var(--green);
+    font: 450 1rem/1.45 var(--font-ui);
+    max-inline-size: 72ch;
   }
   .dp-matchup-actions {
     display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between;
