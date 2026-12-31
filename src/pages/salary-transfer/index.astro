@@ -116,7 +116,22 @@ const schema = breadcrumbGraph(siteUrl, [{ name: "Salary-transfer tracker", path
     </div>
   </div>
 
-  <!-- Preact island handles filter UI + sortable table -->
+  <!-- Catch native button activation while the island bundle is in flight.
+       Pass only the public band slug to the calculator, never the page query. -->
+  <script is:inline>
+    document.currentScript.parentElement.addEventListener("click", (event) => {
+      const button = event.target.closest("astro-island[ssr] .dpst-band");
+      if (!button) return;
+      const tracker = button.closest(".dpst");
+      const band = tracker.dataset.pendingBand === button.value ? "" : button.value;
+      tracker.dataset.pendingBand = band;
+      for (const option of tracker.querySelectorAll(".dpst-band")) {
+        option.setAttribute("aria-pressed", String(option.value === band));
+      }
+      const link = tracker.querySelector(".dpst-calc-link a");
+      if (link) link.search = band ? new URLSearchParams({ st_band: band }).toString() : "";
+    });
+  </script>
   <SalaryTransferTracker offers={offers} cardPaths={getTrackerCardPaths(offers)} timelines={getSalaryTransferTimelines(offers)} deferIssuerMarks client:load />
 
   <div class="st-coverage">
@@ -251,6 +266,7 @@ const schema = breadcrumbGraph(siteUrl, [{ name: "Salary-transfer tracker", path
   .st-page :global(.dpst::before) { display: none; }
   .st-page :global(.dpst-bands) { background: var(--paper); }
   .st-page :global(.dpst-band) { font-weight: 600; }
+  .st-page :global(astro-island[ssr] .dpst-band[aria-pressed="true"]) { background: var(--dpst-navy); }
   .st-coverage summary { min-block-size: var(--dp-ui-control, 44px); align-content: center; }
   .st-short { display: none; }
   @media (max-width: 640px) {

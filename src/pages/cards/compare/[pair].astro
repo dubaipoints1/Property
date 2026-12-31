@@ -45,8 +45,9 @@ if (!left || !right) {
   );
 }
 
-const newestVerified = new Date(
-  Math.max(
+// One shared date must not imply both records were checked on the newer day.
+const oldestVerified = new Date(
+  Math.min(
     new Date(left.lastVerified).getTime(),
     new Date(right.lastVerified).getTime(),
   ),
@@ -65,7 +66,7 @@ const newestVerified = new Date(
       </div>
       <h1 class="dp-article-title">{left.name} vs {right.name}</h1>
       <p class="lede dp-article-lede">{matchup.deck}</p>
-      <VerifiedStamp lastVerified={newestVerified} limited={cardHasUnresolvedTerms(left) || cardHasUnresolvedTerms(right)} />
+      <VerifiedStamp lastVerified={oldestVerified} limited={cardHasUnresolvedTerms(left) || cardHasUnresolvedTerms(right)} />
       <p class="dp-matchup-take" id="verdict-head"><strong>Our verdict:</strong> {matchup.verdict[0]}</p>
       <div class="dp-matchup-actions">
         <a href="#specs-head">Compare terms ↓</a>

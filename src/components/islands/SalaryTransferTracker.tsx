@@ -1,5 +1,5 @@
 import { Fragment } from "preact";
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { installTrackerResponsiveFocus } from "../../scripts/trackerResponsiveFocus.mjs";
 import { observeTrackerIssuerMark } from "../../scripts/trackerIssuerArtwork.mjs";
 import { salaryJourneyHref, salaryJourneyParams, salaryJourneyState, type SalaryJourneyState } from "../../lib/readerJourneyState";
@@ -218,12 +218,16 @@ export default function SalaryTransferTracker({ offers, scope, cardPaths, timeli
     offer: [...open][0], returnBand: scope?.slug, salary: exactSalary,
     products: calculatorChoices.products?.filter(product => !noCard || product !== "credit_card"), stay: calculatorChoices.stay,
   };
-  useEffect(() => {
+  // Restore before the first interactive paint. An explicit tap on the
+  // server-rendered buttons (including a second tap to clear) wins over the URL.
+  useLayoutEffect(() => {
     const state = salaryJourneyState(new URLSearchParams(location.search));
-    const index = BANDS.findIndex(item => item.slug === state.band);
+    const earlyBand = trackerRoot.current?.dataset.pendingBand;
+    if (trackerRoot.current) delete trackerRoot.current.dataset.pendingBand;
+    const index = BANDS.findIndex(item => item.slug === (earlyBand ?? state.band));
     if (!scope && index >= 0) setBand(index);
     setCash(state.cash); setNoCard(state.noCard); setSharia(state.sharia); setSort(state.sort);
-    setExactSalary(state.salary);
+    setExactSalary(earlyBand === undefined ? state.salary : undefined);
     setCalculatorChoices({ products: state.products, stay: state.stay });
     if (state.offer && offers.some(offer => offer.id === state.offer)) setOpen(new Set([state.offer]));
     setRestored(true);
@@ -419,6 +423,7 @@ export default function SalaryTransferTracker({ offers, scope, cardPaths, timeli
               key={b.label}
               type="button"
               class="dpst-band"
+              value={b.slug}
               title={b.label}
               aria-pressed={band === i}
               onClick={() => { setBand(band === i ? null : i); setExactSalary(undefined); }}

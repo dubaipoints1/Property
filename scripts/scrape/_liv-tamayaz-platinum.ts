@@ -13,6 +13,7 @@ export const LIV_TAMAYAZ_PLATINUM = {
   familyApplicationUrl: "https://apply.liv.me/en/credit-card/union-coop",
 } as const;
 const c = LIV_TAMAYAZ_PLATINUM;
+const FEBRUARY_GENERAL_KFS_SHA256 = "4c39c071435b1065c52ce0c3cb44631b66ed66bb830209f37da38b990b5d9cc6";
 const SHA = /^[0-9a-f]{64}$/;
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 const trim = (s: string) => s.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
@@ -40,7 +41,10 @@ const sameCapture = (a: Source, b: Source) => a.url === b.url && a.capturedAt ==
 function readKfs(s: Source) {
   const rows = s.text.split("\n");
   const heading = rows.find(row => /^\s*Product Type\s{2,}/.test(row));
-  if (!/^\s*January 2026\s*$/.test(rows[0]) || !heading) return null;
+  // Only the reviewed general KFS changed edition. The named KFS is still January.
+  const february = s.sourceBodySha256 === FEBRUARY_GENERAL_KFS_SHA256;
+  if (february && s.url !== c.generalKfsUrl) return null;
+  if (!heading || rows[0].trim() !== (february ? "25th February 2026" : "January 2026")) return null;
   const columns = heading.trim().split(/\s{2,}/);
   if (columns.join("|") !== expectedColumns.join("|")) return null;
   const row = (label: string) => {

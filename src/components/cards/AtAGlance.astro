@@ -20,7 +20,7 @@ import {
   annualFeeLabel,
   topEarnEntry,
   CATEGORY_LABELS_FOR_TOP,
-  formatAED,
+  comparisonPublishedIncome,
   formatEarnRate,
 } from "~/lib/cardsDataFormat";
 
@@ -71,11 +71,12 @@ const showVatQual = !cardFeeNeedsReview(card, "annualFee") && annualFeeAmount > 
 const vatQualText =
   vatPolicy === "exclusive" ? "+ VAT" : "incl. VAT";
 
-const publishedIncome = card.eligibility.publishedMinMonthlyIncome;
-const minSalaryEyebrow = publishedIncome === undefined ? "Min salary" :
+const publishedIncome = comparisonPublishedIncome(card)?.amount;
+const heldIncome = publishedIncome === undefined && card.eligibility.publishedMinMonthlyIncome !== undefined;
+const minSalaryEyebrow = heldIncome ? "Salary or income" : publishedIncome === undefined ? "Min salary" :
   card.eligibility.publishedIncomeBasis === "salary" ? "Published minimum salary" :
   card.eligibility.publishedIncomeBasis === "salaried-applicants" ? "Published salary (salaried)" : "Published minimum income";
-const minSalaryLabel = publishedIncome === undefined ? cardSalaryLabel(card, { perMonth: true }) : `${formatAED(publishedIncome)}/mo`;
+const minSalaryLabel = heldIncome ? "Check with bank" : publishedIncome === undefined ? cardSalaryLabel(card, { perMonth: true }) : `${publishedIncome}/mo`;
 
 const UNIT_LABELS: Record<string, string> = {
   skywards_miles: "Skywards Miles",

@@ -27,7 +27,7 @@ import CardImage from "~/components/CardImage.astro";
 import { getCardArt } from "~/lib/cardArt";
 import { cardArtSrcset } from "~/lib/stockDerivatives";
 import HeroImage from "~/components/cards/HeroImage.astro";
-import { annualFeeLabel, formatEarnRate, welcomeBonusHeadline, formatAED } from "~/lib/cardsDataFormat";
+import { annualFeeLabel, comparisonPublishedIncome, formatEarnRate, welcomeBonusHeadline, formatAED } from "~/lib/cardsDataFormat";
 import { getActiveCards, getCardData } from "~/lib/cardsData";
 import { cardFxFeeLabel, cardFxNeedsReview, cardFeeAmountLabel, cardFeeNeedsReview } from "~/lib/cardFeeFacts";
 import { cardReviewFinderHref } from "~/lib/readerJourneyState";
@@ -235,7 +235,8 @@ const joiningFeeSummary = slug === "emirates-nbd-skywards-signature" && cardData
   : null;
 const issuerDocuments = cardData?.publicIssuerReferences?.documents;
 const issuerLinks = issuerDocuments ? [] : sources;
-const publishedIncome = cardData?.eligibility.publishedMinMonthlyIncome;
+const publishedIncome = cardData ? comparisonPublishedIncome(cardData)?.amount : undefined;
+const heldIncome = publishedIncome === undefined && cardData?.eligibility.publishedMinMonthlyIncome !== undefined;
 // These issuer batches are the measured surfaces; do not change eager/lazy
 // behaviour on unrelated card profiles or the main card artwork.
 const deferRelatedArt = slug === "mashreq-noon" || slug === "mashreq-platinum-plus" || slug === "mashreq-solitaire"
@@ -380,10 +381,11 @@ const schema = {
           {(recurringFee.qual || vatQualifier) && <dd class="detail">{[recurringFee.qual, vatQualifier].filter(Boolean).join(" · ")}</dd>}
         </div>
         <div>
-          <dt>{hasAlternativeRoute ? "Eligibility" : publishedIncome === undefined ? "Minimum monthly salary" : incomeLabel}</dt>
+          <dt>{hasAlternativeRoute ? "Eligibility" : heldIncome ? "Salary or income" : publishedIncome === undefined ? "Minimum monthly salary" : incomeLabel}</dt>
           <dd class={publishedIncome === undefined && eligibilityProvenance === "needs-review" ? "is-unverified" : ""}>
             {hasAlternativeRoute ? <a class="dp-card-eligibility-link" href="#review-eligibility">See both routes</a>
-              : publishedIncome !== undefined ? formatAED(publishedIncome)
+              : heldIncome ? "Check with bank"
+              : publishedIncome !== undefined ? publishedIncome
               : eligibilityProvenance === "needs-review"
               ? "Pending"
               : invitationOnly

@@ -30,3 +30,12 @@ Managing Editor reconciles findings for the independent Chairman gate. Record ve
 
 ## Decision questions
 Scope locked by owner: Cloudflare preview only; keep tracking unchanged. Does the hosted version pass on iPhone Safari? Does the owner want to release this exact design after review and protected checks? Neither is assumed.
+
+## 2026-12-31 — release review (supersedes the preview-only remit)
+Mostafa passed the physical iPhone Safari check on c0f60d61 (comparison, Back, swipe, directory and orientation). He subsequently requested the income recheck, first-tap repair and a merge only after actual Council approval and successful tests. No measurement changes. The earlier design-only decision is not approval to release. The PR body records the decisions for the release head.
+
+### Source evidence and limits
+- Of 38 independent income floors, three carry 18 December field pins. Of the other 35, 34 matched official bank terms. Withhold Mashreq Solitaire: the original page could not be read and a different applicant category is not interchangeable.
+- src/data/card-income-checks.json joins each original income pin to the recheck. For HTML, offsets are zero-based UTF-8 bytes; lines are one-based. ADIB uses rendered text. DIB and Journey use hashed official page excerpts, dated conservatively by retrieval age. PDF checks compare source bytes and replay product columns. For Liv Platinum both the January product document and the changed February general document agree on Platinum, not World.
+- The date gate applies on static rebuild. After 30 Dubai days, recheck or suppress. No broad card verification dates, salary qualification, typed terms, or scoring changes. A matchup stamp uses the earlier card date. Compare starts with named examples, not a ranking.
+- Reproduce: run tests/cards/compare-published-income.test.ts, tests/scrape/liv-tamayaz-platinum.test.ts and tests/reader-followup/tracker-first-tap.test.ts. On a cold Tracker open, delay the island script, activate a band and follow the calculator before and after it loads. Check switching, clearing, restoring and keyboard use. Only the public band is forwarded before hydration.
