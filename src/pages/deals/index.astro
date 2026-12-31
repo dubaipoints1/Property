@@ -119,7 +119,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
     <div class="intel-pagehead-inner">
       <div class="crumb">UAE banks and cards</div>
       <h1>Current deals</h1>
-      <p>Check the deadline, eligibility and terms before you spend.</p>
+      <p>Find offers by category or bank. Check the terms before you spend.</p>
     </div>
   </header>
 
@@ -159,7 +159,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
               </select>
             </label>
             <details class="deals-advanced">
-              <summary class="dp-ui-field">More filters <span data-extra-filters hidden></span></summary>
+              <summary class="dp-ui-field">Bank &amp; filters <span data-extra-filters hidden></span></summary>
               <div class="deals-advanced-controls">
                 <label class="deals-issuer">
                   <span>Bank or programme</span>
@@ -885,7 +885,10 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
   @media (max-width: 700px) {
     .runway-deals-grid { grid-template-columns: minmax(0, 1fr); }
     .runway-deals-grid .intel-featured.has-art { grid-template-columns: minmax(0, 1fr); }
-    .runway-deals-grid .intel-featured > .dp-deal-listing-art { min-height: 0; aspect-ratio: 2.8; border-top: 1px solid var(--line); }
+    .runway-deals-grid .intel-featured > .dp-deal-listing-art { grid-row:1; min-height: 0; aspect-ratio: 3.4; border-bottom: 1px solid var(--line-soft); }
+    .runway-deals-grid .intel-featured-body { padding:16px; }
+    .runway-deals-grid .intel-featured-body h2 { font:560 1.55rem/1.09 var(--font-display); }
+    .runway-deals-grid .deals-advanced summary { padding-inline:8px; font-size:.89rem; }
     .runway-deals-grid .intel-card-grid { grid-template-columns: minmax(0, 1fr); }
   }
 

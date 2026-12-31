@@ -9,17 +9,18 @@ import { referencedCompactAssets } from "../../scripts/images/build-compact-asse
 const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
 const loader = read("public/scripts/hotel-directory-art.mjs");
 
-test("the directory keeps its eager lead and first matching tile on the same AVIF source, and retains exact tile fallbacks", () => {
+test("the directory leads with its first programme rather than duplicating its photo; AVIF and deferred tile fallbacks survive", () => {
   const page = read("src/pages/hotels/index.astro");
-  const hero = read("src/components/EditorialHubHero.astro");
-  assert.match(page, /<EditorialHubHero primary=\{primary\} secondary=\{heroFeature\(visualProgrammes\[1\]\)\} hotelPrimaryAvif>/);
-  assert.match(page, /stockPhoto && primary\?\.slug === image\.slug[\s\S]+?<HotelPhotoVariant slug=\{image\.slug\} sizes=\{HUB_HERO_PRIMARY_SIZES\}><StockImage \{\.\.\.photo\} \/><\/HotelPhotoVariant>/);
-  assert.match(hero, /<HotelPhotoVariant slug=\{main\.slug\} sizes=\{HUB_HERO_PRIMARY_SIZES\}>\s*<StockImage[^>]+loading="eager"/);
+  assert.doesNotMatch(page, /EditorialHubHero/);
+  assert.equal(page.match(/loading="eager"/g)?.length, 1);
+  assert.match(page, /programmes\.map\(\(p\) => \{[\s\S]*?href=\{programmeHref\(p\.id\)\}/);
+  assert.match(page, /stockPhoto && primary\?\.id === p\.id[\s\S]+?<HotelPhotoVariant slug=\{image\.slug\} sizes=\{photo\.sizes\}>\s*<StockImage \{\.\.\.photo\} loading="eager" \/>\s*<\/HotelPhotoVariant>/);
   assert.match(HUB_HERO_PRIMARY_SIZES, /calc\(100vw - 32px\)/);
   assert.match(page, /stockPhoto \? \(\s*<span class="dp-hotel-tile-photo" data-hotel-tile-art>\s*<template data-hotel-tile-photo><StockImage \{\.\.\.photo\} \/><\/template>\s*<noscript><StockImage \{\.\.\.photo\} \/><\/noscript>/);
   assert.match(page, /\.dp-hotel-tile-photo \{[^}]+aspect-ratio: 16 \/ 9;[^}]+\}/);
   assert.match(page, /\.dp-hotel-tile-photo noscript \{ display: contents; \}/);
-  assert.match(page, /span class="dp-hotel-tile-credit">[\s\S]+?Photo: \$\{stockPhoto.photographer\}/);
+  assert.match(page, /span class="dp-hotel-tile-credit">\{image\.caption\}<\/span>/);
+  assert.match(page, /<\/a>\s*\{stockPhoto && <ImageCredit slug=\{image\.slug\} \/>\}/);
   assert.doesNotMatch(read("src/pages/hotels/[slug].astro"), /hotel-directory-art\.mjs/);
   assert.doesNotMatch(read("src/pages/airlines/index.astro"), /hotelPrimaryAvif|hotel-directory-art\.mjs/);
 });

@@ -427,7 +427,7 @@ export default function SalaryTransferTracker({ offers, scope, cardPaths, timeli
             </button>
           ))}
         </div>
-        <p class="dpst-band-help">Select a band; select it again to show all bands.</p>
+        <p class="dpst-band-help">Select a band again to clear it.</p>
         </>}
 
         <details class="dpst-options">
@@ -504,10 +504,10 @@ export default function SalaryTransferTracker({ offers, scope, cardPaths, timeli
         Rewards shown are the highest within the selected range. Check the salary beside each reward; lower salaries may qualify for a different amount.
         {rows.some(({ offer }) => offer.comparisonNote) && " Offers marked ‘Not ranked’ are listed for reference, not included in reward comparisons or estimates."}
       </p>
-      <p class="dpst-salary-note">
-        <a href={salaryJourneyHref("/salary-transfer/calculator/", journey)}>Calculate with these filters →</a>{" "}
-        Your page link keeps these choices. Enter your exact salary in the calculator; a band is not an exact salary.
-      </p>
+      <div class="dpst-calc-link">
+        <a class="dp-ui-action dp-ui-primary" href={salaryJourneyHref("/salary-transfer/calculator/", journey)}>Calculate for my salary →</a>
+        <span>Your link includes your choices. Enter your salary in the calculator; a band is not an exact salary.</span>
+      </div>
 
       {offers.length === 0 ? (
         <div class="dpst-empty">

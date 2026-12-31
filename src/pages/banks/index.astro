@@ -8,7 +8,7 @@
 // the sidebar where the reader expects "next action".
 
 import BaseLayout from "~/layouts/BaseLayout.astro";
-import { collectionPageGraph, breadcrumbGraph, siteUrlFrom } from "~/lib/schema";
+import { collectionPageGraph, siteUrlFrom } from "~/lib/schema";
 import BankVisual from "~/components/BankVisual.astro";
 import { getCollection } from "astro:content";
 import { getActiveCards } from "~/lib/cardsData";
@@ -53,17 +53,11 @@ const schema = collectionPageGraph({ siteUrl, path: "/banks/", name: "UAE banks 
 
       <div class="intel-tools">
         <nav class="intel-tabs" aria-label="Bank and salary tools">
-          <a href="/salary-transfer/" class="dp-ui-action dp-ui-primary">Open salary tracker</a>
-          <a href="/salary-transfer/calculator/" class="dp-ui-action dp-ui-secondary">Compare salary bonuses</a>
+          <a href="/salary-transfer/" class="dp-ui-action dp-ui-primary">Salary Tracker</a>
+          <a href="/salary-transfer/calculator/" class="dp-ui-action dp-ui-secondary">Compare bonuses</a>
         </nav>
-        <form class="intel-search" action="/search/" method="get" role="search">
-          <label class="intel-search-label" for="banks-search-input">Search</label>
-          <label for="banks-search-input" class="intel-search-icon" aria-hidden="true">
-            <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="9" cy="9" r="6"/>
-              <line x1="13.5" y1="13.5" x2="17.5" y2="17.5" stroke-linecap="round"/>
-            </svg>
-          </label>
+        <form class="intel-search" action="/search/" method="get" role="search" aria-label="Search from banks">
+          <label class="intel-search-label" for="banks-search-input">Search DubaiPoints for banks</label>
           <input
             id="banks-search-input"
             type="search"
@@ -72,6 +66,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/banks/", name: "UAE banks 
             placeholder="Search banks…"
             autocomplete="off"
           />
+          <button class="dp-ui-action dp-ui-secondary" type="submit">Search</button>
         </form>
       </div>
     </div>
@@ -162,6 +157,8 @@ const schema = collectionPageGraph({ siteUrl, path: "/banks/", name: "UAE banks 
      surface for evolution independence; lift to a shared
      ArticleIndexLayout once the five stabilise. */
   .intel-pagehead {
+    --dp-discovery-head-start: clamp(18px, 3vw, 36px);
+    --dp-discovery-head-end: clamp(18px, 2vw, 24px);
     background: var(--paper);
     padding: 48px 32px 32px;
     border-bottom: 1px solid var(--line);
@@ -196,53 +193,18 @@ const schema = collectionPageGraph({ siteUrl, path: "/banks/", name: "UAE banks 
     justify-content: space-between;
   }
   .intel-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-  .intel-tab {
-    font-family: var(--font-ui);
-    font-size: 13px; font-weight: 600; letter-spacing: 0.2px;
-    color: var(--ink-soft);
-    padding: 8px 14px;
-    border-radius: 999px;
-    background: transparent;
-    border: 1px solid transparent;
-    text-decoration: none;
-    transition: background 0.15s ease, color 0.15s ease;
-    cursor: pointer;
-  }
-  .intel-tab:hover { background: var(--shade-1); color: var(--ink); }
-  .intel-tab.is-active { background: var(--ink); color: var(--paper); cursor: default; }
-
   .intel-search {
-    display: flex; align-items: center;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 0 14px;
-    height: 36px;
-    min-width: 220px;
-    transition: border-color 0.15s ease;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    min-inline-size: 0;
+    inline-size: min(100%, 24rem);
   }
-  .intel-search:focus-within { border-color: var(--ink-soft); }
   .intel-search-label {
     position: absolute; width: 1px; height: 1px;
     overflow: hidden; clip: rect(0,0,0,0);
   }
-  .intel-search input[type="search"] {
-    border: 0; background: transparent; outline: none;
-    font-family: var(--font-ui);
-    font-size: 16px;
-    color: var(--ink);
-    width: 100%;
-  }
-  .intel-search input[type="search"]::placeholder { color: var(--muted); }
-  .intel-search input[type="search"]:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-radius: 4px; }
-  .intel-search-icon {
-    display: none;
-    align-items: center; justify-content: center;
-    color: var(--ink-soft);
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-
+  .intel-search input[type="search"] { width: 100%; min-width: 0; font-size: 1rem; }
   .intel-grid {
     max-width: var(--container-listing);
     margin: 32px auto 56px;
@@ -269,7 +231,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/banks/", name: "UAE banks 
     box-shadow: 0 20px 40px -20px rgba(15, 31, 46, 0.22);
   }
   .intel-featured :global(.intel-featured-image) {
-    width: 100%; aspect-ratio: 16 / 9;
+    width: 100%; aspect-ratio: 3 / 1; max-height: 220px;
     object-fit: cover; display: block;
     border-bottom: 1px solid var(--line);
   }
@@ -371,7 +333,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/banks/", name: "UAE banks 
 
   .intel-aside { display: flex; flex-direction: column; gap: 20px; }
   @media (min-width: 1024px) {
-    .intel-aside { position: sticky; top: 32px; align-self: flex-start; }
+    .intel-aside { position: sticky; top: calc(var(--dp-sticky-header-height, 96px) + 12px); align-self: flex-start; }
   }
   .intel-trending {
     background: var(--bg);
@@ -387,7 +349,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/banks/", name: "UAE banks 
   }
   .intel-trending ol { list-style: none; padding: 0; margin: 0; }
   .intel-trending li {
-    padding: 10px 0;
+    align-items: center;
     border-bottom: 1px solid var(--line-soft);
     font-size: 13px; color: var(--ink-soft);
     display: flex; gap: 12px;
@@ -402,6 +364,10 @@ const schema = collectionPageGraph({ siteUrl, path: "/banks/", name: "UAE banks 
     letter-spacing: 1px;
   }
   .intel-trending a {
+    min-block-size: var(--dp-ui-control, 44px);
+    display: flex;
+    align-items: center;
+    font-size: 1.125rem;
     color: var(--ink);
     font-family: var(--font-display);
     font-weight: 500; letter-spacing: -0.2px;
@@ -416,37 +382,11 @@ const schema = collectionPageGraph({ siteUrl, path: "/banks/", name: "UAE banks 
     .intel-pagehead { padding: 32px 20px 24px; }
     .intel-grid { padding: 0 20px; margin-top: 24px; gap: 28px; }
     .intel-card-grid { grid-template-columns: 1fr; }
-    /* F-UX-4: tabs + icon-only search share one row at <640px.
-       Search expands to a full-width pill when focused. */
-    .intel-tools {
-      flex-direction: row;
-      flex-wrap: nowrap;
-      align-items: center;
-      gap: 8px;
-    }
-    .intel-tabs { flex: 1 1 auto; min-width: 0; gap: 4px; }
-    .intel-tab { padding: 6px 10px; font-size: 12px; }
-    .intel-search:not(:only-child) {
-      min-width: 36px;
-      width: 36px;
-      flex: 0 0 36px;
-      height: 36px;
-      padding: 0;
-      justify-content: center;
-      transition: width 0.18s ease, flex-basis 0.18s ease, padding 0.18s ease;
-    }
-    .intel-search:not(:only-child) .intel-search-icon {
-      display: inline-flex; width: 36px; height: 36px;
-    }
-    .intel-search:not(:only-child) input[type="search"] {
-      width: 0; padding: 0;
-      transition: width 0.18s ease, padding 0.18s ease;
-    }
-    .intel-search:not(:only-child):focus-within {
-      width: 100%; flex: 1 1 100%; padding: 0 14px;
-    }
-    .intel-search:not(:only-child):focus-within .intel-search-icon { display: none; }
-    .intel-search:not(:only-child):focus-within input[type="search"] { width: 100%; }
-    .intel-search:only-child { width: 100%; min-width: 0; flex: 1 1 100%; }
+    .intel-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .intel-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .intel-tabs a.dp-ui-action { padding: 8px 6px; font-size: .8125rem; }
+    .intel-search { inline-size: 100%; }
+    .intel-pagehead p { margin-block-end: 16px; }
+    .intel-featured-body { padding: 16px; }
   }
 </style>

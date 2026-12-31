@@ -193,7 +193,7 @@ const schema = {
     )}
   </Fragment>
   <article class="dp-reading-shell">
-    <header class="dp-pagehead dp-reading-head">
+    <header class="dp-pagehead dp-reading-head" id="dp-article-start" tabindex="-1">
       <div class="dp-reading-column">
         {crumb && (
           <div class="crumb">
@@ -313,10 +313,21 @@ const schema = {
     {latestGuides.length > 0 && (
       <aside class="dp-reading-latest dp-reading-column" aria-labelledby="dp-latest-guides-heading" data-reader-latest>
         <h2 id="dp-latest-guides-heading">Latest guides</h2>
-        <p>Recent updates from the guides desk.</p>
-        <ul>{latestGuides.map((g) => <li><a href={`/guides/${g.id}/`}>{g.data.title}</a><span>Updated {fmtShort(g.data.updatedAt)}</span></li>)}</ul>
+        <ul role="list">{latestGuides.map((g) => (
+          <li>
+            <a href={`/guides/${g.id}/`}>
+              <time datetime={g.data.updatedAt.toISOString().slice(0, 10)}>Updated {fmtShort(g.data.updatedAt)}</time>
+              <span>{g.data.title} <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+        ))}</ul>
       </aside>
     )}
+
+    <nav class="dp-reading-return dp-reading-column" aria-label="Article navigation">
+      <a href={sectionPath}>{isNews ? "More news" : sectionType === "Guides" ? "All guides" : "All deals"} <span aria-hidden="true">→</span></a>
+      <a href="#dp-article-start">Back to top <span aria-hidden="true">↑</span></a>
+    </nav>
   </article>
 </BaseLayout>
 
@@ -332,13 +343,24 @@ const schema = {
     max-width: none;
     margin-inline: auto;
   }
-  .dp-reading-shell .dp-reading-head {
-    padding: clamp(22px, 3.5vw, 44px) 0 clamp(16px, 2.5vw, 28px);
-    background: var(--paper);
+  .dp-reading-shell #dp-article-start.dp-reading-head {
+    padding: clamp(12px, 2vw, 28px) 0 clamp(14px, 2vw, 20px);
+    scroll-margin-block-start: var(--dp-reading-anchor-offset);
+    border: 0;
   }
-  .dp-reading-head h1 {
-    font-size: clamp(32px, 4.5vw, 48px);
-    letter-spacing: -0.025em;
+  .dp-reading-head .crumb-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .dp-reading-head .crumb { margin-bottom: 6px; }
+  .dp-reading-head .dp-article-eyebrow-read {
+    border: 0; background: none; padding: 0; color: var(--ink-soft);
+    font-size: .8125rem; font-weight: 520;
+  }
+  .dp-reading-shell #dp-article-start.dp-reading-head h1 {
+    font: 570 clamp(2.125rem, 5.1vw, 3.625rem)/1.06 var(--font-display);
+    letter-spacing: -.035em;
     overflow-wrap: anywhere;
   }
   .dp-reading-shell .dp-reading-head .deck {
@@ -351,7 +373,12 @@ const schema = {
   .dp-reading-shell .dp-byline-strip {
     padding: 12px 0;
     margin-bottom: 16px;
+    border-block: 1px solid var(--line-soft);
+    gap: 12px;
   }
+  .dp-reading-shell .dp-byline-strip .av { background: var(--link-soft); color: var(--green); }
+  .dp-reading-shell .dp-byline-strip .name { font-size: .875rem; }
+  .dp-reading-shell .dp-byline-strip .when { color: var(--ink-soft); letter-spacing: normal; text-transform: none; font: 480 .8125rem/1.5 var(--font-ui); }
   .dp-reading-shell .dp-guide-cards {
     padding: 18px 0 12px;
     margin-block: 24px;
@@ -392,9 +419,6 @@ const schema = {
   }
   .dp-reading-media {
     margin-block: clamp(20px, 4vw, 36px);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    overflow: hidden;
   }
   .dp-reading-media :global(img) {
     display: block;
@@ -410,13 +434,26 @@ const schema = {
     border: 0;
     border-radius: 0;
   }
-  .dp-reading-latest { margin-block: 32px; padding-block: 20px; border-block-start: 1px solid var(--line); }
-  .dp-reading-latest h2 { margin: 0 0 8px; font: 600 1.5rem/1.2 var(--font-display); }
-  .dp-reading-latest p { margin: 0 0 12px; font: 400 .875rem/1.5 var(--font-ui); color: var(--ink-soft); }
-  .dp-reading-latest ul { list-style: none; padding: 0; margin: 0; }
-  .dp-reading-latest li { padding-block: 10px; }
-  .dp-reading-latest li + li { border-block-start: 1px solid var(--line-soft); }
-  .dp-reading-latest a { display: block; min-block-size: 44px; align-content: center; color: var(--link); font: 550 1rem/1.45 var(--font-ui); text-decoration: underline; text-underline-offset: .18em; }
-  .dp-reading-latest span { display: block; font: 400 .75rem/1.4 var(--font-ui); color: var(--ink-soft); }
-  .dp-reading-latest a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  #dp-latest-guides-heading { scroll-margin-block-start: var(--dp-reading-anchor-offset); }
+  .dp-reading-latest { margin-block-start: 32px; padding-block-start: 18px; border-block-start: 2px solid var(--ink); }
+  .dp-reading-latest h2 { margin: 0 0 12px; font: 570 1.875rem/1.12 var(--font-display); letter-spacing: -.03em; }
+  .dp-reading-latest ul { display: grid; gap: 18px 28px; list-style: none; padding: 0; margin: 0; }
+  .dp-reading-latest a {
+    display: grid;
+    gap: 6px;
+    min-block-size: 44px;
+    color: var(--ink);
+    font: 560 1.3125rem/1.18 var(--font-display);
+    text-decoration: none;
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+  .dp-reading-latest time { color: var(--green); font: 610 .8rem/1.4 var(--font-ui); }
+  .dp-reading-return { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 18px; padding-block: 10px 24px; border-top: 1px solid var(--line-soft); margin-block-start: 28px; }
+  .dp-reading-return a { display: inline-flex; align-items: center; min-block-size: 44px; gap: 6px; font: 630 .9375rem/1.4 var(--font-ui); color: var(--green); text-decoration: none; }
+  .dp-reading-return a:hover, .dp-reading-latest a:hover > span { text-decoration: underline; text-underline-offset: .15em; }
+  .dp-reading-return a:focus-visible, .dp-reading-latest a:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  @media (min-width: 640px) {
+    .dp-reading-latest ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 </style>

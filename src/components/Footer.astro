@@ -1,22 +1,28 @@
 ---
-// Footer — simplified 9 October 2026 on Chairman direction ("at the bottom
-// of the page remove that big ugly word dubaipoints and the footer with all
-// that looks messy clean it up somehow").
-//
-// Was: six columns (fourteen bank rows with logos, seven salary bands, six
-// programmes, twelve site links, ten trust links), an outlined display
-// wordmark, then a copyright row and a disclaimer — ~60 small links that
-// also made up most of the audit's undersized tap targets. Now: one brand
-// line, three short columns, one quiet bottom line. Every page dropped from
-// here is still one tap away from the header menu or its section index
-// (/banks/, /airlines/, /hotels/, /salary-transfer/).
-
+// Keep the directory in the HTML, without making every reader scroll through it.
 interface Props {
   contactViaAbout?: boolean;
 }
 
 const { contactViaAbout = false } = Astro.props;
 const year = new Date().getFullYear();
+
+// Connect adjacent tasks, not earlier searches. No profile, stored visits
+// or financial form values are used to choose these destinations.
+const [,section,topic] = Astro.url.pathname.split("/");
+const journeys: Record<string, string[][]> = {
+  travel: [["Check a transfer route","/transfer-finder/"],["Compare cash and miles","/calculator/cash-or-miles/"]],
+  cards: [["Find a card","/cards/finder/"],["Compare annual fees","/cards/fees/"]],
+  salary: [["See salary offers","/salary-transfer/"],["Explore banks","/banks/"]],
+  offers: [["Browse current deals","/deals/"],["Check salary offers","/salary-transfer/"]],
+  learn: [["Browse guides","/guides/"],["See the latest news","/news/"]],
+};
+const journey = section === "news" && ["hotels","airlines"].includes(topic) ? "travel" :
+  ["airlines","hotels","valuations","transfer-finder"].includes(section) ? "travel" :
+  ["banks","salary-transfer"].includes(section) ? "salary" :
+  ["cards","best-of","calculator"].includes(section) ? "cards" :
+  ["deals","news"].includes(section) ? "offers" : "learn";
+const next = journeys[journey].filter(([,href]) => href !== Astro.url.pathname);
 
 const COLUMNS = [
   {
@@ -63,21 +69,30 @@ const COLUMNS = [
 
 <footer class="dp-footer">
   <div class="dp-footer-inner">
+    {section && next.length > 0 && <nav class="dp-footer-next" aria-label="Related tools and reading" data-pagefind-ignore>
+      {next.map(([label,href]) => <a href={href}>{label} <span aria-hidden="true">→</span></a>)}
+    </nav>}
     <div class="dp-footer-top">
-      <div class="dp-footer-brand">
-        <a href="/" class="dp-footer-wordmark">DubaiPoints</a>
-        <p class="dp-footer-tag">Independent UAE guides to credit cards, points and miles, with dated sources.</p>
-      </div>
-      {COLUMNS.map((col) => (
-        <nav class="dp-footer-col" aria-label={col.heading}>
-          <p class="dp-footer-heading">{col.heading}</p>
-          <ul>
-            {col.links.map((l) => (
-              <li><a href={l.href}>{l.label}</a></li>
-            ))}
-          </ul>
-        </nav>
-      ))}
+      <a href="/" class="dp-footer-wordmark">
+        <svg width="16" height="16" viewBox="0 0 60 60" aria-hidden="true">
+          <circle cx="30" cy="30" r="30" fill="currentColor" />
+          <path d="M19 41 41 19 M30 19H41V30" fill="none" stroke="var(--paper)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        DubaiPoints
+      </a>
+      <details>
+        <summary>Site directory</summary>
+        <div class="dp-footer-directory">
+          {COLUMNS.map((col) => (
+            <nav class="dp-footer-col" aria-label={col.heading}>
+              <p class="dp-footer-heading">{col.heading}</p>
+              <ul>
+                {col.links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+              </ul>
+            </nav>
+          ))}
+        </div>
+      </details>
     </div>
 
     <p class="dp-footer-bottom">
@@ -91,82 +106,83 @@ const COLUMNS = [
 
 <style>
   .dp-footer {
-    background: var(--navy-deep);
-    color: rgba(255, 255, 255, 0.72);
-    margin-top: var(--dp-ui-section);
-    padding: clamp(32px, 5vw, 58px) clamp(16px, 4vw, 48px) 24px;
+    margin-top: clamp(18px, 2.2vw, 32px);
+    border-top: 1px solid var(--line);
+    padding: 8px clamp(16px, 3.5vw, 45px) max(12px, env(safe-area-inset-bottom));
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    overflow-wrap: anywhere;
   }
-  .dp-footer-inner { max-width: var(--container-listing); margin: 0 auto; }
-  .dp-footer-top {
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
-    gap: var(--dp-ui-gap);
-    padding-bottom: var(--dp-ui-gap);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  .dp-footer-inner { max-width: var(--container-listing); margin-inline: auto; }
+  :global(body:has([data-home-photo-edition])) .dp-footer-inner { max-width: 1320px; }
+  .dp-footer-next {
+    display: flex; gap: 0 24px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--line-soft); padding-bottom: 6px; margin-bottom: 6px;
   }
+  .dp-footer-next a {
+    display: inline-flex; align-items: center; min-block-size: var(--dp-ui-control);
+    gap: 6px; color: var(--green); text-decoration: none; font: 610 .87rem/1.35 var(--font-ui);
+  }
+  .dp-footer-top { display: flow-root; }
   .dp-footer-wordmark {
+    float: inline-start;
     display: inline-flex;
     align-items: center;
     min-block-size: var(--dp-ui-control);
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: 24px;
-    letter-spacing: -0.01em;
-    color: #fff;
-    text-decoration: none;
+    gap: 6px; margin-inline-end: 12px;
+    font: 770 1.125rem/1.2 var(--font-ui); letter-spacing: -.035em;
+    text-decoration: none; color: inherit;
   }
-  .dp-footer-tag {
-    margin: 12px 0 0;
-    max-width: 30ch;
-    font-size: 14px;
-    line-height: 1.55;
-    color: rgba(255, 255, 255, 0.6);
+  .dp-footer-wordmark svg { color: var(--green); }
+  .dp-footer summary {
+    display: flex; width: fit-content; margin-inline-start: auto;
+    align-items: center; gap: 10px; min-block-size: var(--dp-ui-control);
+    list-style: none; color: var(--green); cursor: pointer; font: 620 .9rem/1.35 var(--font-ui);
   }
-  .dp-footer-heading {
-    margin: 0 0 7px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--navy-lift);
+  .dp-footer summary::-webkit-details-marker { display: none; }
+  .dp-footer summary::after {
+    content: ""; width: 8px; height: 8px; flex: none; margin: -3px 4px 0 0;
+    border: solid currentColor; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg);
   }
-  .dp-footer-col ul { list-style: none; margin: 0; padding: 0; }
+  .dp-footer details[open] summary::after { transform: rotate(225deg); margin-top: 4px; }
+  .dp-footer-directory { clear: both; display: grid; gap: 16px 24px; padding-block: 14px; }
+  .dp-footer-heading { margin: 0 0 4px; color: var(--green); font-size: .875rem; font-weight: 680; }
+  .dp-footer-col ul {
+    display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); column-gap: 14px;
+    list-style: none; margin: 0; padding: 0;
+  }
   .dp-footer-col a {
     display: inline-flex;
     align-items: center;
     min-block-size: var(--dp-ui-control);
     min-inline-size: var(--dp-ui-control);
-    padding: 3px 0;
-    font-size: 0.875rem;
-    color: rgba(255, 255, 255, 0.82);
-    text-decoration: none;
-    transition: color 0.15s;
+    padding-block: 4px; font-size: .875rem; line-height: 1.35; color: var(--ink); text-decoration: none;
   }
-  .dp-footer-col a:hover,
-  .dp-footer-wordmark:hover { color: #fff; text-decoration: underline; text-underline-offset: 0.22em; }
-  .dp-footer a:focus-visible { outline: 2px solid var(--navy-lift); outline-offset: 3px; }
+  .dp-footer a:hover, .dp-footer summary:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .dp-footer a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .dp-footer summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
   .dp-footer-bottom {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px 32px;
-    margin: 16px 0 0;
-    font-size: 12.5px;
-    line-height: 1.6;
-    color: rgba(255, 255, 255, 0.68);
+    display: flex; align-items: center; flex-wrap: wrap; gap: 2px 24px; justify-content: space-between;
+    border-top: 1px solid var(--line); margin: 6px 0 0; padding-top: 8px;
+    color: var(--ink-soft); font-size: .8rem; line-height: 1.5;
   }
+  .dp-footer-bottom span { flex: 1 1 34rem; }
   .dp-footer-bottom a {
     display: inline-flex;
     align-items: center;
     min-block-size: var(--dp-ui-control);
-    color: rgba(255, 255, 255, 0.82);
-    overflow-wrap: anywhere;
-    text-decoration: underline;
+    color: var(--green); text-decoration: underline; text-underline-offset: .2em;
   }
-
-  @media (max-width: 900px) {
-    .dp-footer { padding-bottom: 64px; }
-    .dp-footer-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .dp-footer-brand { grid-column: 1 / -1; }
-    .dp-footer-bottom { flex-direction: column; align-items: flex-start; }
+  @media (min-width: 48rem) {
+    .dp-footer-directory { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .dp-footer-col ul { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 64rem) {
+    .dp-footer-directory { grid-template-columns: 2fr 2fr 1fr; }
+    .dp-footer-col:not(:last-child) ul { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  }
+  @media (min-width: 44rem) and (max-width: 88rem) {
+    .dp-footer-bottom { padding-inline-end: 66px; }
   }
 </style>

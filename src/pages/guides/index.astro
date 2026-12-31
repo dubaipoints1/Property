@@ -36,7 +36,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
   schema={schema}
 >
   <!-- ── 1. Page header ─────────────────────────────────────────────── -->
-  <header class="intel-pagehead">
+  <header class="dp-guide-masthead" id="guide-library-top">
     <div class="intel-pagehead-inner">
       <h1>UAE points and banking guides</h1>
 
@@ -66,40 +66,59 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
   </header>
 
   <!-- ── 2. Main grid ───────────────────────────────────────────────── -->
-  <div class="intel-grid">
-    <div class="intel-main">
+  <div class="dp-guide-library">
+    <div class="dp-guide-edition">
       {featured && (
         <a href={`/guides/${featured.id}/`} class:list={["intel-featured", { "has-art": featuredPhoto }]} aria-labelledby="featured-guide-heading" data-guide-feature>
           <div class="intel-featured-body">
-            <span class="intel-featured-eyebrow">{featured.id === "expat-starter" ? "Start here" : "Featured guide"}</span>
+            <div class="intel-featured-meta">
+              <span class="intel-featured-eyebrow">{featured.id === "expat-starter" ? "Start here" : "Featured guide"}</span>
+              <time datetime={featured.data.updatedAt.toISOString().slice(0, 10)}>Updated {fmt(featured.data.updatedAt)}</time>
+            </div>
             <h2 id="featured-guide-heading">{featured.data.title}</h2>
-            <span class="dp-read-guide" aria-hidden="true">Read guide ↗</span>
-            <time class="intel-featured-meta" datetime={featured.data.updatedAt.toISOString().slice(0, 10)}>
-              Updated {fmt(featured.data.updatedAt)}
-            </time>
+            <span class="dp-read-guide" aria-hidden="true">Read the guide →</span>
           </div>
           {featuredPhoto && (
             <span class="dp-guide-feature-art" data-guide-feature-art>
-              <StockImage slug={`guide-${featured.id}`} class="intel-featured-image" delivery="feature" sizes="(max-width: 699px) 92vw, (max-width: 1059px) 49vw, (max-width: 1435px) 37vw, 510px" loading="eager" />
+              <StockImage slug={`guide-${featured.id}`} class="intel-featured-image" delivery="feature" sizes="(max-width: 819px) 92vw, (max-width: 1435px) 52vw, 740px" loading="eager" />
               <span class="dp-guide-photo-credit">Photo: {featuredPhoto.photographer}{featuredPhoto.source === "pexels" ? " via Pexels" : featuredPhoto.source === "unsplash" ? " via Unsplash" : ""}</span>
             </span>
           )}
         </a>
       )}
 
+      {recentlyUpdated.length > 0 && (
+        <nav class="intel-trending" aria-label="Recently updated guides">
+          <h2 class="dp-rail-heading">Recently updated</h2>
+          <ol role="list">
+            {recentlyUpdated.map((g) => (
+              <li>
+                <a href={`/guides/${g.id}/`}>
+                  <time datetime={g.data.updatedAt.toISOString().slice(0, 10)}>{fmt(g.data.updatedAt)}</time>
+                  <span>{g.data.title}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+    </div>
+
+    <div class="dp-guide-topics">
       {groups.map((group) => {
         const visible = group.guides.slice(0, visiblePerTopic);
         const more = group.guides.slice(visiblePerTopic);
         return (
           <section id={group.id} class="dp-guide-topic" aria-labelledby={`${group.id}-heading`} tabindex="-1" data-guide-topic>
             <header class="dp-guide-topic-header">
+              <span class="dp-guide-count">{group.guides.length} {group.guides.length === 1 ? "guide" : "guides"}</span>
               <h2 id={`${group.id}-heading`}>{group.title}</h2>
               <p>{group.description}</p>
             </header>
             <GuideTopicList guides={visible} showLeadDescription />
             {more.length > 0 && (
               <details class="dp-guide-topic-more">
-                <summary class="dp-ui-action dp-ui-secondary" aria-describedby={`${group.id}-heading`}>
+                <summary class="dp-ui-action dp-ui-quiet" aria-describedby={`${group.id}-heading`}>
                   <span class="dp-guide-topic-expand">Show {more.length} more {more.length === 1 ? "guide" : "guides"}</span>
                   <span class="dp-guide-topic-collapse">Show fewer guides</span>
                 </summary>
@@ -116,32 +135,24 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
       })}
     </div>
 
-    {recentlyUpdated.length > 0 && (
-    <aside class="intel-aside">
-        <nav class="intel-trending" aria-label="Recently updated guides">
-          <div class="dp-rail-heading">Recently updated</div>
-          <ol>
-            {recentlyUpdated.map((g) => (
-              <li>
-                <a href={`/guides/${g.id}/`}>{g.data.title}</a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-    </aside>
-    )}
+    {groups.length > 0 && <a class="dp-guide-return" href="#guide-library-top">Back to topics ↑</a>}
   </div>
 </BaseLayout>
 
 <style>
-  .intel-pagehead {
-    padding-top: clamp(12px, 2.4vw, 28px);
+  .dp-guide-masthead, .dp-guide-library {
+    width: min(92%, 1320px);
+    margin-inline: auto;
+    overflow-wrap: anywhere;
   }
-  .intel-pagehead-inner { width: min(92%, 1320px); margin-inline: auto; }
-  .intel-pagehead h1 {
+  .dp-guide-masthead {
+    padding-top: clamp(18px, 2.5vw, 36px);
+    scroll-margin-block-start: calc(var(--dp-sticky-header-height, 102px) + 12px);
+  }
+  .dp-guide-masthead h1 {
     margin: 0 0 8px;
     color: var(--ink);
-    font: 550 clamp(2rem, 5vw, 3.5rem)/1.06 var(--font-display);
+    font: 580 clamp(2rem, 4.1vw, 3.6rem)/1.04 var(--font-display);
     letter-spacing: -.035em;
     text-wrap: balance;
   }
@@ -163,37 +174,33 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
   .intel-search input { width: min(26vw, 260px); }
   .intel-search button { min-inline-size: var(--dp-ui-control); }
 
-  .intel-grid {
+  .dp-guide-library { margin-block: clamp(16px, 2.4vw, 32px) var(--dp-ui-section); }
+  .dp-guide-edition, .dp-guide-topics {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: start;
-    width: auto;
-    margin: clamp(14px, 2.5vw, 28px) auto var(--dp-ui-section);
     gap: clamp(24px, 3vw, 42px);
   }
-  .intel-main { min-width: 0; display: grid; gap: var(--dp-ui-gap); }
+  .dp-guide-topics { margin-block: clamp(28px, 4vw, 60px); }
   .intel-featured {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    --cover: #122f38;
-    overflow: clip;
-    border-radius: 14px;
-    background: var(--cover);
-    color: white;
+    gap: 16px;
+    color: var(--ink);
     text-decoration: none;
   }
-  .dp-read-guide { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 16px; border-radius: 28px; width: fit-content; color: var(--cover); background: white; font: 640 .875rem/1 var(--font-ui); }
-  .intel-featured:hover .dp-read-guide { background: #bfeddf; }
-  .intel-featured:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+  .dp-read-guide, .dp-guide-return { color: var(--green); font: 650 .94rem/1.35 var(--font-ui); }
+  .dp-guide-return { display: inline-flex; align-items: center; min-height: 44px; }
+  .intel-featured:hover h2, .intel-trending a:hover span { color: var(--green); text-decoration: underline; text-underline-offset: .14em; text-decoration-thickness: 1px; }
+  .intel-featured:focus-visible, .intel-trending a:focus-visible, .intel-tabs a:focus-visible, .dp-guide-return:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
   .dp-guide-feature-art {
     position: relative;
     width: 100%;
     grid-row: 1;
-    aspect-ratio: 1.95;
+    aspect-ratio: 1.85;
     overflow: hidden;
   }
-  .dp-guide-feature-art::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(transparent 66%, var(--cover)); }
-  .dp-guide-photo-credit { position: absolute; bottom: 0; right: 0; z-index: 2; padding: 5px 12px; background: rgb(7 26 34 / 80%); color: white; border-radius: 6px 0 0 0; font: 450 .6875rem/1.4 var(--font-ui); }
+  .dp-guide-photo-credit { position: absolute; bottom: 0; right: 0; padding: 4px 8px; background: rgb(7 26 34 / 80%); color: white; font: 450 .6875rem/1.4 var(--font-ui); }
   .dp-guide-feature-art :global(.intel-featured-image) {
     display: block;
     width: 100%;
@@ -202,24 +209,24 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
     height: 100%;
     object-fit: cover;
   }
-  .intel-featured-body { align-self: center; padding: 12px 20px 22px; min-width: 0; }
-  .intel-featured-eyebrow {
-    color: #bfeddf;
+  .intel-featured-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; color: var(--ink-soft); font: 500 .8rem/1.35 var(--font-ui); }
+  .intel-featured-eyebrow, .dp-guide-count {
+    color: var(--green);
     font: 700 .75rem/1.35 var(--font-ui);
     letter-spacing: .1em;
     text-transform: uppercase;
   }
   .intel-featured h2 {
-    margin: 12px 0 18px;
+    margin: 10px 0 14px;
     color: inherit;
-    font: 520 clamp(1.7rem, 3.25vw, 2.8rem)/1.07 var(--font-display);
-    letter-spacing: -.02em;
+    font: 570 clamp(1.875rem, 3.35vw, 3rem)/1.07 var(--font-display);
+    letter-spacing: -.035em;
     text-wrap: pretty;
   }
-  .intel-featured-meta { display: inline-block; margin: 8px 0 0 12px; color: white; font: 500 .75rem/1.35 var(--font-ui); }
 
   .dp-guide-topic {
     min-inline-size: 0;
+    border-block-start: 2px solid var(--ink);
     padding-block-start: clamp(12px, 2vw, 22px);
     scroll-margin-block-start: calc(var(--dp-sticky-header-height) + 1rem);
   }
@@ -230,7 +237,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
   }
   .dp-guide-topic-header { margin-block-end: 12px; }
   .dp-guide-topic-header h2 {
-    margin: 0 0 5px;
+    margin: 8px 0 5px;
     color: var(--ink);
     font: 550 clamp(1.5rem, 3vw, 2.125rem)/1.12 var(--font-display);
     letter-spacing: -.02em;
@@ -238,7 +245,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
   }
   .dp-guide-topic-header p { margin: 0; color: var(--ink-soft); font: 400 .9375rem/1.45 var(--font-ui); }
   .dp-guide-topic-more { margin-block: 3px 0; }
-  .dp-guide-topic-more summary { width: fit-content; list-style: none; }
+  .dp-guide-topic-more summary { width: fit-content; list-style: none; padding-inline: 0 12px; }
   .dp-guide-topic-more summary::-webkit-details-marker { display: none; }
   .dp-guide-topic-more summary::after {
     content: "";
@@ -256,39 +263,32 @@ const schema = collectionPageGraph({ siteUrl, path: "/guides/", name: "UAE point
   .dp-guide-topic-links { display: flex; flex-wrap: wrap; gap: 0 6px; margin: 4px 0 0; padding: 0; list-style: none; }
   .dp-guide-topic-links a { padding-inline: 0 10px; }
 
-  .intel-trending {
-    padding-block: 14px;
-    border-top: 2px solid var(--green);
-  }
+  .intel-trending { border-top: 2px solid var(--ink); padding-top: 14px; }
   .intel-trending .dp-rail-heading {
     margin: 0 0 7px;
-    color: var(--green);
-    font: 700 .875rem/1.35 var(--font-ui);
-    letter-spacing: .09em;
-    text-transform: uppercase;
+    color: var(--ink);
+    font: 570 clamp(1.6rem, 2.45vw, 2.25rem)/1.12 var(--font-display);
+    letter-spacing: -.03em;
   }
   .intel-trending ol { list-style: none; margin: 0; padding: 0; }
-  .intel-trending li + li { border-top: 1px solid var(--line); }
+  .intel-trending li + li { border-top: 1px solid var(--line-soft); }
   .intel-trending a {
-    display: flex;
-    align-items: center;
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 8px;
     min-block-size: var(--dp-ui-control);
     padding-block: 14px;
     color: var(--ink);
-    font: 550 1.18rem/1.2 var(--font-display);
+    font: 550 clamp(1.18rem, 1.7vw, 1.5rem)/1.18 var(--font-display);
+    letter-spacing: -.015em;
     text-decoration: none;
   }
-  .intel-trending a:hover { color: var(--green); text-decoration: underline; }
+  .intel-trending time { font: 630 .8125rem/1.4 var(--font-ui); color: var(--green); }
 
-  @media (min-width: 700px) {
-    .intel-featured.has-art { grid-template-columns: 53% 47%; min-height: 320px; }
-    .intel-featured-body { padding: clamp(22px, 3vw, 42px); }
-    .dp-guide-feature-art { grid-column: 2; aspect-ratio: auto; }
-    .dp-guide-feature-art::before { background: linear-gradient(90deg, var(--cover), transparent 25%); }
-  }
-  @media (min-width: 1060px) {
-    .intel-grid { grid-template-columns: minmax(0, 2.75fr) minmax(0, 1fr); }
-    .intel-aside { position: sticky; top: calc(var(--dp-sticky-header-height) + 16px); }
+  @media (min-width: 820px) {
+    .dp-guide-edition:has(.intel-trending) { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+    .dp-guide-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
   @media (max-width: 640px) {
     .intel-tabs { flex-basis: 100%; }

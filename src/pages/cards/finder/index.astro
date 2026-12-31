@@ -157,14 +157,10 @@ const lastRefreshed = new Date(
   systemTypography
 >
   <div class="dp-pagehead dp-finder-head" data-studio-tool>
-    <div class="crumb">Card Finder</div>
-    <h1>Find your card</h1>
-    <p>Shortlist UAE cards by salary, rewards and the way you spend.</p>
-    {/* Stage 5.5 UX Fix #6: visual anchor above the fold. Matches the
-        stats-strip pattern used on the compare page so the two tool
-        pages read as one publication. */}
+    <h1>Card Finder</h1>
     <details class="dp-finder-coverage">
-      <summary>{allCards.length} cards · {salaryCoverage} with salary filtering</summary>
+      <summary>Salary filter covers {salaryCoverage} of {allCards.length} cards</summary>
+      <p>Leave salary blank to browse more cards. A published minimum alone does not confirm eligibility.</p>
     <div class="dp-tools-stats">
       <span>
         <span class="lbl">Cards covered</span>
@@ -189,6 +185,7 @@ const lastRefreshed = new Date(
         them, including when the window is resized from a collapsed view. */}
     <details class="dp-finder-formwrap" id="finder-filters">
       <summary class="dp-finder-formwrap-summary">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h5m4 0h9M8 3v6M3 18h13m4 0h1m-5-3v6"/></svg>
         <span class="dp-finder-formwrap-title">Filter cards</span>
         <span class="dp-finder-formwrap-hint" data-finder-applied-count>Salary, spend, preference</span>
       </summary>
@@ -346,7 +343,7 @@ const lastRefreshed = new Date(
         </p>
         <p class="count">A shortlist, not a bank approval or a ranking by return.</p>
         <details class="dp-finder-ranking-details">
-          <summary>How these cards are ordered</summary>
+          <summary>How we order matches</summary>
         <p class="count" id="finder-mode">
           Cards with a published general rate come first, then lower comparable annual fees within each group.
           We do not compare unlike rewards or use the AED examples to order cards.
@@ -393,19 +390,6 @@ const lastRefreshed = new Date(
         </details>
       )}
 
-      <div class="dp-finder-next" id="finder-next">
-        <a
-          id="finder-compare"
-          data-card-journey-reset
-          class="dp-ui-action dp-ui-secondary"
-          href={`/cards/compare/?cards=${defaultCompareSlugs.join(",")}`}
-          hidden={defaultCompareSlugs.length < 2}
-        >{defaultCompareSlugs.length === 3 ? "Compare first 3 matches" : "Compare 2 matches"} →</a>
-        <button type="button" id="finder-share" class="dp-ui-action dp-ui-quiet" hidden>Copy results link</button>
-        <span id="finder-share-status" role="status" aria-live="polite"></span>
-        <p class="dp-finder-share-notice">Shared links include salary and spending choices. Share only if you want to.</p>
-      </div>
-
       <div class="dp-finder-grid" id="finder-grid">
         {initialOrder.map(({ card, bankName, evidence, eligibilityPrompt }) => (
           <div
@@ -446,6 +430,18 @@ const lastRefreshed = new Date(
         ))}
       </div>
       <button type="button" class="dp-ui-action dp-ui-secondary" id="finder-load-more" aria-controls="finder-grid" hidden>Show more matches</button>
+      <div class="dp-finder-next" id="finder-next">
+        <a
+          id="finder-compare"
+          data-card-journey-reset
+          class="dp-ui-action dp-ui-secondary"
+          href={`/cards/compare/?cards=${defaultCompareSlugs.join(",")}`}
+          hidden={defaultCompareSlugs.length < 2}
+        >{defaultCompareSlugs.length === 3 ? "Compare first 3 matches" : "Compare 2 matches"} →</a>
+        <button type="button" id="finder-share" class="dp-ui-action dp-ui-quiet" hidden>Copy results link</button>
+        <span id="finder-share-status" role="status" aria-live="polite"></span>
+        <p class="dp-finder-share-notice">Shared links include salary and spending choices. Share only if you want to.</p>
+      </div>
     </div>
 
     <footer class="dp-finder-foot">
@@ -490,7 +486,25 @@ const lastRefreshed = new Date(
 </script>
 
 <style>
-  .dp-finder-coverage { margin-block-start: 2px; }
+  :global(#main-content) > .dp-pagehead.dp-finder-head {
+    max-width: var(--container-listing);
+    margin: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    background: transparent;
+    border: 0;
+    padding: clamp(20px, 3vw, 36px) 32px 0;
+  }
+  :global(#main-content) .dp-pagehead.dp-finder-head h1 {
+    margin: 0;
+    font: 550 clamp(2.25rem, 4.6vw, 3.6rem)/1 var(--font-display);
+    letter-spacing: -.04em;
+  }
+  .dp-finder-head .dp-finder-coverage { min-width: 0; max-width: 100%; }
+  .dp-finder-coverage .dp-tools-stats { flex-wrap: wrap; }
   .dp-finder-coverage > summary, .dp-finder-ranking-details > summary {
     min-height: 44px; align-content: center; cursor: pointer; color: var(--green); font: 600 .8125rem/1.4 var(--font-ui);
   }
@@ -521,7 +535,7 @@ const lastRefreshed = new Date(
     width: 100%;
   }
   @media (max-width: 640px) {
-    .dp-finder-head { padding-block: 24px 18px; }
+    :global(#main-content) > .dp-pagehead.dp-finder-head { padding-inline: 20px; }
     .dp-finder-head .dp-tools-stats { margin-block-start: 12px; }
   }
   .dp-finder-next {
@@ -529,22 +543,23 @@ const lastRefreshed = new Date(
     flex-wrap: wrap;
     align-items: center;
     gap: 4px 8px;
-    margin: 0 0 12px;
+    margin: 20px 0 12px;
     font-family: var(--font-ui);
     font-size: 15px;
   }
   .dp-finder-next [hidden] { display: none; }
   #finder-share-status:empty { position: absolute; }
   #finder-share-status { font-size: 13px; color: var(--green); font-weight: 600; }
+  .dp-finder-next:has(#finder-share[hidden]) .dp-finder-share-notice { display: none; }
   .dp-finder-share-notice { flex-basis: 100%; margin: 2px 0 0; color: var(--ink-soft); font: 400 .8125rem/1.45 var(--font-ui); }
 
   .dp-finder {
     max-width: var(--container-listing);
-    margin: 32px auto 56px;
+    margin: 18px auto 48px;
     padding: 0 32px;
     display: grid;
     grid-template-columns: minmax(280px, 320px) minmax(0, 1fr);
-    gap: 40px;
+    gap: 32px;
     align-items: start;
   }
 
@@ -616,11 +631,10 @@ const lastRefreshed = new Date(
     position: sticky;
     top: 24px;
     display: grid;
-    gap: 20px;
-    padding: 20px;
+    gap: 16px;
+    padding: 18px;
     background: var(--studio-surface);
-    border: 1px solid var(--studio-edge);
-    border-radius: 16px;
+    border-block-start: 2px solid var(--green);
     font-family: var(--font-ui);
   }
   /* Stage 5.5 UX Fix #8: combined network + fee fieldsets share a row. */
@@ -717,14 +731,15 @@ const lastRefreshed = new Date(
   /* ── Results ──────────────────────────────────────────────────── */
   .dp-finder-value-context { margin-bottom: 16px; }
   .dp-finder-results-head {
-    margin-bottom: 16px;
+    margin-bottom: 4px;
   }
   .dp-finder-results-head h2 {
     margin: 0 0 4px;
     font-family: var(--font-display);
-    font-weight: 500;
-    font-size: 28px;
-    letter-spacing: -0.6px;
+    font-weight: 580;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -.025em;
     color: var(--ink);
   }
   .dp-finder-results-head .count {
@@ -737,7 +752,7 @@ const lastRefreshed = new Date(
   }
   .dp-finder-grid {
     display: grid;
-    gap: 16px;
+    gap: 0 28px;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   }
   #finder-load-more { margin-block-start: 16px; }
@@ -848,7 +863,7 @@ const lastRefreshed = new Date(
     .dp-finder {
       grid-template-columns: minmax(0, 1fr);
       gap: 16px;
-      margin-block-start: 16px;
+      margin-block-start: 6px;
       padding-inline: 20px;
     }
     .dp-finder-form {
@@ -859,15 +874,16 @@ const lastRefreshed = new Date(
     .dp-finder-grid {
       grid-template-columns: minmax(0, 1fr);
     }
-    .dp-finder-formwrap-summary {
+    :global(#main-content) .dp-finder-formwrap-summary {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
       gap: 4px 10px;
-      min-block-size: var(--dp-ui-control, 44px);
+      min-block-size: 50px;
       padding: 8px 14px;
-      background: var(--paper);
-      border: 1px solid var(--line);
+      color: var(--paper);
+      background: var(--green);
+      border: 1px solid var(--green);
       border-radius: 8px;
       cursor: pointer;
       list-style: none;
@@ -886,17 +902,17 @@ const lastRefreshed = new Date(
       font-size: .94rem;
       font-weight: 650;
       letter-spacing: -.02em;
-      color: var(--ink);
+      color: inherit;
     }
     .dp-finder-formwrap-hint {
       font-size: 12px;
-      color: var(--ink-soft);
+      color: inherit;
       flex: 1 1 auto;
     }
     .dp-finder-formwrap-summary::after {
       content: "▾" / "";
       margin-inline-start: auto;
-      color: var(--green);
+      color: inherit;
     }
     .dp-finder-formwrap[open] .dp-finder-formwrap-summary::after { transform: rotate(180deg); }
     .dp-finder-formwrap-summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }

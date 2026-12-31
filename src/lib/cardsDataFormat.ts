@@ -478,7 +478,13 @@ export interface CardForComparison {
   vatPolicy?: CardForAnnualFee["vatPolicy"];
   joiningFee?: { amount: number; vatTreatment?: "unspecified" } | null;
   standardFeeConditions?: CardForAnnualFee["standardFeeConditions"];
-  eligibility: { minSalary: number | null; invitationOnly?: boolean };
+  eligibility: {
+    minSalary: number | null;
+    invitationOnly?: boolean;
+    publishedMinMonthlyIncome?: number;
+    publishedIncomeBasis?: "salary" | "salaried-applicants";
+  };
+  _fieldEvidence?: CardData["_fieldEvidence"];
   _provenance?: Record<string, string> | null;
   earnRates: Record<string, number | unknown | undefined>;
   /** L2 earnUnit + categories — drive whether the top-earn comparison row
@@ -769,6 +775,20 @@ function higherWins(a: number, b: number): ComparisonWinner {
   return a > b ? "left" : "right";
 }
 
+/** A separately evidenced income floor is display-only, even when the
+ * remaining eligibility conditions are on hold. Never feed it to a ranker. */
+export function comparisonPublishedIncome(card: Pick<CardForComparison, "eligibility" | "_provenance" | "_fieldEvidence">) {
+  const { minSalary, invitationOnly, publishedMinMonthlyIncome: amount, publishedIncomeBasis: basis } = card.eligibility;
+  const key = "eligibility.publishedMinMonthlyIncome";
+  if (minSalary !== null || invitationOnly || card._provenance?.["eligibility.invitationOnly"] === "needs-review"
+    || card._provenance?.[key] !== "editor-confirmed" || !card._fieldEvidence?.[key]?.length
+    || card._provenance?.["eligibility.publishedIncomeBasis"] === "needs-review"
+    || amount === undefined || !Number.isFinite(amount) || amount <= 0) return null;
+  const label = basis === "salary" ? "Published minimum salary"
+    : basis === "salaried-applicants" ? "Minimum salary (salaried applicants)" : "Published minimum income";
+  return { label, amount: formatAED(amount) };
+}
+
 /** Build the canonical 6-row comparison spec for two cards. Pure: the
  * Astro component does no number-crunching beyond rendering this. */
 export function cardComparisonRows(
@@ -833,12 +853,16 @@ export function cardComparisonRows(
     const rInvite = right.eligibility.invitationOnly === true;
     const lSalary = lInvite || left._provenance?.eligibility === "needs-review" || left._provenance?.["eligibility.minSalary"] === "needs-review" ? null : left.eligibility.minSalary;
     const rSalary = rInvite || right._provenance?.eligibility === "needs-review" || right._provenance?.["eligibility.minSalary"] === "needs-review" ? null : right.eligibility.minSalary;
+    const leftFloor = comparisonPublishedIncome(left);
+    const rightFloor = comparisonPublishedIncome(right);
+    const value = (card: CardForComparison, floor: ReturnType<typeof comparisonPublishedIncome>) =>
+      floor ? `${floor.amount}/mo · ${floor.label}. Other conditions unconfirmed.` : cardSalaryLabel(card, { perMonth: true });
     rows.push({
       key: "minSalary",
-      label: "Minimum salary",
-      mobileLabel: "Min salary",
-      leftValue: cardSalaryLabel(left, { perMonth: true }),
-      rightValue: cardSalaryLabel(right, { perMonth: true }),
+      label: leftFloor || rightFloor ? "Salary or income" : "Minimum salary",
+      mobileLabel: leftFloor || rightFloor ? "Salary or income" : "Min salary",
+      leftValue: value(left, leftFloor),
+      rightValue: value(right, rightFloor),
       winner: lSalary === null || rSalary === null ? "none" : lowerWins(lSalary, rSalary),
     });
   }

@@ -30,7 +30,7 @@ const cardCount = comparableCardCount(calculatorCards);
   description="Estimate rewards on UAE cards with comparable published rates. Enter your monthly spend across seven categories and see how it affects estimated AED return."
   fullWidth
 >
-  <article class="dp-article is-wide">
+  <article class="dp-article is-wide dp-reward-tool">
     <header class="dp-article-head">
       <p class="dp-article-eyebrow is-green">Tool · Calculator</p>
       <h1 class="dp-article-title">
@@ -48,7 +48,10 @@ const cardCount = comparableCardCount(calculatorCards);
       </p>
     </header>
 
-    {cardCount < cards.length && <p class="dp-card-note">We only rank cards with a usable general earn rate and a published AED equivalent. Find other cards and their specific terms in the <a href="/cards/">card directory</a>. Unranked does not mean zero rewards.</p>}
+    {cardCount < cards.length && <aside class="dp-card-note" aria-label="Ranking limits">
+      <strong>Why only {cardCount}?</strong> Ranking needs both a general earn rate and a published AED equivalent. Unranked does not mean zero rewards.
+      <a href="/cards/">See the full card directory →</a>
+    </aside>}
     <RewardsCalculator client:load cards={calculatorCards} />
 
     <section id="methodology" class="dp-article-section">

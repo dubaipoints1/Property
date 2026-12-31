@@ -61,6 +61,22 @@ html[data-design="runway"] .dp-pagehead:not(.is-narrow, .dp-compare-picker-head,
 }
 html[data-design="runway"] .dp-pagehead h1 { text-wrap: balance; }
 html[data-design="runway"] .dp-pagehead p { line-height: 1.6; }
+/* Task pages: keep the input close to its definition and the eligibility
+   caveat beside the result. Editorial pages retain their reading rhythm. */
+html[data-design="runway"] #main-content :is(.dp-reward-tool .dp-article-head, .dp-salary-calc-head) {
+  padding-block:clamp(18px,2.8vw,34px) 14px;
+}
+html[data-design="runway"] #main-content :is(.dp-reward-tool .dp-article-lede,.dp-salary-calc-head .deck) {
+  color:var(--ink-soft); font:450 clamp(.96rem,1.4vw,1.1rem)/1.5 var(--font-ui); margin:9px 0;
+}
+.dp-reward-tool .dp-card-note {
+  margin:14px 0; font:450 .91rem/1.5 var(--font-ui); color:var(--ink-soft);
+  border-inline-start:3px solid var(--green); padding-inline-start:14px;
+}
+.dp-reward-tool .dp-card-note a { display:inline-flex; align-items:center; color:var(--green); min-height:44px; font-weight:640; }
+html[data-design="runway"] #main-content :is(.dp-dir-tile,.intel-card,.intel-featured):focus-visible {
+  outline:3px solid var(--green); outline-offset:3px;
+}
 
 /* The Tracker has legacy colour aliases of its own. Bind them to Runway
    surfaces without conflating readable accents with solid button fills. */

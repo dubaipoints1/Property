@@ -121,9 +121,10 @@ test("actual differences controller retains unknowns, aligns remaining tracks, r
     button.fire();
     assert.equal(sections.filter(section => section.hidden).length, 2);
     assert.ok(sections.filter(section => section.hidden).every(section => section.dataset.differenceSection === "eligibility"));
-    assert.equal(css.get("--compare-rows"), "8"); assert.equal(css.get("--compare-row-value"), "5"); assert.equal(css.get("--compare-row-foot"), "8");
+    assert.equal(css.get("--compare-row-art"), "1"); assert.equal(css.get("--compare-row-head"), "2");
+    assert.equal(css.get("--compare-rows"), "9"); assert.equal(css.get("--compare-row-value"), "6"); assert.equal(css.get("--compare-row-foot"), "9");
     assert.equal(button.focusCount, 1); assert.match(status.textContent, /1 known-identical section hidden/);
-    button.fire(); assert.ok(sections.every(section => !section.hidden)); assert.equal(css.get("--compare-rows"), "9");
+    button.fire(); assert.ok(sections.every(section => !section.hidden)); assert.equal(css.get("--compare-rows"), "10");
     button.fire(); columns[1].hidden = true; events.get("dp:card-selection")!();
     assert.equal(button.disabled, true); assert.equal(button.attributes["aria-pressed"], "false"); assert.ok(sections.every(section => !section.hidden));
   });

@@ -117,7 +117,7 @@ test("mobile drawer carries the same six primary entries in the same order", () 
 
 test("desktop menus are native disclosures and retain their directory links", () => {
   assert.equal([...headerSrc.matchAll(/<details class="dp-nav-mega-wrap">\s*<summary\b/g)].length, 2);
-  assert.match(headerSrc, /label: "Best overall UAE cards",\s+href: "\/cards\/"/);
+  assert.match(headerSrc, /label: "All UAE card reviews",\s+href: "\/cards\/"/);
   assert.match(headerSrc, /label: "All airline programmes",\s+href: "\/airlines\/"/);
 });
 

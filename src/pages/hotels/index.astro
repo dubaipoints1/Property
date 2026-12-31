@@ -10,13 +10,12 @@
 // collection or the valuations table — nothing typed here.
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import StockImage from "~/components/StockImage.astro";
-import EditorialHubHero from "~/components/EditorialHubHero.astro";
+import ImageCredit from "~/components/ImageCredit.astro";
 import HotelPhotoVariant from "~/components/HotelPhotoVariant.astro";
 import { collectionPageGraph, siteUrlFrom } from "~/lib/schema";
 import { getCollection } from "astro:content";
 import { isHotelProgramme, programmeHref, programmeImage } from "~/lib/programmes";
 import { getStockEntry } from "~/lib/stockManifest";
-import { HUB_HERO_PRIMARY_SIZES } from "~/lib/stockDerivatives";
 import { dpValueSub } from "~/lib/valuations";
 
 const programmes = (await getCollection("programs", (p) => isHotelProgramme(p.id))).sort((a, b) =>
@@ -26,10 +25,9 @@ const visualProgrammes = programmes.filter((p) => {
   const entry = getStockEntry(programmeImage(p.id).slug);
   return entry?.source === "pexels" || entry?.source === "unsplash";
 });
-const heroFeature = (p: typeof programmes[number] | undefined) => p ? { ...programmeImage(p.id), title: p.data.name, href: programmeHref(p.id), eyebrow: p.data.currencyName } : undefined;
-const primary = heroFeature(visualProgrammes[0]);
-// The partly visible first tile repeats the lead photograph. Its mobile AVIF
-// source uses exactly the lead's candidate sizes to reuse the request.
+// Lead once, in the directory itself. Keep all programme metadata with
+// the image link; prioritise only the first licensed photograph.
+const primary = visualProgrammes[0];
 
 const siteUrl = siteUrlFrom(Astro.site);
 const schema = collectionPageGraph({
@@ -48,21 +46,18 @@ const schema = collectionPageGraph({
   schema={schema}
 >
   <article class="dp-article is-wide">
-    <header class="dp-article-head">
-      <EditorialHubHero primary={primary} secondary={heroFeature(visualProgrammes[1])} hotelPrimaryAvif>
-      <p class="dp-article-eyebrow">Hotels</p>
-      <h1 class="dp-article-title">Hotel programmes.</h1>
-      <p class="dp-article-lede">
-        Compare how to earn hotel points from UAE stays and cards, where to use them and how long they last.
-      </p>
-      <nav class="dp-hotel-directory-actions" aria-label="Hotel resources">
-        <a href="/valuations/" class="dp-ui-action dp-ui-primary">Compare points values</a>
-        <a href="/news/hotels/" class="dp-ui-action dp-ui-secondary">Latest hotel news</a>
-      </nav>
-      </EditorialHubHero>
-    </header>
-
-    <div class="dp-dir-grid" data-hotel-directory-art>
+    <div class="dp-dir-grid dp-hotel-directory" data-hotel-directory-art>
+      <header class="dp-hotel-intro">
+        <p class="dp-article-eyebrow">Hotels</p>
+        <h1 class="dp-article-title">Hotel programmes.</h1>
+        <p class="dp-article-lede">
+          Compare how to earn hotel points from UAE stays and cards, where to use them and how long they last.
+        </p>
+        <nav class="dp-hotel-directory-actions" aria-label="Hotel resources">
+          <a href="/valuations/" class="dp-ui-action dp-ui-primary">Points values</a>
+          <a href="/news/hotels/" class="dp-ui-action dp-ui-secondary">Hotel news</a>
+        </nav>
+      </header>
       {programmes.map((p) => {
         const value = dpValueSub(p.id);
         const image = programmeImage(p.id);
@@ -71,37 +66,38 @@ const schema = collectionPageGraph({
         const photo = {
           slug: image.slug,
           class: "dp-hotel-tile-img",
-          sizes: "(max-width: 639px) calc(100vw - 74px), (max-width: 1023px) calc(50vw - 65px), 310px",
+          delivery: "feature" as const,
+          sizes: "(max-width: 639px) 92vw, (max-width: 1023px) 45vw, (max-width: 1420px) 30vw, 410px",
         };
         const titleId = `hotel-${p.id}`;
         return (
-          <a class="dp-dir-tile dp-hotel-tile" href={programmeHref(p.id)} aria-labelledby={titleId}>
-            {entry && (
-              <span class="dp-hotel-tile-media">
-                {stockPhoto && primary?.slug === image.slug ? (
-                  <HotelPhotoVariant slug={image.slug} sizes={HUB_HERO_PRIMARY_SIZES}><StockImage {...photo} /></HotelPhotoVariant>
-                ) : stockPhoto ? (
-                  <span class="dp-hotel-tile-photo" data-hotel-tile-art>
-                    <template data-hotel-tile-photo><StockImage {...photo} /></template>
-                    <noscript><StockImage {...photo} /></noscript>
-                  </span>
-                ) : <StockImage {...photo} />}
-                {(image.caption || stockPhoto) && (
-                  <span class="dp-hotel-tile-credit">
-                    {image.caption}{image.caption && stockPhoto ? " · " : ""}
-                    {stockPhoto && `Photo: ${stockPhoto.photographer}`}
-                  </span>
-                )}
+          <div class="dp-hotel-entry">
+            <a class="dp-dir-tile dp-hotel-tile" href={programmeHref(p.id)} aria-labelledby={titleId}>
+              {entry && (
+                <span class="dp-hotel-tile-media">
+                  {stockPhoto && primary?.id === p.id ? (
+                    <HotelPhotoVariant slug={image.slug} sizes={photo.sizes}>
+                      <StockImage {...photo} loading="eager" />
+                    </HotelPhotoVariant>
+                  ) : stockPhoto ? (
+                    <span class="dp-hotel-tile-photo" data-hotel-tile-art>
+                      <template data-hotel-tile-photo><StockImage {...photo} /></template>
+                      <noscript><StockImage {...photo} /></noscript>
+                    </span>
+                  ) : <StockImage {...photo} />}
+                  {image.caption && <span class="dp-hotel-tile-credit">{image.caption}</span>}
+                </span>
+              )}
+              <span class="eyebrow">{p.data.currencyName}</span>
+              <span class="title" id={titleId}>{p.data.name}</span>
+              {p.data.sweetSpots[0] && <span class="desc">{p.data.sweetSpots[0].title}</span>}
+              <span class="meta">
+                {p.data.transferPartners.length} transfer partner{p.data.transferPartners.length === 1 ? "" : "s"}
+                {value && <> · {value}</>}
               </span>
-            )}
-            <span class="eyebrow">{p.data.currencyName}</span>
-            <span class="title" id={titleId}>{p.data.name}</span>
-            {p.data.sweetSpots[0] && <span class="desc">{p.data.sweetSpots[0].title}</span>}
-            <span class="meta">
-              {p.data.transferPartners.length} transfer partner{p.data.transferPartners.length === 1 ? "" : "s"}
-              {value && <> · {value}</>}
-            </span>
-          </a>
+            </a>
+            {stockPhoto && <ImageCredit slug={image.slug} />}
+          </div>
         );
       })}
     </div>
@@ -121,8 +117,19 @@ const schema = collectionPageGraph({
 </BaseLayout>
 
 <style>
-  .dp-hotel-directory-actions { display: flex; flex-wrap: wrap; gap: var(--dp-ui-gap, 8px); margin-block-start: 16px; }
-  .dp-hotel-tile { min-inline-size: 0; }
+  .dp-hotel-directory { gap: clamp(24px, 3vw, 40px); margin-block: 0 36px; }
+  .dp-hotel-intro { align-self: center; min-inline-size: 0; overflow-wrap: anywhere; }
+  .dp-hotel-intro .dp-article-title { margin: 10px 0 12px; font: 570 clamp(2.125rem, 4vw, 3.5rem)/1.04 var(--font-display); letter-spacing: -.035em; color: var(--ink); }
+  .dp-hotel-intro .dp-article-lede { margin: 0; color: var(--ink-soft); font: 400 1rem/1.5 var(--font-ui); }
+  .dp-hotel-directory-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-block-start: 16px; }
+  .dp-hotel-directory-actions a.dp-ui-action { padding: 8px 6px; font-size: .875rem; }
+  .dp-hotel-entry { min-inline-size: 0; overflow-wrap: anywhere; }
+  .dp-hotel-entry .dp-hotel-tile { padding: 0; border: 0; background: transparent; text-decoration: none; }
+  .dp-hotel-tile .title { font: 560 1.625rem/1.12 var(--font-display); letter-spacing: -.025em; }
+  .dp-hotel-tile .eyebrow { color: var(--green); }
+  .dp-hotel-tile .desc { font-size: .9375rem; }
+  .dp-hotel-tile .meta { padding-top: 2px; color: var(--ink-soft); font-size: .8125rem; }
+  .dp-hotel-tile:focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
   .dp-hotel-tile-media {
     display: grid;
     gap: 6px;

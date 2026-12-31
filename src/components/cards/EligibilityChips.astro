@@ -12,6 +12,7 @@
 // card. Constraints are now quiet qualifiers.
 
 import type { CardData } from "~/lib/cardsData";
+import type { comparisonPublishedIncome } from "~/lib/cardsDataFormat";
 import { eligibilityQualifiers, eligibilityFieldPending } from "~/lib/cardEligibility";
 
 interface Props {
@@ -22,9 +23,11 @@ interface Props {
    * confirmed one. Matches the FX provenance pattern from PR #210. */
   eligibilityProvenance?: string;
   provenance?: Record<string, string> | null;
+  /** Compare only. A sourced minimum is not proof of qualification. */
+  publishedIncome?: ReturnType<typeof comparisonPublishedIncome>;
 }
 
-const { eligibility, eligibilityProvenance, provenance } = Astro.props;
+const { eligibility, eligibilityProvenance, provenance, publishedIncome } = Astro.props;
 const combinedProvenance = { ...provenance, ...(eligibilityProvenance ? { eligibility: eligibilityProvenance } : {}) };
 const groupPending = combinedProvenance.eligibility === "needs-review";
 const isUnverified = eligibilityFieldPending(combinedProvenance, "minSalary") || eligibility.minSalary === null;
@@ -48,9 +51,11 @@ const qualifiers = eligibilityQualifiers(eligibility, combinedProvenance);
 <div class="dp-eligibility">
   {!isInviteOnly && (
     <dl class="dp-eligibility-primary">
-      <dt>Minimum salary</dt>
-      <dd class={isUnverified ? "is-unverified" : undefined}>
-        {isUnverified ? (
+      <dt>{publishedIncome?.label ?? "Minimum salary"}</dt>
+      <dd class={!publishedIncome && isUnverified ? "is-unverified" : undefined}>
+        {publishedIncome ? (
+          <>{publishedIncome.amount}<span class="per">/mo</span></>
+        ) : isUnverified ? (
           <>—<span class="per"> confirmation pending</span></>
         ) : (
           <>{eligibility.minSalary === null ? "Pending" : aedFormatter.format(eligibility.minSalary)}<span class="per">/mo</span></>
@@ -58,19 +63,33 @@ const qualifiers = eligibilityQualifiers(eligibility, combinedProvenance);
       </dd>
     </dl>
   )}
-  {qualifiers.length > 0 && (
-    <ul class="dp-eligibility-qualifiers" role="list">
-      {qualifiers.map((q) => (
-        <li>
-          <span class={`dp-card-chip${q === "Invitation only" ? " is-invite" : ""}`}>{q}</span>
-        </li>
-      ))}
-    </ul>
+  {publishedIncome && !isInviteOnly && qualifiers.length > 0 ? (
+    <details class="dp-floor-conditions">
+      <summary>Other conditions unconfirmed</summary>
+      <ul>{qualifiers.map(q => <li>{q}</li>)}</ul>
+    </details>
+  ) : (
+    <>
+      {qualifiers.length > 0 && (
+        <ul class="dp-eligibility-qualifiers" role="list">
+          {qualifiers.map((q) => (
+            <li>
+              <span class={`dp-card-chip${q === "Invitation only" ? " is-invite" : ""}`}>{q}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {groupPending && <p class="per">Eligibility conditions pending confirmation.</p>}
+    </>
   )}
-  {groupPending && <p class="per">Eligibility conditions pending confirmation.</p>}
 </div>
 
 <style>
+  .dp-floor-conditions { color: var(--ink-soft); font: 500 .8125rem/1.4 var(--font-ui); }
+  .dp-floor-conditions summary { min-block-size: 44px; align-content: center; color: var(--green); cursor: pointer; }
+  .dp-floor-conditions summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .dp-floor-conditions ul { padding-inline-start: 1.2em; margin: 4px 0 0; list-style: disc; }
+  .dp-floor-conditions li + li { margin-block-start: 4px; }
   .dp-eligibility {
     display: grid;
     gap: 10px;

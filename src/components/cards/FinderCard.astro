@@ -39,8 +39,8 @@ const tagline = editorial?.data.editorTake?.trim().replace(/\s+/g, " ").match(/^
       <input type="checkbox" data-card-select={card.slug} aria-label={`Select ${card.name} to compare`} />
       <span>Select to compare</span>
     </label>
+    <a href="#finder-selection-title" class="shortlist-link">View selection ↑</a>
     <a class="dp-ui-action dp-ui-secondary" href={`/cards/${card.slug}/`}>Read review <span class="sr-only">of {card.name}</span> →</a>
-    <a class="dp-ui-action dp-ui-quiet" href={`/cards/compare/?cards=${card.slug}`} data-finder-compare-card>Compare <span class="sr-only">{card.name}</span> →</a>
   </div>
   <details class="dp-finder-card-details">
     <summary>Rates, estimated value and conditions<span class="sr-only"> for {card.name}</span></summary>
@@ -52,24 +52,33 @@ const tagline = editorial?.data.editorTake?.trim().replace(/\s+/g, " ").match(/^
     <div class="dp-finder-detail-label">Eligibility</div>
     <EligibilityChips eligibility={card.eligibility} provenance={card._provenance} />
   </details>
-  <footer><VerifiedStamp lastVerified={card.lastVerified} limited={cardHasUnresolvedTerms(card)} /></footer>
+  <footer>
+    <VerifiedStamp lastVerified={card.lastVerified} limited={cardHasUnresolvedTerms(card)} />
+    <a class="dp-ui-action dp-ui-quiet" href={`/cards/compare/?cards=${card.slug}`} data-finder-compare-card>Compare <span class="sr-only">{card.name}</span> →</a>
+  </footer>
 </article>
 <style>
-  .dp-finder-summary-card { min-width: 0; padding: clamp(16px, 2vw, 24px); display: grid; align-content: start; gap: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--dp-ui-radius, 12px); font-family: var(--font-ui); }
+  .dp-finder-summary-card { min-width: 0; padding: 18px 0 20px; display: grid; grid-template-columns: minmax(0,1fr); align-content: start; gap: 10px; border-top: 1px solid var(--line); font-family: var(--font-ui); }
   header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
   .brand { display: flex; align-items: center; gap: 8px; color: var(--green); font-size: .6875rem; font-weight: 650; }
   .dp-finder-bank-mark { display: inline-flex; align-items: center; flex: none; inline-size: 60px; block-size: 22px; }
   .network { color: var(--ink-soft); font-size: .6875rem; }
   .identity { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-  h3 { margin: 0; min-width: 0; font: 600 clamp(1.25rem, 1.7vw, 1.5rem)/1.2 var(--font-display); letter-spacing: -.02em; text-wrap: balance; }
+  .identity :global(.dp-compare-card-art[data-size="identity"] .dp-compare-card-imagebox) { padding: 0; border: 0; background: transparent; aspect-ratio: 16 / 10; }
+  h3 { margin: 0; min-width: 0; overflow-wrap: anywhere; font: 600 clamp(1.375rem, 2vw, 1.65rem)/1.15 var(--font-display); letter-spacing: -.02em; text-wrap: balance; }
   h3 a { color: var(--ink); }
   .dp-finder-key-facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(100px, .8fr); gap: 12px; padding-block-start: 14px; border-block-start: 1px solid var(--line-soft); }
-  .dp-finder-key-facts :global(.dp-fee-block) { margin: 0; }
+  .dp-finder-key-facts :global(.dp-fee-block) { margin: 0; overflow-wrap: anywhere; }
+  .dp-finder-key-facts :global(.dp-fee-block :is(.lbl, .vat, .fx.is-unverified)) { color: var(--ink-soft); }
   .dp-finder-key-facts :global(.dp-fee-block .amt) { font-size: 1.5rem; }
   dl { margin: 0; min-width: 0; padding-inline-start: 14px; border-inline-start: 1px solid var(--line-soft); }
   dt { color: var(--ink-soft); font-size: .6875rem; line-height: 1.4; }
   dd { margin: 5px 0 0; color: var(--ink); font-size: .9375rem; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-  .dp-finder-card-actions { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+  .dp-finder-card-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }
+  .dp-finder-select input { width: 18px; height: 18px; accent-color: var(--green); }
+  .dp-finder-select:has(input:checked) { background: var(--link-soft); border-radius: var(--dp-ui-radius); }
+  .shortlist-link { display: none; min-height: 44px; align-items: center; color: var(--green); font: 600 .8125rem/1.4 var(--font-ui); text-decoration: underline; }
+  .dp-finder-select:not([hidden]):has(input:checked) + .shortlist-link { display: inline-flex; }
   .dp-finder-select { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px; color: var(--green); font: 600 .8125rem/1.4 var(--font-ui); cursor: pointer; }
   .dp-finder-select[hidden] { display: none; }
   .dp-finder-select:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
@@ -78,7 +87,7 @@ const tagline = editorial?.data.editorTake?.trim().replace(/\s+/g, " ").match(/^
   .dp-finder-card-details > summary { min-height: 44px; align-content: center; cursor: pointer; color: var(--green); font: 600 .8125rem/1.4 var(--font-ui); padding-block: 10px; }
   .dp-finder-card-details > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
   .dp-finder-detail-label { margin-block: 16px 8px; color: var(--ink-soft); font-size: .75rem; font-weight: 650; }
-  footer { padding-block-start: 2px; }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px; }
   .dp-finder-summary-card :is(a, summary):focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
   @media (max-width: 359.98px) {
     .identity { align-items: start; }

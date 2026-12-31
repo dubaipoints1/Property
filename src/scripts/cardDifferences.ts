@@ -11,7 +11,7 @@ export function initialiseCardDifferences() {
   const status = toolbar.querySelector<HTMLElement>("[data-differences-status]");
   if (!button || !status) return;
   const records: Record<string, CardDifference> = JSON.parse(source.textContent || "{}");
-  const rowOrder = ["head", "fees", "eligibility", "top", "rates", "value", "welcome", "programme", "foot"];
+  const rowOrder = ["art", "head", "eligibility", "fees", "top", "rates", "value", "welcome", "programme", "foot"];
   let differencesOnly = false;
   const refresh = () => {
     const columns = [...grid.querySelectorAll<HTMLElement>("[data-slug]")].filter(column => !column.hidden);
@@ -28,7 +28,7 @@ export function initialiseCardDifferences() {
     rows.forEach((row, index) => grid.style.setProperty("--compare-row-" + row, String(index + 1)));
     button.disabled = selected.length < 2;
     button.setAttribute("aria-pressed", String(differencesOnly));
-    button.textContent = differencesOnly ? "Show all facts" : "Show differences only";
+    button.textContent = differencesOnly ? "Show all facts" : "Differences only";
     status.textContent = selected.length < 2 ? "Choose at least two cards to compare differences. All facts are shown."
       : differencesOnly ? `${hidden.size} known-identical section${hidden.size === 1 ? "" : "s"} hidden. Unknown or conditional facts stay visible. Estimates and review links are always shown.`
         : CARD_DIFFERENCE_ALL_FACTS;

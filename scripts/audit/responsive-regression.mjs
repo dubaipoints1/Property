@@ -107,9 +107,9 @@ try {
     assert.ok((await quickLink.boundingBox()).height >= 44);
   }
   const guideProse = page.locator(".dp-article-body .dp-prose");
-  assert.match(await guideProse.innerText(), /starting point, not approval/);
+  assert.match(await guideProse.innerText(), /A published minimum salary is one condition, not an approval decision/);
   assert.doesNotMatch(await guideProse.innerText(), /usually mechanical|30–50 points/);
-  assert.equal(await guideProse.getByRole("link", { name: /Shortlist cards by salary/ }).getAttribute("href"), "/cards/finder/");
+  assert.equal(await guideProse.getByRole("link", { name: "Card Finder", exact:true }).getAttribute("href"), "/cards/finder/");
   await navigate(page, "/guides/uae-transfer-ratios-2026/");
   const guideIntro = page.locator(".dp-article-body .dp-prose p").first();
   assert.ok(await guideIntro.evaluate((el) => el.getBoundingClientRect().top < 844));
@@ -130,8 +130,11 @@ try {
   const tableRegion = page.getByRole("region", { name: /^Data table/ }).first();
   assert.equal(await tableRegion.getAttribute("tabindex"), "0");
   assert.ok(await tableRegion.getByRole("table").isVisible());
-  await page.getByText("Check the issuer documents for these cards", { exact: true }).click();
-  assert.ok(await page.locator(".dp-guide-issuer-sources").getByRole("link", { name: "issuer source", exact: true }).first().isVisible());
+  // The revised guide links to reviews. An image credit is not an issuer citation.
+  await page.locator('main a[href="/cards/emirates-nbd-skywards-infinite/"]').first().click();
+  await page.waitForURL(server.baseUrl + "/cards/emirates-nbd-skywards-infinite/");
+  const issuerProduct = page.locator("main").getByRole("link", {name:"issuer product page", exact:true}).first();
+  assert.equal(await issuerProduct.getAttribute("href"),"https://www.emiratesnbd.com/en/cards/credit-cards/skywards-infinite-credit-card");
 
   for (const theme of ["light", "dark"]) {
     await page.emulateMedia({ colorScheme: theme });
@@ -139,7 +142,13 @@ try {
     await navigate(page, "/airlines/skywards/");
     const skyTakeaways = page.locator(".dp-reading-takeaways");
     assert.equal(await skyTakeaways.locator("dt").count(), 3);
-    assert.ok(await skyTakeaways.evaluate((el) => el.getBoundingClientRect().top < innerHeight));
+    // Three actionable shortcuts precede the long-form takeaways in the
+    // current programme hub. Verify the new first screen AND the prose.
+    const tasks = page.locator(".dp-programme-actions a");
+    assert.deepEqual(await tasks.locator("strong").allTextContents(), ["Earn","Spend","Check expiry"]);
+    assert.ok(await tasks.last().evaluate(el => el.getBoundingClientRect().bottom <= innerHeight));
+    assert.equal(await tasks.last().getAttribute("href"), "#mile-expiry-mechanics");
+    assert.ok(await skyTakeaways.isVisible());
     const jumpMenu = page.getByRole("navigation", { name: "Jump to section" });
     await jumpMenu.locator("summary").press("Space");
     await jumpMenu.getByRole("link", { name: "Expiry mechanics", exact: true }).press("Enter");
@@ -210,7 +219,7 @@ try {
   });
   assert.match(await ei.locator(".dpst-card-val").innerText(), /800\s+Includes optional card reward/);
   await page.locator(".dpst-options > summary").click();
-  await page.getByRole("button", { name: "No credit card required" }).click();
+  await page.getByRole("checkbox", { name: "No credit card required" }).check();
   assert.match(await ei.locator(".dpst-card-val").innerText(), /400\s+Account reward only/);
   await navigate(page, "/salary-transfer/aed-8000-to-15000/");
   await hsbc.waitFor({ state: "visible" });
@@ -219,7 +228,7 @@ try {
   const dibTimeline = dib.locator("[data-payday-timeline]");
   assert.equal(await dibTimeline.locator("ol li").count(), 4);
   assert.match(await dibTimeline.innerText(), /do not give a fixed end date/);
-  assert.equal(await dibTimeline.getByRole("link", { name: /offer history/i }).getAttribute("href"), "/salary-transfer/history/dib/");
+  assert.equal(await dib.getByRole("link", { name: /offer history for Dubai Islamic Bank/i }).getAttribute("href"), "/salary-transfer/history/dib/");
   const art = dib.locator(".dpst-card-example img");
   await art.waitFor({ state: "visible" });
   await art.evaluate((image) => image.decode());
@@ -286,16 +295,25 @@ try {
   await page.locator(".dp-finder-ranking-details > summary").press("Enter");
   assert.match(await page.locator("#finder-mode").innerText(), /not.*approval decision/i);
   await whyMatch.press("Enter");
-  await tiles.nth(0).getByRole("link").last().focus();
+  await tiles.nth(0).getByRole("link", { name: /^Read review/i }).focus();
   await page.keyboard.press("Tab");
   assert.equal(await cardDetails.locator(":scope > summary").evaluate((summary) => document.activeElement === summary), true,
-    "Compare is followed by the same card's rates and conditions disclosure");
+    "Read review is followed by the same card's rates and conditions disclosure");
   await cardDetails.locator(":scope > summary").press("Enter");
   assert.equal(await cardDetails.getAttribute("open"), null, "Closing full details removes their controls from the tab order");
   await page.keyboard.press("Tab");
+  assert.equal(await tiles.first().locator("[data-finder-compare-card]").evaluate(el => document.activeElement === el), true,
+    "The same card's Compare link follows the collapsed conditions");
+  await page.keyboard.press("Tab");
   assert.equal(await tiles.nth(1).getByRole("link").first().evaluate((link) => document.activeElement === link), true);
   await filters.locator(":scope > summary").click();
-  if (await page.locator("#finder-filter-drawer").isVisible()) await page.keyboard.press("Escape");
+  if (await page.locator("#finder-filter-drawer").isVisible()) {
+    await page.keyboard.press("Escape");
+    // Native dialog close is queued; wait for the form and keyboard focus to return.
+    await page.waitForFunction(() => !document.getElementById("finder-filter-drawer").open &&
+      document.querySelector("#finder-filters #finder-form") && document.activeElement === document.querySelector("#finder-filters > summary"),
+      undefined, { timeout: 3000 });
+  }
   else if (await filters.evaluate(el => el.open)) await filters.locator(":scope > summary").click();
   assert.equal(await filters.getAttribute("open"), null);
   await page.setViewportSize({ width: 1024, height: 880 });
@@ -336,14 +354,15 @@ try {
     await art.scrollIntoViewIfNeeded();
     await art.evaluate((img) => img.decode());
     assert.equal(await art.getAttribute("alt"), "");
-    assert.ok((await art.boundingBox()).width <= 56);
+    assert.ok(await art.evaluate(img => img.clientWidth >= 94 && img.clientWidth <= img.closest(".dp-compare-col").clientWidth &&
+      getComputedStyle(img).objectFit === "contain"), "The face is legible and fits inside its comparison column");
   }
   page.off("request", collectCompareArt);
   assert.deepEqual([...new Set(compareArtRequests.map((asset) => path.basename(asset)))].sort(),
     ["cbd-one.webp", "sc-platinum-x.webp"], "The picker does not fetch other cards' art");
   assert.equal(await page.evaluate(() => Boolean(document.querySelector("#dp-compare-grid").compareDocumentPosition(document.querySelector("#dp-compare-matchups")) & Node.DOCUMENT_POSITION_FOLLOWING)), true);
   await chooseCards.press("Enter");
-  assert.ok(await page.getByRole("button", { name: "Update comparison" }).isVisible());
+  assert.ok(await page.getByRole("button", { name: "Update comparison", exact: true }).isVisible());
   await chooseCards.press("Space");
   assert.equal(await comparePicker.getAttribute("open"), null);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
@@ -354,7 +373,8 @@ try {
   for (const art of await pairArt.all()) {
     await art.scrollIntoViewIfNeeded();
     await art.evaluate((img) => img.decode());
-    assert.ok((await art.boundingBox()).width <= 56);
+    assert.ok(await art.evaluate(img => img.clientWidth >= 74 && img.clientWidth <= img.closest("th").clientWidth &&
+      getComputedStyle(img).objectFit === "contain"), "Matchup artwork stays inside the column without cropping");
   }
 
   await page.setViewportSize({ width: 390, height: 880 });
@@ -460,10 +480,13 @@ try {
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 880 });
     await navigate(page, "/hotels/");
-    const hotelPhotos = page.locator("main .dp-dir-tile img[data-stock-slug]");
-    assert.equal(await hotelPhotos.count(), 5);
-    for (const photo of await hotelPhotos.all()) {
-      await photo.scrollIntoViewIfNeeded();
+    const hotelTiles = page.locator("main .dp-dir-tile");
+    assert.equal(await hotelTiles.count(), 5);
+    for (const tile of await hotelTiles.all()) {
+      // Directory photos after the lead mount when their tile enters the viewport.
+      await tile.scrollIntoViewIfNeeded();
+      const photo = tile.locator("img[data-stock-slug]");
+      await photo.waitFor({ state: "visible" });
       await photo.evaluate((element) => element.decode());
     }
     await navigate(page, "/hotels/accor-all/");
@@ -542,13 +565,17 @@ try {
 
   await navigate(page, "/cards/compare/?cards=citi-cashback,wio-credit");
   const citiValue = page.locator(".dp-compare-col[data-slug='citi-cashback']");
-  assert.match(await citiValue.locator("[data-card-value-first]").innerText(), /AED\s+936/);
-  assert.match(await citiValue.locator("[data-card-value-later]").innerText(), /AED\s+621/);
+  // The synthetic cash example in card-value.test.ts is not a universal Citi rate.
+  const checkScopedCiti = async () => {
+    assert.equal(await citiValue.locator("[data-card-value-first]").innerText(), "Not estimated");
+    assert.equal(await citiValue.locator("[data-card-value-later]").innerText(), "Not estimated");
+    assert.match(await citiValue.locator("[data-card-value-reward-issue]").innerText(), /no confirmed universal base earn rate/i);
+  };
+  await checkScopedCiti();
   await page.locator("[data-card-value-scenario] summary").press("Space");
   await page.getByLabel("Monthly spend (AED)", { exact: true }).fill("10000");
   await page.getByRole("button", { name: "Update estimates", exact: true }).press("Enter");
-  assert.match(await citiValue.locator("[data-card-value-first]").innerText(), /AED\s+1,200/);
-  assert.match(await citiValue.locator("[data-card-value-later]").innerText(), /AED\s+885/);
+  await checkScopedCiti();
   const sharedCardScenario = new URL(page.url()).searchParams;
   assert.equal(sharedCardScenario.get("cards"), "citi-cashback,wio-credit", "Updating spend retains the comparison shortlist");
   assert.equal(sharedCardScenario.get("cv_spend"), "10000", "The explicit spending example follows review and comparison links");
@@ -556,6 +583,15 @@ try {
   const wioValue = page.locator(".dp-compare-col[data-slug='wio-credit']");
   assert.equal(await wioValue.locator("[data-card-value-first]").innerText(), "Not estimated");
   assert.match(await wioValue.locator("[data-card-value-reward-issue]").innerText(), /plan/i);
+  await navigate(page, "/cards/compare/?cards=hsbc-skywards-infinite,hsbc-skywards-signature");
+  const rewards = page.locator(".dp-compare-col[data-slug='hsbc-skywards-infinite'] [data-card-value-rewards]");
+  const originalReward = await rewards.textContent();
+  assert.match(originalReward, /^AED\s+[\d,]+/);
+  await page.locator("[data-card-value-scenario] summary").press("Space");
+  await page.getByLabel("Monthly spend (AED)", { exact: true }).fill("10000");
+  await page.getByRole("button", { name: "Update estimates", exact: true }).press("Enter");
+  assert.match(await rewards.textContent(), /^AED\s+[\d,]+/);
+  assert.notEqual(await rewards.textContent(), originalReward, "A supported general spend rate responds to changes");
 
   await navigate(page, "/");
   assert.equal(await page.locator("body.dp-system-typography").count(), 0);
@@ -567,7 +603,19 @@ try {
   assert.ok((await search.boundingBox()).height >= 44);
   await navigate(page, "/editorial-policy/");
   assert.ok(await page.locator(".dp-trust-meta time[datetime]").isVisible());
-  assert.equal(await page.getByRole("contentinfo").getByRole("navigation").count(), 3);
+  const footer = page.getByRole("contentinfo");
+  assert.ok(await footer.getByRole("navigation", {name:"Related tools and reading"}).isVisible());
+  const directory = footer.locator("details");
+  assert.equal(await directory.getAttribute("open"), null);
+  assert.equal(await footer.getByRole("navigation").count(), 1);
+  await directory.locator("summary").press("Enter");
+  assert.equal(await footer.getByRole("navigation").count(), 4);
+  for (const [name, count] of [["Explore", 10], ["Tools", 8], ["About", 6]]) {
+    const group = directory.getByRole("navigation", { name, exact: true });
+    assert.equal(await group.getByRole("link").count(), count);
+  }
+  await directory.locator("summary").press("Space");
+  assert.equal(await directory.getAttribute("open"), null);
   await navigate(page, "/404.html");
   const recover = page.locator("main").getByRole("link", { name: "Search DubaiPoints", exact: true });
   assert.equal(await recover.getAttribute("href"), "/search/");
@@ -604,8 +652,11 @@ try {
     assert.match((await decoded(phone.locator(".dp-prog-figure img"))).src, /programme-skywards-(800|960)\.webp$/);
     assert.ok(await phone.getByRole("link", { name: "Andrew Cutajar" }).isVisible());
     await navigate(phone, "/deals/");
-    const logo = phone.locator('main img.dp-deal-logo-mark[src$="/mann-marzi.png"]').first();
-    assert.match((await decoded(logo)).src, /\/logos\/partners\/compact\/mann-marzi-(192|360)\.png$/);
+    // Partner offers expire. Check the first visible eligible mark against its own source.
+    const logo = phone.locator('main img.dp-deal-logo-mark[srcset*="/logos/partners/compact/"][src$=".png"]:visible').first();
+    const originalLogo = path.basename(await logo.getAttribute("src"), ".png");
+    const mobileLogo = new URL((await decoded(logo)).src).pathname;
+    assert.ok([192, 360].some(width => mobileLogo === "/logos/partners/compact/" + originalLogo + "-" + width + ".png"));
     assert.ok(await logo.getAttribute("alt"));
     await navigate(phone, "/cards/finder/");
     assert.equal(await phone.locator("#finder-grid > .dp-finder-tile:not([hidden])").count(), 6);
