@@ -5,8 +5,8 @@ import {
 } from "~/lib/cardValue";
 import { formatAED } from "~/lib/cardsDataFormat";
 
-interface Props { id: string; compact?: boolean; }
-const { id, compact = false } = Astro.props;
+interface Props { id: string; compact?: boolean; shortSpendLabel?: boolean; }
+const { id, compact = false, shortSpendLabel = false } = Astro.props;
 ---
 <section class:list={["dp-card-value-scenario", { "is-compact": compact }]} aria-labelledby={`${id}-heading`} data-card-value-scenario>
   <h2 id={`${id}-heading`} class:list={[{ "sr-only": compact }]}>Year one vs ongoing value</h2>
@@ -15,7 +15,11 @@ const { id, compact = false } = Astro.props;
     of eligible everyday UAE purchases.
   </p>}
   <details>
-    <summary>{compact ? <span>Adjust spend <span aria-hidden="true">·</span> <span data-card-value-amount>{formatAED(DEFAULT_CARD_VALUE_MONTHLY_SPEND)}</span>/month</span> : "Adjust spend and see assumptions"}</summary>
+    <summary>{compact ? (
+      <span>
+        {shortSpendLabel ? "Spend: " : <>Adjust spend <span aria-hidden="true">·</span>{" "}</>}<span data-card-value-amount>{formatAED(DEFAULT_CARD_VALUE_MONTHLY_SPEND)}</span>{shortSpendLabel ? "/mo" : "/month"}
+      </span>
+    ) : "Adjust spend and see assumptions"}</summary>
     {compact && <p>Compare spend rewards minus card fees on eligible everyday UAE purchases.</p>}
     <p>
       Uses each card’s general rate, not boosted or reduced-rate categories, and assumes you pay the balance in full.

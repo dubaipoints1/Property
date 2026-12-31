@@ -39,6 +39,28 @@ test("Liv Tamayaz Platinum: reproduce exact bank card and two independent PDF co
   assert.equal(parseLivTamayazPlatinum(unrelatedWorldChange,slug)?.income,5000);
 });
 
+test("Liv Tamayaz Platinum: only the reviewed general PDF may use the February edition", () => {
+  const hash = "4c39c071435b1065c52ce0c3cb44631b66ed66bb830209f37da38b990b5d9cc6";
+  // Simulate the changed heading and extra line above the table on the existing fixture.
+  const february = (s: Source) => ({
+    ...s, sourceBodySha256: hash,
+    text: s.text.replace("January 2026","25th February 2026").replace("Product Information","Product Information\n"),
+  });
+  const parseGeneral = (change: (s: Source) => Source) =>
+    parseLivTamayazPlatinum(alter("general-kfs", s => change(february(s))),slug);
+  const result = parseGeneral(s => s);
+  assert.ok(result);
+  const pins = result.evidence["eligibility.publishedMinMonthlyIncome"];
+  assert.deepEqual(pins.map(p => p.firstLine),[13,14]);
+  assert.equal(pins[1].sourceBodySha256,hash);
+  assert.equal(result.income,parseLivTamayazPlatinum(inputs,slug)?.income);
+  assert.equal(parseGeneral(s => ({ ...s, sourceBodySha256: "a".repeat(64) })),null);
+  assert.equal(parseGeneral(replace("25th February 2026","26th February 2026")),null);
+  assert.equal(parseGeneral(replace("25th February 2026","January 2026")),null);
+  assert.equal(parseLivTamayazPlatinum(alter("named-kfs",february),slug),null);
+  assert.equal(parseGeneral(replace(/(Eligibility Criteria – Min\. Salary\s+AED 5,000\s+AED 15,000\s+)AED 5,000/,"$1AED 25,000")),null);
+});
+
 test("Liv Tamayaz Platinum: reject altered Platinum column, dates, brand and public routes", () => {
   assert.equal(parseLivTamayazPlatinum(inputs,"liv-tamayaz-world"),null);
   assert.equal(parseLivTamayazPlatinum(alter("product-tier",replace("Platinum","World")),slug),null);

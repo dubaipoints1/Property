@@ -38,12 +38,15 @@ test("the existing tools anchor groups Finder, Compare, Salary and Deals; more r
   assert.match(read("src/components/Header.astro"), /href: "\/guides\/expat-starter\/"/);
 });
 
-test("the root renders only the approved photo-led sequence, not the old hero or preview routes", () => {
+test("the root leads with usable tools and the featured comparison, then reporting, guides and picks", () => {
   assert.equal((home.match(/<HomePhotoEdition \/>/g) ?? []).length, 1);
   assert.match(home, /title="DubaiPoints — UAE miles, deals and banking, AED-first"/);
   assert.match(home, /description="Independent UAE-resident-led guides to credit cards, salary-transfer bonuses, miles redemptions and lifestyle deals\. AED-first, sourced and dated\."/);
   assert.doesNotMatch(home + edition, /(?:<HomeJourneyHero|<video\b|autoplay|\/preview\/|excludeFromSearch|noindex|data-home-reset|Compare homepage directions)/);
-  const landmarks = ['id="cover-stories"', 'id="latest"', 'class="dp-photo-side"', 'id="tools"', "<HomeCardPicks />", 'aria-label="Explore DubaiPoints"'];
+  const landmarks = ['id="tools"', 'class="dp-match"', 'id="latest"', 'class="dp-photo-side"', 'class="dp-edition-pair"', 'id="cover-stories"', "<HomeCardPicks />"];
+  assert.match(edition, /card && art \?/);
+  assert.match(edition, /pair\.length === 2/);
+  assert.ok(edition.includes('/cards/compare/?cards=${pair.map(c => c.slug).join(",")}'));
   const positions = landmarks.map(marker => {
     const first = edition.indexOf(marker);
     assert.notEqual(first, -1, marker);
@@ -52,5 +55,10 @@ test("the root renders only the approved photo-led sequence, not the old hero or
   });
   assert.deepEqual(positions, [...positions].sort((a, b) => a - b));
   assert.match(edition, /id="home-guides"[^>]*href="\/guides\/"/);
-  assert.match(edition, /href="\/editorial-policy\/">How we verify/);
+  assert.match(read("src/components/HomeCardPicks.astro"), /href="\/editorial-policy\/">How we verify/);
+  assert.doesNotMatch(edition, /class="dp-photo-links"/);
+  const footer = read("src/components/Footer.astro");
+  for (const href of ["/calculator/cash-or-miles/", "/salary-transfer/calculator/", "/airlines/", "/hotels/"]) {
+    assert.ok(footer.includes(`href: "${href}"`), `The site directory retains ${href}`);
+  }
 });

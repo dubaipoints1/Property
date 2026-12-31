@@ -66,14 +66,14 @@ const schema = collectionPageGraph({ siteUrl, path: "/airlines/", name: "Airline
       >
       <div class="crumb">DubaiPoints / Airlines</div>
       <h1>Airlines &amp; loyalty.</h1>
-      <p>Compare how to earn, transfer and spend miles from the UAE. Each programme guide explains tiers, redemption examples and when miles expire.</p>
+      <p>Compare how to earn, transfer and spend miles from the UAE. Check tiers, redemption examples and expiry dates.</p>
 
       <div class="intel-tools">
         <nav class="intel-tabs" aria-label="Points and miles tools">
-          <a href="/transfer-finder/" class="dp-ui-action dp-ui-primary">Find transfer routes</a>
-          <a href="/valuations/" class="dp-ui-action dp-ui-secondary">Compare points values</a>
+          <a href="/transfer-finder/" class="dp-ui-action dp-ui-primary">Transfer routes</a>
+          <a href="/valuations/" class="dp-ui-action dp-ui-secondary">Points values</a>
         </nav>
-        <form class="intel-search dp-runway-search" action="/search/" method="get" role="search">
+        <form class="intel-search dp-runway-search" action="/search/" method="get" role="search" aria-label="Search from airlines">
           <label class="intel-search-label" for="airlines-search-input">Search DubaiPoints</label>
           <input
             id="airlines-search-input"
@@ -480,22 +480,23 @@ const schema = collectionPageGraph({ siteUrl, path: "/airlines/", name: "Airline
 
   /* Photo-led composition with copy and credits in flow. */
   .dp-runway-pagehead {
-    background: var(--shade-1);
-    padding: clamp(24px, 4.5vw, 64px) clamp(16px, 3vw, 32px);
+    background: var(--paper);
+    padding: clamp(18px, 3vw, 42px) clamp(16px, 3vw, 32px);
   }
   .dp-runway-pagehead .crumb { margin-block-end: 12px; }
   .dp-runway-pagehead h1 {
     max-inline-size: 13ch;
     color: var(--ink);
-    font-size: clamp(2.65rem, 6.25vw, 5.4rem);
+    font-size: clamp(2.125rem, 5vw, 4.5rem);
+    font-weight: 570;
     letter-spacing: -.045em;
     line-height: .98;
     text-wrap: balance;
   }
-  .dp-runway-pagehead .intel-pagehead-inner > p {
+  .dp-runway-pagehead p {
     max-inline-size: 43ch;
-    margin-block-end: 18px;
-    font-size: clamp(1rem, 1.5vw, 1.125rem);
+    margin-block-end: 14px;
+    font-size: clamp(.9375rem, 1.5vw, 1.125rem);
   }
   .dp-runway-pagehead .intel-tools { flex-flow: column nowrap; align-items: flex-start; gap: 12px; }
   .dp-runway-pagehead .intel-tabs { flex: none; gap: 8px; }
@@ -512,9 +513,20 @@ const schema = collectionPageGraph({ siteUrl, path: "/airlines/", name: "Airline
     border-radius: 0;
   }
   .dp-runway-search input[type="search"] {
+    min-width: 0;
     border: 1px solid var(--muted);
     background: var(--paper);
     border-radius: var(--dp-ui-radius);
+  }
+  @media (max-width: 799px) {
+    .dp-runway-pagehead .intel-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      inline-size: min(100%, 27rem);
+    }
+    .dp-runway-pagehead .intel-tabs a.dp-ui-action { padding: 8px 6px; font-size: .8125rem; }
+    .dp-runway-pagehead .intel-tools { gap: 10px; }
+    .dp-runway-pagehead h1 { max-inline-size: none; margin-bottom: 8px; }
   }
   .dp-runway-feature { min-inline-size: 0; margin-block-start: 24px; }
   .dp-runway-feature-figure { margin: 0; }

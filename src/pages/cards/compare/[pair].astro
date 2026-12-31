@@ -45,8 +45,9 @@ if (!left || !right) {
   );
 }
 
-const newestVerified = new Date(
-  Math.max(
+// One shared date must not imply both records were checked on the newer day.
+const oldestVerified = new Date(
+  Math.min(
     new Date(left.lastVerified).getTime(),
     new Date(right.lastVerified).getTime(),
   ),
@@ -65,17 +66,22 @@ const newestVerified = new Date(
       </div>
       <h1 class="dp-article-title">{left.name} vs {right.name}</h1>
       <p class="lede dp-article-lede">{matchup.deck}</p>
-      <VerifiedStamp lastVerified={newestVerified} limited={cardHasUnresolvedTerms(left) || cardHasUnresolvedTerms(right)} />
+      <VerifiedStamp lastVerified={oldestVerified} limited={cardHasUnresolvedTerms(left) || cardHasUnresolvedTerms(right)} />
+      <p class="dp-matchup-take" id="verdict-head"><strong>Our verdict:</strong> {matchup.verdict[0]}</p>
+      <div class="dp-matchup-actions">
+        <a href="#specs-head">Compare terms ↓</a>
+        <a class="dp-ui-action dp-ui-primary" href={`/cards/compare/?cards=${matchup.left},${matchup.right}`}>Edit these cards</a>
+      </div>
     </div>
 
-    <section class="dp-matchup-verdict" aria-labelledby="verdict-head">
-      <h2 id="verdict-head">Our verdict</h2>
-      {matchup.verdict.map((para) => <p>{para}</p>)}
+    <section id="specs-head" class="dp-matchup-specs" aria-label="Side by side">
+      <CardComparison cards={[matchup.left, matchup.right]} showArt />
+      <p class="dp-matchup-source">A published minimum does not guarantee approval. See each review for other conditions.</p>
     </section>
 
-    <section aria-labelledby="specs-head">
-      <h2 id="specs-head">Side by side</h2>
-      <CardComparison cards={[matchup.left, matchup.right]} showArt />
+    <section class="dp-matchup-verdict" aria-labelledby="more-head">
+      <h2 id="more-head">What else matters</h2>
+      {matchup.verdict.slice(1).map((para) => <p>{para}</p>)}
     </section>
 
     <div class="dp-matchup-value">
@@ -123,6 +129,52 @@ const newestVerified = new Date(
 </BaseLayout>
 
 <style>
+  .dp-matchup-reader .dp-article-head { margin-bottom: 0; padding-bottom: 10px; border-bottom: 2px solid var(--green); }
+  .dp-matchup-reader .dp-article-title {
+    font: 500 clamp(1.65rem, 4vw, 3rem)/1.08 var(--font-display);
+    letter-spacing: -.035em;
+  }
+  .dp-matchup-reader .dp-matchup-take {
+    margin: 14px 0 0;
+    padding-inline-start: 12px;
+    border-inline-start: 3px solid var(--green);
+    font: 450 1rem/1.45 var(--font-ui);
+    max-inline-size: 72ch;
+  }
+  .dp-matchup-actions {
+    display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; justify-content: space-between;
+    margin-block-start: 14px;
+  }
+  .dp-matchup-actions a { display: inline-flex; align-items: center; min-block-size: 44px; font: 650 .875rem/1.35 var(--font-ui); }
+  .dp-matchup-actions a:first-child { color: var(--green); }
+  .dp-matchup-specs :global(.dp-card-comparison) {
+    margin: 0;
+    max-width: none;
+    background: transparent;
+    border: 0;
+  }
+  .dp-matchup-specs :global(.dp-card-comparison thead .row-label) { width: 24%; }
+  .dp-matchup-specs :global(.dp-card-comparison thead .card-head) { width: 38%; vertical-align: top; }
+  .dp-matchup-specs :global(.dp-comparison-heading.has-compact-art) { align-items: center; text-align: center; gap: 10px; }
+  .dp-matchup-specs :global(.dp-comparison-heading .dp-compare-card-art[data-size="identity"]:has(img)) {
+    order: -1; inline-size: min(100%, 13rem);
+  }
+  .dp-matchup-specs :global(.dp-compare-card-art[data-size="identity"] .dp-compare-card-imagebox) {
+    padding: 0; border: 0; aspect-ratio: 1.58; background: transparent;
+  }
+  .dp-matchup-specs :global(.dp-card-comparison .card-name) {
+    font-size: clamp(1rem, 2.25vw, 1.55rem); letter-spacing: -.02em;
+  }
+  .dp-matchup-specs :global(.dp-card-comparison :is(.card-name, .row-label, .value)) {
+    word-break: normal; overflow-wrap: anywhere;
+  }
+  .dp-matchup-specs :global(.dp-card-comparison .vat-tag) { display: block; white-space: normal; margin: 4px 0 0; }
+  .dp-matchup-source { margin-block-start: 12px; font: 500 .8125rem/1.4 var(--font-ui); color: var(--ink-soft); }
+  #specs-head, #verdict-head { scroll-margin-block-start: calc(var(--dp-sticky-header-height, 80px) + 24px); }
+  @media (max-width: 460px) {
+    .dp-matchup-specs :global(.dp-card-comparison :is(th, td)) { padding-inline: 4px; }
+    .dp-matchup-actions a { font-size: .8125rem; }
+  }
   .dp-matchup-value { max-width: 720px; margin-block: 28px; }
   .dp-matchup-value-grid {
     display: grid;

@@ -26,7 +26,7 @@ const formatDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "sh
 
 <style>
   .dp-guide-topic-list { margin: 0; padding: 0; list-style: none; }
-  .dp-guide-topic-list li { border-block-start: 1px solid var(--line); }
+  .dp-guide-topic-list li { border-block-start: 1px solid var(--line-soft); }
   .dp-guide-topic-row {
     display: flex;
     flex-wrap: wrap;
@@ -34,14 +34,14 @@ const formatDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "sh
     gap: 4px 12px;
     align-items: baseline;
     min-block-size: var(--dp-ui-control);
-    padding-block: 11px;
+    padding-block: 15px;
     color: var(--ink);
     text-decoration: none;
   }
   .dp-guide-topic-copy { display: grid; flex: 1 1 24ch; min-inline-size: 0; gap: 5px; }
-  .dp-guide-topic-title { font: 550 1.125rem/1.18 var(--font-display); text-wrap: pretty; }
+  .dp-guide-topic-title { font: 550 clamp(1.2rem, 1.65vw, 1.45rem)/1.18 var(--font-display); letter-spacing: -.015em; text-wrap: pretty; }
   .dp-guide-topic-description { color: var(--ink-soft); font: 400 .875rem/1.45 var(--font-ui); }
-  .dp-guide-topic-row time { color: var(--ink-soft); font: 600 .75rem/1.35 var(--font-ui); }
+  .dp-guide-topic-row time { color: var(--ink-soft); font: 500 .75rem/1.4 var(--font-ui); }
   .dp-guide-topic-row:hover .dp-guide-topic-title { color: var(--green); text-decoration: underline; text-underline-offset: .14em; }
   .dp-guide-topic-row:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 </style>

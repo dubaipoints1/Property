@@ -28,7 +28,7 @@ import { everydayEarnSummary } from "~/lib/cardEarnModel";
 //     system"); annual fee uses `--ink`. No new colour utilities.
 
 import { PERK_PAGES } from "~/data/perkPages";
-import { collectionPageGraph, breadcrumbGraph, siteUrlFrom } from "~/lib/schema";
+import { collectionPageGraph, siteUrlFrom } from "~/lib/schema";
 import { verifiedMonthStamp } from "~/lib/cardsDataFormat";
 import { cardsTracked, banksCovered } from "~/lib/trustFacts";
 import BaseLayout from "~/layouts/BaseLayout.astro";
@@ -155,19 +155,15 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
   schema={schema}
 >
   <!-- ── 1. Page header ─────────────────────────────────────────────── -->
-  <CardStudio />
+  <CardStudio total={cardsTracked()} issuersCount={banksCovered()} />
   <div class="dp-cards-coverage">
       <p>
-        <strong>{cardsTracked()}</strong> cards
-        <span class="sep">·</span>
-        <strong>{banksCovered()}</strong> banks
         {verifiedStamp && (
           <>
-            <span class="sep">·</span>
             Latest source record: <strong>{verifiedStamp}</strong>
+            <span class="sep">·</span>
           </>
         )}
-        <span class="sep">·</span>
         <a href="/cards/fees/">Fee index</a>
       </p>
       <p>Reviews flag unconfirmed terms. A listing doesn’t guarantee approval.</p>
@@ -241,8 +237,8 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
     <div class="cards-compare-head">
       <h2>Compare all cards</h2>
 
-      <div class="cards-compare-tools">
-        <span class="cards-quick-label">Comparison tables</span>
+      <details class="cards-compare-tools">
+        <summary>More comparison tables</summary>
         <nav class="cards-compare-pills" aria-label="Browse card categories">
           {filters.map((f) => (
             f.active
@@ -250,14 +246,14 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
               : <a href={f.href} class="dp-ui-filter">{f.label}</a>
           ))}
         </nav>
-        <span class="cards-compare-sort">Sorted by <strong>welcome bonus</strong></span>
-      </div>
+      </details>
+      <noscript><p class="cards-compare-sort">Sorted by <strong>welcome bonus</strong></p></noscript>
       {/* Quick in-page filter (owner direction, 16 November 2026): the full
           list is ~40 phone screens long, so let a reader cut it to the cards
           that fit and open with a short first page. Enhancement only: with
           no JavaScript the bar stays hidden and every card is listed. */}
       <div class="cards-quick" data-cards-quick hidden>
-        <span class="cards-quick-label" id="cards-quick-label">Filter this list</span>
+        <span class="sr-only" id="cards-quick-label">Filter this list</span>
         <div class="cards-quick-chips" role="group" aria-labelledby="cards-quick-label">
           <button type="button" class="dp-ui-filter" data-cards-filter="all" aria-pressed="true">All cards</button>
           <button type="button" class="dp-ui-filter" data-cards-filter="cashback" aria-pressed="false">Cashback</button>
@@ -496,6 +492,8 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
     box-sizing: content-box;
     max-width: var(--dp-discovery-width, 1280px);
     margin: 16px auto;
+    padding-block: 12px;
+    border-block: 1px solid var(--line);
     padding-inline: var(--dp-discovery-gutter, 20px);
     display: flex;
     justify-content: space-between;
@@ -507,10 +505,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
   .dp-cards-coverage p { margin: 0; }
   .dp-cards-coverage a { color: var(--green); text-decoration: underline; }
   .dp-cards-coverage .sep { margin-inline: 4px; }
-  .cards-top-picks .cards-section-head h2, .cards-compare-section .cards-compare-head h2,
-  .cards-top-picks .cards-top-card h3, .cards-compare-section .cards-row-name {
-    font-family: var(--font-ui); font-weight: 650; letter-spacing: -.035em;
-  }
+  .cards-section-head p { max-inline-size: 68ch; margin-top: 8px; color: var(--ink-soft); font: 450 .9rem/1.55 var(--font-ui); }
 
   /* ── Top Picks ──────────────────────────────────────────────────── */
   .cards-top-picks {
@@ -567,21 +562,20 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
     border-color: var(--green);
     color: var(--green);
   }
-  .cards-top-arrows button[aria-disabled="true"] { color: var(--muted); cursor: default; }
+  .cards-top-arrows button[aria-disabled="true"] { color: var(--ink-soft); cursor: default; }
   .cards-top-arrows button:focus-visible,
   .cards-top-card-cta:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
   .cards-top-card {
     display: grid;
     grid-template-rows: auto 1fr;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    overflow: hidden;
+    position: relative;
+    min-width: 0;
   }
   .cards-top-card :global(.cards-top-card-image) {
     width: 100%; aspect-ratio: 16 / 9;
-    object-fit: cover; display: block;
-    border-bottom: 1px solid var(--line);
+    object-fit: contain;
+    display: block;
+    background: var(--link-soft);
   }
   .cards-top-image-slot {
     width: 100%;
@@ -600,8 +594,10 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
     color: var(--ink-soft);
   }
   .cards-top-card-body {
-    padding: 22px 24px 24px;
-    display: grid; gap: 14px;
+    padding: 18px 4px 4px;
+    display: grid;
+    grid-template-rows: auto 1fr auto auto;
+    gap: 8px;
   }
   .cards-top-card-bank {
     font-family: var(--font-ui);
@@ -630,7 +626,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
     font-family: var(--font-ui);
     font-size: 10px; font-weight: 700;
     letter-spacing: 1.8px; text-transform: uppercase;
-    color: var(--muted);
+    color: var(--ink-soft);
   }
   .cards-top-card-stats dd {
     margin: 0;
@@ -644,18 +640,16 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
   .cards-top-card-cta {
     align-self: start;
     display: inline-flex; align-items: center;
-    height: 40px; padding: 0 18px;
-    margin-top: 6px;
-    background: var(--ink);
-    color: var(--paper);
-    border-radius: 999px;
+    min-height: 44px;
+    color: var(--green);
+    justify-self: start;
     font-family: var(--font-ui);
     font-size: 13px; font-weight: 700;
     letter-spacing: 0.3px;
     text-decoration: none;
-    transition: background 0.15s ease;
   }
-  .cards-top-card-cta:hover { background: var(--green); }
+  .cards-top-card-cta::after { content: ""; position: absolute; inset: 0; }
+  .cards-top-card-cta:hover { text-decoration: underline; }
   @media (prefers-reduced-motion: no-preference) {
     .cards-top-card :global(.cards-top-card-image img[data-card-art]) {
       transition: transform 320ms ease-out;
@@ -688,7 +682,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
     }
     .cards-top-grid[data-multiple] .cards-top-card { scroll-snap-align: start; }
     .cards-top-grid[data-multiple] .cards-top-card:last-child { scroll-snap-align: end; }
-    .cards-top-card-body { padding: 16px; }
+    .cards-top-card-body { padding: 12px 6px 6px; }
     .cards-top-card-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .cards-top-card-cta { height: 44px; }
     @media (prefers-reduced-motion: no-preference) {
@@ -700,15 +694,16 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
 
   /* ── Compare section ────────────────────────────────────────────── */
   .cards-compare-section {
-    max-width: var(--container-listing); margin: 48px auto 56px;
+    scroll-margin-top: calc(var(--dp-sticky-header-height) + 16px);
+    max-width: var(--container-listing); margin: 28px auto 56px;
     padding: 0 32px;
   }
   .cards-compare-head {
     display: grid;
     grid-template-columns: 1fr;
     align-items: end;
-    gap: 16px 24px;
-    margin-bottom: 24px;
+    gap: 8px;
+    margin-bottom: 0;
     padding-bottom: 16px;
     border-bottom: 1px solid var(--line);
   }
@@ -720,10 +715,12 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
     color: var(--ink);
     margin: 0;
   }
-  .cards-compare-tools {
-    display: flex; flex-wrap: wrap;
-    gap: 16px 24px;
-    align-items: center;
+  .cards-compare-tools summary {
+    min-height: 44px; align-content: center; cursor: pointer;
+    font: 600 .9rem/1.4 var(--font-ui); color: var(--green);
+  }
+  .cards-compare-tools summary:focus-visible, .cards-row-link:focus-visible {
+    outline: 2px solid var(--green); outline-offset: 2px;
   }
   .cards-compare-pills {
     display: flex; flex-wrap: wrap; gap: 8px;
@@ -740,25 +737,18 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
     list-style: none;
     padding: 0;
     margin: 0;
-    display: grid; gap: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
-  .cards-row {
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    overflow: hidden;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease;
-  }
-  .cards-row:hover {
-    border-color: var(--ink-soft);
-    box-shadow: 0 10px 22px -16px rgba(15, 31, 46, 0.16);
-  }
+  .cards-row { border-block-end: 1px solid var(--line); }
+  .cards-row:hover { background: var(--link-soft); }
   .cards-row-link {
     display: grid;
     grid-template-columns: 140px minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)) auto;
     gap: 20px;
     align-items: center;
-    padding: 16px 20px;
+    padding: 20px 0;
+    overflow-wrap: anywhere;
     text-decoration: none;
     color: inherit;
   }
@@ -798,8 +788,8 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
   .cards-row-name {
     font-family: var(--font-display);
     font-weight: 500;
-    font-size: 17px;
-    letter-spacing: -0.3px;
+    font-size: 1.25rem;
+    letter-spacing: -.025em;
     color: var(--ink);
     line-height: 1.25;
   }
@@ -814,7 +804,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
     border: 1px solid var(--line);
     border-radius: 999px;
     padding: 3px 10px;
-    white-space: nowrap;
+    white-space: normal;
   }
   .cards-row-bonus,
   .cards-row-fee,
@@ -823,7 +813,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
     font-family: var(--font-ui);
     font-size: 10px; font-weight: 700;
     letter-spacing: 1.5px; text-transform: uppercase;
-    color: var(--muted);
+    color: var(--ink-soft);
   }
   .cards-row-value {
     font-family: var(--font-ui);
@@ -867,7 +857,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
   .cards-row-verified {
     font-family: var(--font-ui);
     font-size: 10px;
-    color: var(--muted);
+    color: var(--ink-soft);
     letter-spacing: 0.3px;
   }
 
@@ -973,64 +963,21 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
       grid-template-columns: 1fr;
       align-items: start;
     }
-    /* Mobile / tablet (F-UX-3): row stays a row. Card-art on the left,
-       bonus/fee/earn/cta on the right in a 2-column grid so the tile
-       reads as one scannable block rather than a single-column scroll. */
     .cards-row-link {
-      grid-template-columns: 100px minmax(0, 1fr);
+      grid-template-columns: minmax(88px, 30%) minmax(0, 1fr);
       gap: 14px;
+      align-items: start;
     }
-    .cards-row-art {
-      width: 100px;
-      height: 64px;
-      align-self: start;
-    }
-    .cards-row-id {
-      grid-column: 2 / -1;
-    }
-    .cards-row-bonus,
-    .cards-row-fee,
-    .cards-row-earn {
-      grid-column: 2 / -1;
-      padding-left: 0;
-    }
-    .cards-row-cta {
-      grid-column: 2 / -1;
-      padding-left: 0;
-      justify-items: start;
-    }
+    .cards-row-art { width: min(100%, 140px); height: auto; aspect-ratio: 16 / 10; }
+    .cards-row-bonus, .cards-row-cta { grid-column: 1 / -1; }
+    .cards-row-cta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
     .cards-callout-grid { grid-template-columns: 1fr; gap: 32px; }
     .cards-callout-ctas { grid-template-columns: 1fr; }
   }
   @media (max-width: 640px) {
     .cards-top-picks, .cards-compare-section { padding-inline: 20px; }
     .cards-callout { padding: 40px 20px 48px; }
-    .cards-row-link {
-      padding: 14px;
-      grid-template-columns: 96px minmax(0, 1fr);
-      gap: 12px;
-    }
-    .cards-row-art {
-      width: 96px;
-      height: 60px;
-    }
-    [data-text-card] .cards-row-link { align-items: start; }
-    [data-text-card] .cards-row-bonus {
-      grid-column: 1 / -1;
-      border-block-start: 1px solid var(--line);
-      padding-block-start: 12px;
-    }
-    [data-text-card] .cards-row-fee { grid-column: 1; }
-    [data-text-card] .cards-row-earn { grid-column: 2; }
-    [data-text-card] .cards-row-cta {
-      grid-column: 1 / -1;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    [data-text-card] .cards-row-verified { color: var(--ink-soft); }
+    .cards-row-link { gap: 12px; }
     /* Hide perk chips on very small viewports — bonus + fee + earn
        are the load-bearing decision facts at this width. */
     @media (max-width: 480px) {
@@ -1039,8 +986,6 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
   }
 
   .cards-quick { grid-column: 1 / -1; margin-block: 4px 0; }
-  .cards-quick-label { display: block; margin-block-end: 8px; color: var(--ink-soft); font: 600 .6875rem/1.2 var(--font-ui); letter-spacing: .12em; text-transform: uppercase; }
-  .cards-compare-tools > .cards-quick-label { flex-basis: 100%; margin-block-end: 0; }
   .cards-quick-chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .cards-quick-chips .dp-ui-filter { cursor: pointer; }
   .cards-quick-chips .dp-ui-filter[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: var(--paper, #fff); }

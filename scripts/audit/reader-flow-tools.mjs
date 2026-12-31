@@ -215,7 +215,9 @@ try {
  assert.ok(await p.locator('.dp-finder-tile:not([hidden])').first().getByRole('link',{name:/^Read review/}).isVisible());
  artworkRequests=new Set();
  await p.goto(server.baseUrl+'/cards/compare/');
- await noHiddenArtwork('#dp-compare-grid','.dp-compare-col',3);
+ await noHiddenArtwork('#dp-compare-grid','.dp-compare-col',2);
+ assert.deepEqual(await p.locator('#dp-compare-grid noscript img').evaluateAll(imgs=>imgs.map(img=>img.dataset.compareCardArt)),
+  ['emirates-nbd-voyager-world-elite','fab-travel'], 'The two default examples have their own genuine art without scripts');
  assert.equal(await p.locator('[data-card-differences]').isVisible(),false,'no enhanced row when JavaScript is off');
  assert.ok(await p.getByText(/This static comparison shows the default cards/).isVisible());
  await nojs.close();

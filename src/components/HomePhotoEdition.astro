@@ -2,6 +2,9 @@
 import { getCollection } from "astro:content";
 import HomeCardPicks from "~/components/HomeCardPicks.astro";
 import HomeEditionPhoto from "~/components/HomeEditionPhoto.astro";
+import { getActiveCards } from "~/lib/cardsData";
+import { getCardArt } from "~/lib/cardArt";
+import { cardArtSrcset } from "~/lib/stockDerivatives";
 import { currentReporting, newsDeskLabel, orderNews, placementStop } from "~/lib/homeNews";
 import { hasPhoto } from "~/lib/editionPhotos";
 import { guidePlacementStop, homePhoto } from "~/lib/homeFront";
@@ -9,6 +12,24 @@ import "~/styles/home-photo-edition.css";
 
 const [allNews, allGuides] = await Promise.all([getCollection("news"), getCollection("guides")]);
 const now = new Date();
+// The photograph and its destination always refer to the same active pair.
+// If either card leaves the catalogue the cover falls back to Finder.
+const active = getActiveCards();
+const comparisons = [
+  { goal:"Travel", left:"Voyager World Elite", right:"FAB Travel", issuers:"Emirates NBD and FAB",
+    slugs:["emirates-nbd-voyager-world-elite", "fab-travel"] },
+  { goal:"Cashback", left:"FAB Cashback", right:"Citi Cash Back", issuers:"FAB and Citi UAE",
+    slugs:["fab-cashback", "citi-cashback"] },
+  { goal:"Hotels", left:"Bonvoy World", right:"World Elite", issuers:"Emirates NBD",
+    slugs:["emirates-nbd-marriott-bonvoy-world", "emirates-nbd-marriott-bonvoy-world-elite"] },
+].map(example => ({
+  ...example,
+  pair: example.slugs.flatMap(slug => {
+    const card = active.find(c => c.slug === slug);
+    const art = getCardArt(slug);
+    return card && art ? [{slug, art, name:card.name}] : [];
+  })
+})).filter(example => example.pair.length === 2);
 const features = [
   { id: "best-skywards-cards-uae-2026", beat: "Air miles", prefix: "Which ", focus: "Skywards", rest: " card is right for you?",
     photo: "deal-emirates-islamic-emirates-holidays-10000-skywards-miles-17-december" },
@@ -26,59 +47,84 @@ const stories = orderNews(currentReporting(allNews, now)).slice(0, 3).map(entry 
 }));
 const dateLabel = (date: Date) => date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Asia/Dubai" });
 const tools = [
-  { label: "Card Finder", href: "/cards/finder/", action: "Find cards for your salary" },
-  { label: "Compare", href: "/cards/compare/", action: "See fees side by side" },
-  { label: "Salary Tracker", href: "/salary-transfer/", action: "Check transfer offers" },
-  { label: "Deals", href: "/deals/", action: "Browse current offers" },
+  { label: "Card Finder", href: "/cards/finder/", action: "Match your spending", path: "M3 7h18M3 11h18M6 15h4M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" },
+  { label: "Compare", href: "/cards/compare/", action: "See cards side by side", path: "M3 4h7v16H3zM14 4h7v16h-7zM3 9h7M14 9h7" },
+  { label: "Salary offers", href: "/salary-transfer/", action: "Check transfer bonuses", path: "M3 8 12 3l9 5H3Zm3 4v5m6-5v5m6-5v5M3 21h18" },
+  { label: "Deals", href: "/deals/", action: "Browse by bank or category", path: "M3 3h9l9 9-9 9-9-9ZM8 8h.1M8 8a1 1 0 1 0 0 .01" },
 ];
 ---
 
 <div class="dp-photo-edition" data-home-photo-edition data-pagefind-meta="title:DubaiPoints — UAE miles, deals and banking, AED-first">
   <div class="dp-photo-shell">
     <h1 class="sr-only">DubaiPoints — UAE cards, travel and rewards</h1>
-    {features.length > 0 && <section class="dp-voyage" aria-label="Featured guides" aria-roledescription="carousel">
-      <div id="cover-stories" class="dp-covers" tabindex="0" aria-label="Swipe through guides">
-        {features.map((item, i) => <article class="dp-cover dp-photo-story">
-          <HomeEditionPhoto slug={item.photo} sizes="(max-width: 759px) 95vw, (max-width: 1340px) 62vw, 860px" priority={i===0} nearViewport={i>0} />
-          <div class="dp-photo-title">
-            <p>{item.beat}　/　Guides</p>
-            <h2>{item.prefix}<em>{item.focus}</em>{item.rest}</h2>
-            <a href={`/guides/${item.id}/`} aria-label={`Read the guide: ${item.prefix}${item.focus}${item.rest}`}>Read the guide <span aria-hidden="true">→</span></a>
-          </div>
-        </article>)}
-      </div>
-      {features.length > 1 && <div class="dp-cover-nav" hidden>
-        <button aria-controls="cover-stories" aria-label="Previous guide">‹</button>
-        <span role="status" aria-atomic="true">1 / {features.length}</span>
-        <button aria-controls="cover-stories" aria-label="Next guide">›</button>
-      </div>}
-    </section>}
-
-    <section id="latest" class="dp-photo-side" aria-labelledby="news-h">
-      <header class="dp-photo-section-head">
-        <h2 id="news-h">Latest news</h2>
-        <a href="/news/">All news <span aria-hidden="true">→</span></a>
-      </header>
-      <div class="dp-photo-newsgrid">
-        {stories.map(entry => <article class="dp-photo-story" data-edition-stop={entry.stop}>
-          {entry.picture && <HomeEditionPhoto slug={entry.picture.slug} sizes="(max-width: 759px) 30vw, (max-width: 1300px) 31vw, 410px" caption={entry.picture.caption} />}
-          <div class="dp-photo-title">
-            <p class="dp-photo-meta">{entry.label}<time datetime={entry.date.toISOString()}>{dateLabel(entry.date)}</time></p>
-            <h3><a href={entry.href}>{entry.title}</a></h3>
-          </div>
-        </article>)}
-      </div>
-    </section>
     <nav id="tools" aria-label="Quick tools" class="dp-photo-tools">
-      {tools.map(tool => <a href={tool.href}>{tool.label}<span>{tool.action}</span></a>)}
+      {tools.map(tool => <a href={tool.href}>
+        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d={tool.path} /></svg>
+        <span>{tool.label}<small>{tool.action}</small></span>
+      </a>)}
     </nav>
-    <HomeCardPicks />
-    <nav class="dp-photo-links" aria-label="Explore DubaiPoints">
-      <a id="home-guides" class="dp-photo-all-guides" href="/guides/">All guides →</a>
-      <a href="/airlines/">Airline miles →</a>
-      <a href="/hotels/">Hotel points →</a>
-      <a class="dp-photo-verify" href="/editorial-policy/">How we verify ↗</a>
-    </nav>
+    <div class="dp-front">
+      <section class="dp-match" aria-label="Head-to-head card comparisons">
+        {comparisons.length > 1 && <fieldset class="dp-match-tabs">
+          <legend class="sr-only">Which cards would you like to compare?</legend>
+          {comparisons.map(({goal},i) => <label>
+            <input type="radio" name="comparison-goal" value={goal} checked={i===0} />
+            {goal}
+          </label>)}
+        </fieldset>}
+        {comparisons.length ? comparisons.map(({goal, left, right, issuers, pair},index) => <div class="dp-match-panel" data-goal={goal}>
+          <div class="dp-match-art">
+            {pair.map(({slug, art, name}) => <img src={`/${art.file}`} srcset={cardArtSrcset(slug, art)}
+              loading={index===0?"eager":"lazy"} sizes="(max-width: 600px) 44vw, 240px" width={art.width} height={art.height} alt={name} decoding="async" />)}
+          </div>
+          <h2>{left} <em>or</em> {right}?</h2>
+          <a href={`/cards/compare/?cards=${pair.map(c => c.slug).join(",")}`}>Compare these cards <span aria-hidden="true">→</span></a>
+          <small>Card images: {issuers}</small>
+        </div>) : <>
+          <p class="dp-match-caption">UAE credit cards</p>
+          <h2 id="match-title">Which cards fit your spending?</h2>
+          <a href="/cards/finder/">Open Card Finder →</a>
+        </>}
+      </section>
+      <section id="latest" class="dp-photo-side" aria-labelledby="news-h">
+        <header class="dp-photo-section-head">
+          <h2 id="news-h">Latest news</h2>
+          <a href="/news/">All news <span aria-hidden="true">→</span></a>
+        </header>
+        <div class="dp-photo-newsgrid">
+          {stories.map(entry => <article class="dp-photo-story" data-edition-stop={entry.stop}>
+            {entry.picture && <HomeEditionPhoto slug={entry.picture.slug} sizes="(max-width: 480px) 25vw, 128px" caption={entry.picture.caption} />}
+            <div class="dp-photo-title">
+              <p class="dp-photo-meta">{entry.label}<time datetime={entry.date.toISOString()}>{dateLabel(entry.date)}</time></p>
+              <h3><a href={entry.href}>{entry.title}</a></h3>
+            </div>
+          </article>)}
+        </div>
+      </section>
+    </div>
+    <div class="dp-edition-pair">
+      {features.length > 0 ? <section class="dp-voyage" aria-label="Featured guides" aria-roledescription="carousel">
+        <header class="dp-photo-section-head">
+          <h2>Guides</h2>
+          <a id="home-guides" class="dp-photo-all-guides" href="/guides/">All guides →</a>
+        </header>
+        <div id="cover-stories" class="dp-covers" tabindex="0" aria-label="Swipe through guides">
+          {features.map((item, i) => <article class="dp-cover dp-photo-story">
+            <HomeEditionPhoto slug={item.photo} sizes="(max-width: 929px) 95vw, (max-width: 1400px) 50vw, 700px" priority={i===0} nearViewport={i>0} />
+            <div class="dp-photo-title">
+              <p>{item.beat}</p>
+              <h3><a href={`/guides/${item.id}/`}>{item.prefix}<em>{item.focus}</em>{item.rest}</a></h3>
+            </div>
+          </article>)}
+        </div>
+        {features.length > 1 && <div class="dp-cover-nav" hidden>
+          <button aria-controls="cover-stories" aria-label="Previous guide">‹</button>
+          <span role="status" aria-atomic="true">1 / {features.length}</span>
+          <button aria-controls="cover-stories" aria-label="Next guide">›</button>
+        </div>}
+      </section> : <a id="home-guides" class="dp-photo-all-guides" href="/guides/">All guides →</a>}
+      <HomeCardPicks />
+    </div>
     <script is:inline type="module" src="/scripts/home-feature-photo.mjs"></script>
   </div>
 </div>

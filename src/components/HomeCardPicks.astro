@@ -16,7 +16,7 @@ const topicLabels = {
   "everyday-cashback": "Everyday cashback",
   "travel-miles": "Travel & miles",
 } as const;
-const artSizes = "(max-width: 383px) calc(100vw - 128px), (min-width: 900px) 254px, 256px";
+const artSizes = "(max-width: 390px) 36vw, 152px";
 ---
 
 <section id="home-card-picks" class="dp-home-picks" aria-labelledby="hp-cards-h" data-home-picks>
@@ -46,6 +46,7 @@ const artSizes = "(max-width: 383px) calc(100vw - 128px), (min-width: 900px) 254
         ))}
       </ul>
       <footer class="dp-home-picks-meta">
+        <p class="dp-home-picks-note">Examples, not a ranking. <a class="dp-photo-verify" href="/editorial-policy/">How we verify</a></p>
         {picks.length > 1 && <>
           <span class="dp-home-picks-hint" data-home-picks-hint>Swipe to browse <span aria-hidden="true">→</span></span>
           <div class="dp-home-picks-nav" data-home-picks-nav hidden>
@@ -59,7 +60,6 @@ const artSizes = "(max-width: 383px) calc(100vw - 128px), (min-width: 900px) 254
             <span class="dp-home-picks-status" role="status" data-home-picks-status></span>
           </div>
         </>}
-        <p class="dp-home-picks-note">Examples, not a ranking.</p>
       </footer>
     </>
   ) : (

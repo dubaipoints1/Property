@@ -20,7 +20,7 @@ import {
   annualFeeLabel,
   topEarnEntry,
   CATEGORY_LABELS_FOR_TOP,
-  formatAED,
+  comparisonPublishedIncome,
   formatEarnRate,
 } from "~/lib/cardsDataFormat";
 
@@ -71,11 +71,12 @@ const showVatQual = !cardFeeNeedsReview(card, "annualFee") && annualFeeAmount > 
 const vatQualText =
   vatPolicy === "exclusive" ? "+ VAT" : "incl. VAT";
 
-const publishedIncome = card.eligibility.publishedMinMonthlyIncome;
-const minSalaryEyebrow = publishedIncome === undefined ? "Min salary" :
+const publishedIncome = comparisonPublishedIncome(card)?.amount;
+const heldIncome = publishedIncome === undefined && card.eligibility.publishedMinMonthlyIncome !== undefined;
+const minSalaryEyebrow = heldIncome ? "Salary or income" : publishedIncome === undefined ? "Min salary" :
   card.eligibility.publishedIncomeBasis === "salary" ? "Published minimum salary" :
   card.eligibility.publishedIncomeBasis === "salaried-applicants" ? "Published salary (salaried)" : "Published minimum income";
-const minSalaryLabel = publishedIncome === undefined ? cardSalaryLabel(card, { perMonth: true }) : `${formatAED(publishedIncome)}/mo`;
+const minSalaryLabel = heldIncome ? "Check with bank" : publishedIncome === undefined ? cardSalaryLabel(card, { perMonth: true }) : `${publishedIncome}/mo`;
 
 const UNIT_LABELS: Record<string, string> = {
   skywards_miles: "Skywards Miles",
@@ -206,12 +207,10 @@ const tileCount =
     white-space: normal;
     overflow-wrap: break-word;
   }
-  /* Provenance-aware: when L2 `_provenance.eligibility` is "needs-review"
-     the tile renders "Pending" in muted italics so an unverified salary
-     band can't be read as a confirmed one. */
+  /* Unconfirmed salary is explicit text, not a number. Keep it muted
+     without downloading a separate italic display font for one label. */
   .dp-at-a-glance .value.is-unverified {
     color: var(--muted);
-    font-style: italic;
   }
   .dp-at-a-glance .value .num {
     display: block;

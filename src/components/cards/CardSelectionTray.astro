@@ -1,5 +1,5 @@
 <section class="dp-selection-tray" data-card-selection-tray aria-labelledby="finder-selection-title" hidden>
-  <h3 id="finder-selection-title">Your comparison</h3>
+  <h3 id="finder-selection-title" tabindex="-1">Your comparison</h3>
   <p data-selection-caption></p>
   <ul data-selection-items></ul>
   <div class="actions">
@@ -10,9 +10,10 @@
 </section>
 <p class="sr-only" data-selection-status role="status" aria-live="polite"></p>
 <style>
-  .dp-selection-tray { padding: 18px; margin-block: 18px; border: 1px solid var(--line); border-radius: var(--dp-ui-radius, 12px); background: var(--paper); }
+  .dp-selection-tray { padding: 16px; margin-block: 16px; border-top: 2px solid var(--green); background: var(--link-soft); }
+  li { min-width: 0; max-width: 100%; }
   .dp-selection-tray[hidden] { display: none; }
-  h3 { margin: 0 0 6px; font: 600 1.2rem/1.25 var(--font-display); }
+  h3 { scroll-margin-top: calc(var(--dp-sticky-header-height) + 24px); margin: 0 0 6px; font: 600 1.2rem/1.25 var(--font-display); }
   p { margin: 6px 0; color: var(--ink-soft); font: 400 .875rem/1.5 var(--font-ui); }
   ul { list-style: none; padding: 0; margin: 10px 0; display: flex; flex-wrap: wrap; gap: 8px; }
   ul :global(button) { min-height: 44px; max-width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); background: var(--bg); text-align: start; font: 500 .8125rem/1.4 var(--font-ui); overflow-wrap: anywhere; cursor: pointer; }

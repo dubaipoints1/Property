@@ -104,9 +104,9 @@ test("one static Photo Edition news section keeps its anchor and all reading ind
   const grid = find(latest[0], node => node.name === "div" && node.attributes?.some(attribute => attribute.name === "class" && attribute.value === "dp-photo-newsgrid") === true);
   assert.equal(grid.length, 1);
   assert.equal(find(stripRoot, node => node.name === "HomeEditionPhoto" && has(node, "priority")).length, 1);
-  assert.equal(find(grid[0], node => node.name === "article").length, 1, "shared chronological story template below the guide carousel");
+  assert.equal(find(grid[0], node => node.name === "article").length, 1, "shared chronological story template independent of the guide carousel");
   assert.equal(find(grid[0], node => has(node, "data-editorial-track")).length, 0);
-  assert.doesNotMatch(strip.slice(strip.indexOf('id="latest"')), /overflow-x|scroll-snap-type|tabindex="0"/);
+  assert.doesNotMatch(strip.slice(strip.indexOf('id="latest"'), strip.indexOf("</section>",strip.indexOf('id="latest"'))), /overflow-x|scroll-snap-type|tabindex="0"/);
   assert.doesNotMatch(strip, /is-pending|client:|autoplay|setInterval|scrollIntoView|<video\b/);
   assert.doesNotMatch(strip.slice(0, strip.indexOf("</section>")), /<script\b/,
     "news remains visible without the below-the-fold image loader");

@@ -56,7 +56,11 @@
 }
 .dpst-responsive .dpst-band[aria-pressed="true"]::before { content: "✓ " / ""; }
 .dpst-responsive .dpst-bands { margin-block-end: 8px; }
-.dpst-responsive .dpst-band-help { margin: 0 0 20px; color: var(--dpst-navy-soft); font-size: 12px; line-height: 1.5; }
+.dpst-responsive .dpst-band-help { margin: 0 0 10px; color: var(--dpst-navy-soft); font-size: 12px; line-height: 1.5; }
+.dpst-calc-link { display:flex; gap:8px 16px; align-items:center; flex-wrap:wrap; padding:12px 16px; color:var(--dpst-navy-soft); font-size:.8rem; line-height:1.4; }
+.dpst-calc-link span { flex:1 1 15rem; max-width:52ch; }
+.dpst-calc-link .dp-ui-action { background:var(--dp-runway-solid); color:white; border:0; text-decoration:none; }
+.dpst-calc-link .dp-ui-action:hover { background:var(--dp-runway-solid-hover); }
 .dpst-responsive .dpst-option-group { min-inline-size: 0; border: 0; padding: 0; margin: 0; }
 .dpst-responsive .dpst-legend-hint { display: block; margin-block-start: 3px; color: var(--dpst-navy-soft); font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; }
 .dpst-responsive .dpst-filter-choice {
