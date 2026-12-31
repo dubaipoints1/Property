@@ -14,6 +14,10 @@ const restore = tracker.match(/useLayoutEffect\(\(\) => \{[^]*?\}, \[\]\);/)?.[0
 assert.ok(capture && restore);
 assert.match(tracker, /class="dpst-band"\s+value=\{b\.slug\}/);
 
+test("before hydration the selected band uses the same dark-safe fill as the active slider", () => {
+  assert.match(page, /astro-island\[ssr\] \.dpst-band\[aria-pressed="true"\]\) \{ background: var\(--dp-runway-solid\);/);
+});
+
 function fixture(search = "") {
   const link = new URL("https://dubaipoints.ae/salary-transfer/calculator/");
   let ssr = true;
