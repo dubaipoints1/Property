@@ -3,6 +3,8 @@
 // Unlisted, general-interest news stays in the archive. See homeNews.ts for
 // the structured banking, card and loyalty fallbacks.
 export const newsPicks: readonly string[] = [
+  "adcb-traveller-cashback-supermarkets-march-2027",
+  "accor-mobile-flexible-rate-uae-hotels-may-2027",
   "emirates-nbd-plus-saver-new-money-january-2027",
   "hsbc-uae-wego-careem-flight-hotel",
   "emirates-airlink-cape-town-skywards-extra-baggage",
@@ -33,6 +35,7 @@ export const newsPicks: readonly string[] = [
 
 // A useful travel detail can fill a supporting slot, never the lead.
 export const newsBriefs: readonly string[] = [
+  "indigo-dubai-kannur-lucknow-january-2027-schedule",
   "emirates-kuala-lumpur-ek346-a380-may",
   "etihad-a321lr-delhi-bengaluru-schedule",
   "emirates-casablanca-lounge-access",

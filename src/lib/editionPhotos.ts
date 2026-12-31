@@ -7,6 +7,14 @@ const emirates = {
   caption: "File photo: Emirates A380",
 };
 const files = new Map([
+  ["adcb-traveller-cashback-supermarkets-march-2027", {
+    slug: "news-dib-consumer-cashback-grocery-school-fee-caps-cut-10-october",
+    caption: "File photo: supermarket trolley",
+  }],
+  ["accor-mobile-flexible-rate-uae-hotels-may-2027", {
+    slug: "guide-best-uae-cards-hotel-points-2026",
+    caption: "File photo: room key, not a participating hotel",
+  }],
   ["emirates-nbd-plus-saver-new-money-january-2027", {
     slug: "news-enbd-bonus-interest-salary-transfer-explained",
     caption: "File photo: saving money",
