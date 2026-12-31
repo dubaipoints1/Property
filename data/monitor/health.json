@@ -1,7 +1,7 @@
 {
-  "runId": "52745534977",
-  "attemptedAt": "2026-12-30T12:00:54.184Z",
-  "asOf": "2026-12-30T12:00:54.184Z",
+  "runId": "52964933154",
+  "attemptedAt": "2026-12-31T12:30:42.682Z",
+  "asOf": "2026-12-31T12:30:42.682Z",
   "dryRun": false,
   "healthy": false,
   "inspectedWindowPerQuery": 100,
@@ -10,7 +10,7 @@
   "scope": "Free reads of existing checks only; no new collection, provisioning or card verification.",
   "monitors": {
     "fee-docs": {
-      "attemptedAt": "2026-12-30T12:00:54.184Z",
+      "attemptedAt": "2026-12-31T12:30:42.682Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -27,7 +27,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-30T12:00:54.184Z",
+        "asOf": "2026-12-31T12:30:42.682Z",
         "schedule": {
           "cron": "0 12 1 * *",
           "timezone": "UTC"
@@ -43,7 +43,7 @@
       }
     },
     "product-pages": {
-      "attemptedAt": "2026-12-30T12:00:54.184Z",
+      "attemptedAt": "2026-12-31T12:30:42.682Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -60,7 +60,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-30T12:00:54.184Z",
+        "asOf": "2026-12-31T12:30:42.682Z",
         "schedule": {
           "cron": "0 9 1,15 * *",
           "timezone": "UTC"
@@ -76,7 +76,7 @@
       }
     },
     "salary-transfer": {
-      "attemptedAt": "2026-12-30T12:00:54.184Z",
+      "attemptedAt": "2026-12-31T12:30:42.682Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -93,7 +93,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-30T12:00:54.184Z",
+        "asOf": "2026-12-31T12:30:42.682Z",
         "schedule": {
           "cron": "0 11 8,22 * *",
           "timezone": "UTC"
@@ -109,40 +109,46 @@
       }
     },
     "press-rooms": {
-      "attemptedAt": "2026-12-30T12:00:54.184Z",
+      "attemptedAt": "2026-12-31T12:30:42.682Z",
       "listComplete": true,
-      "newChecks": 0,
-      "readableChecks": 0,
+      "newChecks": 1,
+      "readableChecks": 1,
       "latestObservedCheck": {
-        "id": "01a2bcf6-fdae-707b-a5d7-728fe10f2230",
+        "id": "01a2c743-b3ff-74b9-afe4-bb0417caffac",
         "status": "completed",
-        "scheduledFor": "2026-12-28 14:00:00+00"
+        "scheduledFor": "2026-12-30 14:00:00+00"
       },
-      "latestSuccessfulCheck": {
-        "id": "01a2bcf6-fdae-707b-a5d7-728fe10f2230",
-        "status": "completed",
-        "scheduledFor": "2026-12-28 14:00:00+00",
-        "totalPages": 8
-      },
+      "latestSuccessfulCheck": null,
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-30T12:00:54.184Z",
+        "asOf": "2026-12-31T12:30:42.682Z",
         "schedule": {
           "cron": "0 14 * * 1,3,5",
           "timezone": "UTC"
         },
-        "nextRunAt": "2026-12-30 14:00:00+00",
-        "lastRunAt": "2026-12-28 14:05:05.134+00",
+        "nextRunAt": "2027-01-01 14:00:00+00",
+        "lastRunAt": "2026-12-30 14:04:32.326+00",
         "currentCheckId": null,
-        "latestDueSlot": "2026-12-28T14:00:00.000Z",
+        "latestDueSlot": "2026-12-30T14:00:00.000Z",
         "reportedPages": 8,
         "targetCount": 8,
-        "state": "current-baseline",
-        "reason": "All pages are new. Collection succeeded, but there is no comparison yet. Confirm overlap on a later check."
+        "state": "incomplete-press",
+        "reason": "Not every expected press URL returned usable evidence of a comparison."
+      },
+      "pressCoverage": {
+        "expected": 8,
+        "usable": 7,
+        "baselines": [],
+        "gaps": [
+          {
+            "url": "https://www.qatarairways.com/press-releases/en-WW/",
+            "reason": "missing-title"
+          }
+        ]
       }
     },
     "offers": {
-      "attemptedAt": "2026-12-30T12:00:54.184Z",
+      "attemptedAt": "2026-12-31T12:30:42.682Z",
       "listComplete": true,
       "newChecks": 0,
       "readableChecks": 0,
@@ -159,7 +165,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-30T12:00:54.184Z",
+        "asOf": "2026-12-31T12:30:42.682Z",
         "schedule": {
           "cron": "0 13 * * 1,4",
           "timezone": "UTC"
@@ -175,10 +181,10 @@
       }
     },
     "programme-offers": {
-      "attemptedAt": "2026-12-30T12:00:54.184Z",
+      "attemptedAt": "2026-12-31T12:30:42.682Z",
       "listComplete": true,
-      "newChecks": 1,
-      "readableChecks": 1,
+      "newChecks": 0,
+      "readableChecks": 0,
       "latestObservedCheck": {
         "id": "01a2c667-dfcc-7475-8e7f-26771f5f76f3",
         "status": "completed",
@@ -192,7 +198,7 @@
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-30T12:00:54.184Z",
+        "asOf": "2026-12-31T12:30:42.682Z",
         "schedule": {
           "cron": "0 10 * * 3",
           "timezone": "UTC"
@@ -208,32 +214,32 @@
       }
     },
     "press-rooms-weekly": {
-      "attemptedAt": "2026-12-30T12:00:54.184Z",
+      "attemptedAt": "2026-12-31T12:30:42.682Z",
       "listComplete": true,
-      "newChecks": 0,
-      "readableChecks": 0,
+      "newChecks": 1,
+      "readableChecks": 1,
       "latestObservedCheck": {
-        "id": "01a2a781-ac8e-7722-996b-88efec62eb7a",
+        "id": "01a2cb8e-2d60-734a-ad80-78379dd2b4aa",
         "status": "completed",
-        "scheduledFor": "2026-12-24 10:00:00+00"
+        "scheduledFor": "2026-12-31 10:00:00+00"
       },
       "latestSuccessfulCheck": {
-        "id": "01a2a781-ac8e-7722-996b-88efec62eb7a",
+        "id": "01a2cb8e-2d60-734a-ad80-78379dd2b4aa",
         "status": "completed",
-        "scheduledFor": "2026-12-24 10:00:00+00",
+        "scheduledFor": "2026-12-31 10:00:00+00",
         "totalPages": 2
       },
       "historyComplete": true,
       "collection": {
-        "asOf": "2026-12-30T12:00:54.184Z",
+        "asOf": "2026-12-31T12:30:42.682Z",
         "schedule": {
           "cron": "0 10 * * 4",
           "timezone": "UTC"
         },
-        "nextRunAt": "2026-12-31 10:00:00+00",
-        "lastRunAt": "2026-12-24 10:04:00.764+00",
+        "nextRunAt": "2027-01-07 10:00:00+00",
+        "lastRunAt": "2026-12-31 10:03:59.587+00",
         "currentCheckId": null,
-        "latestDueSlot": "2026-12-24T10:00:00.000Z",
+        "latestDueSlot": "2026-12-31T10:00:00.000Z",
         "reportedPages": 2,
         "targetCount": 2,
         "state": "current-complete",
@@ -250,9 +256,21 @@
     },
     {
       "monitor": "press-rooms",
-      "kind": "collection_current_baseline",
-      "note": "All pages are new. Collection succeeded, but there is no comparison yet. Confirm overlap on a later check.",
-      "checkId": "01a2bcf6-fdae-707b-a5d7-728fe10f2230"
+      "kind": "press_coverage",
+      "note": "7/8 usable page receipts. missing-title: https://www.qatarairways.com/press-releases/en-WW/.",
+      "checkId": "01a2c743-b3ff-74b9-afe4-bb0417caffac"
+    },
+    {
+      "monitor": "press-rooms",
+      "kind": "collection_incomplete_press",
+      "note": "Not every expected press URL returned usable evidence of a comparison.",
+      "checkId": "01a2c743-b3ff-74b9-afe4-bb0417caffac"
+    },
+    {
+      "monitor": "press-rooms",
+      "kind": "no_successful_collection",
+      "note": "No completed, error-free collection meeting the current target count is visible in the inspected history or acknowledged state.",
+      "checkId": "(poll)"
     }
   ]
 }
