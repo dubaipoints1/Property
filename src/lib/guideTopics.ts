@@ -9,6 +9,7 @@ export const guideTopics = [
     links: [{ href: "/cards/finder/", label: "Find cards for your salary" }],
     guideIds: [
       "expat-starter-first-credit-card",
+      "emirates-nbd-plus-points-replace-transfer-cancel",
       "emirates-nbd-plus-points-school-fees-or-cashback",
       "standard-chartered-journey-airport-ride-duty-free",
       "emirates-nbd-balance-transfer-early-settlement",
@@ -74,6 +75,7 @@ export const guideTopics = [
     ],
     guideIds: [
       "expat-starter-points-101",
+      "conference-hotel-points-master-bill-ihg-marriott-uae",
       "ihg-dubai-bonus-points-package-elite-status",
       "qatar-british-airways-avios-refund-account",
       "marriott-bonvoy-five-nights-one-reservation",
@@ -114,6 +116,7 @@ export const guideTopics = [
       "air-arabia-poland-choose-your-airport",
       "dubai-city-check-in-emirates-flydubai",
       "emirates-economy-seat-fees-skywards-companions",
+      "emirates-skywards-book-classic-reward-for-someone-else",
       "flydubai-skywards-classic-reward-cash-miles-change",
       "dxb-emirates-flydubai-pushchair-check-in",
       "emirates-flydubai-codeshare-extra-baggage",
