@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2026-12-31T03:39:53.986Z",
+  "checkedAt": "2026-12-31T15:14:32.744Z",
   "status": "degraded",
   "usableFeeds": 6,
   "configuredFeeds": 6,
-  "newLeads": 1,
+  "newLeads": 0,
   "baselines": 0,
   "inspectedWindowPerFeed": null,
   "results": [
@@ -17,13 +17,13 @@
       "parsed": 20,
       "inspected": 20,
       "usable": 20,
-      "relevant": 1,
+      "relevant": 0,
       "newSightings": 0,
-      "alreadySeen": 1,
+      "alreadySeen": 0,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 21671
+      "bytes": 22424
     },
     {
       "sourceId": "loyaltylobby",
@@ -40,7 +40,7 @@
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 139159
+      "bytes": 125781
     },
     {
       "sourceId": "what-s-on-uae",
@@ -51,13 +51,13 @@
       "parsed": 12,
       "inspected": 12,
       "usable": 12,
-      "relevant": 10,
-      "newSightings": 1,
+      "relevant": 9,
+      "newSightings": 0,
       "alreadySeen": 9,
       "passedOver": 0,
       "rejected": 0,
       "undated": 0,
-      "bytes": 18549
+      "bytes": 18938
     },
     {
       "sourceId": "time-out-dubai",
@@ -74,7 +74,7 @@
       "passedOver": 0,
       "rejected": 97,
       "undated": 0,
-      "bytes": 106293,
+      "bytes": 106289,
       "directFailure": "HTTP 405",
       "reason": "HTTP 405 direct; Google News only, incomplete coverage. Check for duplicates."
     },
@@ -110,11 +110,11 @@
       "passedOver": 1,
       "rejected": 0,
       "undated": 0,
-      "bytes": 22026
+      "bytes": 20400
     }
   ],
   "scope": "fast",
-  "runId": "52895461641",
+  "runId": "52988587315",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
