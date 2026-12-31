@@ -171,11 +171,8 @@ body:has([data-home-photo-edition]) .dp-header .dp-tracker-strip { display: none
 .dp-photo-edition .dp-cover:has(.dp-photo-title a:focus-visible) { outline-offset:-2px; }
 .dp-cover .dp-photo-image { position:relative; }
 .dp-cover .dp-photo-frame { width:100%; aspect-ratio:2.16; max-height:310px; border-radius:10px; }
-.dp-cover .dp-photo-image figcaption {
-  position:absolute; inset:auto auto 9px 9px; max-width:calc(100% - 18px); margin:0;
-  color:white; background:var(--navy-deep); padding:4px 8px; border-radius:5px;
-}
-.dp-cover .dp-photo-title { padding:14px 0 4px; }
+.dp-cover .dp-photo-image figcaption { padding:2px 6px; }
+.dp-cover .dp-photo-title { padding:8px 0 4px; }
 .dp-cover .dp-photo-title p { font:650 .7rem/1.4 var(--font-ui); color:var(--green); letter-spacing:.09em; text-transform:uppercase; }
 .dp-cover .dp-photo-title h3 { font:540 clamp(1.55rem,2.45vw,2.3rem)/1.06 var(--font-display); letter-spacing:-.035em; text-wrap:balance; }
 .dp-cover h3 em { color:var(--green); }

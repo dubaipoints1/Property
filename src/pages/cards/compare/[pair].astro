@@ -64,22 +64,22 @@ const newestVerified = new Date(
         <a href="/cards/">Cards</a> / <a href="/cards/compare/">Compare</a>
       </div>
       <h1 class="dp-article-title">{left.name} vs {right.name}</h1>
+      <p class="lede dp-article-lede">{matchup.deck}</p>
+      <VerifiedStamp lastVerified={newestVerified} limited={cardHasUnresolvedTerms(left) || cardHasUnresolvedTerms(right)} />
       <div class="dp-matchup-actions">
         <a href="#verdict-head">Read the verdict ↓</a>
         <a class="dp-ui-action dp-ui-primary" href={`/cards/compare/?cards=${matchup.left},${matchup.right}`}>Edit these cards</a>
       </div>
     </div>
 
-    <section class="dp-matchup-specs" aria-label="Side by side">
+    <section id="specs-head" class="dp-matchup-specs" aria-label="Side by side">
       <CardComparison cards={[matchup.left, matchup.right]} showArt />
       <p class="dp-matchup-source">A published minimum does not guarantee approval. See each review for other conditions.</p>
     </section>
 
     <section class="dp-matchup-verdict" aria-labelledby="verdict-head">
       <h2 id="verdict-head">Our verdict</h2>
-      <p><strong>{matchup.deck}</strong></p>
       {matchup.verdict.map((para) => <p>{para}</p>)}
-      <VerifiedStamp lastVerified={newestVerified} limited={cardHasUnresolvedTerms(left) || cardHasUnresolvedTerms(right)} />
     </section>
 
     <div class="dp-matchup-value">
@@ -161,7 +161,7 @@ const newestVerified = new Date(
   }
   .dp-matchup-specs :global(.dp-card-comparison .vat-tag) { display: block; white-space: normal; margin: 4px 0 0; }
   .dp-matchup-source { margin-block-start: 12px; font: 500 .8125rem/1.4 var(--font-ui); color: var(--ink-soft); }
-  #verdict-head { scroll-margin-block-start: calc(var(--dp-sticky-header-height) + 24px); }
+  #specs-head, #verdict-head { scroll-margin-block-start: calc(var(--dp-sticky-header-height, 80px) + 24px); }
   @media (max-width: 460px) {
     .dp-matchup-specs :global(.dp-card-comparison :is(th, td)) { padding-inline: 4px; }
     .dp-matchup-actions a { font-size: .8125rem; }
