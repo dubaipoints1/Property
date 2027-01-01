@@ -554,7 +554,7 @@ try {
         );
       }
       const productErrors = key === "product-pages" && readable &&
-        check.summary?.error > 0;
+        (check.status === "partial" || check.summary?.error > 0);
       if (isBaseline && !productErrors && !(check?.summary?.changed > 0)) {
         const gaps = coverageGapsFor(check, 0);
         for (const gap of gaps) {
@@ -591,6 +591,9 @@ try {
       let hasObservation = readable && check?.summary?.totalPages > 0;
       if (productErrors) {
         const receipt = productReceipt(check.summary, detail, EXPECTED[key]);
+        // A partial check reporting no failures cannot explain its own gap.
+        if (check.status === "partial" && !(receipt.failures.reported > 0))
+          receipt.failures.complete = false;
         // A newer skip, failed run or in-flight collection must not change
         // how we read earlier checks or inherit their diagnostic results.
         if (check === latest) monitorHealth.productFailures = receipt.failures;
@@ -703,7 +706,9 @@ try {
         else if (SALARY_TRANSFER.has(key)) salaryFindings.push(finding);
         else cardFindings.push(finding);
 
-        if (acknowledged && AUTO_SCRAPE.has(key) && finding.bank)
+        // Acknowledgement records delivery of the human alert. It is not
+        // permission to spend credits on findings from an unreadable check.
+        if (acknowledged && readable && hasObservation && AUTO_SCRAPE.has(key) && finding.bank)
           banksToScrape.add(finding.bank);
       }
     }

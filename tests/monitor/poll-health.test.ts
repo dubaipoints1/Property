@@ -115,8 +115,9 @@ async function poll(
         return;
       }
       const requestedId = decodeURIComponent(url.pathname.split("/").pop()!);
-      const summary = checks.find((check) => check.id === requestedId)?.summary;
-      const allProducts = monitor === "product-pages" && !status && summary?.error > 0;
+      const requested = checks.find((check) => check.id === requestedId);
+      const summary = requested?.summary;
+      const allProducts = monitor === "product-pages" && !status && (requested?.status === "partial" || summary?.error > 0);
       if (status !== "changed" && !(monitor === "press-rooms" && !status) && !allProducts) {
         res.statusCode = 400;
         res.end("{}");
@@ -604,12 +605,27 @@ test("truncated detail or failed page retains good evidence, but no acknowledgem
   }
 });
 
-test("failed checks with usable pages still emit findings", async () => {
+test("failed checks retain human findings but never trigger a paid scrape", async () => {
   const result = await poll({
     checks: [{ ...PARTIAL, status: "failed" }, GOOD],
   });
   assert.equal(result.code, 1);
   assert.match(digest(result, "card-change-"), /AED 250/);
+  assert.equal(result.output.banks, "");
+});
+
+test("partial product checks without a valid failure count cannot dispatch", async () => {
+  for (const error of [undefined, "unknown", 0]) {
+    const result = await poll({
+      products: PRODUCT_RECEIPT.map(page => page.url),
+      checks: [{ ...PARTIAL, summary: { ...PARTIAL.summary, error } }, GOOD],
+    });
+    assert.equal(result.code, 1);
+    assert.match(digest(result, "card-change-"), /AED 250/);
+    assert.match(digest(result, "monitor-health-"), /incomplete_product_detail/);
+    assert.equal(result.output.banks, "");
+    assert.ok(!result.pending.seenChecks["product-pages"].includes(PARTIAL.id));
+  }
 });
 
 test("healthy no-new-check poll records a poll attempt, not newly collected success", async () => {
