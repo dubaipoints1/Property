@@ -73,7 +73,19 @@ const cardIndex = cardsWithBanks.map(({ card, evidence, eligibilityPrompt }) => 
   earnRates: evidence.rankRates,
   hasLounge: cardHasKnownFeature(card, "lounge_access"),
   hasStatus: cardHasKnownFeature(card, "status_match"),
-  evidence,
+  // Send only the evidence the browser uses. Rates and the comparable
+  // fee are already above; issuer links and VAT labels render in the tile.
+  evidence: {
+    fallbackPending: evidence.fallbackPending,
+    pendingEarnKeys: evidence.pendingEarnKeys,
+    rewardPreference: evidence.rewardPreference,
+    earnLabels: evidence.earnLabels,
+    feeNotes: evidence.feeNotes,
+    capNotes: evidence.capNotes,
+    categoryCaps: evidence.categoryCaps,
+    salaryPending: evidence.salaryPending,
+    salaryLabel: evidence.salaryLabel,
+  },
 }));
 const salaryCoverage = cardIndex.filter(card => card.eligibleForSalaryFilter).length;
 const references = cardIndex.filter(card => card.referenceMinimum !== undefined && !card.eligibleForSalaryFilter)
