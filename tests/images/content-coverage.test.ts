@@ -35,6 +35,7 @@ const ALLOWED_MISSING: Record<string, string> = {
   "card-aafaq-world-elite": "Text-only fee profile pending separate issuer artwork review.",
   "card-aafaq-platinum": "Text-only fee profile pending separate issuer artwork review.",
   "card-aafaq-titanium": "Text-only fee profile pending separate issuer artwork review.",
+  "news-bicester-village-skywards-etihad-guest-january-2027": "Text-led comparison of issuer and outlet deadlines. No event or store photograph.",
   "news-salary-transfer-fab-emirates-nbd-january-2027": "Text-led. Savings file photo on listing only.",
   "news-emirates-islamic-amazon-prime-welcome-january-2027": "Text-led. No card art or simulated reward statement.",
   "news-hyatt-parking-award-globalist-grand-hyatt-dubai": "Text-led. No photograph of an eligible parking site.",
@@ -197,6 +198,9 @@ const ALLOWED_MISSING: Record<string, string> = {
   "guide-paying-abroad-local-currency-versus-aed-card-check":
     "Text-led retail payment comparison; no image implies a tested terminal, issuer transaction, or fee saving.",
   "deal-citi-intercontinental-rak-flexible-rate": "Text-led issuer offer. No property photograph or inventory was verified for the promotion.",
+  "deal-citi-img-worlds-general-admission": "Text-led gate-price offer. No approved IMG park or admission photograph.",
+  "deal-citi-kidzania-standard-tickets": "Text-led issuer terms for two venues. No licensed KidZania ticket image.",
+  "deal-citi-dubai-ice-rink-admission": "Text-led counter offer. No cleared Dubai Ice Rink session photo.",
   "deal-dib-talabat-weekend-dib25": "Text-led issuer offer using the existing licensed talabat partner mark; no campaign photograph cleared.",
   "bank-sharjah-islamic-bank": "Text-led issuer fee references; no cleared bank or campaign artwork.",
   "card-sharjah-islamic-bank-smiles-titanium-mastercard": "Text-led source reference; no cleared issuer card artwork.",

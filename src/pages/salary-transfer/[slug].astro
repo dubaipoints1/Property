@@ -147,7 +147,7 @@ const dibXtra = props.kind === "bank" && props.bankId === "dib"
         )}
 
         {props.bankId === "rakbank" && (
-          <p><a href="https://www.rakbank.ae/globalassets/rakbank/all-pdfs/002-campaign/islamic-salary-transfer-tc-dec-2026.pdf">RAKislamic’s separate December offer</a> is not ranked because the English and Arabic salary tables disagree.</p>
+          <p><a href="https://www.rakbank.ae/en/islamic/personal/everyday-banking/accounts-facilities/salary-transfer">RAKislamic’s January offer</a> is separate from conventional RAKBANK. We could not verify the new terms, so it is not ranked.</p>
         )}
 
         {props.bankId === "adcb" && (
@@ -162,7 +162,8 @@ const dibXtra = props.kind === "bank" && props.bankId === "dib"
           const noteEntry = renderedNotes.find((n) => n.id === o.id);
           const NoteContent = noteEntry?.Content;
           const sourceNote = salaryOfferSourceNote(o);
-          const examples = getSalaryOfferRules(o)?.trackerExamples;
+          const rules = getSalaryOfferRules(o);
+          const examples = rules?.trackerExamples;
           const timeline = getSalaryTransferTimeline(o);
           return (
             <section class="dp-offer-card" id={o.id}>
@@ -187,7 +188,7 @@ const dibXtra = props.kind === "bank" && props.bankId === "dib"
                 <thead>
                   <tr>
                     <th>{examples ? "Example salary" : "Salary band"}</th>
-                    <th>{examples ? "Illustrative total over 12 qualifying months" : o.comparisonNote ? "Bank’s listed reward" : sourceNote ? "Offer-page reward" : "Reward"}</th>
+                    <th>{examples ? (rules?.exampleHeading ?? "Illustrative total over 12 qualifying months") : o.comparisonNote ? "Bank’s listed reward" : sourceNote ? "Offer-page reward" : "Reward"}</th>
                     <th>Type</th>
                   </tr>
                 </thead>

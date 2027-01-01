@@ -14,7 +14,8 @@ test("review findings attach only to the exact dated edition, not to subsequent 
   assert.equal(entries.filter(([, r]) => r.checkedAt?.startsWith("2026-12-30T")).length, 9);
   assert.equal(entries.filter(([, r]) => r.checkedAt?.startsWith("2026-12-14T")).length, 4);
   assert.equal(entries.filter(([, r]) => r.checkedAt?.startsWith("2026-12-21T")).length, 13);
-  assert.equal(entries.length, 89);
+  assert.equal(entries.filter(([,r]) => r.checkedAt?.startsWith("2027-01-01T")).length, 33);
+  assert.equal(entries.length, 122);
   for (const [slug, finding] of entries) {
     const checked = Date.parse(finding.checkedAt ?? "2026-12-13T00:00:00+04:00");
     const raw = readFileSync(new URL("../../src/content/news/" + slug + ".mdx", import.meta.url), "utf8");
@@ -33,13 +34,21 @@ test("review findings attach only to the exact dated edition, not to subsequent 
         publishedAt: new Date("2026-11-11"), updatedAt: new Date("2026-12-17"),
         staleAfter: new Date(date),
       }, checked)?.note, finding.note);
+    } else if (slug === "flydubai-five-december-routes-check-return-flight") {
+      assert.equal(finding.deadline, "2026-12-17");
+      assert.equal(date, "2027-01-08");
+      assert.match(raw, /^publishedAt: 2026-11-21$/m);
+      assert.equal(newsRecheckFor(slug, {
+        publishedAt: new Date("2026-11-21"), staleAfter: new Date(date),
+      }, Date.parse("2027-01-10")), undefined);
     } else {
       assert.equal(finding.deadline, date, slug);
     }
     const story = { publishedAt: new Date("2026-01-01"), staleAfter: new Date(finding.deadline) };
     assert.equal(newsRecheckFor(slug, story, checked)?.note, finding.note, slug);
-    const reviewDay = finding.checkedAt?.slice(8, 10) ?? "13";
-    assert.equal(newsRecheckFor(slug, story, checked)?.checked, reviewDay + " December 2026", slug);
+    const reviewDay = Number(finding.checkedAt?.slice(8, 10) ?? "13");
+    const month = finding.checkedAt?.startsWith("2027-01-") ? "January 2027" : "December 2026";
+    assert.equal(newsRecheckFor(slug, story, checked)?.checked, reviewDay + " " + month, slug);
     assert.ok(finding.note.length > 0 && finding.note.length <= 155, slug);
     assert.equal(newsRecheckFor(slug, story, checked - 1), undefined);
     assert.equal(newsRecheckFor(slug, { ...story, updatedAt: story.staleAfter }, checked), undefined);
@@ -59,7 +68,8 @@ test("date checks and unconfirmed wording are not treated as live or automatical
   assert.equal(newsRecheckFor("all-accor-double-points-uae-hotels-book-by-13-december", {
     publishedAt: new Date("2026-12-01"), staleAfter: new Date("2026-12-13"),
   }, Date.parse("2026-12-14T01:00:00+04:00")), undefined, "CET booking still open");
-  assert.equal(rows.filter(r => r.kind === "unconfirmed").length, 2);
+  assert.equal(rows.filter(r => r.kind === "unconfirmed" && !r.checkedAt?.startsWith("2027-01-01T")).length, 2);
+  assert.equal(rows.filter(r => r.kind === "unconfirmed" && r.checkedAt?.startsWith("2027-01-01T")).length, 7);
   assert.equal(newsRechecks["aeroplan-points-expiry-resumes-november-2026"].kind, "correction");
   assert.equal(newsRechecks["dubai-shopping-festival-bay-free-concert-registration"].kind, "dates");
 });

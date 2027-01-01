@@ -2,6 +2,21 @@
   "_comment": "Sentences the stale-offer sweep flags that are correct as written. Each entry needs a reason. Match is on file plus a substring of the sentence, so a rewrite of the sentence drops the exemption. See scripts/ci/check-stale-offers.mjs.",
   "entries": [
     {
+      "file": "src/data/cards.json",
+      "contains": "Cards approved and issued by 31 December 2026 shall qualify for the above Offer.",
+      "reason": "Verbatim historical source pin for DIB Shams Signature and Infinite, not a current promotion. Preserve both raw captures. January issuance terms are linked in each review; no unconditional first-year price."
+    },
+    {
+      "file": "src/data/cards.json",
+      "contains": "(welcome offer valid until 31 December 2026).",
+      "reason": "Emirates Islamic Switch protected editor record only. The public projection strips this expired string and valuation; tests/content/january-2027-refresh.test.ts verifies both views."
+    },
+    {
+      "file": "src/data/cards.json",
+      "contains": "50% off Deluxe-Plus seats at Cinepolis (up to 8 tickets/month, to 31 December 2026), Visa MENA Offers",
+      "reason": "Original Mashreq capture. Public projection removes only the Cinepolis clause and retains the other benefits. Covered by the January 2027 regression test."
+    },
+    {
       "file": "src/content/programs/skywards.mdx",
       "contains": "a validity period ending 15 January 2026",
       "reason": "Emirates' own worked example of the Skywards Miles expiry rule, not an offer."

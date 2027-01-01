@@ -428,7 +428,7 @@ const schema = {
         <p class="dp-card-summary-verdict"><strong>{shortVerdict ? "Verdict rating:" : "Our verdict:"}</strong> {score != null && `${fmtScore(score)}/5`} {verdictLabel}</p>
       )}
       {datedDigitalOfferHref
-        ? <p class="dp-card-summary-bonus"><strong>Dated app offer:</strong> <a href={datedDigitalOfferHref}>Check dates and eligibility</a></p>
+        ? <p class="dp-card-summary-bonus"><strong>Past app offer:</strong> <a href={datedDigitalOfferHref}>Check dates and eligibility</a></p>
         : welcomeBonusStrap && <p class="dp-card-summary-bonus"><strong>Welcome bonus:</strong> {welcomeBonusStrap}</p>}
       <div class="dp-utility-actions">
         {feeReferenceOnly ? (

@@ -126,7 +126,7 @@ test("a seasonal guide cannot displace a more recent illustrated guide", () => {
 });
 
 test("each retired one-off exists but cannot enter a desk or current recommendations", () => {
-  assert.equal(retiredNews.size, 48);
+  assert.equal(retiredNews.size, 57);
   const review = new Date("2026-12-30T21:39:00+04:00");
   const earlier = new Date("2026-12-26T11:00:00+04:00");
   assert.equal([...retiredNews].filter(id => !inEdition({id}, earlier)).length, 46);
@@ -138,7 +138,14 @@ test("each retired one-off exists but cannot enter a desk or current recommendat
     assert.ok(existsSync(`src/content/news/${id}.mdx`), id);
     return report(id, 0, {beat: "banking"});
   });
-  assert.equal(partitionNewsEdition(expired, review).total, 0);
-  assert.deepEqual(currentReporting(expired,review), []);
+  const previous = expired.filter(p => !inEdition(p, review));
+  assert.equal(previous.length, 48);
+  assert.equal(partitionNewsEdition(previous, review).total, 0);
+  assert.deepEqual(currentReporting(previous, review), []);
+  const january = new Date("2027-01-01T17:08:43+04:00");
+  assert.equal(expired.filter(p => inEdition(p, new Date(+january - 1))).length, 9);
+  assert.equal(partitionNewsEdition(expired, january).total, 0);
+  assert.deepEqual(currentReporting(expired, january), []);
+  assert.ok(inNewsDesks({id: "qatar-first-flight-avios"}));
   assert.ok(inNewsDesks(report("citi-uae-premier-rewards-airport-dining-january-2027")));
 });
