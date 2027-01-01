@@ -162,7 +162,7 @@ const schema = {
     </p>
     <div class="dp-utility-actions dp-prog-actions">
       <a class="dp-ui-action dp-ui-primary" href={primaryAction.href}>{primaryAction.label}</a>
-      <a class="dp-ui-action dp-ui-quiet dp-prog-link" href={secondaryAction.href}>{secondaryAction.label} <span class="dp-action-arrow" aria-hidden="true">→</span></a>
+      <a class="dp-ui-action dp-ui-secondary" href={secondaryAction.href}>{secondaryAction.label} <span class="dp-action-arrow" aria-hidden="true">→</span></a>
     </div>
 
     {hero && heroEntry && (
@@ -215,7 +215,6 @@ const schema = {
     --utility-media-width: minmax(0, .77fr);
   }
   .dp-utility-actions.dp-prog-actions { gap: 4px 16px; }
-  .dp-utility-actions .dp-prog-link { padding-inline: 0; text-decoration: underline; text-underline-offset: .2em; }
   .dp-prog-figure { margin: 0; max-inline-size: 100%; }
   .dp-prog-figure :global(.dp-prog-image) {
     display: block;

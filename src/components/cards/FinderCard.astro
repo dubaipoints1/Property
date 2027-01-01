@@ -40,7 +40,7 @@ const tagline = editorial?.data.editorTake?.trim().replace(/\s+/g, " ").match(/^
       <span>Select<span class="select-purpose"> to compare</span></span>
     </label>
     <a href="#finder-selection-title" class="shortlist-link">View selection ↑</a>
-    <a class="dp-ui-action dp-ui-secondary" href={`/cards/${card.slug}/`}>Read review <span class="sr-only">of {card.name}</span> →</a>
+    <a class="dp-ui-action dp-ui-primary" href={`/cards/${card.slug}/`}>Read review <span class="sr-only">of {card.name}</span> →</a>
   </div>
   <details class="dp-finder-card-details">
     <summary>Rates, estimated value and conditions<span class="sr-only"> for {card.name}</span></summary>
@@ -76,13 +76,13 @@ const tagline = editorial?.data.editorTake?.trim().replace(/\s+/g, " ").match(/^
   dd { margin: 5px 0 0; color: var(--ink); font-size: .9375rem; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .dp-finder-card-actions { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; }
   .dp-finder-select input { width: 18px; height: 18px; accent-color: var(--green); }
-  .dp-finder-select:has(input:checked) { background: var(--link-soft); border-radius: var(--dp-ui-radius); }
+  .dp-finder-select:has(input:checked) { background: var(--link-soft); color: var(--green); border-color: currentColor; }
   .shortlist-link { display: none; min-height: 44px; align-items: center; color: var(--green); font: 600 .8125rem/1.4 var(--font-ui); text-decoration: underline; }
   .dp-finder-select:not([hidden]):has(input:checked) + .shortlist-link { display: inline-flex; }
   .dp-finder-select { min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 8px 10px; color: var(--green); font: 600 .8125rem/1.4 var(--font-ui); cursor: pointer; }
   .dp-finder-select[hidden] { display: none; }
   .dp-finder-select:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
-  .dp-finder-select:has(input:disabled) { color: var(--ink-soft); cursor: not-allowed; }
+  .dp-finder-select:has(input:disabled) { color: var(--muted); background: transparent; border-style: dashed; cursor: not-allowed; }
   .dp-finder-card-details { border-block-start: 1px solid var(--line-soft); }
   .dp-finder-card-details > summary { min-height: 44px; align-content: center; cursor: pointer; color: var(--green); font: 600 .8125rem/1.4 var(--font-ui); padding-block: 10px; }
   .dp-finder-card-details > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
@@ -159,7 +159,9 @@ const tagline = editorial?.data.editorTake?.trim().replace(/\s+/g, " ").match(/^
       padding: 8px 4px;
       justify-content: center;
       gap: 6px;
-      border: 1px solid currentColor;
+      border: 1px solid var(--dp-alt-edge);
+      color: var(--ink);
+      background: var(--dp-alt);
       border-radius: var(--dp-ui-radius);
     }
     .select-purpose { display: none; }
@@ -167,9 +169,6 @@ const tagline = editorial?.data.editorTake?.trim().replace(/\s+/g, " ").match(/^
       grid-row: 1;
       grid-column: 2;
       padding-inline: 5px;
-      color: var(--paper);
-      background: var(--green);
-      border-color: var(--green);
       font-size: .8125rem;
     }
     .dp-finder-select[hidden] ~ .dp-ui-action { grid-column: 1 / -1; }
