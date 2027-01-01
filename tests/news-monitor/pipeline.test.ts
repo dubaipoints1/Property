@@ -9,6 +9,17 @@ import { canonicalUrl, discover, feedShape, fetchFeed, LIMITS, markdownText, ren
 import { relevanceFor, parseFeed, suggestedDesk, scanMetadata } from "../../scripts/news-monitor/_feeds.mjs";
 
 const now = new Date("2026-11-07T13:07:00Z");
+
+test("a UAE location on the newspaper fallback does not turn defence manufacturing into travel news", () => {
+  const newspaper = { id: "al-khaleej-tourism-and-aviation", filter: true };
+  for (const title of ["الإمارات تُعزز الصناعات الدفاعية بمبادرات وشراكات", "دبي: مستقبل الصناعة الدّفاعية"]) {
+    const result = relevanceFor(newspaper, title);
+    assert.equal(result.keep, false);
+    assert.match(result.reason, /^Passed over/);
+  }
+  assert.equal(relevanceFor(newspaper, "طيران الإمارات تعلن عن رحلات جديدة من دبي").keep, true);
+  assert.equal(relevanceFor(newspaper, "فندق جديد في دبي").keep, true);
+});
 const primary = { id: "hotel", name: "Hotel newsroom", url: "https://news.hotel.com/feed", tier: "primary", filter: true };
 const aggregator = { id: "blog", name: "Blog", url: "https://blog.travel.com/feed", tier: "aggregator", filter: true };
 const item = (title = "Hilton Honors double points promotion", link = "https://news.hotel.com/promo", date = "Fri, 06 Nov 2026 13:00:00 +0000") => `<item><title><![CDATA[${title}]]></title><link>${link.replaceAll("&", "&amp;")}</link><pubDate>${date}</pubDate></item>`;

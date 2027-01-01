@@ -55,6 +55,26 @@ test('free signals distinguish baselines, changes and gaps; unavailable never ad
   const next = await scanBanks(repeat, fixture());
   assert.equal(byUrl(next,products[0]).state, 'same');
   assert.equal(byUrl(next,products[0]).comparedWith, byUrl(first,products[0]).lastRead);
+  assert.equal(byUrl(next,products[0]).readableAgain, true);
+  assert.match(renderSignals(next), /Readable again after a static gap \(not backfill\)/);
+  assert.match(renderSignals(next), /same since /);
+  assert.doesNotMatch(renderSignals(await scanBanks(next, fixture())), /Readable again/);
+});
+
+test('group continuing access denials separately from native failures, without retries', async () => {
+  const denied = products.filter(url => /^https:\/\/www\.(adcb\.com|cbd\.ae)\//.test(url));
+  const calls = [];
+  const scan = await scanBanks(undefined, fixture(Object.fromEntries(denied.map(url => [url, () => {
+    calls.push(url);
+    return new Response(null, { status: 403 });
+  }]))));
+  assert.deepEqual(calls.sort(), [...denied].sort());
+  const output = renderSignals(scan);
+  assert.match(output, /Access denied: www\.adcb\.com \(11\)/);
+  assert.match(output, /Access denied: www\.cbd\.ae \(1\)/);
+  const next = await scanBanks(scan, fixture());
+  assert.equal(next.rows.filter(r => r.readableAgain && r.state === 'baseline').length, denied.length);
+  assert.match(renderSignals(next), /first baseline only/);
 });
 
 test('ADCB LuLu requires a product match, never substitutes an access error or a generic page', async () => {

@@ -291,7 +291,7 @@ export async function readCheckHistory(
  */
 export async function readCheckPages(
   fetchPage,
-  { limit = 100, maxResults = 1000, expected = 0 } = {},
+  { limit = 100, maxResults = 1000, expected = 0, mixedProducts = false } = {},
 ) {
   const pages = [],
     seen = new Set();
@@ -317,10 +317,18 @@ export async function readCheckPages(
       )
         throw new Error("Malformed or oversized check-page response");
       const ids = page.map((item) => item.id ?? item.url);
-      if (ids.some((id) => seen.has(id)) || new Set(ids).size !== ids.length)
+      if (ids.some((id) => seen.has(id)) || new Set(ids).size !== ids.length) {
+        // Still stop pagination and reject the receipt. Keep the conflicting
+        // chunk only for productReceipt to exclude BOTH sides of a duplicate
+        // while retaining unrelated configured rows for human review.
+        if (mixedProducts) {
+          if (pages.length + page.length <= maxResults) pages.push(...page);
+          else pages.length = 0;
+        }
         throw new Error(
           "Repeated check-page identity; skip may have been ignored",
         );
+      }
       if (pages.length + page.length > maxResults)
         throw new Error(`Detail exceeds ${maxResults}-page safety bound`);
       for (let index = 0; index < page.length; index += 1) {
@@ -343,6 +351,31 @@ export async function readCheckPages(
 }
 
 export const readChangedPages = readCheckPages;
+
+// Diagnostic only: the changed-only response does not identify failed pages.
+// Never print provider-controlled URLs, title strings or error payloads.
+export function productFailures(summary, detail, expected) {
+  const reported = pageCount(summary?.error);
+  const total = pageCount(summary?.totalPages);
+  const failed = [];
+  const known = new Set(expected);
+  const seen = new Set();
+  let complete = detail.complete && detail.pages.length === total && total === known.size;
+  for (const page of detail.pages) {
+    if (!known.has(page.url) || seen.has(page.url)) {
+      complete = false;
+      continue;
+    }
+    seen.add(page.url);
+    if (page.status === "error" || page.error) {
+      const status = pageCount(page.statusCode);
+      failed.push({ url: page.url, reason: status >= 400 && status <= 599 ? "http-" + status : "collection-error" });
+    } else if (!["same", "new", "changed", "removed"].includes(page.status)) {
+      complete = false;
+    }
+  }
+  return { reported, failed, complete: complete && failed.length === reported };
+}
 
 // Firecrawl can report a successful comparison of two blocked responses.
 // Never use a provider's title or other untrusted text in a health digest.

@@ -120,7 +120,8 @@ export async function scanBanks(previous, fetchPage = fetch) {
         } else {
           const state = !prior?.hash ? 'baseline' : prior.hash === result.hash ? 'same' : 'changed';
           rows.push({ url, kind, state, ...result, lastRead: new Date().toISOString(), alert: state === 'changed',
-            ...(prior?.hash ? { comparedWith: prior.lastRead } : {}) });
+            ...(prior?.hash ? { comparedWith: prior.lastRead } : {}),
+            ...(prior?.state === 'gap' ? { readableAgain: true } : {}) });
         }
       }
     }
@@ -135,6 +136,19 @@ export function renderSignals(report) {
     const rows = report.rows.filter(r => r.kind === kind);
     lines.push('- ' + kind + ': ' + rows.length + ' attempted; ' + ['baseline','changed','same','gap']
       .map(key => key + ': ' + rows.filter(r => r.state === key).length).join('; '));
+  }
+  const blocked = Object.groupBy(report.rows.filter(r => r.state === 'gap' && r.reason === 'http-403'),
+    row => new URL(row.url).hostname);
+  for (const [host, rows] of Object.entries(blocked)) {
+    lines.push('- Access denied: ' + host + ' (' + rows.length +
+      '). Manual source review required; no automatic retry or substitute URL.');
+  }
+  const returned = report.rows.filter(row => row.readableAgain);
+  if (returned.length) {
+    lines.push('', 'Readable again after a static gap (not backfill):');
+    for (const row of returned) {
+      lines.push('- ' + (row.comparedWith ? row.state + ' since ' + row.comparedWith : 'first baseline only') + ': <' + row.url + '>');
+    }
   }
   lines.push('');
   // Include continuing holes in the summary without re-alerting each run.

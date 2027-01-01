@@ -163,6 +163,12 @@ export function relevanceFor(feed, title, link = "") {
   if (SENSITIVE.test(title) || SENSITIVE.test(path) || needsScope.test(title) || /تعليق الرحلات|إلغاء الرحلات|إغلاق المطار/.test(title)) return { keep: false, reason: "Passed over: excluded location, incident/safety/security or disruption story; 1 October 2026 exclusion. Human review still required for all leads." };
   if (feed.latinOnly && !hasLatin(title)) return { keep: false, reason: "Non-Latin edition omitted by this feed's existing language rule." };
   if (feed.filter === false) return { keep: true, reason: "UAE transport newsroom; title relevance only, not editorial verification." };
+  // The fallback searches the whole newspaper. A UAE location alone lets
+  // defence-industry headlines through even though this is the tourism desk.
+  if (feed.id === "al-khaleej-tourism-and-aviation" &&
+      /الصناعات\s+الدفاعية|الصناعة\s+الدفاعية/.test(title.normalize("NFKD").replace(/[\u0640\u064B-\u065F]/gu, ""))) {
+    return { keep: false, reason: "Passed over: defence industry, outside the travel and loyalty desk." };
+  }
   if (RELEVANT.test(title) || locality.test(title)) return { keep: true, reason: "Matched existing UAE/regional/programme title terms; eligibility not established." };
   if (HOTEL_PROGRAMME.test(title) && PROGRAMME_ACTION.test(title)) return {
     keep: true, reason: "Global hotel-programme action candidate; UAE-resident/property eligibility and full terms are UNCONFIRMED.",

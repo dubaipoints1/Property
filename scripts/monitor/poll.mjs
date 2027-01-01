@@ -56,6 +56,7 @@ import {
   healthListQueries,
   readCheckHistory,
   readCheckPages,
+  productFailures,
   pressCoverage,
   pressPageGap,
   retainedAcknowledgements,
@@ -163,6 +164,43 @@ function expectedUrls() {
     offers: readRegistryUrls(OFFERS_REGISTRY),
     "salary-transfer": readRegistryUrls(SALARY_TRANSFER_REGISTRY),
   };
+}
+
+// A mixed-status receipt is not a changed-only feed. Validate identities
+// before printing even a "judged noise" line: a failed row can share its
+// URL with a changed row under a different provider ID. Neither is usable.
+// Keep unrelated, trustworthy changes for human review on an incomplete read.
+function productReceipt(summary, detail, expected) {
+  const known = new Set(expected);
+  const counts = new Map();
+  const ids = new Map();
+  for (const { url, id } of detail.pages) {
+    counts.set(url, (counts.get(url) ?? 0) + 1);
+    ids.set(id ?? url, (ids.get(id ?? url) ?? 0) + 1);
+  }
+  const unique = detail.pages.filter(({ url, id }) =>
+    known.has(url) && counts.get(url) === 1 && ids.get(id ?? url) === 1);
+  const failures = productFailures(summary, { ...detail, pages: unique }, expected);
+  const usable = unique.filter(page => {
+    if (!["changed", "new", "same"].includes(page.status) || page.error) return false;
+    if (page.statusCode != null && ![200, "200"].includes(page.statusCode)) return false;
+    // Older product records lack titles. Reject explicit block/error titles
+    // where supplied, not legitimate historical changes without metadata.
+    // A bare 500 in a card title can be a welcome offer, not an HTTP error.
+    const title = page.metadata?.title;
+    return title == null || (typeof title === "string" && title.trim() &&
+      !/access denied|forbidden|request (?:rejected|blocked)|just a moment|checking your browser|security check|attention required|verify (?:you are|that you are) human|captcha|page (?:not found|unavailable)|internal server error|bad gateway|service unavailable|gateway timeout|(?:http|error|status)\s*[: -]?\s*[45]\d\d\b|^\s*[45]\d\d\s*(?:$|[:|–-]|error\b)/i.test(title));
+  });
+  const changes = usable.filter(page => page.status === "changed");
+  const matches = (key, n) => Number.isSafeInteger(summary[key])
+    ? summary[key] === n
+    : typeof summary[key] === "string" && /^\d+$/.test(summary[key]) && Number(summary[key]) === n;
+  failures.complete &&= unique.length === detail.pages.length &&
+    usable.length === unique.filter(page => !["removed", "error"].includes(page.status)).length &&
+    matches("changed", changes.length) &&
+    ["same", "new", "changed", "removed", "error"].every(key =>
+      summary[key] == null || matches(key, unique.filter(page => page.status === key).length));
+  return { changes, failures, hasObservation: usable.length > 0 };
 }
 
 try {
@@ -515,7 +553,9 @@ try {
           check.id,
         );
       }
-      if (isBaseline && !(check?.summary?.changed > 0)) {
+      const productErrors = key === "product-pages" && readable &&
+        (check.status === "partial" || check.summary?.error > 0);
+      if (isBaseline && !productErrors && !(check?.summary?.changed > 0)) {
         const gaps = coverageGapsFor(check, 0);
         for (const gap of gaps) {
           coverageWarnings.push({ monitor: key, checkId: check.id, ...gap });
@@ -531,18 +571,44 @@ try {
         continue;
       }
 
+      // For a fresh, partial product check ask for all statuses in the same
+      // detail request. Only changed rows continue to the normal routing.
+      // Do not issue a second request or replay an acknowledged check.
+      const filter = productErrors ? "" : "status=changed&";
       const detail = (check === latest && latestPressChanges) || await readCheckPages(
         (limit, skip) =>
           api(
-            `/${monitorId}/checks/${encodeURIComponent(check.id)}?status=changed&limit=${limit}&skip=${skip}`,
+            `/${monitorId}/checks/${encodeURIComponent(check.id)}?${filter}limit=${limit}&skip=${skip}`,
           ),
         {
           limit: LIST_LIMIT,
           maxResults: DETAIL_CAP,
-          expected: check?.summary?.changed ?? 0,
+          mixedProducts: productErrors,
+          expected: (productErrors ? check.summary?.totalPages : check.summary?.changed) ?? 0,
         },
       );
-      const pages = detail.pages;
+      let pages = detail.pages;
+      let hasObservation = readable && check?.summary?.totalPages > 0;
+      if (productErrors) {
+        const receipt = productReceipt(check.summary ?? {}, detail, EXPECTED[key]);
+        // A partial check reporting no failures cannot explain its own gap.
+        if (check.status === "partial" && !(receipt.failures.reported > 0))
+          receipt.failures.complete = false;
+        // A newer skip, failed run or in-flight collection must not change
+        // how we read earlier checks or inherit their diagnostic results.
+        if (check === latest) monitorHealth.productFailures = receipt.failures;
+        else (monitorHealth.earlierProductFailures ??= []).push({
+          checkId: check.id, ...receipt.failures,
+        });
+        pages = receipt.changes;
+        hasObservation = receipt.hasObservation;
+        if (!receipt.failures.complete) {
+          fault(key, "incomplete_product_detail",
+            "Product receipts do not reconcile with the configured URLs and reported statuses. No acknowledgement or paid hand-off for this check.",
+            check.id);
+          monitorComplete = false;
+        }
+      }
       if (!detail.complete) {
         const e = detail.error;
         console.error(
@@ -600,7 +666,9 @@ try {
         seen.push(check.id);
         if (Number.isFinite(check.actualCredits))
           creditsThisPoll += check.actualCredits;
-        if (readable && check?.summary?.totalPages > 0) baselineRead = true;
+        // Accounting for failures does not turn an all-error first run into
+        // a baseline. Only a usable observation can start comparison.
+        if (hasObservation) baselineRead = true;
       } else if (gaps.some((gap) => gap.kind === "truncated")) {
         monitorComplete = false;
       }
@@ -638,7 +706,9 @@ try {
         else if (SALARY_TRANSFER.has(key)) salaryFindings.push(finding);
         else cardFindings.push(finding);
 
-        if (acknowledged && AUTO_SCRAPE.has(key) && finding.bank)
+        // Acknowledgement records delivery of the human alert. It is not
+        // permission to spend credits on findings from an unreadable check.
+        if (acknowledged && readable && hasObservation && AUTO_SCRAPE.has(key) && finding.bank)
           banksToScrape.add(finding.bank);
       }
     }
@@ -831,6 +901,21 @@ if (health.errors.length) {
       lines.push(
         `  Collection state: ${observation.collection.state}; latest due slot ${observation.collection.latestDueSlot ?? "unverifiable"}; next scheduled run ${observation.collection.nextRunAt ?? "unavailable"}. No new grace period or field-verification promise is implied.`,
       );
+  }
+  const productGaps = health.monitors["product-pages"]?.productFailures;
+  if (productGaps) {
+    lines.push(
+      "", "## Product pages: native collection gaps", "",
+      `Reported failures: ${productGaps.reported ?? "unknown"}. Matched to configured URLs: ${productGaps.failed.length}. ` +
+        (productGaps.complete ? "All failure URLs accounted for." : "Incomplete detail: do not infer the missing URLs from the independent bank signals."),
+      "Check the official sources manually. Neither this list nor a successful static read clears the native failure.",
+      "", ...productGaps.failed.map(({ url, reason }) => `- ${reason}: <${url}>`),
+    );
+  }
+  const earlierGaps = health.monitors["product-pages"]?.earlierProductFailures;
+  if (earlierGaps?.length) {
+    lines.push("", "## Earlier product checks (not current coverage)", "",
+      `Earlier checks with reported failures: ${earlierGaps.length}. Their per-check URL diagnostics are separate in the health report.`);
   }
   if (health.errors.some(({ monitor }) => monitor === "press-rooms")) {
     lines.push(

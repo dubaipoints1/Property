@@ -89,7 +89,19 @@ const cardIndex = cardsWithBanks.map(({ card, evidence, eligibilityPrompt }) => 
 }));
 const salaryCoverage = cardIndex.filter(card => card.eligibleForSalaryFilter).length;
 const references = cardIndex.filter(card => card.referenceMinimum !== undefined && !card.eligibleForSalaryFilter)
-  .sort((a, b) => a.name.localeCompare(b.name, "en"));
+  .sort((a, b) => a.referenceMinimum! - b.referenceMinimum! || a.name.localeCompare(b.name, "en"));
+// Keep the unresolved condition beside the figures, once per issuer. Use
+// the same gated rows as the client, never a second list of salary amounts.
+const referenceGroups = [...new Set(references.map(card => card.bank))].map(bank => ({
+  bank,
+  name: cardsWithBanks.find(row => row.card.bank === bank)!.bankName,
+  cards: references.filter(card => card.bank === bank),
+}));
+for (const group of referenceGroups) {
+  if (!group.cards[0].eligibilityPrompt || group.cards.some(card => card.eligibilityPrompt !== group.cards[0].eligibilityPrompt)) {
+    throw new Error(`Review salary conditions before grouping ${group.bank} cards`);
+  }
+}
 const alternativeRoutes = allCards.filter(adcbQualificationSource)
   .sort((a, b) => a.name.localeCompare(b.name, "en"));
 
@@ -172,7 +184,7 @@ const lastRefreshed = new Date(
     <h1>Card Finder</h1>
     <details class="dp-finder-coverage">
       <summary>Salary filter covers {salaryCoverage} of {allCards.length} cards</summary>
-      <p>Leave salary blank to browse more cards. A published minimum alone does not confirm eligibility.</p>
+      <p>Enter a salary to see matches and a separate list of up to {references.length} cards with a published minimum but an unconfirmed condition. Leave it blank to browse more cards.</p>
     <div class="dp-tools-stats">
       <span>
         <span class="lbl">Cards covered</span>
@@ -385,16 +397,24 @@ const lastRefreshed = new Date(
 
       <details class="dp-finder-coverage dp-finder-reference" id="finder-reference" hidden>
         <summary>Salary minimum only · <span data-reference-count>0</span> to check with the bank</summary>
-        <p>These cards are outside your shortlist. Your salary meets the published minimum, but another condition needs checking. Open a review for the bank’s terms.</p>
-        <p class="dp-transfer-help">For Emirates NBD, proof of income and moving your salary are different things. Ask whether you must pay your salary into an Emirates NBD account for the specific card you want.
-          <a href="/guides/uae-credit-card-eligibility-2026/">How salary and credit-limit requirements differ</a>
-        </p>
-        <ul role="list">
-          {references.map(card => <li data-reference-card={card.slug} data-transfer-check={card.bank === "emirates-nbd" ? "" : undefined} hidden>
-            <a href={`/cards/${card.slug}/`}>{card.name}</a>
-            <span>{card.evidence.salaryLabel} a month · {card.eligibilityPrompt}.</span>
-          </li>)}
-        </ul>
+        <p>These aren’t matches. Your salary meets the published monthly minimum, but check the condition below before applying.</p>
+        {referenceGroups.map(group => (
+          <section class="dp-minimum-group">
+            <h3>{group.name}</h3>
+            <p>{group.bank === "emirates-nbd"
+              ? "Ask if you need to transfer your salary for this card. Proof of income isn’t the same as a salary transfer."
+              : group.cards[0].eligibilityPrompt + "."}</p>
+            <ul role="list">
+              {group.cards.map(card => <li data-reference-card={card.slug} hidden>
+                <a href={`/cards/${card.slug}/`} aria-label={`${card.name}, published minimum ${card.evidence.salaryLabel} a month`}>
+                  <span>{card.name.startsWith(group.name + " ") ? card.name.slice(group.name.length + 1) : card.name}</span>{" "}
+                  <strong>{card.evidence.salaryLabel}/mo</strong>
+                </a>
+              </li>)}
+            </ul>
+          </section>
+        ))}
+        <a href="/guides/uae-credit-card-eligibility-2026/">How salary and credit-limit requirements differ</a>
       </details>
 
       {alternativeRoutes.length > 0 && (
@@ -535,8 +555,16 @@ const lastRefreshed = new Date(
   .dp-finder-reference li { border-block-start: 1px solid var(--line); padding-block-end: .6rem; }
   .dp-finder-reference a { display: block; padding-block: .75rem; font-weight: 650; color: var(--green); text-decoration: underline; }
   .dp-finder-reference li span { color: var(--ink-soft); }
-  .dp-transfer-help { display: none; }
-  .dp-finder-reference:has([data-transfer-check]:not([hidden])) .dp-transfer-help { display: block; }
+  .dp-minimum-group:not(:has([data-reference-card]:not([hidden]))) { display: none; }
+  .dp-minimum-group h3 { margin: 1rem 0 .25rem; font: 700 1rem/1.4 var(--font-ui); }
+  .dp-minimum-group p { margin: 0 0 .75rem; color: var(--ink-soft); }
+  .dp-minimum-group li { padding: 0; }
+  .dp-minimum-group li a {
+    display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center;
+    gap: .75rem; min-height: 44px; padding-block: .65rem; text-decoration: none;
+  }
+  .dp-minimum-group li a span { color: var(--green); text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere; }
+  .dp-minimum-group strong { color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .dp-finder-ranking-details { margin-block-start: 4px; }
   .dp-finder-value-context { padding: 0 16px 16px; }
   .dp-finder-more > summary {

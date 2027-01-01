@@ -8,9 +8,9 @@
 // checks was. A test of the helpers alone would have passed on 6 September
 // 2026 while the ADCB welcome-bonus cut went unseen.
 //
-// The fixture is the real 6 September 2026 product-pages check, reduced to
-// the fields the poller reads: status `partial`, 42 changed pages, 1
-// errored, and the ADCB Essential Cashback page judged meaningful with the
+// Based on the 6 September 2026 product-pages check, reduced to three
+// configured pages: two changed, one errored, including the ADCB Essential
+// Cashback page judged meaningful with the
 // AED 300 → AED 250 diff the poller never got to see.
 
 import { test } from "node:test";
@@ -46,8 +46,8 @@ const PARTIAL_CHECK = {
   status: "partial",
   actualCredits: 97,
   summary: {
-    totalPages: 55,
-    same: 12,
+    totalPages: 3,
+    same: 0,
     changed: 2,
     new: 0,
     removed: 0,
@@ -80,6 +80,10 @@ const CHANGED_PAGES = [
     diff: { text: "-reCAPTCHA" },
   },
 ];
+const ALL_PAGES = [
+  ...CHANGED_PAGES,
+  { url: "https://www.adcb.com/failed-card", status: "error", statusCode: 403 },
+];
 
 async function runPoller() {
   const server = createServer((req, res) => {
@@ -90,8 +94,11 @@ async function runPoller() {
       const limit = Number(
         new URL(req.url, "http://x").searchParams.get("limit") ?? 0,
       );
+      const search = new URL(req.url, "http://x").searchParams;
+      const skip = Number(search.get("skip") ?? 0);
+      const pages = search.has("status") ? CHANGED_PAGES : ALL_PAGES;
       res.end(
-        JSON.stringify({ data: { pages: CHANGED_PAGES.slice(0, limit) } }),
+        JSON.stringify({ data: { pages: pages.slice(skip, skip + limit) } }),
       );
     } else if (req.url?.includes("/checks")) {
       // Filter by `status` exactly as the real API does, and this is the
@@ -111,7 +118,7 @@ async function runPoller() {
     } else if (req.url === `/${MONITOR_ID}`) {
       res.end(
         JSON.stringify({
-          data: { status: "active", targets: [{ urls: [ADCB_URL] }] },
+          data: { status: "active", targets: [{ urls: ALL_PAGES.map(page => page.url) }] },
         }),
       );
     } else {
@@ -142,9 +149,7 @@ async function runPoller() {
     );
     writeFileSync(
       path.join(cwd, "scripts/scrape/banks/adcb.urls.json"),
-      JSON.stringify([
-        { slug: "adcb-essential-cashback", urls: { product: ADCB_URL } },
-      ]),
+      JSON.stringify(ALL_PAGES.map((page, i) => ({ slug: "adcb-" + i, urls: { product: page.url } }))),
     );
     for (const f of ["offers.registry.json", "salary-transfer.registry.json"]) {
       writeFileSync(
