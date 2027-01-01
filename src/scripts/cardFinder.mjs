@@ -62,6 +62,7 @@ export function finderReferenceMinimum(card) {
     var mode = document.getElementById("finder-mode");
     var empty = document.getElementById("finder-empty");
     var moreResults = document.getElementById("finder-load-more");
+    var quick = document.getElementById("finder-quick");
     if (!grid || !count || !mode || !empty) return;
 
     // A query-string value that is not one of the offered options used to
@@ -278,6 +279,9 @@ export function finderReferenceMinimum(card) {
     // what was being applied, or change one filter without silently
     // resetting the rest (2026-09-06 audit, F-039).
     function syncControls(p) {
+      quick?.querySelectorAll("button[data-prefer]").forEach(function (button) {
+        button.setAttribute("aria-pressed", String(button.dataset.prefer === p.prefer));
+      });
       var form = document.getElementById("finder-form");
       if (!form) return;
       var salary = form.querySelector('input[name="salary"]');
@@ -314,6 +318,20 @@ export function finderReferenceMinimum(card) {
     }
     syncControls(initial);
     apply();
+    // Quick choices share the URL, selection, ranker and Back behaviour of the drawer.
+    if (quick) {
+      quick.addEventListener("click", function (event) {
+        var preference = event.target.closest("button[data-prefer]")?.dataset.prefer;
+        if (!preference || !OPTIONS.prefer.includes(preference)) return;
+        var next = cardJourneyParams(new URLSearchParams(window.location.search), new Set(CARDS.map(card => card.slug)));
+        if (readParams().prefer === preference) next.delete("prefer");
+        else next.set("prefer", preference);
+        // Use the same navigation as the filter form. Two pushState changes
+        // followed by Back and a review link crashed WebKit in mobile QA.
+        window.location.assign("/cards/finder/" + (next.size ? "?" + next : ""));
+      });
+      quick.hidden = false;
+    }
     moreResults?.addEventListener("click", function () { apply(true); });
     window.addEventListener?.("popstate", function () { syncControls(readParams()); apply(); });
 

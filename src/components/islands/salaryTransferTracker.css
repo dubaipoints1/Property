@@ -58,7 +58,8 @@
 .dpst-responsive .dpst-bands { margin-block-end: 8px; }
 .dpst-responsive .dpst-band-help { margin: 0 0 10px; color: var(--dpst-navy-soft); font-size: 12px; line-height: 1.5; }
 .dpst-calc-link { display:flex; gap:8px 16px; align-items:center; flex-wrap:wrap; padding:12px 16px; color:var(--dpst-navy-soft); font-size:.8rem; line-height:1.4; }
-.dpst-calc-link span { flex:1 1 15rem; max-width:52ch; }
+.dpst-calc-link > span { flex:1 1 15rem; max-width:52ch; }
+.dpst-phone { display: none; }
 .dpst-calc-link .dp-ui-action { background:var(--dp-runway-solid); color:white; border:0; text-decoration:none; }
 .dpst-calc-link .dp-ui-action:hover { background:var(--dp-runway-solid-hover); }
 .dpst-responsive .dpst-option-group { min-inline-size: 0; border: 0; padding: 0; margin: 0; }
@@ -226,4 +227,110 @@
   .dpst-responsive .dpst-card-head { flex-wrap: wrap; }
   .dpst-responsive .dpst-card-val { text-align: start; }
   .dpst-responsive .dpst-bank { gap: 8px; }
+}
+
+/* The main directory has a band picker. Keep the five fixed-band pages
+   and wide tables in their original order and use a single calculator
+   link so the pre-hydration first tap still updates the right URL. */
+@media (max-width: 640px) {
+  .st-page .dpst-wide, .st-page .dpst-band-help { display: none; }
+  .st-page .dpst-phone { display: inline; }
+  .st-page .dpst-tray {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 8px;
+    margin-inline: 16px;
+    padding: 12px;
+    background: var(--studio-surface);
+    border-radius: 16px;
+  }
+  .st-page .dpst-controls { display: contents; }
+  .st-page .dpst-controls > .dpst-ctrl-label {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px;
+    font-size: 14px;
+    letter-spacing: 0;
+    text-transform: none;
+    margin: 0;
+  }
+  .st-page .dpst-tap-help { font-weight: 450; color: var(--ink-soft); font-size: 12px; }
+  .st-page .dpst-responsive .dpst-bands {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    background: transparent;
+    border: 0;
+    padding: 0;
+    gap: 6px;
+    margin: 0;
+  }
+  .st-page .dpst-band {
+    padding: 6px 2px;
+    white-space: normal;
+    border: 1px solid var(--dpst-navy-soft);
+    border-radius: 10px;
+    font-size: clamp(.75rem, 3.35vw, .875rem);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    touch-action: manipulation;
+  }
+  .st-page .dpst-band[aria-pressed="false"] { color: var(--ink); }
+  .st-page .dpst-band[aria-pressed="true"] { border-color: var(--dp-runway-solid); }
+  .st-page .dpst-options {
+    background: var(--paper);
+    border-color: var(--green);
+    border-radius: 10px;
+  }
+  .st-page .dpst-options > summary {
+    color: var(--green);
+    justify-content: center;
+    gap: 6px;
+    font-size: 13px;
+    padding: 4px;
+  }
+  .st-page .dpst-options:not([open]) .dpst-options-state { display: none; }
+  .st-page .dpst-options[open] { grid-column: 1 / -1; padding: 0 6px; }
+  .st-page .dpst-calc-link { padding: 0; }
+  .st-page .dpst-tray:has(.dpst-options[open]) .dpst-calc-link { grid-column: 1 / -1; }
+  .st-page .dpst-calc-link a { width: 100%; min-height: 46px; border-radius: 10px; }
+  .st-page .dpst-meta {
+    order: 1;
+    grid-column: 1 / -1;
+    border: 0;
+    padding: 0;
+  }
+  .st-page .dpst-reward-help {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0 8px;
+    margin: 8px 16px;
+    color: var(--ink-soft);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .st-page .dpst-reward-help p { margin: 0; }
+  .st-page .dpst-reward-help small { font-size: inherit; }
+  .st-page .dpst-reward-help details { grid-column: 2; grid-row: 1 / 3; }
+  .st-page .dpst-reward-help details[open] { grid-column: 1 / -1; grid-row: 3; }
+  .st-page .dpst-reward-help summary {
+    color: var(--green);
+    font-weight: 650;
+    min-block-size: 44px;
+    align-content: center;
+    cursor: pointer;
+  }
+  .st-page .dpst-cards { padding: 0 16px 14px; }
+  .st-page .dpst-card { background: var(--paper); }
+  .st-page .dpst-card-head .dpst-bank { align-items: flex-start; gap: 8px; }
+  .st-page .dpst-card-head .dpst-history { min-height: 44px; align-content: center; }
+  .st-page .dpst-card-acc { background: var(--studio-surface); color: var(--green); }
+}
+@media (max-width: 359px) {
+  .st-page .dpst-options svg { display: none; }
+  .st-page .dpst-card-head { flex-wrap: wrap; }
+  .st-page .dpst-card-val { text-align: start; }
 }

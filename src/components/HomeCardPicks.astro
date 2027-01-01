@@ -16,7 +16,7 @@ const topicLabels = {
   "everyday-cashback": "Everyday cashback",
   "travel-miles": "Travel & miles",
 } as const;
-const artSizes = "(max-width: 390px) 36vw, 152px";
+const artSizes = "(max-width: 490px) 40vw, (max-width: 929px) 192px, 152px";
 ---
 
 <section id="home-card-picks" class="dp-home-picks" aria-labelledby="hp-cards-h" data-home-picks>
@@ -29,7 +29,7 @@ const artSizes = "(max-width: 390px) 36vw, 152px";
       <ul id="hp-cards-rail" class="dp-home-picks-rail" role="list" aria-label="Credit card examples" tabindex="0" data-home-picks-rail>
         {picks.map(pick => (
           <li data-home-pick={pick.slug}>
-            <a class="dp-home-picks-link" href={pick.reviewHref} aria-labelledby={`home-pick-title-${pick.slug}`}>
+            <a class="dp-home-picks-link" href={pick.reviewHref} aria-labelledby={`home-pick-title-${pick.slug} home-pick-action-${pick.slug}`}>
               {pick.art ? (
                 <span class="dp-home-picks-art" data-home-pick-art>
                   <template data-home-pick-photo><img src={`/${pick.art.file}`} srcset={cardArtSrcset(pick.slug, pick.art)} sizes={artSizes} width={pick.art.width} height={pick.art.height} alt="" loading="lazy" decoding="async" /></template>
@@ -40,6 +40,7 @@ const artSizes = "(max-width: 390px) 36vw, 152px";
                 <span class="dp-home-picks-topic">{topicLabels[pick.id]}</span>
                 <span class="dp-home-picks-name" id={`home-pick-title-${pick.slug}`}>{pick.card.name}</span>
                 <span class="dp-home-picks-credit">{pick.art ? `Card image: ${pick.bankName}` : pick.bankName}</span>
+                <span class="dp-home-review" id={`home-pick-action-${pick.slug}`}>Read review <span aria-hidden="true">→</span></span>
               </span>
             </a>
           </li>

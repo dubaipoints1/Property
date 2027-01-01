@@ -173,10 +173,13 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
                 )}
               </div>
             </details>
-            <p class="deals-count" role="status" data-deal-count>{dealsWithBank.length} listed deals</p>
+            <div class="deals-summary">
+              <p class="deals-count" role="status" data-deal-count>{dealsWithBank.length} listed deals</p>
+              <button type="button" data-filter-reset hidden>Clear filters</button>
+            </div>
           </div>
 
-          <p class="deals-sort-note">Listed by recorded expiry at the last site update, not by recommendation. Check issuer terms for availability and restrictions.</p>
+          <p class="deals-sort-note">By recorded expiry, not recommendation. Check availability and restrictions with the issuer.</p>
 
           {featured && (
             <a href={`/deals/${featured.entry.id}/`} class:list={["intel-featured", { "has-art": featured.hasArt }]} aria-labelledby={`deal-${featured.entry.id}`} data-deal {...dealAttrs(featured)}>
@@ -188,7 +191,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
                   <time class:list={["deals-countdown", { "is-soon": 7 >= featured.days }]} datetime={featured.entry.data.expiresOn.toISOString().slice(0, 10)}>Recorded expiry {fmt(featured.entry.data.expiresOn)}</time>
                   {featured.entry.data.promoCode && <span class="deals-code">Code {featured.entry.data.promoCode}</span>}
                 </span>
-                <p class="intel-featured-meta">Last checked {fmt(featured.entry.data.lastVerified)} · See offer terms <span aria-hidden="true">→</span></p>
+                <p class="intel-featured-meta">Last checked {fmt(featured.entry.data.lastVerified)} <span class="deals-view">See offer terms <span aria-hidden="true">→</span></span></p>
               </div>
               {featured.hasArt && (
                 <span class="dp-deal-listing-art" data-deal-listing-art>
@@ -343,6 +346,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
     const count = root.querySelector<HTMLElement>("[data-deal-count]");
     const none = document.querySelector<HTMLElement>("[data-deal-none]");
     const active = root.querySelector<HTMLElement>("[data-extra-filters]");
+    const reset = root.querySelector<HTMLButtonElement>("[data-filter-reset]");
 
     const apply = (resetRail = false) => {
       const issuer = issuerSel?.value ?? "";
@@ -371,6 +375,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
         active.textContent = n > 0 ? `(${n} active)` : "";
       }
       const filtered = sector !== "" || codeOnly || issuer !== "";
+      if (reset) reset.hidden = !filtered;
       if (count) count.textContent = filtered ? `${shown} of ${items.length} listed deals` : `${items.length} listed deals`;
       if (none) none.hidden = shown > 0;
     };
@@ -378,13 +383,13 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
     sectorSel?.addEventListener("change", () => apply(true));
     codeInput?.addEventListener("change", () => apply(true));
     issuerSel?.addEventListener("change", () => apply(true));
-    document.querySelector("[data-filter-reset]")?.addEventListener("click", () => {
+    document.querySelectorAll("[data-filter-reset]").forEach(button => button.addEventListener("click", () => {
       if (sectorSel) sectorSel.value = "";
       if (codeInput) codeInput.checked = false;
       if (issuerSel) issuerSel.value = "";
       apply(true);
       sectorSel?.focus();
-    });
+    }));
     apply();
     window.addEventListener("pageshow", () => apply());
   }
@@ -812,7 +817,10 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
   .runway-deals-grid .deals-sector select { width: 100%; }
   .runway-deals-grid .deals-advanced { margin-top: 20px; }
   .runway-deals-grid .deals-advanced summary { min-height: 44px; }
-  .runway-deals-grid .deals-count { grid-column: 1 / -1; font-variant-numeric: tabular-nums; }
+  .deals-summary { grid-column: 1 / -1; display:flex; align-items:center; gap:6px; justify-content:space-between; }
+  .deals-summary button { color:var(--green); min-height:44px; font:650 .85rem var(--font-ui); cursor:pointer; text-decoration:underline; }
+  .runway-deals-grid .deals-count { font-variant-numeric: tabular-nums; flex-basis:auto; }
+  .deals-view { color:var(--green); font-weight:650; }
   .runway-deals-grid .intel-featured {
     overflow: clip;
     border-radius: 12px;
@@ -876,11 +884,39 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
   @media (min-width: 1041px) {
     .runway-deals-grid { grid-template-columns: minmax(0, 1fr) minmax(230px, 25%); }
     .runway-deals-grid .deals-filters { grid-template-columns: minmax(160px, 235px) minmax(155px, 1fr) auto; }
-    .runway-deals-grid .deals-count { grid-column: auto; margin-top: 32px; text-align: end; }
+    .deals-summary { grid-column:auto; margin-top:20px; min-height:44px; justify-content:end; gap:16px; }
   }
   @media (min-width: 701px) and (max-width: 1040px) {
     .runway-deals-grid { grid-template-columns: minmax(0, 1fr); }
     .runway-deals-grid .intel-aside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  }
+  @media (max-width: 700px) {
+    .runway-deals-head { padding-block:16px 0; border-bottom:none; }
+    :global(#main-content) .runway-deals-head .crumb, .runway-deals-head p { display:none; }
+    :global(#main-content) .runway-deals-head .intel-pagehead-inner h1 { font:570 2rem/1.08 var(--font-display); margin:0; }
+    .runway-deals-grid { padding-block-start:14px; }
+    .runway-deals-grid .intel-main { gap:12px; }
+    .runway-deals-grid .deals-filters { padding:12px; gap:8px; border:0; background:color-mix(in srgb,var(--green) 8%, var(--paper)); }
+    .runway-deals-grid .deals-sector > span { position:absolute; width:1px; height:1px; overflow:clip; clip-path:inset(50%); }
+    .runway-deals-grid .deals-advanced { margin:0; }
+    .runway-deals-grid :is(.deals-sector, .deals-issuer) { position:relative; }
+    .runway-deals-grid :is(.deals-sector, .deals-issuer)::after {
+      content:""; position:absolute; right:13px; bottom:max(20px,1.25rem); width:7px; height:7px;
+      transform:rotate(45deg); border:solid currentColor; border-width:0 2px 2px 0; pointer-events:none;
+    }
+    .runway-deals-grid .deals-filters select {
+      -webkit-appearance:none; appearance:none; display:block; box-sizing:border-box; height:max(46px,2.85rem);
+      font-size:1rem; padding:4px 28px 4px 10px; min-width:0; width:100%; border:1px solid var(--ink-soft);
+      border-radius:10px; background:var(--paper); color:var(--ink);
+    }
+    .runway-deals-grid .deals-advanced summary { min-height:46px; background:var(--dp-runway-solid); color:white; font-weight:640; border:0; border-radius:10px; }
+    .runway-deals-grid .deals-advanced[open] { grid-column:1/-1; }
+    .runway-deals-grid:has(.deals-advanced[open]) .deals-sector { grid-column:1/-1; }
+    .intel-featured .intel-featured-meta { display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap; align-items:center; }
+    .deals-view { display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:6px 12px; border-radius:10px; font-size:.86rem; color:white; background:var(--dp-runway-solid); }
+  }
+  @media (max-width:380px) {
+    .runway-deals-grid .deals-filters { grid-template-columns:minmax(0,1fr); }
   }
   @media (max-width: 700px) {
     .runway-deals-grid { grid-template-columns: minmax(0, 1fr); }

@@ -118,6 +118,22 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
   };
   const compare = { href: "", hidden: false, textContent: "" };
   const count = { textContent: "" };
+  const location = { search, assign(path: string) {
+    const url = new URL(path, "https://dubaipoints.ae");
+    assert.equal(url.origin + url.pathname, "https://dubaipoints.ae/cards/finder/");
+    this.search = url.search;
+  } };
+  let pop: () => void;
+  let click: (event: {target: object}) => void;
+  const buttons = ["cashback", "miles"].map(prefer => ({
+    dataset: { prefer }, pressed: "",
+    setAttribute(name: string, value: string) { if (name === "aria-pressed") this.pressed = value; },
+    closest() { return this; },
+  }));
+  const quick = {
+    hidden: true, querySelectorAll: () => buttons,
+    addEventListener(type: string, callback: typeof click) { if (type === "click") click = callback; },
+  };
   const refs = cards.filter(c => c.referenceMinimum).map(c => ({ hidden: true, dataset: {referenceCard:c.slug} }));
   const routes = fixtures.filter(adcbQualificationSource).map(c => ({ hidden: true, dataset: { alternativeCard: c.slug } }));
   const alternatives = { hidden: true, open: false, querySelectorAll: () => routes };
@@ -138,6 +154,7 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
       }),
     },
     "finder-grid": grid,
+    "finder-quick": quick,
     "finder-count": count,
     "finder-reference": reference,
     "finder-alternatives": alternatives,
@@ -151,7 +168,7 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
     .replace(/^import[^\n]+\n/gm, "").replaceAll("export function ", "function ") + "\ninitialiseCardFinder();";
   runInNewContext(script, {
     document: { getElementById: (id: string) => elements[id], createElement: () => ({ textContent: "" }) },
-    window: { location: { search } },
+    window: { location, addEventListener(type: string, callback: typeof pop) { if (type === "popstate") pop = callback; } },
     URLSearchParams,
     cardFinderState,
     cardJourneyParams,
@@ -159,9 +176,39 @@ function renderFinder(search: string, fixtures = getActiveCards()) {
     HTMLDetailsElement: class {},
   });
   return { cards, get tiles() { return tiles.filter((tile) => !tile.hidden); }, compare, count, more, focused: () => focused,
+    quick, buttons, choose: (index: number) => click({target: buttons[index]}), location,
+    backTo: (saved: string) => { location.search = saved; pop(); },
     alternatives, visibleRoutes: () => routes.filter(r => !r.hidden).map(r => r.dataset.alternativeCard),
     reference, refCount, visibleRefs: () => refs.filter(r => !r.hidden).map(r => r.dataset.referenceCard) };
 }
+
+test("mobile reward shortcuts use the normal ranking, preserve selection and restore Back state", () => {
+  const picked = defaultSix().slice(0, 2).join(",");
+  const base = "?network=Visa&cv_spend=2500&cards=" + picked;
+  let result = renderFinder(base + "&ignored=drop");
+  const slugs = (r: typeof result) => r.tiles.map(t => t.slug);
+  assert.equal(result.quick.hidden, false);
+  for (const [index, value] of ["cashback", "miles"].entries()) {
+    assert.ok(SOURCE.includes('data-prefer="' + value + '"'));
+    result.choose(index);
+    result = renderFinder(result.location.search);
+    assert.deepEqual(slugs(result), slugs(renderFinder(base + "&prefer=" + value)));
+    assert.equal(result.buttons[index].pressed, "true");
+    assert.equal(result.buttons[1 - index].pressed, "false");
+    const current = new URLSearchParams(result.location.search);
+    assert.equal(current.get("cards"), picked);
+    assert.equal(current.get("cv_spend"), "2500");
+    assert.equal(current.get("ignored"), null);
+  }
+  const saved = result.location.search;
+  result.choose(1);
+  result = renderFinder(result.location.search);
+  assert.deepEqual(slugs(result), slugs(renderFinder(base)));
+  assert.equal(result.buttons[1].pressed, "false");
+  result.backTo(saved);
+  assert.equal(result.buttons[1].pressed, "true");
+  assert.deepEqual(slugs(result), slugs(renderFinder(base + "&prefer=miles")));
+});
 
 test("ADCB route links require exact product pins and the existing conditional eligibility note", () => {
   const reviewed = getActiveCards().filter(adcbQualificationSource);

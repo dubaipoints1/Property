@@ -47,7 +47,8 @@
 .dp-photo-edition .dp-home-picks-art img {
   position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
 }
-.dp-photo-edition .dp-home-picks-copy { display: grid; gap: 5px; }
+.dp-photo-edition .dp-home-picks-copy { display: grid; gap: 5px; min-width: 0; overflow-wrap: anywhere; }
+.dp-home-review { display:none; }
 .dp-photo-edition .dp-home-picks-topic {
   color: var(--green); font: 650 .67rem/1.25 var(--font-ui); letter-spacing: .08em; text-transform: uppercase;
 }
@@ -196,4 +197,59 @@ body:has([data-home-photo-edition]) .dp-header .dp-tracker-strip { display: none
   .dp-photo-tools small { display:none; }
   .dp-photo-newsgrid .dp-photo-title h3 { font-size:clamp(1.14rem,4.9vw,1.45rem); }
   .dp-photo-section-head { margin-bottom:6px; }
+  .dp-edition-pair { gap:16px; margin-block:20px 28px; }
+  .dp-photo-edition .dp-home-picks-head h2, .dp-voyage .dp-photo-section-head h2 {
+    font-size:clamp(1.65rem,6.8vw,2.15rem);
+  }
+  .dp-photo-edition .dp-home-picks-rail { padding-block:16px 20px; scrollbar-width:none; }
+  .dp-photo-edition .dp-home-picks-link { grid-template-columns:min(42%,192px) minmax(0,1fr); gap:5%; }
+  .dp-photo-edition .dp-home-picks-art { aspect-ratio: .82; max-height:214px; isolation:isolate; }
+  .dp-home-picks-art:not(.is-missing)::before {
+    content:""; position:absolute; z-index:-1; inset:0; margin:auto; width:100%; aspect-ratio:1;
+    background:repeating-radial-gradient(circle, var(--shade-1) 0 12px, var(--paper) 13px 14px);
+    border-radius:50%;
+  }
+  .dp-photo-edition .dp-home-picks-art img {
+    padding:8px; filter:drop-shadow(0 6px 5px color-mix(in srgb, var(--navy-deep) 19%,transparent));
+  }
+  .dp-photo-edition .dp-home-picks-copy { gap:8px; justify-items:start; }
+  .dp-photo-edition .dp-home-picks-topic { font-size:.72rem; }
+  .dp-photo-edition .dp-home-picks-name { font-size:clamp(1.3rem,5.65vw,1.8rem); }
+  .dp-home-review {
+    display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px;
+    margin-top:4px; padding:6px 14px; border-radius:10px;
+    font:630 .875rem/1.3 var(--font-ui); color:white; background:var(--dp-runway-solid);
+  }
+  .dp-photo-edition .dp-home-picks-meta { align-items:center; }
+  .dp-photo-edition .dp-home-picks-meta p { display:grid; justify-items:start; }
+  .dp-photo-edition .dp-home-picks-nav:not([hidden]) { gap:8px; }
+  .dp-photo-edition .dp-home-picks-nav button, .dp-cover-nav button {
+    border:1px solid var(--line); border-radius:50%; background:var(--paper);
+  }
+  .dp-home-picks-nav button svg { width:20px; height:20px; }
+  .dp-photo-edition .dp-home-picks-index { font-weight:650; font-variant-numeric:tabular-nums; }
+  /* A real guide cover. Let the headline size the image at larger text sizes. */
+  .dp-cover { display:grid; grid-template-rows:1fr auto; }
+  .dp-cover .dp-photo-image { display:contents; }
+  .dp-photo-edition .dp-cover .dp-photo-frame {
+    grid-area:1/1; position:relative; align-self:stretch; max-height:none; aspect-ratio:auto;
+    background:var(--navy-deep); border-radius:16px;
+  }
+  .dp-cover .dp-photo-frame img { position:absolute; inset:0; }
+  .dp-cover .dp-photo-title, .dp-voyage:has(.dp-cover-nav:not([hidden])) .dp-photo-title {
+    grid-area:1/1; display:flex; flex-direction:column; justify-content:end;
+    --photo-height:clamp(175px,48vw,265px);
+    padding:var(--photo-height) 20px 20px;
+    color:white; border-radius:16px; z-index:1;
+    background:linear-gradient(transparent calc(var(--photo-height) - 62px),var(--navy-deep) var(--photo-height));
+  }
+  .dp-cover .dp-photo-frame img { height:clamp(175px,48vw,265px); }
+  .dp-cover .dp-photo-title p { color:white; font-size:.75rem; }
+  .dp-photo-edition .dp-cover .dp-photo-title h3 { font-size:clamp(1.7rem,7.3vw,2.2rem); line-height:1.05; text-wrap:balance; }
+  .dp-cover .dp-photo-title em { color:inherit; }
+  .dp-cover .dp-photo-title a:focus-visible { outline-color:white; }
+  .dp-photo-edition .dp-cover figcaption { grid-area:2/1; display:flex; align-items:center; min-height:44px; padding:0; margin-top:8px; font-size:.74rem; }
+  .dp-voyage:has(.dp-cover-nav:not([hidden])) .dp-cover figcaption { padding-right:140px; }
+  .dp-cover-nav:not([hidden]) { bottom:0; gap:8px; }
+  .dp-cover-nav span { position:static; width:auto; height:auto; clip-path:none; color:var(--ink-soft); font:650 .75rem/1.38 var(--font-ui); font-variant-numeric:tabular-nums; }
 }

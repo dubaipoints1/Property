@@ -37,7 +37,7 @@ const tagline = editorial?.data.editorTake?.trim().replace(/\s+/g, " ").match(/^
   <div class="dp-finder-card-actions">
     <label class="dp-finder-select" data-finder-select-control hidden>
       <input type="checkbox" data-card-select={card.slug} aria-label={`Select ${card.name} to compare`} />
-      <span>Select to compare</span>
+      <span>Select<span class="select-purpose"> to compare</span></span>
     </label>
     <a href="#finder-selection-title" class="shortlist-link">View selection ↑</a>
     <a class="dp-ui-action dp-ui-secondary" href={`/cards/${card.slug}/`}>Read review <span class="sr-only">of {card.name}</span> →</a>
@@ -89,6 +89,93 @@ const tagline = editorial?.data.editorTake?.trim().replace(/\s+/g, " ").match(/^
   .dp-finder-detail-label { margin-block: 16px 8px; color: var(--ink-soft); font-size: .75rem; font-weight: 650; }
   footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px; }
   .dp-finder-summary-card :is(a, summary):focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+  @media (max-width: 820px) {
+    .dp-finder-summary-card {
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--paper);
+    }
+    .brand { font-size: .75rem; }
+    .network { font-size: .75rem; }
+    .identity { gap: 10px; }
+    .identity :global(.dp-compare-card-art[data-size="identity"][data-finder-art-viewport]) {
+      inline-size: min(39%, 148px);
+      text-align: center;
+    }
+    .identity :global(.dp-compare-card-art[data-size="identity"][data-finder-art-viewport] .dp-compare-card-imagebox) {
+      position: relative;
+      border: 0;
+      padding: 0;
+      aspect-ratio: 10 / 7;
+      background: color-mix(in srgb,var(--green) 6%,var(--paper));
+      border-radius: 12px;
+    }
+    .identity :global(.dp-compare-card-art[data-size="identity"] .dp-compare-card-imagebox img) {
+      position: absolute;
+      inset: 7% 4%;
+      inline-size: 92%;
+      block-size: 86%;
+    }
+    h3 { font-size: clamp(1.18rem, 5vw, 1.5rem); }
+    .dp-finder-key-facts {
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      row-gap: 5px;
+      padding: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--studio-surface);
+    }
+    /* Keep the shared labels intact. Full-width qualifications stop the
+       joining fee and FX disclosure forming a tall, narrow column. */
+    .dp-finder-key-facts :global(.dp-fee-block) { display: contents; }
+    .dp-finder-summary-card .dp-finder-key-facts :global(.dp-fee-block .lbl) {
+      grid-row: 1;
+      grid-column: 1;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 500;
+    }
+    .dp-finder-summary-card .dp-finder-key-facts :global(.dp-fee-block .amt) {
+      grid-row: 2;
+      grid-column: 1;
+      overflow-wrap: anywhere;
+      font: 650 1.025rem/1.25 var(--font-ui);
+      letter-spacing: -.02em;
+    }
+    .dp-finder-key-facts :global(.dp-fee-block .vat) { grid-row: 3; grid-column: 1; }
+    .dp-finder-key-facts :global(.dp-fee-block :is(.joining, .fx, .waiver)) {
+      grid-column: 1 / -1;
+      margin: 0;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    dl { grid-row: 1 / 4; grid-column: 2; padding-left: 10px; border-color: var(--studio-edge); }
+    .dp-finder-summary-card .dp-finder-key-facts :global(.dp-fee-block .lbl), dt { font-size: .75rem; line-height: 1.35; }
+    dd { line-height: 1.3; }
+    .dp-finder-card-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .dp-finder-select {
+      padding: 8px 4px;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid currentColor;
+      border-radius: var(--dp-ui-radius);
+    }
+    .select-purpose { display: none; }
+    .dp-finder-card-actions .dp-ui-action {
+      grid-row: 1;
+      grid-column: 2;
+      padding-inline: 5px;
+      color: var(--paper);
+      background: var(--green);
+      border-color: var(--green);
+      font-size: .8125rem;
+    }
+    .dp-finder-select[hidden] ~ .dp-ui-action { grid-column: 1 / -1; }
+    .shortlist-link { grid-column: 1 / -1; }
+    .dp-finder-card-details > summary { font-size: .8rem; }
+  }
   @media (max-width: 359.98px) {
     .identity { align-items: start; }
     .identity :global(.dp-compare-card-art[data-size="identity"]:is(:has(img), [data-card-art-reserved])) { inline-size: 80px; }
