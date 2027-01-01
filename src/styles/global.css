@@ -3464,6 +3464,7 @@ a.dpst-bank-name:hover { color: var(--dpst-accent); }
   color: var(--ink-soft); font-weight: 600;
 }
 .dp-tools-actions a:hover { color: var(--green); }
+.dp-tools-actions > a { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Card-compare grid (for /cards/compare/) */
 .dp-compare-head {

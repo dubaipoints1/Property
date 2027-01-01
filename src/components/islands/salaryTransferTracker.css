@@ -56,12 +56,15 @@
 }
 .dpst-responsive .dpst-band[aria-pressed="true"]::before { content: "✓ " / ""; }
 .dpst-responsive .dpst-bands { margin-block-end: 8px; }
+.dpst-responsive :is(.dpst-chip, .dpst-sort-btn)[aria-pressed="false"] {
+  background: var(--dp-alt);
+  color: var(--ink);
+  border-color: var(--dp-alt-edge);
+}
 .dpst-responsive .dpst-band-help { margin: 0 0 10px; color: var(--dpst-navy-soft); font-size: 12px; line-height: 1.5; }
 .dpst-calc-link { display:flex; gap:8px 16px; align-items:center; flex-wrap:wrap; padding:12px 16px; color:var(--dpst-navy-soft); font-size:.8rem; line-height:1.4; }
 .dpst-calc-link > span { flex:1 1 15rem; max-width:52ch; }
 .dpst-phone { display: none; }
-.dpst-calc-link .dp-ui-action { background:var(--dp-runway-solid); color:white; border:0; text-decoration:none; }
-.dpst-calc-link .dp-ui-action:hover { background:var(--dp-runway-solid-hover); }
 .dpst-responsive .dpst-option-group { min-inline-size: 0; border: 0; padding: 0; margin: 0; }
 .dpst-responsive .dpst-legend-hint { display: block; margin-block-start: 3px; color: var(--dpst-navy-soft); font-size: 12px; font-weight: 400; letter-spacing: 0; text-transform: none; }
 .dpst-responsive .dpst-filter-choice {
@@ -88,6 +91,8 @@
   border-radius: var(--dp-ui-radius, 8px);
 }
 .dpst-responsive .dpst-options > summary {
+  background: var(--dp-alt);
+  border-radius: 8px;
   display: flex;
   align-items: center;
   gap: 4px 12px;
@@ -277,15 +282,15 @@
     line-height: 1.25;
     touch-action: manipulation;
   }
-  .st-page .dpst-band[aria-pressed="false"] { color: var(--ink); }
+  .st-page .dpst-band[aria-pressed="false"] { border-color: var(--dp-alt-edge); background: var(--dp-alt); color: var(--ink); }
   .st-page .dpst-band[aria-pressed="true"] { border-color: var(--dp-runway-solid); }
   .st-page .dpst-options {
-    background: var(--paper);
-    border-color: var(--green);
+    background: var(--dp-alt);
+    border-color: var(--dp-alt-edge);
     border-radius: 10px;
   }
   .st-page .dpst-options > summary {
-    color: var(--green);
+    color: var(--ink);
     justify-content: center;
     gap: 6px;
     font-size: 13px;
@@ -327,7 +332,7 @@
   .st-page .dpst-card { background: var(--paper); }
   .st-page .dpst-card-head .dpst-bank { align-items: flex-start; gap: 8px; }
   .st-page .dpst-card-head .dpst-history { min-height: 44px; align-content: center; }
-  .st-page .dpst-card-acc { background: var(--studio-surface); color: var(--green); }
+  .st-page .dpst-card-acc { background: var(--dp-alt); color: var(--ink); }
 }
 @media (max-width: 359px) {
   .st-page .dpst-options svg { display: none; }

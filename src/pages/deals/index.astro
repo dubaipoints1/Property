@@ -816,7 +816,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
   }
   .runway-deals-grid .deals-sector select { width: 100%; }
   .runway-deals-grid .deals-advanced { margin-top: 20px; }
-  .runway-deals-grid .deals-advanced summary { min-height: 44px; }
+  .runway-deals-grid .deals-advanced summary { min-height: 44px; background: var(--dp-alt); color: var(--ink); border: 1px solid var(--dp-alt-edge); border-radius: var(--dp-ui-radius); padding: 8px 12px; }
   .deals-summary { grid-column: 1 / -1; display:flex; align-items:center; gap:6px; justify-content:space-between; }
   .deals-summary button { color:var(--green); min-height:44px; font:650 .85rem var(--font-ui); cursor:pointer; text-decoration:underline; }
   .runway-deals-grid .deals-count { font-variant-numeric: tabular-nums; flex-basis:auto; }
@@ -909,11 +909,11 @@ const schema = collectionPageGraph({ siteUrl, path: "/deals/", name: "UAE bank &
       font-size:1rem; padding:4px 28px 4px 10px; min-width:0; width:100%; border:1px solid var(--ink-soft);
       border-radius:10px; background:var(--paper); color:var(--ink);
     }
-    .runway-deals-grid .deals-advanced summary { min-height:46px; background:var(--dp-runway-solid); color:white; font-weight:640; border:0; border-radius:10px; }
+    .runway-deals-grid .deals-advanced summary { min-height:46px; font-weight:640; border-radius:10px; }
     .runway-deals-grid .deals-advanced[open] { grid-column:1/-1; }
     .runway-deals-grid:has(.deals-advanced[open]) .deals-sector { grid-column:1/-1; }
     .intel-featured .intel-featured-meta { display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap; align-items:center; }
-    .deals-view { display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:6px 12px; border-radius:10px; font-size:.86rem; color:white; background:var(--dp-runway-solid); }
+    .deals-view { display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:6px 12px; border-radius:10px; font-size:.86rem; color:white; background:var(--dp-action); font-weight:700; border:1px solid var(--dp-action-edge); }
   }
   @media (max-width:380px) {
     .runway-deals-grid .deals-filters { grid-template-columns:minmax(0,1fr); }

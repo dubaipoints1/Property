@@ -252,8 +252,8 @@ const schema = collectionPageGraph({ siteUrl, path: newsPath, name: newsName, de
       padding:4px; border-radius:14px; margin-top:8px;
     }
     .dp-desk-tabs a { border-radius:10px; font-size:clamp(.8rem,3.4vw,.94rem); }
-    .dp-desk-tabs a[aria-current], .dp-desk-tabs a[aria-current]:hover,
-    .dp-desk-read { background:var(--dp-runway-solid); color:white; }
+    .dp-desk-tabs a[aria-current] { background:var(--paper); box-shadow:inset 0 -3px var(--green); }
+    .dp-desk-read { background:var(--dp-action); border:1px solid var(--dp-action-edge); color:white; font-weight:700; }
     .dp-desk-tabs a[aria-current]::after { display:none; }
     .dp-desk-lead :global(.dp-photo-frame) { border-radius:14px; }
     .dp-desk-lead-copy p { display:none; }

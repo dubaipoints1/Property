@@ -1220,20 +1220,7 @@ export default function RewardsCalculator({ cards }: Props) {
         .dp-calc-tile-meta .chip.is-stale { color: var(--red); }
         .dp-calc-tile-meta .chip.is-fallback { color: var(--gold-ink); } /* --gold is 3.2:1 at chip size; --gold-ink clears AA (axe, render audit 4 Oct 2026) */
 
-        .dp-calc-toggle-all {
-          margin-top: 16px;
-          background: transparent;
-          border: 1px solid var(--ink);
-          color: var(--ink);
-          padding: 8px 16px;
-          font-size: 12px; font-weight: 600;
-          letter-spacing: 0.5px; text-transform: uppercase;
-          cursor: pointer;
-          border-radius: 2px;
-        }
-        .dp-calc-toggle-all:hover {
-          background: var(--ink); color: var(--paper);
-        }
+        .dp-calc-toggle-all { margin-top: 16px; }
 
         .dp-calc-empty {
           padding: 20px; border: 1px dashed var(--line);

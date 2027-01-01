@@ -216,7 +216,7 @@ const lastRefreshed = new Date(
           <p id="finder-guide-step-status" data-guide-label role="status" aria-live="polite" aria-atomic="true"></p>
           <button type="button" class="dp-ui-action dp-ui-quiet" data-guide-back>Back</button>
           <button type="button" class="dp-ui-action dp-ui-quiet" data-guide-skip hidden>Skip salary</button>
-          <button type="button" class="dp-ui-action dp-ui-secondary" data-guide-next>Next</button>
+          <button type="button" class="dp-ui-action dp-ui-primary" data-guide-next>Next</button>
           <button type="button" class="dp-ui-action dp-ui-quiet" data-guide-all>Show all filters</button>
         </div>
       </div>
@@ -453,7 +453,7 @@ const lastRefreshed = new Date(
         <a
           id="finder-compare"
           data-card-journey-reset
-          class="dp-ui-action dp-ui-secondary"
+          class="dp-ui-action dp-ui-primary"
           href={`/cards/compare/?cards=${defaultCompareSlugs.join(",")}`}
           hidden={defaultCompareSlugs.length < 2}
         >{defaultCompareSlugs.length === 3 ? "Compare first 3 matches" : "Compare 2 matches"} →</a>
@@ -897,9 +897,9 @@ const lastRefreshed = new Date(
       flex: auto;
       min-height: 44px;
       padding: 6px 12px;
-      border: 1px solid var(--muted);
+      border: 1px solid var(--dp-alt-edge);
       border-radius: var(--dp-ui-radius);
-      background: var(--paper);
+      background: var(--dp-alt);
       color: var(--ink);
       cursor: pointer;
       font: 600 .875rem/1.2 var(--font-ui);
@@ -943,9 +943,9 @@ const lastRefreshed = new Date(
       justify-content: center;
       min-block-size: 46px;
       padding: 8px;
-      color: var(--paper);
-      background: var(--green);
-      border: 1px solid var(--green);
+      color: var(--ink);
+      background: var(--dp-alt);
+      border: 1px solid var(--dp-alt-edge);
       border-radius: 8px;
       cursor: pointer;
       list-style: none;
