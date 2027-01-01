@@ -75,6 +75,7 @@ export const guideTopics = [
     ],
     guideIds: [
       "expat-starter-points-101",
+      "british-airways-avios-subscription-or-one-off-purchase-uae",
       "conference-hotel-points-master-bill-ihg-marriott-uae",
       "ihg-dubai-bonus-points-package-elite-status",
       "qatar-british-airways-avios-refund-account",

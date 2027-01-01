@@ -3,6 +3,11 @@
 // Unlisted, general-interest news stays in the archive. See homeNews.ts for
 // the structured banking, card and loyalty fallbacks.
 export const newsPicks: readonly string[] = [
+  "salary-transfer-fab-emirates-nbd-january-2027",
+  "emirates-islamic-amazon-prime-welcome-january-2027",
+  "hyatt-parking-award-globalist-grand-hyatt-dubai",
+  "emirates-nbd-mastercard-golden-transaction-january-2027",
+  "nh-collection-ibn-battuta-relaunch-flexible-dubai",
   "adcb-traveller-cashback-supermarkets-march-2027",
   "accor-mobile-flexible-rate-uae-hotels-may-2027",
   "emirates-nbd-plus-saver-new-money-january-2027",
