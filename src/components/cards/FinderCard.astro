@@ -106,12 +106,13 @@ const tagline = editorial?.data.editorTake?.trim().replace(/\s+/g, " ").match(/^
     }
     .identity :global(.dp-compare-card-art[data-size="identity"][data-finder-art-viewport] .dp-compare-card-imagebox) {
       position: relative;
+      border: 0;
       padding: 0;
       aspect-ratio: 10 / 7;
       background: color-mix(in srgb,var(--green) 6%,var(--paper));
       border-radius: 12px;
     }
-    .identity :global(.dp-compare-card-imagebox img) {
+    .identity :global(.dp-compare-card-art[data-size="identity"] .dp-compare-card-imagebox img) {
       position: absolute;
       inset: 7% 4%;
       inline-size: 92%;

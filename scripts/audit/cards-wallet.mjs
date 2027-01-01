@@ -29,6 +29,22 @@ try {
     const view = p.locator('[data-wallet-details]');
     const tray = p.locator('#wallet-comparison');
     const filter = id => p.locator('[data-cards-filter="'+id+'"]');
+    // Measure the actual issuer image too: the compiled CSS can give the
+    // right frame a 100%-high image plus an inset, overlapping its credit.
+    const checkFrames = async selector => {
+      const frames = p.locator(selector);
+      await frames.first().locator('img').waitFor();
+      assert.ok(await frames.evaluateAll(els => els.every(el => {
+        const box = el.getBoundingClientRect();
+        if (Math.abs(box.width / box.height - 10 / 7) > .03) return false;
+        const img = el.querySelector('img');
+        if (!img) return true; // Offscreen, deferred or text-only.
+        const art = img.getBoundingClientRect();
+        return getComputedStyle(img).objectFit === 'contain' &&
+          art.width > 0 && art.height > 0 && art.top > box.top && art.left > box.left &&
+          art.bottom < box.bottom && art.right < box.right;
+      })), 'Image outside frame: '+selector+' at '+width);
+    };
     const fits = async () => assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1), 'Page overflow: '+width);
     await filter('all').waitFor();
     await fits();
@@ -37,6 +53,7 @@ try {
     assert.equal(await p.locator('[data-top-picks]').isVisible(),!mobile);
     if (mobile) {
       await pick.first().waitFor();
+      await checkFrames('.cards-row-art:visible:has(img)');
       for (const button of [view,pick.first(),...await p.locator('[data-cards-filter]').all()]) {
         const box=await button.boundingBox();
         assert.ok(box.width>=44 && box.height>=44, 'Small tap area '+JSON.stringify(box));
@@ -74,6 +91,7 @@ try {
         await p.waitForURL(server.baseUrl+href);
         // Compare pre-renders hidden columns for all other picker options.
         assert.deepEqual(await p.locator('.dp-compare-col[data-slug]:visible').evaluateAll(cols=>cols.map(col=>col.dataset.slug)), targets);
+        await checkFrames('.dp-compare-col-head .dp-compare-card-imagebox:visible');
         await p.goBack();
         await p.waitForURL(url);
         assert.equal(await visible.count(),24);
@@ -107,6 +125,10 @@ try {
       await p.goBack();
       await p.waitForURL(url);
       assert.equal(await filter('cashback').getAttribute('aria-pressed'),'true');
+      if (width < 820) {
+        await p.goto(server.baseUrl+'/cards/finder/');
+        await checkFrames('.identity .dp-compare-card-imagebox:visible');
+      }
     } else {
       assert.ok(!await pick.first().isVisible());
       await p.locator('[data-cards-more]').click();
