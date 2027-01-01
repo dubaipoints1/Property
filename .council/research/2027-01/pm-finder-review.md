@@ -1,0 +1,21 @@
+# Finder — product minimum versus other application conditions
+
+**1 January 2027, Dubai · Head of Research, banking lane · evidence only.** Starting revision 1d426f45a941c564cfba29bd9da6858d18c6f143. Scope: the 27 active cards with a public product minimum but excluded from the strict salary filter on this revision. Not a review of the entire catalogue, a fresh verification date for any profile, or release approval.
+
+**Result:** all 27 product minima match the existing exact product pins and catalogue. The two HSBC minima also match the separately named Key Facts Statement (KFS) sections. No amount correction supported. None of the other unresolved conditions has been proved. A comparison of amounts can say the reader meets a published minimum, not that they qualify for a card. Keep these records identifiable separately from cards with no flagged eligibility conditions. Never let a raw withheld default supply a “no” answer.
+
+## Source receipts and disposition
+
+[Per-card evidence](pm-finder-pins.json) records each official URL, salary line(s), literal product text, supporting application document line and the applicable hold. Lines are positions in the public text reader at access, not the issuer's HTML line numbers, archive timestamps or HTTP-body snapshots. Crawl labels are relative to access: WebShopper was labelled two days old; the other product reads were labelled today. No paid retrieval, account access or application. The source pin for Skywards Infinite includes the issuer's quick-search parameter. Marriott Bonvoy World Elite has the same threshold split across L702–703 and intact at L856; the latter is pinned. Do not extend this evidence to Marriott Bonvoy World, Voyager World, co-brand variants or other cards.
+
+| Pin hold | Finding | Disposition / what would change it |
+| --- | --- | --- |
+| transfer (24 Emirates NBD cards) | New-application checklist calls for a salary certificate for salaried applicants. Language on existing-customer limit increases is a different procedure. | Salaried reference only. Obtain a product-applicable statement expressly requiring or waiving salary transfer before resolving that flag. |
+| iban (Emirates NBD noon One) | The application asks for the salary account IBAN. It does not say that has to be an Emirates NBD account. | Same hold. Neither possession of an IBAN nor silence establishes a transfer requirement or waiver. |
+| employment (HSBC Cash+ and Emirates Skywards Infinite) | Both allow applications without an existing account, state a monthly income minimum and UAE residence and age conditions, and require evidence of employer income. Their salary evidence checklists differ; do not transplant one list into the other. | Salaried income documented, but no exhaustive employment-type list. Neither exclude nor assume self-employed eligibility. Retain hold pending an explicit product-specific rule. |
+
+Emirates NBD's [application FAQ](https://www.emiratesnbd.com/en/help-and-support/apply-for-a-credit-card) L470 and L487–489 says an existing account is not a prerequisite **to apply**. That does not establish the terms of issuance or continuing salary transfer for each card. Its [eligibility and documents guidance](https://www.emiratesnbd.com/en/help-and-support/eligibility-and-documents-for-credit-cards) L471–483 distinguishes salaried applicants from the separate balance and potential deposit requirements for self-employed applicants. Never generalise salary to business income. The [HSBC UAE KFS](https://www.hsbc.ae/content/dam/hsbc/ae/docs/en/cards/kfs-credit-cards.pdf) page 1, L12–13 and L24–25, pairs each named card with its income and account-opening terms. The bilingual PDF text reader returns reversed word order; the replay anchors the exact header, adjacent row and explicit currency.
+
+## Offline replay
+
+Run `node --import tsx scripts/scrape/pm-finder-replay.mts` from the repository root. It calls `parseMinSalary` and `parseSourceAED` from `scripts/scrape/_lib.ts`, checks the stored pin, issuer, product URL, public-model value, named HSBC evidence and unresolved condition for each record. It does not fetch, mutate data, verify a live deployment or grant approval. Research owner: revisit only on explicit issuer evidence or product drift; Product/QA own reader labelling and filter tests.
