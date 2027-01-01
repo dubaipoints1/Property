@@ -6,7 +6,9 @@ import { parseLivKfsProductTable } from "../../scripts/ci/parse-liv-kfs.mjs";
 import { getActiveCards, getCardData } from "../../src/lib/cardsData.ts";
 import { cardComparisonRows, formatAED } from "../../src/lib/cardsDataFormat.ts";
 import { finderEvidence } from "../../src/lib/finderEvidence.ts";
-import { buildFeeIndex } from "../../src/lib/feeIndex.ts";
+import { buildFeeIndex, exactFxForStatistics } from "../../src/lib/feeIndex.ts";
+import { cardDifference } from "../../src/lib/cardDifference.ts";
+import { cardFxFeeLabel } from "../../src/lib/cardFeeFacts.ts";
 
 const fixture = readFileSync("tests/fixtures/issuer/liv-kfs-january-2026-product-table.txt", "utf8");
 const source = JSON.parse(readFileSync("tests/fixtures/issuer/liv-kfs-january-2026-source.json", "utf8"));
@@ -82,6 +84,28 @@ test("Finder, salary listings, Compare and fee-index consume the same corrected 
   assert.equal(rows.find((row) => row.key === "minSalary")?.leftValue, `${formatAED(parsed["liv-cashback"].minSalary)}/mo`);
   assert.equal(rows.find((row) => row.key === "minSalary")?.rightValue, `${formatAED(parsed["liv-cashback-plus"].minSalary)}/mo`);
   assert.equal(rows.find((row) => row.key === "annualFee")?.rightValue, formatAED(parsed["liv-cashback-plus"].annualFee));
+});
+
+test("Liv's two price plans do not establish comparable FX costs for any of the four cards", () => {
+  const slugs = ["liv-cashback", "liv-cashback-plus", "liv-tamayaz-platinum", "liv-tamayaz-world"];
+  const cards = slugs.map(slug => ({ ...getCardData(slug)!, slug }));
+  for (const card of cards) {
+    assert.equal(card._provenance.fxFee, "needs-review", card.slug);
+    if (card.slug.startsWith("liv-cashback")) {
+      // CardDataIssues renders this separately from the editorial MDX.
+      assert.match(card._dataIssues?.fxFee ?? "", /fee pages describe Mastercard processing differently/);
+    }
+    assert.equal(cardFxFeeLabel(card), "Pending", card.slug);
+    assert.equal(cardDifference(card).fees.known, false, card.slug);
+  }
+  const index = buildFeeIndex(cards);
+  for (const row of index.rows) assert.equal(exactFxForStatistics(row), null, row.slug);
+  assert.equal(index.medianFx, null);
+  for (const file of ["cards/liv-cashback", "cards/liv-cashback-plus", "banks/liv"]) {
+    const copy = readFileSync(`src/content/${file}.mdx`, "utf8");
+    assert.ok(copy.includes("https://www.liv.me/en/charges"), file);
+    assert.doesNotMatch(copy, /issuer FX charges with VAT|transaction percentage is an issuer component/i);
+  }
 });
 
 test("Liv prose no longer claims missing salary or duplicates the old pre-VAT fee", () => {
