@@ -676,6 +676,19 @@ const validated = AllCardsSchema.parse(cardsJson);
 
 function publicCardProfile(slug: string, card: CardData): CardData {
   const profile = publicCardFacts(card);
+  // The 2026 bank captures remain intact. Do not surface either lapsed
+  // promotion in a new application, or suppress a replacement offer.
+  if (slug === "emirates-islamic-switch-cashback" &&
+      typeof profile.welcomeBonus === "string" &&
+      profile.welcomeBonus.endsWith("(welcome offer valid until 31 December 2026).")) {
+    delete profile.welcomeBonus;
+    delete profile.welcomeBonusValue;
+  }
+  if (slug === "mashreq-cashback") {
+    profile.perks = profile.perks.map(perk => perk.replace(
+      /^50% off Deluxe-Plus seats at Cinepolis \(up to 8 tickets\/month, to 31 December 2026\), /, ""
+    )).filter(Boolean);
+  }
   if (!hasApplicationHold(slug)) return profile;
 
   // 13 Dec 2026: the UAE Gold page returns 404 and both UAE catalogues

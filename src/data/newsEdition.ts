@@ -4,6 +4,7 @@
 // the structured banking, card and loyalty fallbacks.
 export const newsPicks: readonly string[] = [
   "salary-transfer-fab-emirates-nbd-january-2027",
+  "bicester-village-skywards-etihad-guest-january-2027",
   "emirates-islamic-amazon-prime-welcome-january-2027",
   "hyatt-parking-award-globalist-grand-hyatt-dubai",
   "emirates-nbd-mastercard-golden-transaction-january-2027",

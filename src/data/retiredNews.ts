@@ -48,13 +48,26 @@ const december26 = new Set([
   "six-senses-palm-dubai-december-wellness-package",
   "yas-island-disney-concert-tickets-abu-dhabi-december-2026"
 ]);
-export const retiredNews = new Set([
+const december30 = new Set([
   ...december26,
   "emirates-christmas-festive-menu-check-your-flight-2026",
   "taj-dubai-december-breakfast-offer-2026",
+]);
+export const retiredNews = new Set([
+  ...december30,
+  "adib-jumbo-december-covered-card-discount-2026",
+  "al-hilal-amazon-app-december-code-2026",
+  "dib-noon-minutes-thursday-dib25-december-2026",
+  "hilton-honors-more-points-to-play-uae-hotels-31-december",
+  "hyatt-delta-bonus-tier-night-december-2026",
+  "ihg-one-rewards-triple-points-app-second-stay-31-december",
+  "ihg-voco-dubai-triple-base-points-december-2026",
+  "oneandonly-royal-mirage-new-year-resident-gala-2026",
+  "rove-dubai-attraction-tickets-direct-rate-december-2026",
 ]);
 export const inNewsDesks = (entry: {id: string}) => !retiredNews.has(entry.id);
 // Keep the archive decision from rewriting historical edition replays.
 export const inEdition = (entry: {id:string}, asOf: Date) =>
   +asOf < Date.parse("2026-12-26T00:00:00+04:00") ||
-  (+asOf < Date.parse("2026-12-30T21:39:00+04:00") ? !december26.has(entry.id) : inNewsDesks(entry));
+  (+asOf < Date.parse("2026-12-30T21:39:00+04:00") ? !december26.has(entry.id)
+    : +asOf < Date.parse("2027-01-01T17:08:43+04:00") ? !december30.has(entry.id) : inNewsDesks(entry));

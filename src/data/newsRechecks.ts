@@ -21,7 +21,141 @@ const december30 = "2026-12-30T21:39:00+04:00";
 const checkDate = new Intl.DateTimeFormat("en-GB", {
   day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Dubai",
 });
+// .council/research/2027-01/jan-expiry-{banking,travel}.md
+const january1 = "2027-01-01T17:08:43+04:00";
 export const newsRechecks: Readonly<Record<string, Review>> = {
+  "gha-titanium-brand-stays": {
+    deadline: "2026-12-30", kind: "dates", checkedAt: january1,
+    note: "The paid extension closed on 30 December. Annual status qualification is separate. Check which year your stay checked out in.",
+  },
+  "turkish-miles-expiry-ticket-uae": {
+    deadline: "2026-12-30", kind: "unconfirmed", checkedAt: january1,
+    note: "The 2023 example has passed. We could not verify the current expiry rules. Check your individual miles statement before moving any points.",
+  },
+  "adcb-hayyak-touchpoints-code-card-issuance-december-2026": {
+    deadline: "2026-12-31", kind: "dates", checkedAt: january1,
+    note: "The December card issue deadline has passed. If you qualified, check your purchase window separately.",
+  },
+  "adib-jumbo-december-covered-card-discount-2026": {
+    deadline: "2026-12-31", kind: "ended", checkedAt: january1,
+    note: "The December Jumbo discount has ended in store and online. ADIB now marks the offer as expired.",
+  },
+  "adib-share-coffee-machine-digital-offer-november-2026": {
+    deadline: "2026-12-31", kind: "dates", checkedAt: january1,
+    note: "The approval window has closed. The January issue deadline is for existing applicants. Check the separate purchase and collection dates.",
+  },
+  "al-hilal-amazon-app-december-code-2026": {
+    deadline: "2026-12-31", kind: "ended", checkedAt: january1,
+    note: "The December Amazon code has expired. Do not reuse it for a January order.",
+  },
+  "al-hilal-etihad-guest-card-page-still-live-after-deactivation": {
+    deadline: "2026-12-31", kind: "unconfirmed", checkedAt: january1,
+    note: "The old card page is not evidence of new applications. Check your replacement card and programme with the bank.",
+  },
+  "cbd-wallet-bonus-super-saver-infinite": {
+    deadline: "2026-12-31", kind: "unconfirmed", checkedAt: january1,
+    note: "We could not recheck the current campaign document. Do not assume the earlier application or spending dates still apply.",
+  },
+  "citi-premier-vox-solo-pairs-careem": {
+    deadline: "2026-12-31", kind: "dates", checkedAt: january1,
+    note: "From 1 January, Citi says Premier’s VOX offer is buy one, get one free. The single-ticket discount below describes December.",
+  },
+  "dib-emirati-covered-card-launch-offer-january-2027": {
+    deadline: "2026-12-31", kind: "unconfirmed", checkedAt: january1,
+    note: "DIB announced a January launch. That does not confirm applications are open or that the limited reward is still available.",
+  },
+  "dib-noon-minutes-thursday-dib25-december-2026": {
+    deadline: "2026-12-31", kind: "ended", checkedAt: january1,
+    note: "The Thursday discount covered eligible December orders. Do not assume the same code works in January.",
+  },
+  "emirates-family-check-in": {
+    deadline: "2026-12-31", kind: "record", checkedAt: january1,
+    note: "The check-in guidance was issued for December travel. Check current arrangements before heading to the airport.",
+  },
+  "emirates-islamic-emarati-covered-card-aed-1000-welcome-cashback-31-october": {
+    deadline: "2026-12-31", kind: "unconfirmed", checkedAt: january1,
+    note: "The January campaign banner conflicts with the December sourcing deadline in the terms. Do not rely on cashback for a new application.",
+  },
+  "emirates-islamic-switch-welcome-extended-30-september": {
+    deadline: "2026-12-31", kind: "dates", checkedAt: january1,
+    note: "The welcome offer ended in December. The January change concerns ongoing cashback, not extra time to apply.",
+  },
+  "emirates-nbd-new-account-air-arabia-return-ticket-31-december": {
+    deadline: "2026-12-31", kind: "dates", checkedAt: january1,
+    note: "The account opening window closed in December. Earlier applicants still need to check their funding and payroll deadlines.",
+  },
+  "emirates-nbd-plus-saver-new-money-january-2027": {
+    deadline: "2026-12-31", kind: "dates", checkedAt: january1,
+    note: "The December balance is the comparison point, not the end of the offer. Check both the qualifying period and the later retention test.",
+  },
+  "etihad-a321lr-delhi-bengaluru-schedule": {
+    deadline: "2026-12-31", kind: "schedule", checkedAt: january1,
+    note: "The report concerns selected spring flights. Check the aircraft and seat map for both directions. Etihad can change aircraft.",
+  },
+  "four-seasons-dubai-residents-key-difc-or-beach-2026": {
+    deadline: "2026-12-31", kind: "dates", checkedAt: january1,
+    note: "Check your hotel’s resident rate and proof-of-residence terms. The two properties do not share a verified year-end cut-off.",
+  },
+  "gha-ja-the-resort-dubai-double-discovery-dollars-december": {
+    deadline: "2026-12-31", kind: "bookingClosed", checkedAt: january1,
+    note: "Booking closed in December. Eligible guests can still complete their stays by the April checkout deadline.",
+  },
+  "hilton-honors-more-points-to-play-uae-hotels-31-december": {
+    deadline: "2026-12-31", kind: "ended", checkedAt: january1,
+    note: "Qualifying stays had to finish in December. A January room sale does not extend this points promotion.",
+  },
+  "hilton-ihg-rollover-nights-year-end": {
+    deadline: "2026-12-31", kind: "dates", checkedAt: january1,
+    note: "Check your January account activity. Hilton does not roll surplus nights from 2026 into 2027. IHG has a separate rule.",
+  },
+  "hsbc-uae-eea-residents-january-offers": {
+    deadline: "2026-12-31", kind: "dates", checkedAt: january1,
+    note: "The January change concerns customers resident in the European Economic Area. It is not a general end to HSBC UAE services.",
+  },
+  "hyatt-delta-bonus-tier-night-december-2026": {
+    deadline: "2026-12-31", kind: "ended", checkedAt: january1,
+    note: "The December Hyatt and Delta stay credit has ended. Later programme benefits have separate terms.",
+  },
+  "ihg-garner-hotels-uae-dubai-al-jaddaf-ras-al-khaimah": {
+    deadline: "2026-12-31", kind: "record", checkedAt: january1,
+    note: "The two projects have different listings. Check the exact property and your dates before assuming either hotel is taking bookings.",
+  },
+  "ihg-one-rewards-triple-points-app-second-stay-31-december": {
+    deadline: "2026-12-31", kind: "ended", checkedAt: january1,
+    note: "This app promotion ended in December. Nights outside the earning window do not qualify.",
+  },
+  "ihg-voco-dubai-triple-base-points-december-2026": {
+    deadline: "2026-12-31", kind: "ended", checkedAt: january1,
+    note: "IHG marks this voco promotion as ended. The original registration link is not a new offer.",
+  },
+  "mashreq-aura-credit-cards-launch-alshaya": {
+    deadline: "2026-12-31", kind: "unconfirmed", checkedAt: january1,
+    note: "This is a launch report. We could not reconfirm the current product terms. Check exclusions and fees before using the card overseas.",
+  },
+  "oneandonly-royal-mirage-new-year-resident-gala-2026": {
+    deadline: "2026-12-31", kind: "ended", checkedAt: january1,
+    note: "The New Year’s Eve gala required a December stay. A later checkout did not extend eligibility.",
+  },
+  "qatar-first-flight-avios": {
+    deadline: "2026-12-31", kind: "dates", checkedAt: january1,
+    note: "Enrolment closed in December. Members who joined in time should still check their qualifying flight deadline in June.",
+  },
+  "rakbank-air-arabia-web-fare-discount-december-2026": {
+    deadline: "2026-12-31", kind: "bookingClosed", checkedAt: january1,
+    note: "Booking closed in December. Tickets booked in time can have a later travel date. Check the May travel cut-off.",
+  },
+  "rove-dubai-attraction-tickets-direct-rate-december-2026": {
+    deadline: "2026-12-31", kind: "ended", checkedAt: january1,
+    note: "This attraction package was for stays ending in December. Do not assume a new direct booking includes the tickets.",
+  },
+  "standard-chartered-targeted-cashback-november-2026": {
+    deadline: "2026-12-31", kind: "unconfirmed", checkedAt: january1,
+    note: "The spending period ended. The bank shows a different start date. Check your invitation and account status before counting on a February credit.",
+  },
+  "world-of-hyatt-new-hotels-double-points-25000-cap": {
+    deadline: "2026-12-31", kind: "dates", checkedAt: january1,
+    note: "Check the named rate and your hotel’s own check-in dates. Opening offers do not share one year-end deadline.",
+  },
   "marriott-bonvoy-upgrade-list-app-beta-not-yet-uae": {
     deadline: "2026-11-30", kind: "unconfirmed", checkedAt: december30,
     note: "Marriott’s terms make room upgrades subject to availability on arrival. We found no confirmation of an app upgrade list at UAE hotels.",

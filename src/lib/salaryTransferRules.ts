@@ -3,6 +3,21 @@ import type { SalaryBand, SalaryTransferOffer } from "./salaryTransfer";
 type Campaign = Pick<SalaryTransferOffer, "id" | "bankSlug" | "sourceUrl" | "comparisonNote">;
 
 const rules = {
+  "fab-salary-cashback-2027-h1": {
+    bank: "fab",
+    source: "https://www.bankfab.com/-/media/fab-uds/personal/promotions/2026/20-percent-cashback-on-salary-transfers/salary-transfer-terms-and-conditions-en.pdf?view=1",
+    needsConfirmation: "The calculator cannot establish a monthly balance increase or qualifying new-card spending.",
+    trackerExamples: true,
+    earlyExitNote: "Closing before payment forfeits unpaid cashback.",
+  },
+  "emirates-nbd-salary-cashback-2027-q1": {
+    bank: "emirates-nbd",
+    source: "https://www.emiratesnbd.com/-/media/enbd/files/pdf/transfer_your_salary_win_rewards_tncs_lat_new.pdf",
+    needsConfirmation: "Check enrolment, card issue, spending and the average balance with Emirates NBD.",
+    trackerExamples: true,
+    exampleHeading: "Illustrative cashback without a loan",
+    commitmentNote: "Twelve consecutive salary payments",
+  },
   "emirates-islamic-2026-oct-2027-mar": {
     bank: "emirates-islamic",
     source: "https://www.emiratesislamic.ae/en/terms-and-conditions/salary-transfer-offer-terms-and-conditions-oct-2026",
@@ -53,6 +68,13 @@ const rules = {
     earlyExitNote: "Closing the account or stopping payroll within 180 days of your first salary may cost you the reward.",
     commitmentNote: "180-day retention rule",
   },
+  "rakbank-salary-2027-q1": {
+    bank: "rakbank",
+    source: "https://www.rakbank.ae/globalassets/rakbank/all-pdfs/001---campaign/transfer-salary---cash-reward-1st-jan-to-31st-jan-2027-tc.pdf",
+    compareBaseReward: true,
+    accountEligibilityNote: "No salary at RAKBANK before January. Existing accounts need first payroll by March. New accounts have 60 days from opening.",
+    commitmentNote: "Three qualifying salaries",
+  },
   "rakbank-nov-2026": {
     bank: "rakbank",
     source: "https://www.rakbank.ae/globalassets/rakbank/all-pdfs/001---campaign/salary-transfer-cash-reward-promotion-terms-and-conditions-nov-2026.pdf",
@@ -87,6 +109,7 @@ export interface SalaryOfferRules {
   accountEligibilityNote?: string;
   trackerNote?: string;
   trackerExamples?: true;
+  exampleHeading?: string;
   earlyExitNote?: string;
   restrictedCohort?: string;
   compareBaseReward?: true;
@@ -129,7 +152,7 @@ export function salaryOfferComparisonNote(offer: Campaign, reward: ComparisonBan
 }
 
 export function salaryOfferLowerBandQualification(offer: Campaign): string | undefined {
-  return (offer.id === "rakbank-nov-2026" || offer.id === "rakbank-dec-2026") && getSalaryOfferRules(offer)
+  return (offer.id === "rakbank-nov-2026" || offer.id === "rakbank-dec-2026" || offer.id === "rakbank-salary-2027-q1") && getSalaryOfferRules(offer)
     ? "AED 5,000–9,999: restricted payroll tier"
     : undefined;
 }

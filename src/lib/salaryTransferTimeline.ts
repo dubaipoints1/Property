@@ -15,6 +15,26 @@ export interface SalaryTransferTimeline {
 // campaign dates and the source-backed terms; a date-only verification
 // refresh doesn't require republishing unchanged text.
 const campaigns: Readonly<Record<string, SalaryTransferTimeline & { termsHash: string }>> = {
+  "fab-salary-cashback-2027-h1": {
+    termsHash: "9f3e6c7cba00ec2e5835b2ef7435ee76debfc87aea629997f17afaa8d922953d",
+    endDate: "published",
+    steps: [
+      "Receive the first qualifying salary in an eligible conventional current account during the campaign. Opening an account alone is not enough.",
+      "Each month, increase the month-end balance or make eligible purchases on a new conventional credit card. The target is 20% of that month’s total pay.",
+      "FAB pays within 45 calendar days after the end of each qualifying month.",
+      "The 12-month window starts with the first qualifying salary. Missed months do not roll over. Closing the account forfeits unpaid cashback.",
+    ],
+  },
+  "emirates-nbd-salary-cashback-2027-q1": {
+    termsHash: "3ddd33948d110afde68f1703b651fdace01e4d95dd5fd812f1397b1a0558685b",
+    endDate: "published",
+    steps: [
+      "Choose cashback when opening your first account. You cannot choose later.",
+      "Salary and new card within 60 days of opening. Spend 20% of declared salary within 60 days of card issue. Hold one month’s salary on average in month 3, counting the opening month as zero.",
+      "Emirates NBD credits qualifying cashback after 4 months from the account opening month.",
+      "Keep 12 consecutive salary payments. Closing the new card or settling the new loan within 180 days of account opening can trigger reversal.",
+    ],
+  },
   "adib-arrive-2026": {
     termsHash: "5dfd931d307ca0620e090cfee2c697b7a58bcab3ce643e40aa3aa32e96db7fbc",
     endDate: "not-published",
@@ -83,6 +103,16 @@ const campaigns: Readonly<Record<string, SalaryTransferTimeline & { termsHash: s
       "Arrange qualifying employer payroll. The first salary sets your band. For the extra early-bird reward, the salary must arrive within 90 days of opening your first account.",
       "The post-August terms give 12 equal monthly instalments, starting within 90 days of the first qualifying salary.",
       "A missing or below-minimum salary forfeits that month’s instalment. Two consecutive missing salaries during the bonus period trigger recovery of all bonus already paid.",
+    ],
+  },
+  "rakbank-salary-2027-q1": {
+    termsHash: "97ac2527670a40e2b8da26614a9e9c3439d052cf11668643e1222b76a8dbad1d",
+    endDate: "published",
+    steps: [
+      "A previous salary credit to an individual RAKBANK account before January rules you out, even if you closed it.",
+      "Existing accounts need salary during the campaign. New accounts have 60 days from opening. The lowest of three consecutive monthly salaries sets the reward.",
+      "Payment is due within 90 days after the campaign ends or the third consecutive salary arrives, whichever is later.",
+      "Keep the account in good standing. Raise disputes within 90 calendar days of the campaign ending, not from your payout date.",
     ],
   },
   "rakbank-nov-2026": {
