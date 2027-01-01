@@ -53,10 +53,15 @@ const PAGES = [
     diff: { text: "-reCAPTCHA" },
   },
 ];
+const FAILED_PAGE = { url: "https://www.adcb.com/other", status: "error", statusCode: 403 };
+const PRODUCT_RECEIPT = [...PAGES, FAILED_PAGE];
 type Options = {
   checks?: any[];
   pages?: any[];
   pressReceipt?: any[];
+  productReceipt?: any[];
+  products?: string[];
+  baselined?: boolean;
   key?: string;
   config?: string;
   monitor?: string;
@@ -80,7 +85,12 @@ async function poll(
   options: Options = {},
   inspect?: (result: any, rerun: () => Promise<any>) => Promise<void>,
 ) {
-  const checks = options.checks ?? [PARTIAL, GOOD];
+  const monitor = options.monitor ?? "product-pages";
+  // Match the fixture registry to the real all-status detail shape, not
+  // to the response under test (which may be incomplete or untrusted).
+  const products = options.products ?? (monitor === "product-pages" && !options.checks
+    ? PRODUCT_RECEIPT.map(page => page.url) : [SOURCE]);
+  const checks = options.checks ?? [PARTIAL, { ...GOOD, summary: { ...GOOD.summary, totalPages: 3 } }];
   const calls: string[] = [];
   const server = createServer((req, res) => {
     calls.push(`${req.method} ${req.url}`);
@@ -106,14 +116,15 @@ async function poll(
       }
       const requestedId = decodeURIComponent(url.pathname.split("/").pop()!);
       const summary = checks.find((check) => check.id === requestedId)?.summary;
-      if (status !== "changed" && !(monitor === "press-rooms" && !status)) {
+      const allProducts = monitor === "product-pages" && !status && summary?.error > 0;
+      if (status !== "changed" && !(monitor === "press-rooms" && !status) && !allProducts) {
         res.statusCode = 400;
         res.end("{}");
         return;
       }
-      const pages = options.pressReceipt
+      const pages = (allProducts && (options.productReceipt ?? options.pages ?? PRODUCT_RECEIPT)) || (options.pressReceipt
         ? options.pressReceipt.filter(page => !status || page.status === status)
-        : options.pages ?? (summary?.changed === 0 ? [] : PAGES);
+        : options.pages ?? (summary?.changed === 0 ? [] : PAGES));
       const skip = Number(url.searchParams.get("skip") ?? 0);
       const pageSize =
         options.detailPageSize ?? Number(url.searchParams.get("limit"));
@@ -164,7 +175,7 @@ async function poll(
         JSON.stringify({
           data: {
             status: "active",
-            targets: options.malformedTarget ? [null] : [{ urls: options.targets ?? [SOURCE] }],
+            targets: options.malformedTarget ? [null] : [{ urls: options.targets ?? products }],
             schedule: options.schedule ?? {
               cron: monitor === "product-pages" ? "0 9 1,15 * *" : "0 12 * * *",
               timezone: "UTC",
@@ -180,14 +191,13 @@ async function poll(
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address() as { port: number };
   const cwd = mkdtempSync(path.join(tmpdir(), "dp-poll-health-"));
-  const monitor = options.monitor ?? "product-pages";
   const statePath = path.join(cwd, "data/monitor/state.json");
   const initial = JSON.stringify({
     seenChecks: {
       [monitor]: options.seen ?? [GOOD.id],
       ...(options.config === "corrupt-second" ? { "fee-docs": "invalid" } : {}),
     },
-    baselined: { [monitor]: true },
+    baselined: { [monitor]: options.baselined ?? true },
     ...(options.savedFullReceipt || options.savedPressReceipt ? { latestSuccessfulChecks: {
       [monitor]: { id: GOOD.id, status: GOOD.status, scheduledFor: GOOD.scheduledFor,
         totalPages: options.savedPressReceipt ? PRESS_PAGES.length : GOOD.summary.totalPages,
@@ -226,7 +236,7 @@ async function poll(
     writeFileSync(statePath, initial);
     writeFileSync(
       path.join(cwd, "scripts/scrape/banks/adcb.urls.json"),
-      JSON.stringify([{ slug: "adcb-card", urls: { product: SOURCE } }]),
+      JSON.stringify(products.map((product, i) => ({ slug: "adcb-card-" + i, urls: { product } }))),
     );
     for (const filename of [
       "offers.registry.json",
@@ -323,6 +333,150 @@ test("partial useful findings survive, errors stay visible, and canonical acknow
     result.health.monitors["product-pages"].latestSuccessfulCheck.id,
     GOOD.id,
   );
+});
+
+test("failed product URLs are scoped to the registry and do not trigger new card work", async () => {
+  const check = { ...PARTIAL, summary: { totalPages: 1, changed: 0, error: 1 } };
+  const failure = { url: SOURCE, status: "error", statusCode: 403, error: "PRIVATE PROVIDER TEXT" };
+  const result = await poll({ checks: [check], productReceipt: [failure] });
+  const failures = result.health.monitors["product-pages"].productFailures;
+  assert.deepEqual(failures, { reported: 1, complete: true, failed: [{ url: SOURCE, reason: "http-403" }] });
+  assert.match(digest(result, "monitor-health-"), /http-403: <https:\/\/www.adcb.com\/card>/);
+  assert.doesNotMatch(JSON.stringify([result.health, result.digests]), /PRIVATE PROVIDER TEXT/);
+  assert.equal(result.output.banks, "");
+  assert.equal(result.code, 1);
+  assert.equal(result.calls.filter(call => call.includes("/checks/new-partial?")).length, 1);
+  const old = await poll({ checks: [check], productReceipt: [failure], seen: [check.id] });
+  assert.equal(old.calls.some(call => call.includes("/checks/new-partial?")), false);
+  const mixed = await poll({ productReceipt: [...PAGES, { ...failure, url: "https://www.adcb.com/other" }], detailPageSize: 1 });
+  assert.equal(mixed.calls.filter(call => call.includes("/checks/new-partial?")).length, 3);
+  assert.equal(mixed.output.banks, "adcb");
+  assert.equal(mixed.health.monitors["product-pages"].productFailures.complete, true);
+  assert.ok(mixed.pending.seenChecks["product-pages"].includes(PARTIAL.id));
+  assert.match(digest(mixed, "card-change-"), /AED 250/);
+  assert.doesNotMatch(digest(mixed, "card-change-"), /PRIVATE PROVIDER TEXT|\/other/);
+  for (const productReceipt of [[], [{ ...failure, url: "https://untrusted.example/foreign" }]]) {
+    const gap = await poll({ checks: [check], productReceipt });
+    assert.deepEqual(gap.health.monitors["product-pages"].productFailures, { reported: 1, complete: false, failed: [] });
+    assert.match(digest(gap, "monitor-health-"), /Incomplete detail/);
+    assert.ok(!gap.pending.seenChecks["product-pages"].includes(check.id));
+    assert.equal(gap.output.banks, "");
+    assert.doesNotMatch(JSON.stringify([gap.health, gap.digests]), /untrusted.example|PRIVATE PROVIDER TEXT/);
+  }
+});
+
+test("ambiguous partial product detail retains only unrelated trusted changes, with no hand-off", async () => {
+  const held = { ...PAGES[1], judgment: { meaningful: true, reason: "PRIVATE DETAIL" }, diff: { text: "PRIVATE DIFF" } };
+  for (const productReceipt of [
+    [PAGES[0], { ...held, url: "https://untrusted.example/changed" }, FAILED_PAGE],
+    [PAGES[0], { ...held, id: "one" }, { ...FAILED_PAGE, id: "two", url: held.url }],
+    [PAGES[0], { ...held, statusCode: 403 }, FAILED_PAGE],
+    [PAGES[0], { ...held, metadata: { title: "Access denied" } }, FAILED_PAGE],
+    [PAGES[0], { ...held, metadata: { title: "HTTP 500" } }, FAILED_PAGE],
+    [PAGES[0], { ...held, status: "unknown" }, FAILED_PAGE],
+    PAGES, // Changed count is satisfied, but the failed page is missing.
+  ]) {
+    const result = await poll({ productReceipt });
+    assert.equal(result.code, 1);
+    assert.match(digest(result, "card-change-"), /AED 250/);
+    assert.match(digest(result, "monitor-health-"), /incomplete_product_detail/);
+    assert.doesNotMatch(JSON.stringify([result.health, result.digests, result.stdout, result.stderr]),
+      /untrusted\.example|PRIVATE DETAIL|PRIVATE DIFF/);
+    assert.equal(result.output.banks, "");
+    assert.ok(!result.pending.seenChecks["product-pages"].includes(PARTIAL.id));
+    assert.equal(result.pending.latestSuccessfulChecks["product-pages"].id, GOOD.id);
+  }
+});
+
+test("mixed product titles allow a genuine AED 500 offer", async () => {
+  const result = await poll({ productReceipt: [
+    { ...PAGES[0], metadata: { title: "Earn AED 500 with your new credit card" } }, PAGES[1], FAILED_PAGE,
+  ] });
+  assert.equal(result.output.banks, "adcb");
+  assert.match(digest(result, "card-change-"), /AED 250/);
+  assert.equal(result.health.monitors["product-pages"].productFailures.complete, true);
+});
+
+test("duplicate mixed products quarantine both sides without losing unrelated changes", async () => {
+  for (const detailPageSize of [1, 100]) {
+    for (const sameId of [false, true]) {
+      const bad = { ...PAGES[1], judgment: { meaningful: true }, diff: { text: "PRIVATE DIFF" } };
+      const pair = sameId
+        ? [{ ...bad, id: "repeat" }, { ...FAILED_PAGE, id: "repeat" }]
+        : [bad, { ...FAILED_PAGE, url: bad.url }];
+      const result = await poll({ detailPageSize, productReceipt: [PAGES[0], ...pair] });
+      assert.equal(result.code, 1);
+      assert.match(digest(result, "card-change-"), /AED 250/);
+      assert.match(digest(result, "monitor-health-"), /Repeated check-page identity/);
+      assert.doesNotMatch(JSON.stringify(result.digests), /PRIVATE DIFF|\/noise/);
+      assert.equal(result.output.banks, "");
+      assert.ok(!result.pending.seenChecks["product-pages"].includes(PARTIAL.id));
+    }
+  }
+});
+
+test("a newer observation cannot bypass validation of an earlier unread partial", async () => {
+  for (const status of ["running", "skipped_no_credits", "failed", "completed"]) {
+    const newer = { ...GOOD, id: "later-observation", status, scheduledFor: "2026-11-07 12:00:00+00" };
+    const result = await poll({
+      checks: [newer, PARTIAL, GOOD],
+      products: PRODUCT_RECEIPT.map(page => page.url),
+      productReceipt: [PAGES[0], { ...PAGES[1], url: "https://untrusted.example/held" }, FAILED_PAGE],
+    });
+    const health = result.health.monitors["product-pages"];
+    assert.equal(health.latestObservedCheck.id, newer.id);
+    assert.equal(health.productFailures, undefined);
+    assert.equal(health.earlierProductFailures[0].checkId, PARTIAL.id);
+    assert.equal(health.earlierProductFailures[0].complete, false);
+    assert.match(digest(result, "monitor-health-"), /Earlier product checks/);
+    assert.match(digest(result, "card-change-"), /AED 250/);
+    assert.ok(result.calls.some(call => call.includes("/checks/new-partial?limit=")));
+    assert.equal(result.output.banks, "");
+    assert.ok(!result.pending.seenChecks["product-pages"].includes(PARTIAL.id));
+  }
+});
+
+test("a later credit skip cannot turn an earlier all-error first read into a baseline", async () => {
+  const skipped = { id: "later-skip", status: "skipped_no_credits", scheduledFor: "2026-11-07 12:00:00+00" };
+  const check = { ...PARTIAL, summary: { totalPages: 1, changed: 0, error: 1 } };
+  const result = await poll({
+    checks: [skipped, check], baselined: false, productReceipt: [{ ...FAILED_PAGE, url: SOURCE }],
+  });
+  const health = result.health.monitors["product-pages"];
+  assert.equal(health.productFailures, undefined);
+  assert.equal(health.earlierProductFailures[0].complete, true);
+  assert.equal(health.latestObservedCheck.id, skipped.id);
+  assert.equal(health.latestSuccessfulCheck, null);
+  assert.equal(result.pending.baselined["product-pages"], false);
+  assert.equal(result.output.banks, "");
+});
+
+test("a partial first baseline must account for failed URLs before acknowledgement", async () => {
+  const check = { ...PARTIAL, summary: { totalPages: 1, changed: 0, error: 1 } };
+  const options = { checks: [check], baselined: false };
+  const gap = await poll({ ...options, productReceipt: [] });
+  assert.equal(gap.pending.baselined["product-pages"], false);
+  assert.ok(!gap.pending.seenChecks["product-pages"].includes(check.id));
+  assert.equal(gap.output.banks, "");
+  assert.equal(gap.health.monitors["product-pages"].productFailures.complete, false);
+  const accounted = await poll({ ...options, productReceipt: [{ ...FAILED_PAGE, url: SOURCE }] });
+  assert.equal(accounted.health.monitors["product-pages"].productFailures.complete, true);
+  assert.ok(accounted.pending.seenChecks["product-pages"].includes(check.id));
+  assert.equal(accounted.pending.baselined["product-pages"], false);
+  assert.equal(accounted.output.banks, "");
+});
+
+test("mixed receipts reconcile all supplied status counters, not just the changed total", async () => {
+  const check = { ...PARTIAL, summary: { totalPages: "3", changed: "1", same: "1", error: "1" } };
+  const options = { checks: [check, GOOD], products: PRODUCT_RECEIPT.map(page => page.url) };
+  const same = { url: PAGES[1].url, status: "same", statusCode: 200 };
+  for (const side of [same, { ...same, status: "new" }, { ...same, statusCode: 403 }]) {
+    const result = await poll({ ...options, productReceipt: [PAGES[0], side, FAILED_PAGE] });
+    assert.match(digest(result, "card-change-"), /AED 250/);
+    assert.equal(result.health.monitors["product-pages"].productFailures.complete, side === same);
+    assert.equal(result.pending.seenChecks["product-pages"].includes(check.id), side === same);
+    assert.equal(result.output.banks, side === same ? "adcb" : "");
+  }
 });
 
 test("skipped credits, failures and unknown statuses cannot hide behind older successful collection", async () => {
