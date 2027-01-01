@@ -615,10 +615,10 @@ test("failed checks retain human findings but never trigger a paid scrape", asyn
 });
 
 test("partial product checks without a valid failure count cannot dispatch", async () => {
-  for (const error of [undefined, "unknown", 0]) {
+  for (const summary of [undefined, ...[undefined, "unknown", 0].map(error => ({ ...PARTIAL.summary, error }))]) {
     const result = await poll({
       products: PRODUCT_RECEIPT.map(page => page.url),
-      checks: [{ ...PARTIAL, summary: { ...PARTIAL.summary, error } }, GOOD],
+      checks: [{ ...PARTIAL, summary }, GOOD],
     });
     assert.equal(result.code, 1);
     assert.match(digest(result, "card-change-"), /AED 250/);

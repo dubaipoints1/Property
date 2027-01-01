@@ -584,13 +584,13 @@ try {
           limit: LIST_LIMIT,
           maxResults: DETAIL_CAP,
           mixedProducts: productErrors,
-          expected: productErrors ? check.summary.totalPages : check?.summary?.changed ?? 0,
+          expected: (productErrors ? check.summary?.totalPages : check.summary?.changed) ?? 0,
         },
       );
       let pages = detail.pages;
       let hasObservation = readable && check?.summary?.totalPages > 0;
       if (productErrors) {
-        const receipt = productReceipt(check.summary, detail, EXPECTED[key]);
+        const receipt = productReceipt(check.summary ?? {}, detail, EXPECTED[key]);
         // A partial check reporting no failures cannot explain its own gap.
         if (check.status === "partial" && !(receipt.failures.reported > 0))
           receipt.failures.complete = false;
