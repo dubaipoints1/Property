@@ -65,11 +65,11 @@ test("Skopje only: reuse the verified same-source italic without changing eager 
 
 test("News index CSS requires the exact all-news desk, including a quiet edition", () => {
   const isAllNewsIndex = (body: string) => isNewsDeskIndex(body, "/news/");
-  const markup = '<div class="dp-desk"><header><h1>What’s new in UAE travel and rewards</h1><nav class="dp-desk-tabs"><a href="/news/" aria-current="page">All news</a></nav></header></div>';
+  const markup = '<div class="dp-desk"><header><h1>Latest news</h1><nav class="dp-desk-tabs"><a href="/news/" aria-current="page">All news</a></nav></header></div>';
   assert.equal(isAllNewsIndex(markup), true);
   assert.equal(isAllNewsIndex(markup.replace('/news/', '/news/banking/')), false);
   assert.equal(isAllNewsIndex(markup.replace('dp-desk-tabs', 'other')), false);
-  assert.equal(isAllNewsIndex(markup.replace('What’s new in UAE travel and rewards', 'Bank news')), false);
+  assert.equal(isAllNewsIndex(markup.replace('Latest news', 'Bank news')), false);
   assert.equal(isAllNewsIndex(markup + markup), false);
   assert.equal(isAllNewsIndex('<template>' + markup + '</template>'), false);
 });

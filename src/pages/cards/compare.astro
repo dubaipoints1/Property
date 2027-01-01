@@ -104,7 +104,7 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
   const top = topEarnEntry(card.earnRates as Record<string, unknown>, card._provenance);
   const r = card.earnRates;
   if (r.everythingElse === null || card.scopedEarnRates?.length || card._provenance?.earnRates === "needs-review" || card._provenance?.["earnRates.everythingElse"] === "needs-review")
-    return "No universal base rate confirmed — see the source-qualified reward rows.";
+    return "No universal base rate confirmed.";
   const everythingElse = r.everythingElse;
   const fmtRest = formatEarnRate(everythingElse, card.earnUnit, card.categories);
   if (!top || top.key === "everythingElse") {
@@ -190,6 +190,21 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
         <span data-differences-status role="status" aria-live="polite">{CARD_DIFFERENCE_ALL_FACTS}</span>
       </p>
     </div>
+    <fieldset class="dp-compare-view">
+      <legend class="sr-only">Details to compare</legend>
+      <label>
+        <input class="sr-only" type="radio" name="compare-view" value="all" aria-controls="dp-compare-grid" checked />
+        <span>All</span>
+      </label>
+      <label>
+        <input class="sr-only" type="radio" name="compare-view" value="costs" aria-controls="dp-compare-grid" />
+        <span>Salary &amp; fees</span>
+      </label>
+      <label>
+        <input class="sr-only" type="radio" name="compare-view" value="rewards" aria-controls="dp-compare-grid" />
+        <span>Rewards</span>
+      </label>
+    </fieldset>
   </div>
 
   <div
@@ -329,6 +344,11 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
   const defaults = JSON.parse(document.getElementById("compare-default-selection")?.textContent || "[]");
   initialiseCardComparison(defaults);
   initialiseCardDifferences();
+  // “Show all facts” must not send readers back to a partial mobile view.
+  const allFacts = document.querySelector<HTMLInputElement>('.dp-compare-view [value="all"]');
+  document.querySelector('[data-differences-toggle]')?.addEventListener('click', () => {
+    if (allFacts) allFacts.checked = true;
+  });
 </script>
 
 <style>
@@ -603,6 +623,7 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
 
   /* ── Comparison grid ──────────────────────────────────────────── */
   .dp-compare-overflow-hint { display: none; }
+  .dp-compare-view { display: none; }
   .dp-compare-grid {
     --compare-visible: 3;
     /* Keep absolutely positioned screen-reader labels inside the local
@@ -657,6 +678,16 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
     background: transparent;
     border: 0;
     aspect-ratio: 1.58;
+  }
+  @media (max-width: 960px) {
+    .dp-compare-col-head.dp-compare-art-row :global(.dp-compare-card-art[data-size="identity"] .dp-compare-card-imagebox) {
+      contain: size;
+      min-block-size: 0;
+      padding: 5% 4%;
+      aspect-ratio: 10 / 7;
+      background: color-mix(in srgb,var(--green) 6%,var(--paper));
+      border-radius: 12px;
+    }
   }
   .dp-compare-col-head :global(.dp-compare-card-credit) { margin-block-start: 8px; text-wrap: balance; }
   .dp-compare-col > .dp-compare-art-row { padding-block-end:0; }
@@ -837,6 +868,75 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
     .dp-compare-overflow-hint + .dp-compare-grid { margin-block-start: 7px; }
   }
   @media (max-width: 640px) {
+    .dp-compare-picker-head { margin-block: 12px 0; gap: 8px; }
+    .dp-compare-picker-form { padding-inline: 0; }
+    .dp-compare-picker-actions { display: grid; gap: 8px; }
+    .dp-compare-picker-actions .dp-ui-action { justify-content: center; }
+    .dp-compare-differences .dp-ui-action,
+    .dp-compare-value-context :global(.dp-card-value-scenario summary) {
+      min-block-size: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      padding-inline: 6px;
+      background: var(--shade-1);
+      color: var(--green);
+      text-align: center;
+      cursor: pointer;
+    }
+    .dp-compare-value-context :global(.dp-card-value-scenario details[open] summary) { margin-block-end: 10px; }
+    /* Native controls remain usable before JS loads. Differences mode
+       always compares the complete set of facts, never a filtered subset. */
+    @supports selector(:has(*)) {
+      .dp-compare-picker-head:not(:has([data-differences-toggle][aria-pressed="true"])) .dp-compare-view {
+        display: grid;
+        grid-column: 1 / -1;
+        grid-template-columns: .7fr 1.45fr 1.1fr;
+        min-inline-size: 0;
+        margin: 0;
+        padding: 4px;
+        border: 0;
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--green) 9%, var(--paper));
+      }
+      .dp-compare-view label { position: relative; min-inline-size: 0; cursor: pointer; }
+      .dp-compare-view span {
+        display: grid;
+        place-items: center;
+        min-block-size: 44px;
+        height: 100%;
+        padding: 4px;
+        color: var(--green);
+        font: 650 .875rem/1.25 var(--font-ui);
+        text-align: center;
+        overflow-wrap: anywhere;
+        border-radius: 10px;
+      }
+      .dp-compare-view input:checked + span { color: var(--paper); background: var(--green); }
+      .dp-compare-view input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+      .dp-compare-picker-head:has(.dp-compare-view [value="costs"]:checked)
+        ~ .dp-compare-grid .dp-compare-col > :is(.dp-compare-top, .dp-compare-reward-rates, .dp-compare-welcome, .dp-compare-programme),
+      .dp-compare-picker-head:has(.dp-compare-view [value="costs"]:checked)
+        ~ .dp-compare-grid .dp-compare-col > :global(.dp-card-value-lines),
+      .dp-compare-picker-head:has(.dp-compare-view [value="rewards"]:checked)
+        ~ .dp-compare-grid .dp-compare-col > :is(.dp-compare-eligibility, .dp-compare-fee) { display: none; }
+    }
+    .dp-compare-col { border-block-start: 0; }
+    .dp-compare-col > .dp-compare-art-row { padding-block-start: 6px; }
+    .dp-compare-col > .dp-compare-name-row { padding-block: 8px; }
+    .dp-compare-col-head h2 a { display: grid; place-content: center; min-block-size: 44px; }
+    .dp-compare-col > .dp-compare-eligibility { background: color-mix(in srgb, var(--green) 5%, var(--paper)); }
+    .dp-compare-col > :is(.dp-compare-eligibility, .dp-compare-fee) { padding-block: 8px; }
+    .dp-compare-grid :global(.dp-eligibility-primary dd),
+    .dp-compare-grid :global(.dp-fee-block .amt) {
+      font-size: clamp(1rem, 4.5vw, 1.25rem);
+    }
+    .dp-compare-grid :global(.dp-fee-block :is(.joining,.fx,.waiver)) {
+      margin: 0;
+      line-height: 1.4;
+    }
+    .dp-compare-reward-rates summary { text-align: center; background: var(--shade-1); border-radius: 8px; }
+    .dp-compare-col > .dp-compare-reward-rates { padding-block: 6px; }
+    .dp-compare-col-foot .dp-ui-action { width: 100%; min-block-size: 44px; text-align: center; justify-content: center; }
     .dp-compare-col-head :global(.dp-compare-card-art[data-size="identity"][data-card-art-reserved]) { inline-size: min(100%, 12rem); }
     .dp-compare-col-head .bank { letter-spacing: .02em; }
     .dp-compare-col-head :global(.dp-compare-card-credit) { margin-block-start: 4px; }

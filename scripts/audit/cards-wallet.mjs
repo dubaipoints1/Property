@@ -1,0 +1,122 @@
+// Opt-in regression: node scripts/audit/cards-wallet.mjs [webkit|chromium]
+// Uses only local production output, with no analytics or external assets.
+import assert from 'node:assert/strict';
+import { webkit, chromium } from 'playwright';
+import { startStaticServer } from './_lib.mjs';
+
+const engine = process.argv[2] ?? 'webkit';
+const browser = engine === 'webkit'
+  ? await webkit.launch() : await chromium.launch({executablePath: process.env.DP_CHROME_PATH || undefined});
+const server = await startStaticServer({distDir:'dist'});
+const errors = [];
+try {
+  for (const [width,height] of [[440,932],[320,568],[390,844],[844,390],[1280,900]]) {
+    const mobile = width <= 960;
+    const ctx = await browser.newContext({
+      viewport:{width,height}, colorScheme: width===320||width===844?'dark':'light',
+      isMobile:mobile, hasTouch:mobile, reducedMotion:'reduce',
+    });
+    await ctx.route('**/*', r => new URL(r.request().url()).origin === server.baseUrl ? r.continue() : r.abort());
+    const p = await ctx.newPage();
+    p.setDefaultTimeout(6000);
+    p.on('pageerror', e => errors.push(e.message));
+    const url = server.baseUrl + '/cards/';
+    assert.equal((await p.goto(url)).status(),200);
+    await p.evaluate(()=>document.fonts.ready);
+    const visible = p.locator('[data-card-row]:visible');
+    const search = p.locator('[data-wallet-search]');
+    const pick = visible.locator('[data-wallet-pick]');
+    const view = p.locator('[data-wallet-details]');
+    const tray = p.locator('#wallet-comparison');
+    const filter = id => p.locator('[data-cards-filter="'+id+'"]');
+    const fits = async () => assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1), 'Page overflow: '+width);
+    await filter('all').waitFor();
+    await fits();
+    assert.equal(await visible.count(),12);
+    assert.equal(await search.isVisible(),mobile);
+    assert.equal(await p.locator('[data-top-picks]').isVisible(),!mobile);
+    if (mobile) {
+      await pick.first().waitFor();
+      for (const button of [view,pick.first(),...await p.locator('[data-cards-filter]').all()]) {
+        const box=await button.boundingBox();
+        assert.ok(box.width>=44 && box.height>=44, 'Small tap area '+JSON.stringify(box));
+      }
+      await view.press('Enter');
+      assert.ok(await visible.first().locator('.cards-row-earn').isVisible());
+      await view.press('Space');
+      assert.ok(!await visible.first().locator('.cards-row-earn').isVisible());
+      await search.fill('zzz-no-such-card');
+      assert.equal(await visible.count(),0);
+      const bank = (await p.locator('.cards-row-bank').first().textContent()).trim();
+      await search.fill(bank);
+      assert.ok(await visible.count() > 0);
+      assert.equal(p.url(),url);
+      await search.fill('');
+      for (const f of ['travel','cashback','free','islamic']) {
+        await filter(f).tap();
+        assert.ok(await visible.count() > 0);
+        assert.equal(await p.locator('[data-card-row]:visible:not([data-'+f+'])').count(),0);
+      }
+      await filter('all').tap();
+      await p.locator('[data-cards-more]').tap();
+      assert.equal(await visible.count(),24);
+      await fits();
+      await p.evaluate(()=>scrollTo(0,0));
+      const targets = await pick.evaluateAll(nodes=>nodes.slice(0,2).map(b=>b.dataset.walletPick));
+      await pick.first().tap();
+      assert.equal(await tray.locator('a').getAttribute('href'), null);
+      await pick.nth(1).tap();
+      await fits();
+      const href = await tray.locator('a').getAttribute('href');
+      assert.equal(new URL(href, url).searchParams.get('cards'),targets.join(','));
+      if (width===440 || width===390) {
+        await tray.locator('a').tap();
+        await p.waitForURL(server.baseUrl+href);
+        // Compare pre-renders hidden columns for all other picker options.
+        assert.deepEqual(await p.locator('.dp-compare-col[data-slug]:visible').evaluateAll(cols=>cols.map(col=>col.dataset.slug)), targets);
+        await p.goBack();
+        await p.waitForURL(url);
+        assert.equal(await visible.count(),24);
+        assert.equal(await tray.locator('a').getAttribute('href'),href);
+      }
+      await pick.nth(2).tap();
+      await pick.nth(3).tap();
+      assert.equal(await pick.nth(4).getAttribute('aria-disabled'),'true');
+      await filter('free').tap();
+      await tray.locator('button').tap();
+      assert.ok(!await tray.isVisible());
+      await filter('all').tap();
+      await p.locator('#wallet-explore').press('Space');
+      assert.ok(await p.locator('.wallet-explore').evaluate(el => {
+        const styles = getComputedStyle(el);
+        return styles.color !== styles.backgroundColor;
+      }), 'Explore label must stay readable while open');
+      assert.ok(await p.locator('[data-top-picks]').isVisible());
+      await fits();
+      if (width===440) {
+        await p.locator('[data-top-picks-next]').tap();
+        await p.waitForFunction(()=>document.querySelector('[data-top-picks-position]').textContent.includes('2 of'));
+        await p.locator('[data-top-picks-prev]').tap();
+      }
+      await p.locator('#wallet-explore').press('Space');
+      await filter('cashback').tap();
+      const review = visible.first().locator('a.cards-row-link');
+      const destination = await review.getAttribute('href');
+      await review.tap();
+      await p.waitForURL(server.baseUrl+destination);
+      await p.goBack();
+      await p.waitForURL(url);
+      assert.equal(await filter('cashback').getAttribute('aria-pressed'),'true');
+    } else {
+      assert.ok(!await pick.first().isVisible());
+      await p.locator('[data-cards-more]').click();
+      assert.equal(await visible.count(),await p.locator('[data-card-row]').count());
+    }
+    await ctx.close();
+    console.log(engine,width,'OK');
+  }
+  assert.deepEqual(errors,[]);
+} finally {
+  await browser.close();
+  await server.close();
+}

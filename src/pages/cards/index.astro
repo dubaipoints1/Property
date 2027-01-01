@@ -1,6 +1,7 @@
 ---
 import { cardHasUnresolvedTerms } from "~/lib/cardEligibility";
 import { everydayEarnSummary } from "~/lib/cardEarnModel";
+import { isStale } from "~/lib/verification";
 // Cards index — Phase F (May 2026 mockup-fidelity rebuild).
 // Reference: Replit Canvas mockup, page 02 (Credit Cards).
 //
@@ -34,6 +35,8 @@ import { cardsTracked, banksCovered } from "~/lib/trustFacts";
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import CardImage from "~/components/CardImage.astro";
 import CardStudio from "~/components/cards/CardStudio.astro";
+import MobileCardTray from "~/components/cards/MobileCardTray.astro";
+import "~/styles/cards-wallet.css";
 import CardsIndexDeferredArt from "~/components/CardsIndexDeferredArt.astro";
 import { getCardArt } from "~/lib/cardArt";
 import { getEntry } from "astro:content";
@@ -156,7 +159,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
 >
   <!-- ── 1. Page header ─────────────────────────────────────────────── -->
   <CardStudio total={cardsTracked()} issuersCount={banksCovered()} />
-  <div class="dp-cards-coverage">
+  <div class="dp-cards-coverage" id="cards-coverage">
       <p>
         {verifiedStamp && (
           <>
@@ -171,7 +174,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
 
   <!-- ── 2. Top Picks ─────────────────────────────────────────────────── -->
   {topPicks.length > 0 && (
-    <section class="cards-top-picks" aria-labelledby="cards-top-picks-title" data-top-picks>
+    <section class="cards-top-picks" id="cards-benefits" aria-labelledby="cards-top-picks-title" data-top-picks>
       <div class="cards-section-head">
         <h2 id="cards-top-picks-title">Compare welcome benefits</h2>
         <p>Ordered by listed welcome value, not by overall return. Check the spending rules and voucher restrictions before you apply.</p>
@@ -238,7 +241,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
       <h2>Compare all cards</h2>
 
       <details class="cards-compare-tools">
-        <summary>More comparison tables</summary>
+        <summary><span class="tables-long">More comparison tables</span><span class="tables-short">Tables</span></summary>
         <nav class="cards-compare-pills" aria-label="Browse card categories">
           {filters.map((f) => (
             f.active
@@ -253,11 +256,21 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
           that fit and open with a short first page. Enhancement only: with
           no JavaScript the bar stays hidden and every card is listed. */}
       <div class="cards-quick" data-cards-quick hidden>
+        <div class="wallet-toolbar">
+          <label class="wallet-search">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input data-wallet-search type="search" aria-label="Search by card or bank" placeholder="Find a card or bank" autocomplete="off" />
+          </label>
+          <button class="wallet-view" type="button" aria-label="Detailed list" aria-pressed="false" aria-controls="wallet-cards" data-wallet-details>
+            <svg viewBox="0 0 24 24" height="22" width="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/></svg>
+            <svg viewBox="0 0 24 24" height="22" width="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+          </button>
+        </div>
         <span class="sr-only" id="cards-quick-label">Filter this list</span>
         <div class="cards-quick-chips" role="group" aria-labelledby="cards-quick-label">
-          <button type="button" class="dp-ui-filter" data-cards-filter="all" aria-pressed="true">All cards</button>
+          <button type="button" class="dp-ui-filter" data-cards-filter="all" aria-pressed="true"><span>All<span class="chip-extra"> cards</span></span></button>
           <button type="button" class="dp-ui-filter" data-cards-filter="cashback" aria-pressed="false">Cashback</button>
-          <button type="button" class="dp-ui-filter" data-cards-filter="travel" aria-pressed="false">Travel and miles</button>
+          <button type="button" class="dp-ui-filter" data-cards-filter="travel" aria-pressed="false"><span>Travel<span class="chip-extra"> and miles</span></span></button>
           <button type="button" class="dp-ui-filter" data-cards-filter="free" aria-pressed="false">No annual fee</button>
           <button type="button" class="dp-ui-filter" data-cards-filter="islamic" aria-pressed="false">Islamic</button>
         </div>
@@ -267,7 +280,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
     </div>
 
     <!-- ── 4. Card rows ────────────────────────────────────────────── -->
-    <ul class="cards-row-list">
+    <ul class="cards-row-list" id="wallet-cards">
       {compareList.map((f) => {
         // Cards whose rates are stored as source-qualified rows have no
         // legacy category rate, so the column used to print a dash on most
@@ -278,6 +291,10 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
         const chips = perkChips(f.card);
         const fee = annualFeeLabel(f.card);
         const bonus = welcomeBonusHeadline(f.card.welcomeBonus);
+        const displayName = f.card.name.startsWith(`${f.bankName} `)
+          ? f.card.name.slice(f.bankName.length + 1) : f.card.name;
+        // Only the repeated product type is optional in the phone gallery.
+        const parts = /^(.+)( Credit Card)$/.exec(displayName);
         return (
           <li
             class="cards-row"
@@ -296,7 +313,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
                   bankName={f.bankName}
                   coverSize="thumb"
                   class="cards-row-art-image"
-                  sizes="(max-width: 640px) 84px, 140px"
+                  sizes="(max-width: 639px) 46vw, (max-width: 960px) 30vw, 140px"
                 />
               </div>
               <div class="cards-row-id">
@@ -306,11 +323,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
                     Emirates NBD Skywards Infinite" stuttered on ~30 rows
                     (10 June 2026 fresh-eyes audit). Display-only; L2 name
                     untouched. */}
-                <span class="cards-row-name">
-                  {f.card.name.startsWith(`${f.bankName} `)
-                    ? f.card.name.slice(f.bankName.length + 1)
-                    : f.card.name}
-                </span>
+                <span class="cards-row-name">{parts ? <>{parts[1]}<span class="wallet-suffix">{parts[2]}</span></> : displayName}</span>
                 {chips.length > 0 && (
                   <div class="cards-row-chips">
                     {chips.map((c) => <span class="cards-row-chip">{c}</span>)}
@@ -327,6 +340,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
                   {fee.amount}
                   {fee.qual && <small class="cards-row-fee-qual"> ({fee.qual})</small>}
                 </span>
+                {isStale(f.card.lastVerified) && <span class="cards-recheck">Recheck due</span>}
               </div>
               <div class="cards-row-earn">
                 <span class="cards-row-label">Earn rate</span>
@@ -337,6 +351,9 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
                 <span class="cards-row-verified">{cardHasUnresolvedTerms(f.card) ? `Source checked ${fmt(f.card.lastVerified)}` : `Verified ${fmt(f.card.lastVerified)}`}</span>
               </div>
             </a>
+            <button type="button" data-wallet-pick={f.card.slug} aria-label={`Compare ${f.card.name}`} aria-controls="wallet-comparison" aria-pressed="false" hidden>
+              <span aria-hidden="true"></span> Compare
+            </button>
           </li>
         );
       })}
@@ -344,6 +361,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
     <p class="cards-quick-more" data-cards-more-wrap hidden>
       <button type="button" class="dp-ui-action dp-ui-secondary" data-cards-more>Show all cards</button>
     </p>
+    <MobileCardTray />
   </section>
 
   <!-- ── 5. Editorial callout (dark) ─────────────────────────────────── -->
@@ -380,23 +398,59 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
     const more = document.querySelector<HTMLButtonElement>("[data-cards-more]");
     const chips = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-cards-filter]"));
     if (bar && status && moreWrap && more && rows.length > PAGE) {
-      let filter = "all";
-      let expanded = false;
+      const phone = matchMedia("(max-width: 960px)");
+      const search = bar.querySelector<HTMLInputElement>("[data-wallet-search]")!;
+      const list = bar.querySelector<HTMLButtonElement>("[data-wallet-details]")!;
+      const searchable = (name: string) => name.toLowerCase().replace(/[^\p{Letter}\p{Number}]/gu, "");
+      // Match only the visible identity and registered slug, not benefits or financial terms.
+      const names = rows.map(row => searchable([
+        row.querySelector(".cards-row-bank")?.textContent,
+        row.querySelector(".cards-row-name")?.textContent,
+        row.querySelector<HTMLElement>("[data-wallet-pick]")?.dataset.walletPick,
+      ].join(" ")));
+      // On a return from a review the browser may have evicted the page.
+      // Remember navigation choices, never the search string.
+      const saved = history.state?.walletView;
+      let filter = chips.find(chip => chip.dataset.cardsFilter === saved?.filter)?.dataset.cardsFilter ?? "all";
+      let limit = Number.isInteger(saved?.limit) && saved.limit >= PAGE ? Math.min(saved.limit, rows.length) : PAGE;
+      if (saved?.detailed === true) list.setAttribute("aria-pressed", "true");
+      const remember = () => {
+        if (phone.matches) history.replaceState({ ...history.state,
+          walletView: { filter, limit, detailed: list.getAttribute("aria-pressed") === "true" },
+        }, "");
+      };
       const labels: Record<string, string> = { all: "cards", cashback: "cashback cards", travel: "travel and miles cards", free: "cards with no annual fee", islamic: "Islamic cards" };
       const apply = () => {
-        const match = rows.filter((row) => filter === "all" || row.hasAttribute(`data-${filter}`));
-        const shown = expanded ? match : match.slice(0, PAGE);
+        const words = phone.matches ? search.value.split(/\s+/).map(searchable).filter(Boolean) : [];
+        const match = rows.filter((row, i) => (filter === "all" || row.hasAttribute(`data-${filter}`))
+          && words.every(word => names[i].includes(word)));
+        const shown = match.slice(0, limit);
         const visible = new Set(shown);
         for (const row of rows) row.hidden = !visible.has(row);
-        status.textContent = match.length > shown.length
+        status.textContent = phone.matches
+          ? !match.length ? "No matches. Try another bank or filter." : `${shown.length} of ${match.length} · By welcome bonus`
+          : match.length > shown.length
           ? `Showing ${shown.length} of ${match.length} ${labels[filter]}, by welcome bonus.`
           : `${match.length} ${labels[filter]}.`;
         moreWrap.hidden = match.length <= shown.length;
-        more.textContent = `Show all ${match.length} ${labels[filter]}`;
+        more.textContent = phone.matches ? `Show ${Math.min(PAGE, match.length - shown.length)} more ↓` : `Show all ${match.length} ${labels[filter]}`;
         for (const chip of chips) chip.setAttribute("aria-pressed", String(chip.dataset.cardsFilter === filter));
       };
-      for (const chip of chips) chip.addEventListener("click", () => { filter = chip.dataset.cardsFilter ?? "all"; expanded = false; apply(); });
-      more.addEventListener("click", () => { expanded = true; apply(); });
+      for (const chip of chips) chip.addEventListener("click", () => { filter = chip.dataset.cardsFilter ?? "all"; limit = PAGE; apply(); remember(); });
+      search.addEventListener("input", () => { limit = PAGE; apply(); });
+      list.addEventListener("click", () => {
+        list.setAttribute("aria-pressed", String(list.getAttribute("aria-pressed") !== "true"));
+        remember();
+      });
+      more.addEventListener("click", () => {
+        const last = rows.filter(row => !row.hidden).length;
+        limit = phone.matches ? limit + PAGE : rows.length;
+        apply();
+        remember();
+        if (phone.matches) rows.filter(row => !row.hidden)[last]?.querySelector("a")?.focus();
+      });
+      phone.addEventListener("change", apply);
+      window.addEventListener("pageshow", apply);
       bar.hidden = false;
       apply();
     }
@@ -481,6 +535,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
       if (event.target instanceof Element) revealArt(event.target.closest("article")?.querySelector("[data-cards-art]") ?? null);
     });
     window.addEventListener("resize", update, { passive: true });
+    document.querySelector("#wallet-explore")?.addEventListener("change", update);
     window.addEventListener("pageshow", update);
     update();
   }
@@ -854,6 +909,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
     color: var(--paper);
     border-color: var(--ink);
   }
+  .cards-recheck { display: block; flex-basis: 100%; color: var(--gold-ink); font: 600 .75rem/1.35 var(--font-ui); }
   .cards-row-verified {
     font-family: var(--font-ui);
     font-size: 10px;

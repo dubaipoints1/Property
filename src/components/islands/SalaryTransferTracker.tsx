@@ -168,7 +168,7 @@ function DeferredIssuerMark({ mark, label }: { mark: ReturnType<typeof bankMark>
   );
 }
 
-function BankIdentity({ offer, journey, deferMark }: { offer: SalaryTransferOffer; journey: SalaryJourneyState; deferMark: boolean }) {
+function BankIdentity({ offer, journey, deferMark, compact = false }: { offer: SalaryTransferOffer; journey: SalaryJourneyState; deferMark: boolean; compact?: boolean }) {
   // Salary offers identify banks and may have multiple product paths. A
   // logo never suggests that a particular credit card is part of an offer.
   const mark = bankMark(offer.bankSlug);
@@ -187,7 +187,7 @@ function BankIdentity({ offer, journey, deferMark }: { offer: SalaryTransferOffe
         >
           {offer.bankName}
         </a>
-        <span class="dpst-bank-tier">{offer.comparisonNote ? offerTitle(offer.bankName, offer.name) : offer.name}</span>
+        <span class="dpst-bank-tier">{compact || offer.comparisonNote ? offerTitle(offer.bankName, offer.name) : offer.name}</span>
         <a class="dpst-history" href={`/salary-transfer/history/${offer.bankSlug}/`}
           aria-label={`Offer history for ${offer.bankName}`} onClick={(event) => event.stopPropagation()}>Offer history</a>
       </span>
@@ -401,10 +401,13 @@ export default function SalaryTransferTracker({ offers, scope, cardPaths, timeli
         <p>Saved offer list. With JavaScript off, offers stay on this page after their deadlines. Check the bank’s current terms before switching.</p>
       </noscript>
       {/* CONTROLS */}
+      <div class="dpst-tray">
       <div class="dpst-controls">
         {!scope && <>
         <span class="dpst-ctrl-label" id="dpst-band-label">
-          Your monthly salary band
+          <span class="dpst-wide">Your monthly salary band</span>
+          <span class="dpst-phone">Monthly salary (AED)</span>
+          <span class="dpst-phone dpst-tap-help">Tap again to clear</span>
         </span>
         <div
           class="dpst-bands"
@@ -425,10 +428,12 @@ export default function SalaryTransferTracker({ offers, scope, cardPaths, timeli
               class="dpst-band"
               value={b.slug}
               title={b.label}
+              aria-label={b.shortLabel.replace("<", "under ")}
               aria-pressed={band === i}
               onClick={() => { setBand(band === i ? null : i); setExactSalary(undefined); }}
             >
-              {b.shortLabel}
+              <span class="dpst-wide">{b.shortLabel}</span>
+              <span class="dpst-phone">{b.shortLabel.replace(/^AED /, "")}</span>
             </button>
           ))}
         </div>
@@ -437,6 +442,10 @@ export default function SalaryTransferTracker({ offers, scope, cardPaths, timeli
 
         <details class="dpst-options">
           <summary>
+            <svg class="dpst-phone" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+              <path d="M3 7h3m6 0h9M3 17h9m6 0h3" />
+              <circle cx="9" cy="7" r="3" /><circle cx="15" cy="17" r="3" />
+            </svg>
             <span>Filters and sort</span>
             <span class="dpst-options-state">{filterCountLabel ? `${filterCountLabel} active` : (sort === "value" ? "By reward value" : "Ending soonest")}</span>
           </summary>
@@ -500,18 +509,28 @@ export default function SalaryTransferTracker({ offers, scope, cardPaths, timeli
       {/* RESULT COUNT */}
       <div class="dpst-meta" role="status">
         <span class="dpst-count">
-          <b>{rows.length}</b> offer{rows.length === 1 ? "" : "s"} match your
-          filters
+          <b>{rows.length}</b> offer{rows.length === 1 ? "" : "s"}<span class="dpst-wide"> match{rows.length === 1 ? "es" : ""} your filters</span>
         </span>
         <span class="applied">{appliedLabel}</span>
       </div>
-      <p class="dpst-salary-note">
+      <p class="dpst-salary-note dpst-wide">
         Rewards shown are the highest within the selected range. Check the salary beside each reward; lower salaries may qualify for a different amount.
         {rows.some(({ offer }) => offer.comparisonNote) && " Offers marked ‘Not ranked’ are listed for reference, not included in reward comparisons or estimates."}
       </p>
       <div class="dpst-calc-link">
-        <a class="dp-ui-action dp-ui-primary" href={salaryJourneyHref("/salary-transfer/calculator/", journey)}>Calculate for my salary →</a>
-        <span>Your link includes your choices. Enter your salary in the calculator; a band is not an exact salary.</span>
+        <a class="dp-ui-action dp-ui-primary" href={salaryJourneyHref("/salary-transfer/calculator/", journey)}>
+          <span>Calculate<span class="dpst-wide"> for my salary</span> →</span>
+        </a>
+        <span class="dpst-wide">Your link includes your choices. Enter your salary in the calculator; a band is not an exact salary.</span>
+      </div>
+      </div>
+      <div class="dpst-phone dpst-reward-help">
+        <p>Maximum rewards shown. Check the salary required.</p>
+        <details>
+          <summary>How it works</summary>
+          <p>A lower salary in the same band may earn less. Use the calculator for your exact salary. Offers marked ‘Not ranked’ are for reference only. Check the bank’s terms before switching.</p>
+        </details>
+        <small>Your link includes your choices.</small>
       </div>
 
       {offers.length === 0 ? (
@@ -649,7 +668,7 @@ export default function SalaryTransferTracker({ offers, scope, cardPaths, timeli
                   class={`dpst-card${isOpen ? " is-open" : ""}`}
                 >
                   <div class="dpst-card-head">
-                    <BankIdentity offer={o} journey={journey} deferMark={deferIssuerMarks} />
+                    <BankIdentity offer={o} journey={journey} deferMark={deferIssuerMarks} compact />
                     <div class="dpst-card-val">
                       <TrackerReward offer={o} reward={reward} note={rewardNote} />
                     </div>

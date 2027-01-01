@@ -54,7 +54,7 @@ function hasSkopjeCorpus(article) {
 // Only desks with measured mobile misses get ordered CSS in the head.
 // The article photo and font exceptions do not apply to these indexes.
 const deskHeadings = new Map([
-  ["/news/", "What’s new in UAE travel and rewards"],
+  ["/news/", "Latest news"],
   ["/news/airlines/", "Airline news"],
   ["/news/banking/", "Banking news"],
   ["/news/hotels/", "Hotel news"],
