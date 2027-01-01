@@ -255,7 +255,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
           list is ~40 phone screens long, so let a reader cut it to the cards
           that fit and open with a short first page. Enhancement only: with
           no JavaScript the bar stays hidden and every card is listed. */}
-      <div class="cards-quick" data-cards-quick hidden>
+      <div class="cards-quick" data-cards-quick inert>
         <div class="wallet-toolbar">
           <label class="wallet-search">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
@@ -351,7 +351,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
                 <span class="cards-row-verified">{cardHasUnresolvedTerms(f.card) ? `Source checked ${fmt(f.card.lastVerified)}` : `Verified ${fmt(f.card.lastVerified)}`}</span>
               </div>
             </a>
-            <button type="button" data-wallet-pick={f.card.slug} aria-label={`Compare ${f.card.name}`} aria-controls="wallet-comparison" aria-pressed="false" hidden>
+            <button type="button" data-wallet-pick={f.card.slug} aria-label={`Compare ${f.card.name}`} aria-controls="wallet-comparison" aria-pressed="false" inert>
               <span aria-hidden="true"></span> Compare
             </button>
           </li>
@@ -451,7 +451,7 @@ const schema = collectionPageGraph({ siteUrl, path: "/cards/", name: "UAE credit
       });
       phone.addEventListener("change", apply);
       window.addEventListener("pageshow", apply);
-      bar.hidden = false;
+      bar.removeAttribute("inert");
       apply();
     }
   }

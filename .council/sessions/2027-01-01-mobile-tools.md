@@ -6,7 +6,8 @@ convened: 2027-01-01
 participants: head-of-research, fact-checker, section-editor, seo-strategist, standards-editor, growth-analytics-lead, head-of-ux, technical-lead, managing-editor, chairman
 deliverable-shape: brief-plus-proof
 status: open
-chairman-status: pending
+chairman-status: approved
+chairman-date: 2027-01-01
 ---
 
 # Mobile tools · T3
@@ -30,3 +31,9 @@ Managing Editor consolidates the independent verdicts for the Chairman. Decision
 
 ## Decision questions
 The owner selected a mobile gallery and retained desktop detail. Does this exact preview work on a physical iPhone in Safari? Does it have explicit owner release approval and final Council sign-off? Preview authority alone is not approval to publish.
+
+## Owner direction · 2027-01-01
+
+“Ok I approve the iPhone preview. Get final Council sign-off and merge #729, then verify all seven pages on mobile once live. Keep tracking unchanged.”
+
+This approves the design shown on 4845e9fa and directs release subject to the final Council and technical checks. It does not waive them or approve a new colour scheme. The final release verdict for the tested SHA belongs in the PR. See the [synthesis](2027-01-01-mobile-tools-synthesis.md).

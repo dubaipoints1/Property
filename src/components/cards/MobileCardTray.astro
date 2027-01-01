@@ -5,7 +5,9 @@
 </div>
 
 <script>
-  import { MAX_CARD_SELECTION, normaliseCardSelection, updateCardSelection } from "~/lib/cardSelection";
+  // Separate Vite identity keeps the tiny pure functions in this entry.
+  // Finder and Compare must not fetch another chunk to use the same source.
+  import { MAX_CARD_SELECTION, normaliseCardSelection, updateCardSelection } from "~/lib/cardSelectionCore.ts?catalogue";
 
   const tray = document.querySelector<HTMLElement>("#wallet-comparison");
   const section = tray?.closest("#all-cards");
@@ -22,7 +24,7 @@
       const count = selected.length;
       for (const button of buttons) {
         const picked = selected.includes(button.dataset.walletPick!);
-        button.hidden = !mobile.matches;
+        button.removeAttribute("inert");
         button.setAttribute("aria-pressed", String(picked));
         button.setAttribute("aria-disabled", String(!picked && count === MAX_CARD_SELECTION));
       }

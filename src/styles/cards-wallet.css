@@ -1,16 +1,18 @@
 /* A phone browser over the same server-rendered rows. Desktop and no-script
    readers retain the full list; the switch brings it back at any width. */
-#all-cards :is(.wallet-toolbar, .tables-short, [data-wallet-pick]) { display: none; }
+#all-cards :is(.wallet-toolbar, .tables-short, [data-wallet-pick], .cards-quick:where([inert])) { display: none; }
 
-@media (max-width: 960px) {
+@media (max-width: 960px) and (not (scripting: none)) {
   #main-content:has(#wallet-explore:not(:checked)) > :is(#cards-coverage, #cards-benefits) { display: none; }
   #all-cards { margin-block: 16px 28px; }
-  #all-cards:has(.cards-quick:not([hidden])) .cards-compare-head { gap: 0; padding-bottom: 8px; border: 0; }
-  #all-cards:has(.cards-quick:not([hidden])) h2 {
+  #all-cards .cards-compare-head { gap: 0; padding-bottom: 8px; border: 0; }
+  #all-cards h2 {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
   }
   #all-cards .cards-quick { display: contents; }
-  #all-cards .cards-quick[hidden] { display: none; }
+  /* Reserve the enhanced layout while modules download. Keep the controls
+     unfocusable until their handlers are attached. No JS keeps the full list. */
+  #all-cards :is(.cards-quick, [data-wallet-pick])[inert] { visibility: hidden; }
   #all-cards .wallet-toolbar {
     display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; grid-area: 1/1;
     margin-bottom: 10px;
@@ -58,7 +60,7 @@
   #all-cards .tables-long { display: none; }
   #all-cards .tables-short { display: inline; }
   #all-cards .cards-compare-head:has([open]) .cards-quick-status { align-self:start; margin-top: 12px; }
-  #all-cards [data-wallet-pick]:not([hidden]) {
+  #all-cards [data-wallet-pick] {
     display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 44px;
     width: 100%; margin: 0 0 10px; border-radius: 12px; color: var(--green);
     background: color-mix(in srgb, var(--green) 8%,var(--paper));
@@ -73,16 +75,16 @@
   #all-cards .cards-quick-more { margin-top: 8px; }
   #all-cards .cards-quick-more button { width: 100%; }
   /* Use rem for column thresholds so larger text can collapse the grid. */
-  #all-cards:has(.cards-quick:not([hidden]) .wallet-view[aria-pressed=false]) #wallet-cards {
+  #all-cards:has(.cards-quick .wallet-view[aria-pressed=false]) #wallet-cards {
     grid-template-columns: repeat(auto-fill,minmax(min(100%,max(8.25rem, 26%)),1fr));
     gap: 20px 14px;
   }
   @media (max-width: 639px) {
-    #all-cards:has(.cards-quick:not([hidden]) .wallet-view[aria-pressed=false]) #wallet-cards {
+    #all-cards:has(.cards-quick .wallet-view[aria-pressed=false]) #wallet-cards {
       grid-template-columns: repeat(auto-fill,minmax(min(100%,max(8.25rem, 40%)),1fr));
     }
   }
-  #all-cards:has(.cards-quick:not([hidden]) .wallet-view[aria-pressed=false]) #wallet-cards {
+  #all-cards:has(.cards-quick .wallet-view[aria-pressed=false]) #wallet-cards {
     .cards-row:not([hidden]) {
       display: flex; flex-direction: column; position: relative; min-width: 0; gap: 10px;
       background: transparent; border: 0;
@@ -111,6 +113,6 @@
     .cards-row-value { font-size: .82rem; }
     .cards-row-chips,.cards-row-bonus,.cards-row-earn,.cards-row-verified { display: none; }
     .cards-row-cta { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
-    [data-wallet-pick]:not([hidden]) { margin: 0; }
+    [data-wallet-pick] { margin: 0; }
   }
 }

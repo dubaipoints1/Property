@@ -16,12 +16,33 @@ try {
       viewport:{width,height}, colorScheme: width===320||width===844?'dark':'light',
       isMobile:mobile, hasTouch:mobile, reducedMotion:'reduce',
     });
-    await ctx.route('**/*', r => new URL(r.request().url()).origin === server.baseUrl ? r.continue() : r.abort());
+    let releaseScripts;
+    const ready = new Promise(resolve => { releaseScripts = resolve; });
+    await ctx.route('**/*', async r => {
+      if (new URL(r.request().url()).origin !== server.baseUrl) return r.abort();
+      if (r.request().resourceType() === 'script') await ready;
+      return r.continue();
+    });
     const p = await ctx.newPage();
     p.setDefaultTimeout(6000);
     p.on('pageerror', e => errors.push(e.message));
     const url = server.baseUrl + '/cards/';
-    assert.equal((await p.goto(url)).status(),200);
+    const positions = () => p.locator('.cards-row-art').evaluateAll(nodes => nodes.slice(0,4).map(el => {
+      const { x, y, width, height } = el.getBoundingClientRect();
+      return [x,y,width,height].map(Math.round);
+    }));
+    let initial;
+    try {
+      assert.equal((await p.goto(url,{waitUntil:'commit'})).status(),200);
+      if (mobile) {
+        await p.locator('#wallet-cards').waitFor({state:'attached'});
+        // Simulate a slow module fetch. Do not await fonts.ready while
+        // blocking deferred scripts: WebKit can hold it until load.
+        await p.waitForTimeout(650);
+        initial = await positions();
+      }
+    } finally { releaseScripts(); }
+    await p.waitForLoadState('load');
     await p.evaluate(()=>document.fonts.ready);
     const visible = p.locator('[data-card-row]:visible');
     const search = p.locator('[data-wallet-search]');
@@ -53,6 +74,7 @@ try {
     assert.equal(await p.locator('[data-top-picks]').isVisible(),!mobile);
     if (mobile) {
       await pick.first().waitFor();
+      assert.deepEqual(await positions(),initial,'Loading the controls moved card artwork at '+width);
       await checkFrames('.cards-row-art:visible:has(img)');
       for (const button of [view,pick.first(),...await p.locator('[data-cards-filter]').all()]) {
         const box=await button.boundingBox();
