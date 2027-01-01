@@ -681,12 +681,17 @@ const earnLine = (card: (typeof cardsRaw)[number]["card"]) => {
   }
   @media (max-width: 960px) {
     .dp-compare-col-head.dp-compare-art-row :global(.dp-compare-card-art[data-size="identity"] .dp-compare-card-imagebox) {
-      contain: size;
-      min-block-size: 0;
-      padding: 5% 4%;
+      position: relative;
+      padding: 0;
       aspect-ratio: 10 / 7;
       background: color-mix(in srgb,var(--green) 6%,var(--paper));
       border-radius: 12px;
+    }
+    .dp-compare-col-head :global(.dp-compare-card-imagebox img) {
+      position: absolute;
+      inset: 7% 4%;
+      inline-size: 92%;
+      block-size: 86%;
     }
   }
   .dp-compare-col-head :global(.dp-compare-card-credit) { margin-block-start: 8px; text-wrap: balance; }

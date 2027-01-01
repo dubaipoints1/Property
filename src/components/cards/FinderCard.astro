@@ -105,12 +105,17 @@ const tagline = editorial?.data.editorTake?.trim().replace(/\s+/g, " ").match(/^
       text-align: center;
     }
     .identity :global(.dp-compare-card-art[data-size="identity"][data-finder-art-viewport] .dp-compare-card-imagebox) {
-      contain: size;
-      min-block-size: 0;
-      padding: 5% 4%;
+      position: relative;
+      padding: 0;
       aspect-ratio: 10 / 7;
       background: color-mix(in srgb,var(--green) 6%,var(--paper));
       border-radius: 12px;
+    }
+    .identity :global(.dp-compare-card-imagebox img) {
+      position: absolute;
+      inset: 7% 4%;
+      inline-size: 92%;
+      block-size: 86%;
     }
     h3 { font-size: clamp(1.18rem, 5vw, 1.5rem); }
     .dp-finder-key-facts {
