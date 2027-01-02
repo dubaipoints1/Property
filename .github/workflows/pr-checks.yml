@@ -53,6 +53,15 @@ jobs:
       - name: npm install
         run: npm install --no-audit --no-fund
 
+      # Same hard validation job for a push and GitHub's PR merge tree.
+      - name: Require independent daily editorial approvals
+        if: startsWith(github.head_ref || github.ref_name, 'codex/daily-edition-')
+        env:
+          EDITION_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          git fetch --no-tags --depth=1 origin refs/heads/main
+          node scripts/newsroom/daily-review.mjs "$(git rev-parse FETCH_HEAD)" "$EDITION_BRANCH"
+
       - name: Research capture and API key guard
         run: node scripts/ci/check-research-secrets.mjs
 

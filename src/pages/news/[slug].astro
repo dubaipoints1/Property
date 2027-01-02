@@ -36,6 +36,7 @@ const category = post.data.category.replaceAll("-", " ").toUpperCase();
   crumb="DubaiPoints / News"
   eyebrow={post.data.category === "news" ? undefined : category}
   articleSection={category}
+  editorialReview={post.data.editorialReview}
   publishedAt={post.data.publishedAt}
   updatedAt={post.data.updatedAt}
   toc={toc}

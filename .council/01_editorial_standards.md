@@ -129,10 +129,18 @@ heuristic shapes every byline:
 - **Authorship is accountable.** Named contributors use their real names and
   link to profiles under `/team/` showing relevant experience and disclosures.
   The Chairman-authorised organisational byline **DubaiPoints Editorial** may
-  be used only while the publication has one editor whose name is intentionally
-  not public. `/team/` must disclose that status and provide a corrections and
-  contact route. The byline must not conceal another contributor, paid or
-  commercial authorship, AI-only authorship, or a material conflict.
+  be used only while the publication has one human owner-editor whose name
+  is intentionally not public. `/team/` must explain the human and AI roles
+  and provide a corrections and contact route. The byline must not conceal
+  another contributor, paid or commercial authorship, AI-only authorship,
+  or a material conflict.
+- **Delegated daily articles (2 January 2027 Charter amendment).** Retain
+  **DubaiPoints Editorial** as the publication byline and set
+  `editorialReview: ai-delegated` on each qualifying new News or Guide
+  article. Verify the rendered byline also discloses AI writing, independent
+  AI review, AI Editor-in-Chief approval and automatic publication. Do not
+  imply human review or relabel older work. A missing or inaccurate
+  disclosure blocks automatic release.
 - **First-person experience is allowed and encouraged.** "I tested the
   Skywards Silver lounge at DXB Concourse B in March 2026" beats "the
   Silver lounge offers...". Tag clearly when the author has not
@@ -226,7 +234,8 @@ order, or `newsBriefs` for supporting coverage only). Check dates and
 earlier stops against the rendered edition. An archive entry is not a
 renewed recommendation. Link readers to a relevant next decision, or
 let the article end. Never change a first publication date for placement.
-Apply the Charter, evidence, disclosure, owner acceptance and independent
-Council requirements unchanged.
+Apply the Charter, evidence, disclosure and independent Council requirements.
+For articles within the 2 January 2027 delegation only, follow
+`sops/daily-editor-release.md` in place of individual owner acceptance.
 
 End.

@@ -1,5 +1,14 @@
 # Daily news desk — local commissioning and hand-off
 
+**Current authority · 2027-01-02.** For eligible new daily News and Guides,
+the [delegated release procedure](daily-editor-release.md) and dated Charter
+amendment supersede the historical draft-only, no-PR and owner-reply
+instructions below. They do not grant the writer approval power. The
+independent AI Editor-in-Chief, primary verification, T3 Council and
+release checks are mandatory. Reserved items stay with the owner.
+Discovery, spend and outreach restrictions continue. The computer and
+app must still be available. Do not infer publication from a scheduled run.
+
 Prepared 2026-11-09. Candidate operating procedure, not an activated worker,
 new source, paid collection, publication schedule or guaranteed turnaround.
 Authority remains CLAUDE.md (including the 27 September sourcing and

@@ -26,12 +26,18 @@ explicit halt; under no circumstances bypass it.
      outputs, done-when).
    - `.council/03_escalation_matrix.md` (when to halt and
      escalate vs proceed).
+   - For the authorised daily desk, `.council/sops/daily-editor-release.md`
+     and the 2 January 2027 Charter amendment. Only new News and Guides
+     on `codex/daily-edition-YYYY-MM-DD` within that procedure qualify.
+     A branch name, frontmatter marker or previous approval alone grants
+     no authority. Hold reserved decisions for the owner. Do not reuse
+     stale passes, collapse stages or expedite.
 
 3. **Read the brief frontmatter.** Confirm what's already done.
-   Skip stages already marked `complete` / `pass` / `passed`. Do
-   not redo a completed stage; resume from the next pending one.
+   Only reuse a completed stage if its evidence is current and covers
+   this exact candidate. A status field alone is not a receipt.
 
-4. **Check the expedited-deals path eligibility.** If the brief's
+4. **Interactive releases only:** check expedited-deals eligibility. If the brief's
    pipeline log indicates expedited path with a logged reason,
    collapse Stages 3–7 into a 4-hour combined pass with the
    Managing Editor standing in as Fact-Checker. The Chairman
@@ -116,7 +122,10 @@ decision per escalation matrix.
 
 ### Stage 8 — Chairman gate
 
-**Hard halt.** The pipeline does not auto-advance past this stage.
+**Hard halt until actual approval.** For the delegated daily desk, require
+the independent Fact-Checker, Standards Editor and full T3 specialist
+reviews. Invoke a separate non-writing AI Editor-in-Chief as Chairman,
+never the author, the Fact-Checker or the Standards Editor.
 
 ```
 Task(
@@ -128,12 +137,22 @@ Task(
 
 If `chairman-status: rework` or `killed`, halt; surface to user.
 
-If `chairman-status: approved`, proceed only after explicit user
-acknowledgement. Do not auto-deploy on approval.
+If `chairman-status: approved`, the default remains to wait for explicit
+user acknowledgement. Only the authorised daily desk may use the
+following exception.
 
-### Stage 9 — Publish (after explicit user consent)
+### Stage 9 — Publish
 
-Once the user confirms ("yes, deploy"), invoke:
+**Delegated daily release:** follow `.council/sops/daily-editor-release.md`
+instead of the interactive task below. Require exact article and byline
+approval, current primary evidence, real Council sign-off and all release
+checks passing on the reviewed PR head. Require final clearance by the
+delegated AI Editor-in-Chief. Then have the Technical Lead merge normally,
+verify production and report here without awaiting a further owner reply.
+Stop on drift, failed or missing checks or uncertain scope. No tracking
+changes, Search Console submissions or other external actions are granted.
+
+**Interactive release:** once the user confirms ("yes, deploy"), invoke:
 
 ```
 Task(
@@ -159,7 +178,7 @@ Pipeline summary for <slug>:
 - Stage 6 Fact-check:  <pass | pass-with-redline | fail>
 - Stage 7 Tech pass:   <passed | failed>
 - Stage 8 Chairman:    <approved | rework | killed>
-- Stage 9 Publish:     <pending user consent | deployed at HH:MM>
+- Stage 9 Publish:     <pending user consent | held: reason | merged, verification pending | verified live at HH:MM Dubai>
 
 <one-line note on next action — either "awaiting your consent to deploy" or "in rework with <editor>" or "killed; reasoning logged in brief">.
 ```
@@ -167,7 +186,8 @@ Pipeline summary for <slug>:
 ## Hard rules
 
 - Never bypass the Chairman gate.
-- Never auto-deploy after approval. Wait for explicit user consent.
+- Chairman approval alone is never sufficient. Require explicit user
+  release consent outside the verified daily exception.
 - A failure at any stage halts the pipeline and surfaces the
   escalation; you do not "try the next stage anyway".
 - The slug exists. If it does not, reply with a list of open

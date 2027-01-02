@@ -254,6 +254,7 @@ const deals = defineCollection({
 const guides = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/guides" }),
   schema: z.object({
+    editorialReview: z.literal("ai-delegated").optional(),
     title: z.string(),
     description: z.string(),
     metaDescription: z.string().trim().min(1).max(155).optional(),
@@ -343,6 +344,7 @@ const NEWS_BEAT = z.enum(["banking", "airline", "hotel"]);
 const news = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/news" }),
   schema: z.object({
+    editorialReview: z.literal("ai-delegated").optional(),
     title: z.string(),
     description: z.string(),
     publishedAt: z.coerce.date(),

@@ -5,6 +5,13 @@ stages. No skipping. The Chairman is the only person who can collapse
 stages, and only with explicit written justification logged at the top
 of the brief._
 
+**Daily delegation (2 January 2027).** For new News and Guides on the
+authorised daily desk, apply [the release procedure](sops/daily-editor-release.md)
+throughout. Check scope at intake and again before release. Refer regulatory
+or legal interpretations, sponsored content, material corrections and
+editorial-policy changes to the owner. No waiver, expedited path or
+substitution of reviewers is allowed for a delegated article.
+
 ---
 
 ## Pipeline
@@ -227,6 +234,11 @@ sourcing. Managing Editor logs the loopback.
 
 **Action:**
 1. Read draft and dossier side-by-side.
+   For delegated articles, independently reopen the full primary documents
+   behind every material claim. Check eligibility, exclusions and dates;
+   replay numerical evidence against the specific source passages. RSS and
+   secondary accounts alone are insufficient. Record a separate Standards
+   Editor review before submission to the Chairman.
 2. Verify every numerical claim, every regulation citation, every
    transit time, every visa rule against the dossier's primary
    source. If the source contradicts the draft, redline.
@@ -297,6 +309,13 @@ with a date.
 **Hard rule:** no piece is published without an approved chairman
 status. The `/publish` slash command halts at this gate by design.
 
+For delegated articles the non-writing AI Editor-in-Chief exercises this
+role. Check the exact article, disclosed byline and individual reviews.
+Record the decision, basis and date for each brief; do not attribute the
+approval to a human. Changes to the reviewed text, evidence or release
+candidate require fresh review. A per-article decision does not by itself
+authorise a merge.
+
 ---
 
 ## Stage 9 — PUBLISH
@@ -304,12 +323,17 @@ status. The `/publish` slash command halts at this gate by design.
 **Owner:** Technical Lead.
 
 **Action:**
-1. Merge the branch to `main`.
+1. Require explicit owner release consent **or** a qualifying daily release
+   under the linked procedure. In the latter case, once the exact PR has
+   independently cleared all Council, technical and hosted checks, merge
+   normally without a further owner reply. Never bypass branch protection.
 2. Confirm Cloudflare Pages deploys cleanly (no build errors in the
    Pages dashboard).
 3. Confirm the page is live at the canonical URL.
 4. Confirm Pagefind has indexed the page (rebuild postbuild ran).
-5. Submit the URL to Search Console for indexing if it's a pillar
+5. For delegated releases, verify the article disclosure, section index,
+   RSS and sitemap and record live evidence in the desk hand-off. Outside
+   delegated releases, submit the URL to Search Console if it's a pillar
    page.
 
 **Done when:** the URL returns 200, the canonical link in `<head>`

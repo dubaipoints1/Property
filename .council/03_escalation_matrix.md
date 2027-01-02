@@ -34,7 +34,7 @@ escalates strategy to CHAIRMAN.
 
 | Decision | Owner | Notes |
 |---|---|---|
-| Whether to publish a piece | Chairman | The only person with this right. |
+| Whether to publish a piece | Chairman | The independent AI Editor-in-Chief acts as Chairman only for qualifying new daily News and Guides under the 2 January 2027 Charter amendment. |
 | Whether to open a brief on a topic | Managing Editor | Chairman can veto retroactively. |
 | Section-editor assignment for a brief | Managing Editor | |
 | Choice of primary sources for a dossier | Head of Research | Subject to editorial standards §5. |
@@ -59,6 +59,11 @@ escalates strategy to CHAIRMAN.
 ---
 
 ## Escalation triggers — when to push up
+
+For the delegated daily desk, send any reserved decision directly to the
+owner: regulatory or legal interpretations, sponsored content, material
+corrections and editorial-policy changes. Hold uncertain cases. The AI
+Editor-in-Chief cannot override a dispute or waive a required check.
 
 ### Section editor → Managing Editor
 
@@ -159,6 +164,8 @@ hotel transfer that touches both Travel & Experiences and Business
 ---
 
 ## When to break the loop and ship
+
+The expedited path is unavailable to the delegated daily desk.
 
 The pipeline is designed for evergreen and analytical work. For
 **time-bound news** (a salary-transfer offer expires Friday, a card

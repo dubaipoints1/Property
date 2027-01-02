@@ -10,6 +10,7 @@ import routes from "./guide-text-speed-routes.json" with { type: "json" };
 import { transformGuideComparisonStyles } from "./guide-comparison-style-delivery.mjs";
 import { inlineExactRouteStyles } from "./programme-style-delivery.mjs";
 import { transformTextGuideStyles } from "./home-style-delivery.mjs";
+import { delegatedContent } from "../newsroom/delegated-content.mjs";
 
 const file = "newsreader-latin-wght-italic-text-guides.woff2";
 const sourceSha = "48bc8861b9b2ca9300747cad4fd6a3b4ac3028d364df00bd1b72097baa75e509";
@@ -86,6 +87,7 @@ export const POINTS_GUIDES = [
   "/guides/british-airways-avios-subscription-or-one-off-purchase-uae/",
   "/guides/emirates-islamic-amazon-shop-with-points-uae/",
   "/guides/emirates-hold-my-fare-skywards-miles-uae/",
+  ...delegatedContent().guides,
 ];
 export function inlinePointsGuideStyles(dist) {
   return inlineExactRouteStyles(dist, {
