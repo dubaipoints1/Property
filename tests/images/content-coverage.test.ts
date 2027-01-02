@@ -22,6 +22,13 @@ import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  "news-emirates-islamic-esavings-salary-cashback-january-2027": "Text-led. Savings file photo on listing only.",
+  "news-emirates-nbd-travel-instalments-fee-rewards-january-2027": "Text-led. No statement or example fee screen.",
+  "news-gha-discovery-mubadala-claim-year-hotel-status-2027": "Text-led. Room key on listing only; no implied hotel participation.",
+  "news-adcb-emax-wallet-exclusions-january-2027": "Text-led. No merchant art or discount voucher.",
+  "news-emirates-nbd-emirati-cashback-two-dates-2027": "Text-led. No invitation or prize pictured.",
+  "guide-emirates-islamic-amazon-shop-with-points-uae": "Text-led. No customer account or checkout screenshot.",
+  "guide-emirates-hold-my-fare-skywards-miles-uae": "Text-led. No simulated fare or availability.",
   "card-al-hilal-cashback-credit-card": "No cleared issuer artwork.",
   "bank-american-express": "Issuer name only. No cleared logo.",
   "card-american-express-gold-credit-card": "No approved Gold Credit Card artwork.",

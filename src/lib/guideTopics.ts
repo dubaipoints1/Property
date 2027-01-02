@@ -9,6 +9,7 @@ export const guideTopics = [
     links: [{ href: "/cards/finder/", label: "Find cards for your salary" }],
     guideIds: [
       "expat-starter-first-credit-card",
+      "emirates-islamic-amazon-shop-with-points-uae",
       "emirates-nbd-plus-points-replace-transfer-cancel",
       "emirates-nbd-plus-points-school-fees-or-cashback",
       "standard-chartered-journey-airport-ride-duty-free",
@@ -75,6 +76,7 @@ export const guideTopics = [
     ],
     guideIds: [
       "expat-starter-points-101",
+      "emirates-hold-my-fare-skywards-miles-uae",
       "british-airways-avios-subscription-or-one-off-purchase-uae",
       "conference-hotel-points-master-bill-ihg-marriott-uae",
       "ihg-dubai-bonus-points-package-elite-status",
