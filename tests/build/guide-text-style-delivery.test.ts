@@ -34,6 +34,8 @@ test("Points guides: inline only exact CSS in order, retaining fonts, body and o
     "/guides/emirates-skywards-book-classic-reward-for-someone-else/",
     "/guides/conference-hotel-points-master-bill-ihg-marriott-uae/",
     "/guides/british-airways-avios-subscription-or-one-off-purchase-uae/",
+    "/guides/emirates-islamic-amazon-shop-with-points-uae/",
+    "/guides/emirates-hold-my-fare-skywards-miles-uae/",
   ]);
   const file = (route: string) => path.join(d, route, "index.html");
   const neighbour = path.join(d, "guides/index.html");
