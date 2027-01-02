@@ -1,12 +1,35 @@
 {
   "schemaVersion": 1,
-  "checkedAt": "2027-01-02T03:21:54.041Z",
+  "checkedAt": "2027-01-02T14:24:24.724Z",
   "status": "discovered-unread",
   "verified": false,
   "note": "Latest-run snapshot only, not a managed backlog. Read full sources, resolve UAE eligibility and desk/currency ownership, fact-check and obtain existing Council approval before drafting/publishing. No newsletter.",
-  "items": [],
+  "items": [
+    {
+      "status": "discovered-unread",
+      "verified": false,
+      "discoveredAt": "2027-01-02T14:24:24.724Z",
+      "desk": "airline-news-editor",
+      "title": "Emirates announces major flight cancellations from Dubai",
+      "link": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBoWGJOM0FEaHdDcmlic1pEYjNxTkczT2laYjM4UUIzR2ZyTUl4ZVV4aEptbjlfbkI1YUU3RU53eV9aT2tqTFdNZVB4eHZwR0lYWXJZampzZ3lhdmc5V0l5cEZvbEU0QjhxdV81a05LSmw1NVIya2RkN2VFUQ?oc=5",
+      "publishedAt": "2027-01-02T09:59:40.000Z",
+      "reportedDate": "Sat, 02 Jan 2027 09:59:40 GMT",
+      "relevanceReason": "Matched existing UAE/regional/programme title terms; eligibility not established.",
+      "sources": [
+        {
+          "sourceId": "time-out-dubai:google-news",
+          "source": "Time Out Dubai via Google News",
+          "tier": "aggregator",
+          "feedUrl": "https://news.google.com/rss/search?q=site%3Atimeoutdubai.com&hl=en-AE&gl=AE&ceid=AE:en",
+          "reportedLink": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBoWGJOM0FEaHdDcmlic1pEYjNxTkczT2laYjM4UUIzR2ZyTUl4ZVV4aEptbjlfbkI1YUU3RU53eV9aT2tqTFdNZVB4eHZwR0lYWXJZampzZ3lhdmc5V0l5cEZvbEU0QjhxdV81a05LSmw1NVIya2RkN2VFUQ?oc=5",
+          "reportedDate": "Sat, 02 Jan 2027 09:59:40 GMT",
+          "publishedAt": "2027-01-02T09:59:40.000Z"
+        }
+      ]
+    }
+  ],
   "scope": "fast",
-  "runId": "53241417544",
+  "runId": "53310137302",
   "mode": "live-discovery",
   "stateBasis": "restored automation-state (workflow); checked-out state when invoked locally"
 }
