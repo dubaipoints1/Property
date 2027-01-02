@@ -40,6 +40,7 @@ interface Props {
   deck?: string;
   author?: string;
   authorRole?: string;
+  editorialReview?: "ai-delegated";
   publishedAt?: Date;
   updatedAt?: Date;
   toc?: { id: string; label: string }[];
@@ -70,6 +71,7 @@ const {
   cards = [],
   author = "DubaiPoints Editorial",
   authorRole,
+  editorialReview,
   publishedAt,
   updatedAt,
   toc = [],
@@ -233,6 +235,12 @@ const schema = {
           {author}
           {authorRole && <span style="color: var(--muted); font-weight: 400;"> · {authorRole}</span>}
         </div>
+        {editorialReview === "ai-delegated" && (
+          <div class="when" data-editorial-review="ai-delegated" data-pagefind-ignore>
+            Written by AI and checked by separate AI reviewers. Published automatically with approval from the AI Editor-in-Chief and Council.
+            {" "}<a href="/editorial-policy/#authorship">How we verify</a>
+          </div>
+        )}
         {(publishedAt || updatedAt) && (
           <div class="when">
             {publishedAt && <>Filed <time datetime={publishedAt.toISOString()}>{fmt(publishedAt)}</time></>}

@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { GUIDE_COMPARISON_ART_ROUTES } from "../../src/lib/guideComparisonArtwork.mjs";
+import { delegatedContent } from "../../scripts/newsroom/delegated-content.mjs";
 import { textGuideItalicFace, inlineTextGuideStyles, inlinePointsGuideStyles, POINTS_GUIDES } from "../../scripts/build/guide-text-style-delivery.mjs";
 const routes: string[] = JSON.parse(readFileSync(new URL("../../scripts/build/guide-text-speed-routes.json",import.meta.url),"utf8"));
 const serif="/_astro/newsreader-latin-wght-normal-site.NORMAL.woff2",italic="/_astro/newsreader-latin-wght-italic-site.ITALIC.woff2";
@@ -36,6 +37,7 @@ test("Points guides: inline only exact CSS in order, retaining fonts, body and o
     "/guides/british-airways-avios-subscription-or-one-off-purchase-uae/",
     "/guides/emirates-islamic-amazon-shop-with-points-uae/",
     "/guides/emirates-hold-my-fare-skywards-miles-uae/",
+    ...delegatedContent().guides,
   ]);
   const file = (route: string) => path.join(d, route, "index.html");
   const neighbour = path.join(d, "guides/index.html");

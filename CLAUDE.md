@@ -9,6 +9,11 @@ Current news-volume ruling: the 7 November 2026 amendment below removes
 the older numerical weekly ceilings. Source, scope and publication gates
 remain; earlier cadence figures are retained as historical rulings.
 
+For new daily News and Guides only, see the **2 January 2027 amendment**
+and `.council/sops/daily-editor-release.md` before commissioning. The
+Chairman gate remains mandatory; the owner has delegated that decision
+to an independent AI Editor-in-Chief within that scope.
+
 ---
 
 # Part I — Council Charter
@@ -1106,6 +1111,40 @@ that prevents executing on that policy from a web session.
   changing one.
 
 ## Amendments
+
+### 2027-01-02 — Standing delegation for new daily News and Guides
+
+Owner decision in-session, 2 January 2027: “Yes I approve. Update the
+policy and let the AI Editor-in-Chief approve daily news and guides
+without me. Publish automatically once primary sources are verified,
+Council signs off and all checks pass. Keep those exceptions with me.”
+
+The aim is timely analysis without asking the owner to approve every
+edition. This replaces the need for a fresh owner decision on exact copy,
+byline and release **only** for qualifying new daily News and Guides under
+`.council/sops/daily-editor-release.md`. It is not advance approval of any
+article. The 6 August scope rule and 7 November limits otherwise stand.
+
+- **Reserved to the owner:** regulatory or legal interpretations, sponsored
+  content, material corrections and editorial-policy changes. Hold and
+  refer these privately; never mix them into an automatic release. The
+  delegation grants no authority to edit existing articles, product data,
+  tools, tracking, permissions or the rules themselves. Prior exclusions,
+  disclosure obligations and spending restrictions stand.
+- **Decision per article:** the AI Editor-in-Chief acts as delegated
+  Chairman, separate from the writer, Fact-Checker and Standards Editor.
+  Require full current primary sources, traceable deterministic financial
+  figures, independent fact and standards checks, real T3 Council review
+  and the Chairman decision for the exact text and disclosed byline.
+  No self-approval, proxy for a missing review, emergency waiver or
+  shortened path. Never describe this as human sign-off.
+- **Release:** the authorised daily desk may open a scoped PR, then merge
+  normally without another owner reply only after all release checks pass
+  on the reviewed candidate. The advisory Council job alone is not proof.
+  Missing evidence, unresolved exceptions, unavailable reviewers, changed
+  inputs or failed checks stop release pending fresh clearance. Verify the
+  production deployment and public pages before reporting publication.
+  The owner may suspend or revoke this delegation at any time.
 
 ### 2026-11-09 — Exclude Syria-related coverage
 

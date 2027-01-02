@@ -18,10 +18,12 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { HOTEL_PROGRAMME_IDS, programmeImage } from "../../src/lib/programmes";
+import { delegatedContent } from "../../scripts/newsroom/delegated-content.mjs";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
 const ALLOWED_MISSING: Record<string, string> = {
+  ...delegatedContent().missing,
   "news-emirates-islamic-esavings-salary-cashback-january-2027": "Text-led. Savings file photo on listing only.",
   "news-emirates-nbd-travel-instalments-fee-rewards-january-2027": "Text-led. No statement or example fee screen.",
   "news-gha-discovery-mubadala-claim-year-hotel-status-2027": "Text-led. Room key on listing only; no implied hotel participation.",
